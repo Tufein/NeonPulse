@@ -1,6 +1,6 @@
-# Watchface-reeks (6 faces, release begin december 2026)
+# Watchface-reeks (12 faces, release begin december 2026)
 
-Zes losse watchfaces op één gedeelde codebasis, gericht op de Fenix 8- en Venu-reeks.
+Twaalf losse watchfaces op één gedeelde codebasis, gericht op de Fenix 8- en Venu-reeks.
 Ion Ring (de face in de root van deze repo) staat hier los van en blijft ongewijzigd.
 
 | Map | Naam in de store | Stijl | Velden die je kan kiezen |
@@ -11,6 +11,12 @@ Ion Ring (de face in de root van deze repo) staat hier los van en blijft ongewij
 | `faces/stacked` | Stacked Hours | Grote uren boven grote minuten, zijkolom, randbogen (stappen, batterij) | 2 velden, 2 kleuren |
 | `faces/gridwork` | Gridwork | Tijd + 6 datategels met voortgangsstrook | 6 tegels, accent |
 | `faces/sunpath` | Sunpath 24 | 24-uurswijzerplaat, daglichtboog, zon/maan-marker, op/onder-tijden | 1 veld, daglichtkleur |
+| `faces/tidewave` | Tidewave | Water dat stijgt met een veld (batterij), twee golven | waterniveau, 2 velden, kleur |
+| `faces/lunaris` | Lunaris | Grote maan met echte fase, % verlicht, dagen tot volle maan | 1 veld, kleur |
+| `faces/synthline` | Synthline 84 | Synthwave: gestreepte zon, neon-perspectiefraster, chromen tijd | 2 velden, rasterkleur |
+| `faces/rackclock` | Rackclock | Binaire LED-klok (BCD), decimale tijd klein eronder | 2 velden, LED-kleur |
+| `faces/plainwords` | Plain Words | Tijd in Engelse woorden, bolletjes voor de minuten ervoor/erna | 1 veld, kleur |
+| `faces/phosphor` | Phosphor Term | Groene terminal met prompt, cursor, 4 statusregels, scanlines | 4 regels, groen/amber/wit |
 
 Elk veld kiest uit dezelfde lijst: batterij, hartslag, stappen, calorieën, actieve minuten,
 body battery, verdiepingen, afstand, stress, hoogte, temperatuur, meldingen, volgende

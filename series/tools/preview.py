@@ -27,7 +27,7 @@ SS = 3  # supersampling
 # Sample data shown on every preview.
 DATA = {
     "time": (10, 8, 36), "date": "TUE 24 NOV", "day": "TUE", "dayn": 24, "batt": 82,
-    "sun": (8.2, 16.72), "now": 10.13,
+    "sun": (8.2, 16.72), "now": 10.13, "epoch": 1795511280,  # 2026-11-24 10:08 local
 }
 FIELDS = {
     0: (-1.0, "", ""), 1: (0.82, "82%", "BATT"), 2: (0.16, "64", "BPM"), 3: (0.65, "6512", "STEPS"),
@@ -93,10 +93,29 @@ class Dc:
     def fillPolygon(self, pts):
         self.d.polygon([(x * SS, y * SS) for x, y in pts], fill=self.col)
 
-    def drawText(self, x, y, font, text, center_v=True):
+    def _font(self, font):
         bold, size = font
-        f = ImageFont.truetype(BOLD if bold else REG, max(6, int(size * SS * (0.84 if bold else 0.9))))
-        self.d.text((x * SS, y * SS), text, font=f, fill=self.col, anchor="mm" if center_v else "mt")
+        return ImageFont.truetype(BOLD if bold else REG, max(6, int(size * SS * (0.84 if bold else 0.9))))
+
+    def drawText(self, x, y, font, text, center_v=True, just="c"):
+        anchor = {"c": "mm", "l": "lm", "r": "rm"}[just] if center_v else "mt"
+        self.d.text((x * SS, y * SS), text, font=self._font(font), fill=self.col, anchor=anchor)
+
+    def textWidth(self, text, font):
+        return int(self.d.textlength(text, font=self._font(font)) / SS)
+
+    def fillEllipse(self, x, y, a, b):
+        self.d.ellipse([(x - a) * SS, (y - b) * SS, (x + a) * SS, (y + b) * SS], fill=self.col)
+
+    def fillCircleClipped(self, x, y, r, clip):
+        """fillCircle inside clip = (x, y, w, h), like Dc.setClip + fillCircle."""
+        layer = Image.new("L", self.img.size, 0)
+        ImageDraw.Draw(layer).ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=255)
+        box = Image.new("L", self.img.size, 0)
+        cx, cy, cw, ch = clip
+        ImageDraw.Draw(box).rectangle([cx * SS, cy * SS, (cx + cw) * SS - 1, (cy + ch) * SS - 1], fill=255)
+        from PIL import ImageChops
+        self.img.paste(self.col, mask=ImageChops.multiply(layer, box))
 
     def image(self, round_):
         out = self.img.resize((self.w, self.h), Image.LANCZOS)
@@ -484,6 +503,269 @@ def sunpath(dc, sc, cfg):
     dc.drawText(cx, cy + sc.n(138), sc.font(True, 26), f[1] + " " + f[2])
 
 
+# ---- Tidewave --------------------------------------------------------------------
+
+def tidewave(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    water = PALETTE[cfg.get("AccentColor", 4)]
+    m = FIELDS[cfg.get("WaterField", 1)]
+    f = m[0] if m[0] >= 0 else 0.5
+    top = cy + sc.n(190 - 210 * f)
+    phase = DATA["time"][1] * 0.35
+
+    def wave(top_, ph, amp):
+        step = max(4, sc.n(14))
+        pts = [(x, top_ + int(math.sin(x / (sc.s * 58.0) + ph) * sc.n(amp))) for x in range(0, sc.w + step + 1, step)]
+        return pts + [(sc.w, sc.h), (0, sc.h)]
+
+    dc.setColor(dim(water, 0.45))
+    dc.fillPolygon(wave(top - sc.n(8), phase + 1.7, 9))
+    dc.setColor(dim(water, 0.8))
+    dc.fillPolygon(wave(top, phase, 12))
+    dc.setColor(water)
+    for i, (bx, by) in enumerate(zip([-120, -40, 60, 135, -85, 20], [40, 95, 60, 120, 150, 175])):
+        y = top + sc.n(by)
+        if y < sc.h:
+            dc.setPenWidth(1)
+            dc.drawCircle(cx + sc.n(bx), y, sc.n(4 + (i % 3) * 2))
+    dc.setColor(0xC8D2E0)
+    dc.drawText(cx, cy - sc.n(140), sc.font(True, 26), DATA["date"])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy - sc.n(62), sc.font(True, 124), hm(cfg))
+    dc.drawText(cx, cy + sc.n(36), sc.font(True, 40), m[1])
+    dc.setColor(0xD8E4F0)
+    dc.drawText(cx, cy + sc.n(68), sc.font(False, 17), m[2])
+    f1, f2 = FIELDS[cfg.get("Field1", 3)], FIELDS[cfg.get("Field2", 2)]
+    for x, fl in ((cx - sc.n(82), f1), (cx + sc.n(82), f2)):
+        dc.setColor(0xFFFFFF)
+        dc.drawText(x, cy + sc.n(128), sc.font(True, 28), fl[1])
+        dc.setColor(0xD8E4F0)
+        dc.drawText(x, cy + sc.n(154), sc.font(False, 15), fl[2])
+
+
+# ---- Lunaris ---------------------------------------------------------------------
+
+def moon(dc, x, y, r, p, lit, dark):
+    dc.setColor(dark)
+    dc.fillCircle(x, y, r)
+    dc.setColor(lit)
+    clip = (x, y - r - 1, r + 2, 2 * r + 2) if p < 0.5 else (x - r - 1, y - r - 1, r + 1, 2 * r + 2)
+    dc.fillCircleClipped(x, y, r, clip)
+    e = abs(int(math.cos(2 * math.pi * p) * r))
+    dc.setColor(dark if (p < 0.25 or p > 0.75) else lit)
+    if e > 0:
+        dc.fillEllipse(x, y, e, r)
+    dc.setColor(0x3A3E4A)
+    dc.setPenWidth(1)
+    dc.drawCircle(x, y, r)
+
+
+def lunaris(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 0)]
+    syn = 29.530588853
+    cyc = (DATA["epoch"] - 947182440) / 86400.0 / syn
+    p = cfg.get("_phase", cyc - math.floor(cyc))
+    stars = [60, 120, 110, 70, 345, 80, 395, 150, 300, 40, 150, 175, 40, 220, 410, 235, 220, 30]
+    dc.setColor(0x5A6078)
+    for i in range(0, len(stars), 2):
+        dc.fillCircle(cx - sc.n(227) + sc.n(stars[i]), cy - sc.n(227) + sc.n(stars[i + 1]), 2 if i % 4 == 0 else 1)
+    moon(dc, cx, cy - sc.n(92), sc.n(82), p, 0xE8E4D8, 0x1C1E26)
+    names = ["NEW MOON", "WAXING CRESCENT", "FIRST QUARTER", "WAXING GIBBOUS", "FULL MOON",
+             "WANING GIBBOUS", "LAST QUARTER", "WANING CRESCENT"]
+    idx = int(p * 8 + 0.5) % 8
+    lit = int((1 - math.cos(2 * math.pi * p)) / 2 * 100)
+    to_full = (0.5 - p) * syn
+    if to_full < 0:
+        to_full += syn
+    dc.setColor(accent)
+    dc.drawText(cx, cy + sc.n(12), sc.font(True, 22), names[idx])
+    dc.setColor(0x9AA0B4)
+    dc.drawText(cx, cy + sc.n(36), sc.font(False, 17), "%d%% LIT · FULL IN %dD" % (lit, int(to_full)))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy + sc.n(94), sc.font(True, 88), hm(cfg))
+    f = FIELDS[cfg.get("Field1", 13)]
+    dc.setColor(0x9AA0B4)
+    dc.drawText(cx, cy + sc.n(152), sc.font(True, 20), DATA["date"] + "  ·  " + f[1] + " " + f[2])
+
+
+# ---- Synthline 84 ----------------------------------------------------------------
+
+def mix(a, b, f):
+    ra, ga, ba = rgb(a)
+    rb, gb, bb = rgb(b)
+    return (int(ra * (1 - f) + rb * f) << 16) | (int(ga * (1 - f) + gb * f) << 8) | int(ba * (1 - f) + bb * f)
+
+
+def synthline(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    grid = PALETTE[cfg.get("AccentColor", 5)]
+    horizon = cy + sc.n(50)
+    dc.setColor(0x8A7AB8)
+    for sx, sy in zip([-170, -120, -60, 70, 140, 185, -150, 160], [-120, -175, -205, -200, -160, -95, -60, -40]):
+        dc.fillCircle(cx + sc.n(sx), cy + sc.n(sy), 1)
+    r = sc.n(100)
+    y = horizon - r
+    bands = 8
+    for i in range(bands):
+        gap = 0 if i < 3 else sc.n(i - 2) + 1
+        hgt = max(1, r // bands - gap)
+        dc.setColor(mix(0xFFD23F, 0xFF3D9A, i / (bands - 1.0)))
+        dc.fillCircleClipped(cx, horizon, r, (cx - r, y, 2 * r, hgt))
+        y += hgt + gap
+    dc.setColor(0x0A0018)
+    dc.fillRectangle(0, horizon, sc.w, sc.h - horizon)
+    dc.setColor(grid)
+    dc.setPenWidth(max(1, sc.n(2)))
+    dc.drawLine(0, horizon, sc.w, horizon)
+    dc.setPenWidth(1)
+    depth = sc.h - horizon
+    for k in range(1, 8):
+        gy = horizon + depth * k * k // 49
+        dc.drawLine(0, gy, sc.w, gy)
+    for k in range(-6, 7):
+        dc.drawLine(cx + k * sc.n(14), horizon, cx + k * sc.n(110), sc.h)
+    off = sc.n(5)
+    dc.setColor(0x00E5FF)
+    dc.drawText(cx + off, cy - sc.n(112) + off, sc.font(True, 112), hm(cfg))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy - sc.n(112), sc.font(True, 112), hm(cfg))
+    dc.setColor(grid)
+    dc.drawText(cx, cy - sc.n(184), sc.font(True, 24), DATA["date"])
+    for i, (k, d) in enumerate([("Field1", 3), ("Field2", 2)]):
+        m = FIELDS[cfg.get(k, d)]
+        x = cx + sc.n(-78 if i == 0 else 78)
+        dc.setColor(0x0A0018)
+        dc.fillRoundedRectangle(x - sc.n(54), cy + sc.n(104), sc.n(108), sc.n(58), sc.n(8))
+        dc.setColor(0xFFFFFF)
+        dc.drawText(x, cy + sc.n(124), sc.font(True, 28), m[1])
+        dc.setColor(grid)
+        dc.drawText(x, cy + sc.n(148), sc.font(False, 14), m[2])
+    return 0x12052A
+
+
+# ---- Rackclock -------------------------------------------------------------------
+
+def rackclock(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    led = PALETTE[cfg.get("AccentColor", 1)]
+    h, mi, s = DATA["time"]
+    digits = [h // 10, h % 10, mi // 10, mi % 10]
+    bits = [2, 4, 3, 4]
+    size, gap, split = sc.n(44), sc.n(14), sc.n(34)
+    left = cx - (4 * size + 2 * gap + split) // 2
+    top = cy - sc.n(124)
+    dc.setColor(0x9AA0AA)
+    dc.drawText(cx, cy - sc.n(170), sc.font(True, 24), DATA["date"])
+    dc.setColor(0x5A606A)
+    for row, lab in enumerate("8421"):
+        dc.drawText(left - sc.n(24), top + row * (size + gap) + size // 2, sc.font(False, 16), lab)
+    for col in range(4):
+        x = left + col * (size + gap) + (split - gap if col >= 2 else 0)
+        for row in range(4 - bits[col], 4):
+            y = top + row * (size + gap)
+            if (digits[col] >> (3 - row)) & 1:
+                dc.setColor(dim(led, 0.25))
+                dc.fillRoundedRectangle(x - sc.n(5), y - sc.n(5), size + sc.n(10), size + sc.n(10), sc.n(12))
+                dc.setColor(led)
+                dc.fillRoundedRectangle(x, y, size, size, sc.n(9))
+            else:
+                dc.setColor(0x1E222A)
+                dc.fillRoundedRectangle(x, y, size, size, sc.n(9))
+                dc.setColor(0x343A44)
+                dc.drawRoundedRectangle(x, y, size, size, sc.n(9))
+    sep = left + 2 * size + gap + split // 2
+    dc.setColor(led)
+    dc.fillCircle(sep, top + (size + gap) + size // 2, sc.n(4))
+    dc.fillCircle(sep, top + 2 * (size + gap) + size // 2, sc.n(4))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy + sc.n(130), sc.font(True, 34), hm(cfg))
+    f1, f2 = FIELDS[cfg.get("Field1", 1)], FIELDS[cfg.get("Field2", 2)]
+    dc.setColor(0xB0B6C0)
+    dc.drawText(cx - sc.n(72), cy + sc.n(174), sc.font(True, 24), f1[1] + " " + f1[2])
+    dc.drawText(cx + sc.n(72), cy + sc.n(174), sc.font(True, 24), f2[1] + " " + f2[2])
+
+
+# ---- Plain Words -----------------------------------------------------------------
+
+def words(hour, minute):
+    hours = ["TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN"]
+    mins = ["", "FIVE", "TEN", "QUARTER", "TWENTY", "TWENTY FIVE", "HALF"]
+    five = (minute + 2) // 5
+    h = hour % 12
+    if five > 6:
+        h = (h + 1) % 12
+    if five == 12:
+        five = 0
+    if five == 0:
+        return [hours[h], "O'CLOCK"]
+    if five <= 6:
+        return [mins[five], "PAST", hours[h]]
+    return [mins[12 - five], "TO", hours[h]]
+
+
+def plainwords(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 3)]
+    h, mi, s = cfg.get("_time", DATA["time"])
+    lines = words(h, mi)
+    step = sc.n(70)
+    y = cy - sc.n(30) - (len(lines) - 1) * step // 2
+    for i, w in enumerate(lines):
+        linking = w in ("PAST", "TO")
+        dc.setColor(accent if i == len(lines) - 1 else (0x8A909A if linking else 0xFFFFFF))
+        dc.drawText(cx, y + i * step, sc.font(not linking, 40 if linking else 66), w)
+    extra = (mi + 2) % 5 - 2
+    dy = cy + sc.n(88)
+    for i in range(2):
+        dc.setColor(accent if i < abs(extra) else 0x2A2E36)
+        side = -1 if extra < 0 else 1
+        dc.fillCircle(cx + side * sc.n(14 + i * 22), dy, sc.n(6))
+    dc.setColor(0x5A606A)
+    dc.fillCircle(cx, dy, sc.n(3))
+    dc.setColor(0x9AA0AA)
+    dc.drawText(cx, cy - sc.n(172), sc.font(True, 24), DATA["date"])
+    dc.drawText(cx, cy + sc.n(130), sc.font(True, 24), "%d:%02d" % (h, mi))
+    f = FIELDS[cfg.get("Field1", 3)]
+    dc.drawText(cx, cy + sc.n(174), sc.font(False, 20), f[1] + " " + f[2])
+
+
+# ---- Phosphor Term ---------------------------------------------------------------
+
+def phosphor(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    ink = [0x33FF66, 0xFFB000, 0xE8F0F0][cfg.get("Phosphor", 0)]
+    faint = dim(ink, 0.45)
+    if cfg.get("Scanlines", True):
+        dc.setColor(dim(ink, 0.07))
+        dc.setPenWidth(1)
+        for y in range(0, sc.h, max(3, sc.n(6))):
+            dc.drawLine(0, y, sc.w, y)
+    x = cx - sc.n(158)
+    small, bold = sc.font(False, 22), sc.font(True, 22)
+    dc.setColor(faint)
+    px0 = cx - sc.n(130)
+    dc.drawText(px0, cy - sc.n(160), small, "user@watch:~$", just="l")
+    dc.setColor(ink)
+    dc.drawText(px0 + dc.textWidth("user@watch:~$ ", small), cy - sc.n(160), bold, "date", just="l")
+    dc.drawText(x, cy - sc.n(126), bold, DATA["date"], just="l")
+    tf = sc.font(True, 96)
+    dc.drawText(x, cy - sc.n(62), tf, hm(cfg), just="l")
+    tw = dc.textWidth(hm(cfg), tf)
+    dc.fillRectangle(x + tw + sc.n(10), cy - sc.n(96), sc.n(22), sc.n(64))
+    for k, (key, d) in enumerate([("Field1", 1), ("Field2", 2), ("Field3", 3), ("Field4", 6)]):
+        m = FIELDS[cfg.get(key, d)]
+        y = cy + sc.n(10) + k * sc.n(34)
+        lx = x + sc.n(30 if k == 3 else 0)
+        dc.setColor(faint)
+        dc.drawText(lx, y, small, "> " + m[2].lower(), just="l")
+        dc.setColor(ink)
+        dc.drawText(cx + sc.n(128 if k == 3 else 158), y, bold, m[1], just="r")
+    dc.setColor(faint)
+    dc.drawText(cx - sc.n(60), cy + sc.n(158), small, "user@watch:~$", just="l")
+    return 0x020802
+
+
 FACES = {
     "bitlevel": ("Bitlevel", bitlevel, [{}, {"AccentColor": 8, "HeartColor": 5}, {"AccentColor": 4, "XpField": 6}]),
     "ridgeline": ("Ridgeline", ridgeline, [{}, {"AccentColor": 1, "Sky": 1}, {"AccentColor": 4, "Sky": 1}]),
@@ -491,6 +773,12 @@ FACES = {
     "stacked": ("Stacked Hours", stacked, [{}, {"AccentColor": 7}, {"AccentColor": 5, "MinuteColor": 9}]),
     "gridwork": ("Gridwork", gridwork, [{}, {"AccentColor": 4}, {"AccentColor": 3}]),
     "sunpath": ("Sunpath 24", sunpath, [{}, {"AccentColor": 7}, {"AccentColor": 5}]),
+    "tidewave": ("Tidewave", tidewave, [{}, {"AccentColor": 1, "WaterField": 3}, {"AccentColor": 6, "WaterField": 6}]),
+    "lunaris": ("Lunaris", lunaris, [{}, {"AccentColor": 3, "_phase": 0.12}, {"AccentColor": 4, "_phase": 0.62}]),
+    "synthline": ("Synthline 84", synthline, [{}, {"AccentColor": 4}, {"AccentColor": 6}]),
+    "rackclock": ("Rackclock", rackclock, [{}, {"AccentColor": 2}, {"AccentColor": 3}]),
+    "plainwords": ("Plain Words", plainwords, [{}, {"AccentColor": 1, "_time": (11, 44, 0)}, {"AccentColor": 5, "_time": (7, 30, 0)}]),
+    "phosphor": ("Phosphor Term", phosphor, [{}, {"Phosphor": 1}, {"Phosphor": 2, "Scanlines": False}]),
 }
 
 
@@ -537,8 +825,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("outdir")
     ap.add_argument("--size", type=int, default=0, help="only one screenshot per face at this size")
+    ap.add_argument("--only", nargs="*", help="face ids to draw (default: all)")
     args = ap.parse_args()
     for fid, (name, _, variants) in FACES.items():
+        if args.only and fid not in args.only:
+            continue
         out = os.path.join(args.outdir, fid)
         os.makedirs(out, exist_ok=True)
         if args.size:
@@ -549,7 +840,8 @@ def main():
             s.save(os.path.join(out, "screenshot-%d-%s.png" % (i + 1, label)))
         accent = PALETTE[variants[0].get("AccentColor", 3)] if variants[0] else 0x00E5A0
         accent = {"bitlevel": 0x00E5A0, "ridgeline": 0xFFB000, "meridian": 0xFF7A1A, "stacked": 0x2FA8FF,
-                  "gridwork": 0x00E5A0, "sunpath": 0xFFB000}[fid]
+                  "gridwork": 0x00E5A0, "sunpath": 0xFFB000, "tidewave": 0x2FA8FF, "lunaris": 0xE8E4D8,
+                  "synthline": 0xFF4FA3, "rackclock": 0x00E5A0, "plainwords": 0xFFB000, "phosphor": 0x33FF66}[fid]
         hero(fid, shots, accent).save(os.path.join(out, "hero-1440x720.png"))
         icon = Image.new("RGB", (512, 512), (0, 0, 0))
         icon.paste(shots[0].resize((512, 512), Image.LANCZOS), (0, 0))

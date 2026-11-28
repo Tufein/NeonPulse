@@ -126,6 +126,68 @@ FACES = [
             seconds(False), TIME_FORMAT,
         ],
     },
+    {
+        "id": "tidewave", "name": "Tidewave", "uuid": "552b9c5c-607d-4354-a1aa-6098f3cd36bb",
+        "icon": ("wave", 0x2FA8FF),
+        "settings": [
+            ("AccentColor", "Water color", "list", 4, COLORS),
+            ("WaterField", "Water level", "list", 1, FIELDS),
+            ("Field1", "Left field", "list", 3, FIELDS),
+            ("Field2", "Right field", "list", 2, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "lunaris", "name": "Lunaris", "uuid": "61825c89-b5a5-4126-9973-1f7285c9c5a8",
+        "icon": ("moon", 0xE8E4D8),
+        "settings": [
+            ("AccentColor", "Phase name color", "list", 0, COLORS),
+            ("Field1", "Bottom field", "list", 13, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "synthline", "name": "Synthline 84", "uuid": "967e8275-c2bb-4abb-a8b8-85c51c11d60c",
+        "icon": ("synth", 0xFF4FA3),
+        "settings": [
+            ("AccentColor", "Grid color", "list", 5, COLORS),
+            ("Field1", "Left field", "list", 3, FIELDS),
+            ("Field2", "Right field", "list", 2, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "rackclock", "name": "Rackclock", "uuid": "79ab9935-f247-4a3b-800f-b634f84900fc",
+        "icon": ("binary", 0x00E5A0),
+        "settings": [
+            ("AccentColor", "LED color", "list", 1, COLORS),
+            ("Field1", "Left field", "list", 1, FIELDS),
+            ("Field2", "Right field", "list", 2, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "plainwords", "name": "Plain Words", "uuid": "4acc2e0d-969b-4053-ab71-9d772ee35a7e",
+        "icon": ("words", 0xFFB000),
+        "settings": [
+            ("AccentColor", "Hour color", "list", 3, COLORS),
+            ("Field1", "Bottom field", "list", 3, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "phosphor", "name": "Phosphor Term", "uuid": "fca40c23-a589-40eb-903a-5aeac29d6db8",
+        "icon": ("term", 0x33FF66),
+        "settings": [
+            ("Phosphor", "Screen color", "list", 0, ["Green", "Amber", "White"]),
+            ("Scanlines", "Scanlines", "boolean", True, None),
+            ("Field1", "Line 1", "list", 1, FIELDS),
+            ("Field2", "Line 2", "list", 2, FIELDS),
+            ("Field3", "Line 3", "list", 3, FIELDS),
+            ("Field4", "Line 4", "list", 6, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
 ]
 
 JUNGLE = """project.manifest = manifest.xml
@@ -195,7 +257,7 @@ DRAWABLES = """<drawables>
 
 def icon_png(kind, color):
     """Draws a 70x70 launcher icon; returns PNG bytes (needs Pillow)."""
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageDraw, ImageFont
     size, k = 70, 4  # draw at 4x and downscale for smooth edges
     big = size * k
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -239,6 +301,54 @@ def icon_png(kind, color):
         d.ellipse([24, 24, big - 24, big - 24], outline=(22, 36, 74, 255), width=22)
         d.arc([24, 24, big - 24, big - 24], start=200, end=340, fill=rgb, width=22)
         d.ellipse([c - 22, 6, c + 22, 50], fill=(255, 216, 74, 255))
+    elif kind == "wave":
+        import math as _m
+        back = [(x, c - 10 + 20 * _m.sin(x / 28.0 + 1.7)) for x in range(0, big + 8, 8)] + [(big, big), (0, big)]
+        d.polygon(back, fill=tuple(v // 2 for v in rgb[:3]) + (255,))
+        pts = [(x, c + 10 + 24 * _m.sin(x / 30.0)) for x in range(0, big + 8, 8)] + [(big, big), (0, big)]
+        d.polygon(pts, fill=rgb)
+    elif kind == "moon":
+        d.ellipse([50, 50, big - 50, big - 50], fill=rgb)
+        d.ellipse([20, 40, big - 90, big - 60], fill=(14, 17, 22, 255))
+    elif kind == "synth":
+        for i in range(6):
+            col = (255, 210 - i * 25, 63 + i * 15, 255)
+            d.rectangle([c - 80, 50 + i * 26, c + 80, 50 + i * 26 + 18 - i * 2], fill=col)
+        mask = Image.new("L", (big, big), 0)
+        ImageDraw.Draw(mask).pieslice([c - 90, 60, c + 90, 240], 180, 360, fill=255)
+        bg = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        img = Image.composite(img, bg, mask)
+        d = ImageDraw.Draw(img)
+        d.ellipse([0, 0, big - 1, big - 1], outline=(14, 17, 22, 255), width=1)
+        base = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        ImageDraw.Draw(base).ellipse([0, 0, big - 1, big - 1], fill=(18, 5, 42, 255))
+        base.alpha_composite(img)
+        img = base
+        d = ImageDraw.Draw(img)
+        for k in range(1, 5):
+            y = 150 + k * k * 6
+            d.line([30, y, big - 30, y], fill=rgb, width=4)
+    elif kind == "binary":
+        s, g = 40, 12
+        x0, y0 = c - (4 * s + 3 * g) // 2, c - (4 * s + 3 * g) // 2
+        lit = {(0, 3), (1, 0), (1, 3), (2, 1), (3, 0), (3, 2)}
+        for col in range(4):
+            for row in range(4):
+                fill = rgb if (col, row) in lit else (40, 46, 56, 255)
+                d.rounded_rectangle([x0 + col * (s + g), y0 + row * (s + g), x0 + col * (s + g) + s,
+                                     y0 + row * (s + g) + s], radius=8, fill=fill)
+    elif kind == "words":
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 64)
+        d.text((c, c - 40), "TEN", font=f, fill=white, anchor="mm")
+        d.text((c, c + 40), "PAST", font=f, fill=rgb, anchor="mm")
+    elif kind == "term":
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 96)
+        d.text((c - 20, c), ">", font=f, fill=rgb, anchor="mm")
+        d.rectangle([c + 30, c - 40, c + 70, c + 40], fill=rgb)
+    # Keep every icon inside its round badge.
+    mask = Image.new("L", (big, big), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, big - 1, big - 1], fill=255)
+    img.putalpha(Image.composite(img.getchannel("A"), Image.new("L", (big, big), 0), mask))
     img = img.resize((size, size), Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
