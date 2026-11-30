@@ -1,6 +1,6 @@
-# Watchface-reeks (12 faces, release begin december 2026)
+# Watchface-reeks (24 faces, release begin december 2026)
 
-Twaalf losse watchfaces op één gedeelde codebasis, gericht op de Fenix 8- en Venu-reeks.
+Vierentwintig losse watchfaces op één gedeelde codebasis, gericht op de Fenix 8- en Venu-reeks.
 Ion Ring (de face in de root van deze repo) staat hier los van en blijft ongewijzigd.
 
 | Map | Naam in de store | Stijl | Velden die je kan kiezen |
@@ -17,6 +17,18 @@ Ion Ring (de face in de root van deze repo) staat hier los van en blijft ongewij
 | `faces/rackclock` | Rackclock | Binaire LED-klok (BCD), decimale tijd klein eronder | 2 velden, LED-kleur |
 | `faces/plainwords` | Plain Words | Tijd in Engelse woorden, bolletjes voor de minuten ervoor/erna | 1 veld, kleur |
 | `faces/phosphor` | Phosphor Term | Groene terminal met prompt, cursor, 4 statusregels, scanlines | 4 regels, groen/amber/wit |
+| `faces/segment` | Segment Seven | LCD-horloge: schuine 7-segmentcijfers met zichtbare "spook"-segmenten | 2 velden, grijs/blauw/zwart scherm |
+| `faces/radar` | Radarscope | Radarscherm: sweep met naglans, je velden als blips (verder = dichter bij doel) | 3 blips, kleur |
+| `faces/odometer` | Odometer | Kilometerteller: tijd op rollende tellerwieltjes, 6-cijferige teller voor stappen | teller, 1 veld, kleur laatste wieltje |
+| `faces/redline` | Redline | Toerenteller: naald = hartslag, rood gebied, tijd in dashboardscherm, benzinemeter = batterij | naaldveld, naaldkleur |
+| `faces/orrery` | Orrery | Zonnestelsel: tijd in de zon, uurplaneet (met ring) en minuutplaneet als wijzers, secondemaan | 1 veld, planeetkleur |
+| `faces/splitflap` | Splitflap | Stationsbord met klapcijfers voor tijd, datum en velden | 2 velden, datumkleur |
+| `faces/bauform` | Bauform | Bauhaus-poster: rode cirkel met uren, blauw blok met datum, geel halve schijf met veld | 1 veld, 3 kleurschema's |
+| `faces/ringstack` | Ringstack | Drie dikke voortgangsringen rond de rand, tijd in het midden | 3 ringen, 3 kleuren |
+| `faces/pulseline` | Pulseline | Hartmonitor: ECG-lijn op je echte hartslag, schrijfkop loopt mee met de seconden | 2 velden, lijnkleur |
+| `faces/contour` | Contour | Topokaart: hoogtelijnen rond een top met hoogte, tijd en twee velden | 3 velden, kaartkleur |
+| `faces/marquee` | Marquee | LED-lichtkrant: dot-matrix tijd, secondebalk, lopende tekst met twee velden | 2 velden, LED-kleur |
+| `faces/vinyl` | Vinyl 33 | Draaiende plaat: tijd op het label, toonarm schuift naar binnen als de batterij leegloopt | armveld, labelveld, labelkleur |
 
 Elk veld kiest uit dezelfde lijst: batterij, hartslag, stappen, calorieën, actieve minuten,
 body battery, verdiepingen, afstand, stress, hoogte, temperatuur, meldingen, volgende
@@ -69,7 +81,7 @@ elke instelling die de code leest ook bestaat.
 ## Bouwen op de Mac
 
 ```
-series/build.sh                # alle zes .iq-bestanden in series/bin/
+series/build.sh                # alle 24 .iq-bestanden in series/bin/
 series/build.sh fenix847mm     # plus een .prg per face voor de simulator
 connectiq &
 monkeydo series/bin/bitlevel-fenix847mm.prg fenix847mm
@@ -96,10 +108,12 @@ Elke face is een eigen store-vermelding met een eigen app-id (staat al in `tools
 
 | Stap | Wie | Tijd |
 | --- | --- | --- |
-| Basis + 6 faces in code | Claude | klaar (ca. 3 uur) |
-| Compileren, fouten fixen, simulator per face | Stefan + Claude | ca. 15 tot 20 min per face, 2 uur totaal |
-| Store-afbeeldingen + teksten | Claude (screenshots uit de simulator van Stefan) | ca. 1 uur voor alle zes |
-| Upload 6 vermeldingen | Stefan | ca. 10 min per face |
+| Basis + 6 faces in code (24 nov) | Claude | klaar (ca. 3 uur) |
+| 6 extra faces (28 nov) | Claude | klaar (ca. 2 uur) |
+| 12 extra faces (30 nov), totaal 24 | Claude | klaar (ca. 4 uur) |
+| Compileren alle 24 op de Mac (`series/build.sh`) | Stefan | ca. 5 min |
+| Simulator per nieuwe face | Stefan + Claude | ca. 10 min per face, 2 uur voor de 12 nieuwe |
+| Upload 12 nieuwe vermeldingen | Stefan | ca. 10 min per face, 2 uur |
 | Review Garmin | Garmin | 1 tot 3 werkdagen |
 
 Nog niet getest (geen SDK in de cloud): compileren, echte sensorwaarden, always-on, instellingen.

@@ -1,0 +1,45 @@
+<settings>
+<setting propertyKey="@Properties.LcdStyle" title="@Strings.LcdStyle"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt0</listEntry>
+<listEntry value="1">@Strings.Opt1</listEntry>
+<listEntry value="2">@Strings.Opt2</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.Field1" title="@Strings.Field1"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt3</listEntry>
+<listEntry value="1">@Strings.Opt4</listEntry>
+<listEntry value="2">@Strings.Opt5</listEntry>
+<listEntry value="3">@Strings.Opt6</listEntry>
+<listEntry value="4">@Strings.Opt7</listEntry>
+<listEntry value="5">@Strings.Opt8</listEntry>
+<listEntry value="6">@Strings.Opt9</listEntry>
+<listEntry value="7">@Strings.Opt10</listEntry>
+<listEntry value="8">@Strings.Opt11</listEntry>
+<listEntry value="9">@Strings.Opt12</listEntry>
+<listEntry value="10">@Strings.Opt13</listEntry>
+<listEntry value="11">@Strings.Opt14</listEntry>
+<listEntry value="12">@Strings.Opt15</listEntry>
+<listEntry value="13">@Strings.Opt16</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.Field2" title="@Strings.Field2"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt3</listEntry>
+<listEntry value="1">@Strings.Opt4</listEntry>
+<listEntry value="2">@Strings.Opt5</listEntry>
+<listEntry value="3">@Strings.Opt6</listEntry>
+<listEntry value="4">@Strings.Opt7</listEntry>
+<listEntry value="5">@Strings.Opt8</listEntry>
+<listEntry value="6">@Strings.Opt9</listEntry>
+<listEntry value="7">@Strings.Opt10</listEntry>
+<listEntry value="8">@Strings.Opt11</listEntry>
+<listEntry value="9">@Strings.Opt12</listEntry>
+<listEntry value="10">@Strings.Opt13</listEntry>
+<listEntry value="11">@Strings.Opt14</listEntry>
+<listEntry value="12">@Strings.Opt15</listEntry>
+<listEntry value="13">@Strings.Opt16</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSeconds"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormat"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt17</listEntry>
+<listEntry value="1">@Strings.Opt18</listEntry>
+<listEntry value="2">@Strings.Opt19</listEntry>
+</settingConfig></setting>
+</settings>

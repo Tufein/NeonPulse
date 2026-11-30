@@ -1,0 +1,6 @@
+<properties>
+<property id="AccentColor" type="number">7</property>
+<property id="Field1" type="number">13</property>
+<property id="ShowSeconds" type="boolean">true</property>
+<property id="TimeFormat" type="number">0</property>
+</properties>

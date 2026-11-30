@@ -1,0 +1,27 @@
+<strings>
+<string id="AppName">Bauform</string>
+<string id="Scheme">Colors</string>
+<string id="Opt0">Classic on paper</string>
+<string id="Opt1">Classic on black</string>
+<string id="Opt2">Mono on paper</string>
+<string id="Field1">Field</string>
+<string id="Opt3">None</string>
+<string id="Opt4">Battery</string>
+<string id="Opt5">Heart rate</string>
+<string id="Opt6">Steps</string>
+<string id="Opt7">Calories</string>
+<string id="Opt8">Active minutes</string>
+<string id="Opt9">Body battery</string>
+<string id="Opt10">Floors</string>
+<string id="Opt11">Distance</string>
+<string id="Opt12">Stress</string>
+<string id="Opt13">Altitude</string>
+<string id="Opt14">Temperature</string>
+<string id="Opt15">Notifications</string>
+<string id="Opt16">Next sunrise/sunset</string>
+<string id="ShowSeconds">Show seconds (awake only)</string>
+<string id="TimeFormat">Time format</string>
+<string id="Opt17">Watch setting</string>
+<string id="Opt18">12 hour</string>
+<string id="Opt19">24 hour</string>
+</strings>

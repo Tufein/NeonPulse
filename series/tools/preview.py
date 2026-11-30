@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws previews of the six series faces without the Connect IQ SDK.
+"""Draws previews of the series faces without the Connect IQ SDK.
 
 A small Python copy of each FaceView.mc layout (same design units, same angles) on a
 fake Dc built on Pillow, with fixed sample data. Use it for store images and quick
@@ -116,6 +116,19 @@ class Dc:
         ImageDraw.Draw(box).rectangle([cx * SS, cy * SS, (cx + cw) * SS - 1, (cy + ch) * SS - 1], fill=255)
         from PIL import ImageChops
         self.img.paste(self.col, mask=ImageChops.multiply(layer, box))
+
+    def drawEllipse(self, x, y, a, b):
+        self.d.ellipse([(x - a) * SS, (y - b) * SS, (x + a) * SS, (y + b) * SS], outline=self.col, width=self.pen * SS)
+
+    def clipped(self, clip, fn):
+        """Runs fn() with drawing limited to clip = (x, y, w, h), like Dc.setClip."""
+        old = self.img.copy()
+        fn()
+        cx, cy, cw, ch = clip
+        mask = Image.new("L", self.img.size, 0)
+        ImageDraw.Draw(mask).rectangle([cx * SS, cy * SS, (cx + cw) * SS - 1, (cy + ch) * SS - 1], fill=255)
+        self.img = Image.composite(self.img, old, mask)
+        self.d = ImageDraw.Draw(self.img)
 
     def image(self, round_):
         out = self.img.resize((self.w, self.h), Image.LANCZOS)
@@ -766,6 +779,610 @@ def phosphor(dc, sc, cfg):
     return 0x020802
 
 
+# ---- Segment Seven ---------------------------------------------------------------
+
+SEG_DIGITS = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F]
+
+
+def seg_digit(dc, sc, x, y, w, h, thick, value, ink, ghost):
+    mask = SEG_DIGITS[value] if 0 <= value <= 9 else 0
+    W, H, hh, g = sc.n(w), sc.n(h), max(1, sc.n(thick) // 2), max(1, sc.n(2))
+    mid = y + H // 2
+
+    def hseg(x0, x1, yc):
+        return [(x0, yc), (x0 + hh, yc - hh), (x1 - hh, yc - hh), (x1, yc), (x1 - hh, yc + hh), (x0 + hh, yc + hh)]
+
+    def vseg(xc, y0, y1):
+        return [(xc, y0), (xc + hh, y0 + hh), (xc + hh, y1 - hh), (xc, y1), (xc - hh, y1 - hh), (xc - hh, y0 + hh)]
+
+    segs = [hseg(x + g, x + W - g, y + hh), vseg(x + W - hh, y + g, mid - g), vseg(x + W - hh, mid + g, y + H - g),
+            hseg(x + g, x + W - g, y + H - hh), vseg(x + hh, mid + g, y + H - g), vseg(x + hh, y + g, mid - g),
+            hseg(x + g, x + W - g, mid)]
+    for i, pts in enumerate(segs):
+        on = (mask >> i) & 1
+        if not on and ghost is None:
+            continue
+        dc.setColor(ink if on else ghost)
+        dc.fillPolygon([(px_ + int((mid - py_) * 0.08), py_) for px_, py_ in pts])
+
+
+def segment(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    st = cfg.get("LcdStyle", 0)
+    bg, ink, ghost = [0xB4C0A2, 0xA8C4D4, 0][st], [0x161C14, 0x0E1A24, 0x7CFFB0][st], [0xA2AE90, 0x96B2C2, 0x0E2418][st]
+    h, mi, sec = cfg.get("_time", DATA["time"])
+    dc.setColor(ink)
+    dc.drawText(cx, cy - sc.n(150), sc.font(True, 26), DATA["date"])
+    dc.drawText(cx - sc.n(150), cy - sc.n(106), sc.font(True, 18), "24H")
+    top = cy - sc.n(84)
+    for x, v in ((-178, h // 10), (-92, h % 10), (18, mi // 10), (104, mi % 10)):
+        seg_digit(dc, sc, cx + sc.n(x), top, 74, 136, 16, v, ink, ghost)
+    dc.setColor(ink)
+    dc.fillRectangle(cx - sc.n(7), cy - sc.n(46), sc.n(14), sc.n(14))
+    dc.fillRectangle(cx - sc.n(7), cy + sc.n(2), sc.n(14), sc.n(14))
+    secs = cfg.get("ShowSeconds", False)
+    seg_digit(dc, sc, cx - sc.n(34), cy + sc.n(70), 28, 50, 7, sec // 10 if secs else -1, ink, ghost)
+    seg_digit(dc, sc, cx + sc.n(6), cy + sc.n(70), 28, 50, 7, sec % 10 if secs else -1, ink, ghost)
+    dc.setColor(ghost)
+    dc.fillRectangle(cx - sc.n(150), cy + sc.n(128), sc.n(300), max(1, sc.n(3)))
+    f1, f2 = FIELDS[cfg.get("Field1", 3)], FIELDS[cfg.get("Field2", 1)]
+    dc.setColor(ink)
+    for x, f in ((-86, f1), (86, f2)):
+        dc.drawText(cx + sc.n(x), cy + sc.n(152), sc.font(True, 30), f[1])
+        dc.drawText(cx + sc.n(x), cy + sc.n(178), sc.font(False, 16), f[2])
+    return bg
+
+
+# ---- Radarscope ------------------------------------------------------------------
+
+def radar(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 1)]
+    faint = dim(accent, 0.28)
+    h, mi, sec = DATA["time"]
+    R = sc.n(222)
+    dc.setColor(faint)
+    dc.setPenWidth(1)
+    for k in range(1, 4):
+        dc.drawCircle(cx, cy, sc.n(74 * k))
+    dc.drawLine(cx - R, cy, cx + R, cy)
+    dc.drawLine(cx, cy - R, cx, cy + R)
+    for a in range(0, 360, 10):
+        g = 90 - a
+        ln = sc.n(14 if a % 30 == 0 else 7)
+        dc.drawLine(px(cx, g, R), py(cy, g, R), px(cx, g, R - ln), py(cy, g, R - ln))
+    sweep = sec * 6
+    pen = max(1, sc.n(2))
+    for k in range(8, -1, -1):
+        f = 1.0 if k == 0 else 0.5 * (1.0 - k / 9.0)
+        dc.setColor(dim(accent, f))
+        dc.setPenWidth(pen + 1 if k == 0 else pen)
+        g = 90 - (sweep - k * 3)
+        dc.drawLine(cx, cy, px(cx, g, R), py(cy, g, R))
+    dc.setPenWidth(1)
+    for i, (key, d, bearing) in enumerate([("Field1", 3, 305), ("Field2", 2, 55), ("Field3", 6, 180)]):
+        m = FIELDS[cfg.get(key, d)]
+        if not m[2]:
+            continue
+        p = m[0] if m[0] >= 0 else 0.5
+        dist = sc.n(140 + 50 * p)
+        g = 90 - bearing
+        bx, by = px(cx, g, dist), py(cy, g, dist)
+        dc.setColor(dim(accent, 0.35))
+        dc.fillCircle(bx, by, sc.n(12))
+        dc.setColor(accent)
+        dc.fillCircle(bx, by, sc.n(6))
+        dc.setColor(0xD8F0E0)
+        dc.drawText(bx, by + sc.n(-26 if i == 2 else 24), sc.font(True, 18), m[1] + " " + m[2])
+    dc.setColor(accent)
+    dc.drawText(cx, cy + sc.n(58), sc.font(True, 22), DATA["date"])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy, sc.font(True, 96), hm(cfg))
+    return 0x000A05
+
+
+# ---- Odometer --------------------------------------------------------------------
+
+def odometer(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    last = PALETTE[cfg.get("AccentColor", 0)]
+    h, mi, sec = DATA["time"]
+    dc.setColor(0xB0B0B0)
+    dc.drawText(cx, cy - sc.n(150), sc.font(True, 24), DATA["date"])
+    dc.setColor(0x2A2A2E)
+    dc.fillRoundedRectangle(cx - sc.n(186), cy - sc.n(108), sc.n(372), sc.n(136), sc.n(14))
+    dc.setColor(0x44444A)
+    dc.drawRoundedRectangle(cx - sc.n(186), cy - sc.n(108), sc.n(372), sc.n(136), sc.n(14))
+    font = sc.font(True, 84)
+    top, w, dh, step = cy - sc.n(95), sc.n(72), sc.n(110), sc.n(92)
+    roll = step * (sec - 49) // 11 if cfg.get("Rolling", True) and sec >= 50 else 0
+
+    def drum(x, d, rl, bg, fg, faint):
+        def inner():
+            dc.setColor(bg)
+            dc.fillRectangle(x, top, w, dh)
+            mid = top + dh // 2 - rl
+            dc.setColor(faint)
+            dc.drawText(x + w // 2, mid - step, font, str((d + 9) % 10))
+            dc.setColor(fg if rl else faint)
+            dc.drawText(x + w // 2, mid + step, font, str((d + 1) % 10))
+            dc.setColor(fg)
+            dc.drawText(x + w // 2, mid, font, str(d))
+        dc.clipped((x, top, w, dh), inner)
+        dc.setColor(0)
+        dc.fillRectangle(x, top, w, 2)
+        dc.fillRectangle(x, top + dh - 2, w, 2)
+
+    drum(cx - sc.n(172), h // 10, 0, 0x141414, 0xF2F2F2, 0x5A5A5A)
+    drum(cx - sc.n(90), h % 10, 0, 0x141414, 0xF2F2F2, 0x5A5A5A)
+    drum(cx + sc.n(18), mi // 10, 0, 0x141414, 0xF2F2F2, 0x5A5A5A)
+    drum(cx + sc.n(100), mi % 10, roll, last, 0x101010, dim(last, 0.6))
+    dc.setColor(0xBBBBBB)
+    dc.fillCircle(cx, cy - sc.n(58), sc.n(6))
+    dc.fillCircle(cx, cy - sc.n(22), sc.n(6))
+    m = FIELDS[cfg.get("Field1", 3)]
+    v = m[1]
+    cells, cw, ch, gap = 6, sc.n(38), sc.n(46), sc.n(6)
+    left = cx - (cells * cw + (cells - 1) * gap) // 2
+    y = cy + sc.n(50)
+    dc.setColor(0x2A2A2E)
+    dc.fillRoundedRectangle(left - sc.n(8), y - sc.n(8), cells * cw + (cells - 1) * gap + sc.n(16), ch + sc.n(16), sc.n(10))
+    pad = "0" if v.isdigit() else " "
+    for i in range(cells):
+        idx = len(v) - cells + i
+        c = v[idx] if idx >= 0 else pad
+        x = left + i * (cw + gap)
+        dc.setColor(0x141414)
+        dc.fillRectangle(x, y, cw, ch)
+        dc.setColor(0xF2F2F2)
+        dc.drawText(x + cw // 2, y + ch // 2, sc.font(True, 36), c)
+    dc.setColor(0x8A8A8A)
+    dc.drawText(cx, cy + sc.n(124), sc.font(False, 17), m[2])
+    f2 = FIELDS[cfg.get("Field2", 1)]
+    dc.setColor(0xB0B0B0)
+    dc.drawText(cx, cy + sc.n(160), sc.font(True, 24), f2[1] + " " + f2[2])
+    return 0x0C0C0C
+
+
+# ---- Redline ---------------------------------------------------------------------
+
+def redline(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    needle = PALETTE[cfg.get("AccentColor", 7)]
+
+    def ang(v):
+        return 90.0 - (-120.0 + v * 30.0)
+
+    dc.setColor(0xD81E1E)
+    dc.setPenWidth(max(2, sc.n(12)))
+    arc_cw(dc, cx, cy, sc.n(206), int(ang(6.5)), 45)
+    for i in range(41):
+        v = i * 0.2
+        g = ang(v)
+        major = i % 5 == 0
+        dc.setColor(0xFF5A5A if v >= 6.5 else 0xD0D0D0)
+        dc.setPenWidth(max(2, sc.n(4)) if major else max(1, sc.n(2)))
+        r0, r1 = sc.n(184 if major else 198), sc.n(214)
+        dc.drawLine(px(cx, g, r0), py(cy, g, r0), px(cx, g, r1), py(cy, g, r1))
+    dc.setPenWidth(1)
+    dc.setColor(0xFFFFFF)
+    for n in range(9):
+        g = ang(n)
+        dc.drawText(px(cx, g, sc.n(158)), py(cy, g, sc.n(158)), sc.font(True, 30), str(n))
+    batt = DATA["batt"]
+    fr = sc.n(212)
+    dc.setPenWidth(max(2, sc.n(8)))
+    dc.setColor(0x2A2A2A)
+    dc.drawArc(cx, cy, fr, False, 230, 310)
+    dc.setColor(0xFF3B3B if batt < 20 else 0xE0E0E0)
+    dc.drawArc(cx, cy, fr, False, 230, 230 + batt * 80 // 100)
+    dc.setPenWidth(1)
+    dc.setColor(0x9A9A9A)
+    dc.drawText(px(cx, 222, sc.n(186)), py(cy, 222, sc.n(186)), sc.font(True, 18), "E")
+    dc.drawText(px(cx, 318, sc.n(186)), py(cy, 318, sc.n(186)), sc.font(True, 18), "F")
+    m = FIELDS[cfg.get("NeedleField", 2)]
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy + sc.n(46), sc.font(True, 34), m[1])
+    dc.setColor(0x9A9A9A)
+    dc.drawText(cx, cy + sc.n(72), sc.font(False, 15), m[2])
+    bw, bh, by = sc.n(236), sc.n(66), cy + sc.n(86)
+    dc.setColor(0x15181E)
+    dc.fillRoundedRectangle(cx - bw // 2, by, bw, bh, sc.n(10))
+    dc.setColor(0x2E333C)
+    dc.drawRoundedRectangle(cx - bw // 2, by, bw, bh, sc.n(10))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, by + bh // 2, sc.font(True, 58), hm(cfg))
+    dc.setColor(0x9A9A9A)
+    dc.drawText(cx, cy + sc.n(172), sc.font(True, 20), DATA["date"])
+    p = cfg.get("_needle", m[0] if m[0] >= 0 else 0.0)
+    a = math.radians(ang(p * 8.0))
+    ux, uy = math.cos(a), -math.sin(a)
+    tip, tail, w = sc.n(192), sc.n(30), sc.n(7)
+    dc.setColor(needle)
+    dc.fillPolygon([(cx + ux * tip, cy + uy * tip), (cx - uy * w, cy + ux * w), (cx - ux * tail, cy - uy * tail),
+                    (cx + uy * w, cy - ux * w)])
+    dc.setColor(0x2A2A2A)
+    dc.fillCircle(cx, cy, sc.n(18))
+    dc.setColor(needle)
+    dc.fillCircle(cx, cy, sc.n(7))
+
+
+# ---- Orrery ----------------------------------------------------------------------
+
+def orrery(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 7)]
+    h, mi, sec = DATA["time"]
+    stars = [60, 120, 110, 70, 345, 80, 395, 150, 300, 40, 150, 175, 40, 220, 410, 235, 220, 30,
+             80, 330, 380, 360, 300, 420, 140, 410]
+    dc.setColor(0x4A5068)
+    for i in range(0, len(stars), 2):
+        dc.fillCircle(cx - sc.n(227) + sc.n(stars[i]), cy - sc.n(227) + sc.n(stars[i + 1]), 2 if i % 4 == 0 else 1)
+    dc.setColor(0x23283A)
+    dc.setPenWidth(max(1, sc.n(2)))
+    for r in (100, 158, 208):
+        dc.drawCircle(cx, cy, sc.n(r))
+    dc.setPenWidth(1)
+    dc.setColor(0x9AA0B4)
+    dc.drawText(cx, cy - sc.n(129), sc.font(True, 20), DATA["date"])
+    f = FIELDS[cfg.get("Field1", 13)]
+    dc.drawText(cx, cy + sc.n(129), sc.font(True, 20), f[1] + " " + f[2])
+    dc.setColor(0x5A3A08)
+    dc.fillCircle(cx, cy, sc.n(68))
+    dc.setColor(0xFFC23A)
+    dc.fillCircle(cx, cy, sc.n(58))
+    dc.setColor(0x2A1800)
+    dc.drawText(cx, cy, sc.font(True, 40), hm(cfg))
+    hg = 90.0 - ((h % 12) * 30.0 + mi / 2.0)
+    hx, hy = px(cx, hg, sc.n(100)), py(cy, hg, sc.n(100))
+    dc.setColor(accent)
+    dc.fillCircle(hx, hy, sc.n(15))
+    dc.setColor(dim(accent, 0.7))
+    dc.setPenWidth(max(1, sc.n(3)))
+    dc.drawEllipse(hx, hy, sc.n(27), sc.n(8))
+    dc.setPenWidth(1)
+    mg = 90 - mi * 6
+    dc.setColor(0xC8D2E0)
+    dc.fillCircle(px(cx, mg, sc.n(158)), py(cy, mg, sc.n(158)), sc.n(11))
+    sg = 90 - sec * 6
+    dc.setColor(0x8AA0FF)
+    dc.fillCircle(px(cx, sg, sc.n(208)), py(cy, sg, sc.n(208)), sc.n(6))
+
+
+# ---- Splitflap -------------------------------------------------------------------
+
+def flap(dc, x, y, w, h, text, font, color, line):
+    r = h // 10
+    dc.setColor(0x262A31)
+    dc.fillRoundedRectangle(x, y, w, h, r)
+
+    def lower():
+        dc.setColor(0x1B1E23)
+        dc.fillRoundedRectangle(x, y, w, h, r)
+    dc.clipped((x, y + h // 2, w, h - h // 2), lower)
+    if text:
+        dc.setColor(color)
+        dc.drawText(x + w // 2, y + h // 2, font, text)
+    dc.setColor(0)
+    dc.fillRectangle(x, y + h // 2 - line // 2, w, line)
+    dc.setColor(0x3A3E46)
+    dc.fillRectangle(x - 1, y + h // 2 - line, 2, line * 2)
+    dc.fillRectangle(x + w - 1, y + h // 2 - line, 2, line * 2)
+
+
+def flap_row(dc, sc, x, y, text, cells, font, color):
+    n = cells if cells > 0 else len(text)
+    pitch = sc.n(29)
+    left = x - (n * pitch - sc.n(3)) // 2
+    line = max(1, sc.n(2))
+    for i in range(n):
+        idx = len(text) - cells + i if cells > 0 else i
+        c = text[idx] if 0 <= idx < len(text) else ""
+        if cells == 0 and c == " ":
+            continue
+        flap(dc, left + i * pitch, y, sc.n(26), sc.n(34), c, font, color, line)
+
+
+def splitflap(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 3)]
+    h, mi, sec = DATA["time"]
+    line = max(1, sc.n(3))
+    sf = sc.font(True, 24)
+    flap_row(dc, sc, cx, cy - sc.n(142), DATA["date"], 0, sf, accent)
+    for x, dgt in zip((-182, -94, 12, 100), (h // 10, h % 10, mi // 10, mi % 10)):
+        flap(dc, cx + sc.n(x), cy - sc.n(70), sc.n(82), sc.n(124), str(dgt), sc.font(True, 104), 0xFFFFFF, line)
+    f1, f2 = FIELDS[cfg.get("Field1", 3)], FIELDS[cfg.get("Field2", 2)]
+    flap_row(dc, sc, cx - sc.n(95), cy + sc.n(76), f1[1], 5, sf, 0xFFFFFF)
+    flap_row(dc, sc, cx + sc.n(95), cy + sc.n(76), f2[1], 5, sf, 0xFFFFFF)
+    dc.setColor(0x8A8E96)
+    dc.drawText(cx - sc.n(95), cy + sc.n(132), sc.font(False, 16), f1[2])
+    dc.drawText(cx + sc.n(95), cy + sc.n(132), sc.font(False, 16), f2[2])
+    if cfg.get("ShowSeconds", False):
+        flap_row(dc, sc, cx, cy + sc.n(152), "%02d" % sec, 2, sf, accent)
+
+
+# ---- Bauform ---------------------------------------------------------------------
+
+def bauform(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    s = cfg.get("Scheme", 0)
+    paper, circle = [0xEEE7D7, 0, 0xEEE7D7][s], [0xD7322B, 0xE03A2F, 0x111111][s]
+    block, disc, ink = [0x1F4E9C, 0x2A64C8, 0x6A6A6A][s], [0xF2B705, 0xF2B705, 0xB8B2A4][s], [0x111111, 0xEEE7D7, 0x111111][s]
+    h, mi, sec = DATA["time"]
+    dc.setColor(block)
+    dc.fillRectangle(cx + sc.n(30), cy - sc.n(200), sc.n(190), sc.n(170))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx + sc.n(110), cy - sc.n(124), sc.font(True, 28), DATA["day"])
+    dc.drawText(cx + sc.n(110), cy - sc.n(90), sc.font(False, 22), DATA["date"][4:])
+
+    def half():
+        dc.setColor(disc)
+        dc.fillCircle(cx - sc.n(64), cy + sc.n(72), sc.n(124))
+    dc.clipped((0, cy + sc.n(72), cx + sc.n(30), sc.h), half)
+    dc.setColor(ink)
+    dc.fillRectangle(cx + sc.n(18), 0, sc.n(12), cy + sc.n(72))
+    dc.fillRectangle(0, cy + sc.n(60), sc.w, sc.n(12))
+    dc.setColor(circle)
+    dc.fillCircle(cx - sc.n(72), cy - sc.n(62), sc.n(118))
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx - sc.n(72), cy - sc.n(62), sc.font(True, 140), "%02d" % h)
+    dc.setColor(ink)
+    dc.drawText(cx + sc.n(100), cy + sc.n(130), sc.font(True, 104), "%02d" % mi)
+    f = FIELDS[cfg.get("Field1", 3)]
+    dc.setColor(0x111111)
+    dc.drawText(cx - sc.n(64), cy + sc.n(118), sc.font(True, 32), f[1])
+    dc.drawText(cx - sc.n(64), cy + sc.n(146), sc.font(False, 16), f[2])
+    return paper
+
+
+# ---- Ringstack -------------------------------------------------------------------
+
+def ringstack(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    colors = [PALETTE[cfg.get("Ring1Color", 2)], PALETTE[cfg.get("Ring2Color", 1)], PALETTE[cfg.get("Ring3Color", 4)]]
+    width = max(4, sc.n(22))
+    for i, (r0, key, d) in enumerate(((208, "Field1", 3), (182, "Field2", 5), (156, "Field3", 6))):
+        c, r = colors[i], sc.n(r0)
+        m = FIELDS[cfg.get(key, d)]
+        dc.setPenWidth(width)
+        dc.setColor(dim(c, 0.22))
+        dc.drawCircle(cx, cy, r)
+        if m[0] > 0:
+            sweep = int(m[0] * 360)
+            dc.setColor(c)
+            arc_cw(dc, cx, cy, r, 90, sweep)
+            dc.fillCircle(cx, cy - r, width // 2)
+            end = 90 - sweep
+            dc.fillCircle(px(cx, end, r), py(cy, end, r), width // 2)
+        dc.setPenWidth(1)
+        if m[2]:
+            dc.setColor(c)
+            dc.drawText(cx, cy + sc.n(54 + i * 26), sc.font(True, 20), m[1] + " " + m[2])
+    dc.setColor(0x9AA0AA)
+    dc.drawText(cx, cy - sc.n(92), sc.font(True, 22), DATA["date"])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy - sc.n(20), sc.font(True, 96), hm(cfg))
+
+
+# ---- Pulseline -------------------------------------------------------------------
+
+ECG_X = [0, 10, 14, 18, 26, 29, 33, 37, 40, 52, 58, 66, 100]
+ECG_Y = [0, 0, -8, 0, 0, 10, -70, 22, 0, 0, -14, 0, 0]
+
+
+def pulseline(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 2)]
+    h, mi, sec = DATA["time"]
+    dc.setColor(0x10161C)
+    g = max(8, sc.n(38))
+    for x in range(cx % g, sc.w, g):
+        dc.drawLine(x, 0, x, sc.h)
+    for y in range(cy % g, sc.h, g):
+        dc.drawLine(0, y, sc.w, y)
+    bpm = int(FIELDS[2][1])
+    beat = max(10, min(sc.n(220), max(sc.n(80), sc.n(9000 // bpm))))
+    base = cy + sc.n(40)
+    head = sc.w * sec // 60
+    gap = sc.n(24)
+    dc.setPenWidth(max(2, sc.n(3)))
+    head_y = base
+    x0 = -((mi * 37) % beat) - beat
+    while x0 < sc.w:
+        px_, py_ = x0, base
+        for j in range(1, len(ECG_X)):
+            nx, ny = x0 + beat * ECG_X[j] // 100, base + sc.n(ECG_Y[j])
+            if px_ <= head < nx:
+                head_y = py_ + (ny - py_) * (head - px_) // (nx - px_)
+            if not (head < px_ < head + gap):
+                dc.setColor(dim(accent, 0.35) if px_ >= head + gap else accent)
+                dc.drawLine(px_, py_, nx, ny)
+            px_, py_ = nx, ny
+        x0 += beat
+    dc.setPenWidth(1)
+    dc.setColor(0xFFFFFF)
+    dc.fillCircle(head, head_y, sc.n(6))
+    dc.setColor(0x9AA0AA)
+    dc.drawText(cx, cy - sc.n(168), sc.font(True, 24), DATA["date"])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy - sc.n(98), sc.font(True, 100), hm(cfg))
+    f1, f2 = FIELDS[cfg.get("Field1", 1)], FIELDS[cfg.get("Field2", 9)]
+    for x, val, lab, col in ((-112, str(bpm), "BPM", accent), (0, f1[1], f1[2], 0xFFFFFF), (112, f2[1], f2[2], 0xFFFFFF)):
+        dc.setColor(col)
+        dc.drawText(cx + sc.n(x), cy + sc.n(130), sc.font(True, 34), val)
+        dc.setColor(0x8A909A)
+        dc.drawText(cx + sc.n(x), cy + sc.n(160), sc.font(False, 15), lab)
+
+
+# ---- Contour ---------------------------------------------------------------------
+
+def contour(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    accent = PALETTE[cfg.get("AccentColor", 7)]
+    sx, sy = cx - sc.n(95), cy - sc.n(135)
+    for k in range(1, 16):
+        index = k % 5 == 0
+        dc.setColor(dim(accent, 0.75 if index else 0.38))
+        dc.setPenWidth(max(2, sc.n(3)) if index else 1)
+        base = float(sc.n(30 * k))
+        pts = []
+        for j in range(49):
+            a = j * 2.0 * math.pi / 48
+            r = base * (1.0 + 0.13 * math.sin(3.0 * a + k * 0.4) + 0.06 * math.sin(5.0 * a - k * 0.9))
+            pts.append((sx + int(math.cos(a) * r), sy + int(math.sin(a) * r)))
+        for j in range(1, len(pts)):
+            dc.drawLine(pts[j - 1][0], pts[j - 1][1], pts[j][0], pts[j][1])
+    dc.setPenWidth(1)
+    m = FIELDS[cfg.get("Field1", 10)]
+    s = sc.n(10)
+    dc.setColor(accent)
+    dc.fillPolygon([(sx, sy - s), (sx + s, sy + s), (sx - s, sy + s)])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(sx + sc.n(20), sy, sc.font(True, 22), m[1] + " " + m[2], just="l")
+    dc.setColor(0xC8CCD4)
+    dc.drawText(cx, cy - sc.n(86), sc.font(True, 24), DATA["date"])
+    dc.setColor(0xFFFFFF)
+    dc.drawText(cx, cy - sc.n(10), sc.font(True, 104), hm(cfg))
+    f2, f3 = FIELDS[cfg.get("Field2", 11)], FIELDS[cfg.get("Field3", 13)]
+    for x, f in ((-85, f2), (85, f3)):
+        dc.setColor(0xFFFFFF)
+        dc.drawText(cx + sc.n(x), cy + sc.n(112), sc.font(True, 28), f[1])
+        dc.setColor(0xC8CCD4)
+        dc.drawText(cx + sc.n(x), cy + sc.n(138), sc.font(False, 15), f[2])
+
+
+# ---- Marquee ---------------------------------------------------------------------
+
+BIG5X7 = [0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E, 0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E,
+          0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F, 0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E,
+          0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02, 0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E,
+          0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E, 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08,
+          0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E, 0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C]
+
+
+def marquee(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    led = PALETTE[cfg.get("AccentColor", 3)]
+    off = dim(led, 0.13)
+    h, mi, sec = DATA["time"]
+    cols = [0] * 27
+
+    def glyph(col, d):
+        for gr in range(7):
+            row = BIG5X7[d * 7 + gr]
+            for gc in range(5):
+                if (row >> (4 - gc)) & 1:
+                    cols[col + gc] |= 1 << (gr + 1)
+    glyph(1, h // 10)
+    glyph(7, h % 10)
+    glyph(15, mi // 10)
+    glyph(21, mi % 10)
+    cols[13] = (1 << 3) | (1 << 5)
+    if cfg.get("ShowSeconds", True):
+        for c in range(1, min(26, sec * 25 // 59 + 1)):
+            cols[c] |= 1 << 8
+    p = max(3, sc.n(14))
+    r = max(1, p * 34 // 100)
+    left = cx - (27 * p) // 2 + p // 2
+    top = cy - sc.n(40) - (9 * p) // 2 + p // 2
+    for c in range(27):
+        for row in range(9):
+            dc.setColor(led if (cols[c] >> row) & 1 else off)
+            dc.fillCircle(left + c * p, top + row * p, r)
+    sp = max(2, sc.n(8))
+    dc.setColor(dim(led, 0.8))
+    text = DATA["date"]
+    lft = cx - (len(text) * 4 - 1) * sp // 2 + sp // 2
+    rr = max(1, sp * 38 // 100)
+    for i, ch in enumerate(text):
+        k = PIX_CHARS.find(ch)
+        if k < 0:
+            continue
+        for row in range(5):
+            for col in range(3):
+                if (PIX_BITS[k] >> (14 - row * 3 - col)) & 1:
+                    dc.fillCircle(lft + (i * 4 + col) * sp, cy - sc.n(160) + row * sp, rr)
+    f1, f2 = FIELDS[cfg.get("Field1", 3)], FIELDS[cfg.get("Field2", 2)]
+    tick = (f1[1] + " " + f1[2] + "  " + f2[1] + " " + f2[2] + "   ").upper()
+    glyphs = [PIX_BITS[PIX_CHARS.find(ch)] if PIX_CHARS.find(ch) >= 0 else 0 for ch in tick]
+    total = len(glyphs) * 4
+    tp = max(2, sc.n(10))
+    tr = max(1, tp * 34 // 100)
+    shift = cfg.get("_shift", 0)
+    tl = cx - (32 * tp) // 2 + tp // 2
+    tt = cy + sc.n(92) - 3 * tp
+    for c in range(32):
+        src = (c + shift) % total
+        gc = src % 4
+        g = glyphs[src // 4] if gc < 3 else 0
+        for row in range(7):
+            on = 1 <= row <= 5 and gc < 3 and (g >> (14 - (row - 1) * 3 - gc)) & 1
+            dc.setColor(led if on else off)
+            dc.fillCircle(tl + c * tp, tt + row * tp, tr)
+
+
+# ---- Vinyl 33 --------------------------------------------------------------------
+
+def vinyl(dc, sc, cfg):
+    cx, cy = sc.cx, sc.cy
+    label = PALETTE[cfg.get("AccentColor", 7)]
+    h, mi, sec = DATA["time"]
+    R = sc.n(206)
+    dc.setColor(0x121212)
+    dc.fillCircle(cx, cy, R)
+    step = max(2, sc.n(5))
+    for k, r in enumerate(range(sc.n(96), R - sc.n(4), step)):
+        dc.setColor(0x1E1E1E if k % 2 == 0 else 0x171717)
+        dc.setPenWidth(1)
+        dc.drawCircle(cx, cy, r)
+    dc.setPenWidth(max(2, sc.n(3)))
+    dc.setColor(0x050505)
+    for r in (128, 158, 184):
+        dc.drawCircle(cx, cy, sc.n(r))
+    rot = 90 - sec * 12
+    dc.setPenWidth(max(2, sc.n(5)))
+    dc.setColor(0x343434)
+    for r in range(112, 197, 14):
+        arc_cw(dc, cx, cy, sc.n(r), rot + 14, 28)
+        arc_cw(dc, cx, cy, sc.n(r), rot + 194, 28)
+    dc.setPenWidth(1)
+    dc.setColor(label)
+    dc.fillCircle(cx, cy, sc.n(90))
+    dc.setColor(dim(label, 0.75))
+    dc.drawCircle(cx, cy, sc.n(80))
+    dc.setColor(0x1A1A1A)
+    dc.drawText(cx, cy - sc.n(48), sc.font(True, 17), DATA["date"])
+    dc.drawText(cx, cy - sc.n(4), sc.font(True, 56), hm(cfg))
+    f = FIELDS[cfg.get("Field1", 3)]
+    dc.drawText(cx, cy + sc.n(42), sc.font(False, 16), f[1] + " " + f[2])
+    m = FIELDS[cfg.get("ArmField", 1)]
+    p = m[0] if m[0] >= 0 else 1.0
+    rn = 104.0 + 92.0 * p
+    PX, PY, ARM = 150, -150, 200.0
+    d = math.sqrt(PX * PX + PY * PY)
+    cos_a = max(-1.0, min(1.0, (rn * rn + d * d - ARM * ARM) / (2.0 * rn * d)))
+    theta = math.atan2(-PY, PX) - math.acos(cos_a)
+    nx, ny = cx + math.cos(theta) * rn * sc.s, cy - math.sin(theta) * rn * sc.s
+    pvx, pvy = cx + sc.n(PX), cy + sc.n(PY)
+    dc.setColor(0x4A4A4A)
+    dc.fillCircle(pvx + (pvx - nx) * 0.22, pvy + (pvy - ny) * 0.22, sc.n(15))
+    dc.setColor(0xB8B8B8)
+    dc.setPenWidth(max(2, sc.n(7)))
+    dc.drawLine(pvx, pvy, nx, ny)
+    dc.setPenWidth(1)
+    dc.setColor(0xD8D8D8)
+    dc.fillCircle(nx, ny, sc.n(9))
+    dc.setColor(label)
+    dc.fillCircle(nx, ny, sc.n(4))
+    dc.setColor(0x2A2A2A)
+    dc.fillCircle(pvx, pvy, sc.n(24))
+    dc.setColor(0x9A9A9A)
+    dc.fillCircle(pvx, pvy, sc.n(11))
+    dc.setColor(0xC8C8C8)
+    dc.drawText(pvx - sc.n(34), pvy, sc.font(True, 18), m[1] + " " + m[2], just="r")
+
+
 FACES = {
     "bitlevel": ("Bitlevel", bitlevel, [{}, {"AccentColor": 8, "HeartColor": 5}, {"AccentColor": 4, "XpField": 6}]),
     "ridgeline": ("Ridgeline", ridgeline, [{}, {"AccentColor": 1, "Sky": 1}, {"AccentColor": 4, "Sky": 1}]),
@@ -779,6 +1396,18 @@ FACES = {
     "rackclock": ("Rackclock", rackclock, [{}, {"AccentColor": 2}, {"AccentColor": 3}]),
     "plainwords": ("Plain Words", plainwords, [{}, {"AccentColor": 1, "_time": (11, 44, 0)}, {"AccentColor": 5, "_time": (7, 30, 0)}]),
     "phosphor": ("Phosphor Term", phosphor, [{}, {"Phosphor": 1}, {"Phosphor": 2, "Scanlines": False}]),
+    "segment": ("Segment Seven", segment, [{}, {"LcdStyle": 1, "ShowSeconds": True}, {"LcdStyle": 2, "ShowSeconds": True}]),
+    "radar": ("Radarscope", radar, [{}, {"AccentColor": 3}, {"AccentColor": 4, "Field3": 1}]),
+    "odometer": ("Odometer", odometer, [{}, {"AccentColor": 2}, {"AccentColor": 3, "Field1": 4}]),
+    "redline": ("Redline", redline, [{}, {"AccentColor": 4, "_needle": 0.85}, {"AccentColor": 8, "NeedleField": 3}]),
+    "orrery": ("Orrery", orrery, [{}, {"AccentColor": 4}, {"AccentColor": 6, "Field1": 1}]),
+    "splitflap": ("Splitflap", splitflap, [{}, {"AccentColor": 0, "ShowSeconds": True}, {"AccentColor": 1}]),
+    "bauform": ("Bauform", bauform, [{}, {"Scheme": 1}, {"Scheme": 2}]),
+    "ringstack": ("Ringstack", ringstack, [{}, {"Ring1Color": 7, "Ring2Color": 8, "Ring3Color": 6}, {"Ring1Color": 0, "Ring2Color": 9, "Ring3Color": 9}]),
+    "pulseline": ("Pulseline", pulseline, [{}, {"AccentColor": 1}, {"AccentColor": 4}]),
+    "contour": ("Contour", contour, [{}, {"AccentColor": 1}, {"AccentColor": 4}]),
+    "marquee": ("Marquee", marquee, [{}, {"AccentColor": 2, "_shift": 20}, {"AccentColor": 1, "_shift": 44}]),
+    "vinyl": ("Vinyl 33", vinyl, [{}, {"AccentColor": 2, "ArmField": 6}, {"AccentColor": 4, "ArmField": 9}]),
 }
 
 
@@ -841,7 +1470,10 @@ def main():
         accent = PALETTE[variants[0].get("AccentColor", 3)] if variants[0] else 0x00E5A0
         accent = {"bitlevel": 0x00E5A0, "ridgeline": 0xFFB000, "meridian": 0xFF7A1A, "stacked": 0x2FA8FF,
                   "gridwork": 0x00E5A0, "sunpath": 0xFFB000, "tidewave": 0x2FA8FF, "lunaris": 0xE8E4D8,
-                  "synthline": 0xFF4FA3, "rackclock": 0x00E5A0, "plainwords": 0xFFB000, "phosphor": 0x33FF66}[fid]
+                  "synthline": 0xFF4FA3, "rackclock": 0x00E5A0, "plainwords": 0xFFB000, "phosphor": 0x33FF66,
+                  "segment": 0xB4C0A2, "radar": 0x00E5A0, "odometer": 0xF2F2F2, "redline": 0xFF7A1A,
+                  "orrery": 0xFFC23A, "splitflap": 0xFFB000, "bauform": 0xD7322B, "ringstack": 0xFF3B5C,
+                  "pulseline": 0xFF3B5C, "contour": 0xFF7A1A, "marquee": 0xFFB000, "vinyl": 0xFF7A1A}[fid]
         hero(fid, shots, accent).save(os.path.join(out, "hero-1440x720.png"))
         icon = Image.new("RGB", (512, 512), (0, 0, 0))
         icon.paste(shots[0].resize((512, 512), Image.LANCZOS), (0, 0))

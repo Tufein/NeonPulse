@@ -188,6 +188,132 @@ FACES = [
             seconds(False), TIME_FORMAT,
         ],
     },
+    # ---- Third batch (2026-11-30): the collection grows to 24 ----
+    {
+        "id": "segment", "name": "Segment Seven", "uuid": "1f871ce6-e790-4534-a0c1-8109b2c2beb5",
+        "icon": ("seg", 0x161C14),
+        "settings": [
+            ("LcdStyle", "Screen", "list", 0, ["Grey LCD", "Blue LCD", "Inverted (black)"]),
+            ("Field1", "Left field", "list", 3, FIELDS),
+            ("Field2", "Right field", "list", 1, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "radar", "name": "Radarscope", "uuid": "aea54d91-f0ae-44dc-bd0f-e18d8e00beb5",
+        "icon": ("radar", 0x00E5A0),
+        "settings": [
+            ("AccentColor", "Scope color", "list", 1, COLORS),
+            ("Field1", "Blip 1 (upper left)", "list", 3, FIELDS),
+            ("Field2", "Blip 2 (upper right)", "list", 2, FIELDS),
+            ("Field3", "Blip 3 (bottom)", "list", 6, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "odometer", "name": "Odometer", "uuid": "1e8099dc-7f86-4b89-a52a-b021d80f4df0",
+        "icon": ("odo", 0xF2F2F2),
+        "settings": [
+            ("AccentColor", "Last drum color", "list", 0, COLORS),
+            ("Rolling", "Last drum rolls over (awake only)", "boolean", True, None),
+            ("Field1", "Counter", "list", 3, FIELDS),
+            ("Field2", "Bottom field", "list", 1, FIELDS),
+            TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "redline", "name": "Redline", "uuid": "bb533448-91bd-4e4d-9eec-d809b965063e",
+        "icon": ("gauge", 0xFF7A1A),
+        "settings": [
+            ("AccentColor", "Needle color", "list", 7, COLORS),
+            ("NeedleField", "Needle shows", "list", 2, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "orrery", "name": "Orrery", "uuid": "75482c20-a362-4555-b5b2-8ddaaaf81a2c",
+        "icon": ("orrery", 0xFF7A1A),
+        "settings": [
+            ("AccentColor", "Hour planet color", "list", 7, COLORS),
+            ("Field1", "Bottom field", "list", 13, FIELDS),
+            ("ShowSeconds", "Seconds moon (awake only)", "boolean", True, None),
+            TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "splitflap", "name": "Splitflap", "uuid": "2f412b5e-3ea5-4fe5-a731-d62cde2d2eb9",
+        "icon": ("flap", 0xFFB000),
+        "settings": [
+            ("AccentColor", "Date color", "list", 3, COLORS),
+            ("Field1", "Left field", "list", 3, FIELDS),
+            ("Field2", "Right field", "list", 2, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "bauform", "name": "Bauform", "uuid": "b86ced32-5637-4d71-9ff4-be3e936a7d51",
+        "icon": ("bauhaus", 0xD7322B),
+        "settings": [
+            ("Scheme", "Colors", "list", 0, ["Classic on paper", "Classic on black", "Mono on paper"]),
+            ("Field1", "Field", "list", 3, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "ringstack", "name": "Ringstack", "uuid": "0acbc8d4-ad3c-4111-9ac4-f041f0cc0943",
+        "icon": ("rings", 0xFF3B5C),
+        "settings": [
+            ("Field1", "Outer ring", "list", 3, FIELDS),
+            ("Ring1Color", "Outer ring color", "list", 2, COLORS),
+            ("Field2", "Middle ring", "list", 5, FIELDS),
+            ("Ring2Color", "Middle ring color", "list", 1, COLORS),
+            ("Field3", "Inner ring", "list", 6, FIELDS),
+            ("Ring3Color", "Inner ring color", "list", 4, COLORS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "pulseline", "name": "Pulseline", "uuid": "de1e8049-767c-43fc-9fda-7399d0cb5e19",
+        "icon": ("ecg", 0xFF3B5C),
+        "settings": [
+            ("AccentColor", "Trace color", "list", 2, COLORS),
+            ("Field1", "Middle field", "list", 1, FIELDS),
+            ("Field2", "Right field", "list", 9, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "contour", "name": "Contour", "uuid": "fff53078-afcc-473b-a59b-fb97b965d834",
+        "icon": ("topo", 0xFF7A1A),
+        "settings": [
+            ("AccentColor", "Map color", "list", 7, COLORS),
+            ("Field1", "Summit field", "list", 10, FIELDS),
+            ("Field2", "Left field", "list", 11, FIELDS),
+            ("Field3", "Right field", "list", 13, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "marquee", "name": "Marquee", "uuid": "a8a2a52d-ea9c-4830-bc14-1d8e39be6997",
+        "icon": ("marquee", 0xFFB000),
+        "settings": [
+            ("AccentColor", "LED color", "list", 3, COLORS),
+            ("Field1", "Ticker field 1", "list", 3, FIELDS),
+            ("Field2", "Ticker field 2", "list", 2, FIELDS),
+            ("ShowSeconds", "Seconds bar (awake only)", "boolean", True, None),
+            TIME_FORMAT,
+        ],
+    },
+    {
+        "id": "vinyl", "name": "Vinyl 33", "uuid": "96735342-18ca-44b5-b519-48016d4ac1fc",
+        "icon": ("vinyl", 0xFF7A1A),
+        "settings": [
+            ("AccentColor", "Label color", "list", 7, COLORS),
+            ("ArmField", "Tone arm follows", "list", 1, FIELDS),
+            ("Field1", "Label field", "list", 3, FIELDS),
+            seconds(False), TIME_FORMAT,
+        ],
+    },
 ]
 
 JUNGLE = """project.manifest = manifest.xml
@@ -345,6 +471,88 @@ def icon_png(kind, color):
         f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 96)
         d.text((c - 20, c), ">", font=f, fill=rgb, anchor="mm")
         d.rectangle([c + 30, c - 40, c + 70, c + 40], fill=rgb)
+    elif kind == "seg":
+        d.ellipse([0, 0, big - 1, big - 1], fill=(180, 192, 162, 255))
+        ink = (22, 28, 20, 255)
+        for x0 in (c - 86, c + 10):
+            d.polygon([(x0 + 8, 76), (x0 + 68, 76), (x0 + 60, 90), (x0 + 16, 90)], fill=ink)
+            d.polygon([(x0 + 70, 80), (x0 + 76, 136), (x0 + 64, 136), (x0 + 58, 92)], fill=ink)
+            d.polygon([(x0 + 72, 144), (x0 + 66, 200), (x0 + 54, 188), (x0 + 60, 144)], fill=ink)
+            d.polygon([(x0 + 4, 196), (x0 + 60, 196), (x0 + 52, 210), (x0 - 4, 210)], fill=ink)
+    elif kind == "radar":
+        for r in (40, 80, 120):
+            d.ellipse([c - r, c - r, c + r, c + r], outline=tuple(v // 3 for v in rgb[:3]) + (255,), width=4)
+        d.pieslice([c - 120, c - 120, c + 120, c + 120], 250, 290, fill=tuple(v // 2 for v in rgb[:3]) + (255,))
+        d.line([c, c, c + 41, c - 113], fill=rgb, width=8)
+        d.ellipse([c - 70, c - 60, c - 46, c - 36], fill=rgb)
+        d.ellipse([c + 50, c + 40, c + 74, c + 64], fill=rgb)
+    elif kind == "odo":
+        for i, x0 in enumerate((c - 110, c - 54, c + 2, c + 58)):
+            last = i == 3
+            d.rectangle([x0, c - 50, x0 + 50, c + 50], fill=rgb if last else (30, 30, 34, 255))
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 70)
+        for i, (x0, ch) in enumerate(zip((c - 110, c - 54, c + 2, c + 58), "1008")):
+            d.text((x0 + 25, c), ch, font=f, fill=(16, 16, 16, 255) if i == 3 else white, anchor="mm")
+    elif kind == "gauge":
+        d.arc([30, 30, big - 30, big - 30], start=150, end=390, fill=white, width=14)
+        d.arc([30, 30, big - 30, big - 30], start=345, end=390, fill=(216, 30, 30, 255), width=14)
+        d.line([c, c, c + 70, c - 80], fill=rgb, width=16)
+        d.ellipse([c - 20, c - 20, c + 20, c + 20], fill=(60, 60, 60, 255))
+    elif kind == "orrery":
+        d.ellipse([c - 90, c - 90, c + 90, c + 90], outline=(50, 58, 84, 255), width=4)
+        d.ellipse([c - 36, c - 36, c + 36, c + 36], fill=(255, 194, 58, 255))
+        d.ellipse([c + 46, c - 82, c + 86, c - 42], fill=rgb)
+        d.ellipse([c + 30, c - 70, c + 102, c - 54], outline=rgb, width=5)
+    elif kind == "flap":
+        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 90)
+        for x0, ch in ((c - 96, "0"), (c + 6, "8")):
+            d.rounded_rectangle([x0, c - 64, x0 + 90, c + 64], radius=10, fill=(38, 42, 49, 255))
+            d.rectangle([x0, c, x0 + 90, c + 64 - 10], fill=(27, 30, 35, 255))
+            d.text((x0 + 45, c), ch, font=f, fill=rgb, anchor="mm")
+            d.rectangle([x0, c - 3, x0 + 90, c + 3], fill=(0, 0, 0, 255))
+    elif kind == "bauhaus":
+        d.ellipse([0, 0, big - 1, big - 1], fill=(238, 231, 215, 255))
+        d.rectangle([c + 20, 20, big - 20, c - 10], fill=(31, 78, 156, 255))
+        d.pieslice([c - 130, c + 30, c + 30, big + 100], 180, 360, fill=(242, 183, 5, 255))
+        d.rectangle([c + 8, 0, c + 20, c + 40], fill=(17, 17, 17, 255))
+        d.rectangle([0, c + 30, big, c + 42], fill=(17, 17, 17, 255))
+        d.ellipse([c - 110, c - 110, c + 10, c + 10], fill=rgb)
+    elif kind == "rings":
+        cols = [(255, 59, 92, 255), (0, 229, 160, 255), (47, 168, 255, 255)]
+        for i, (r, end) in enumerate(((112, 200), (84, 140), (56, 250))):
+            d.arc([c - r, c - r, c + r, c + r], start=0, end=360, fill=tuple(v // 4 for v in cols[i][:3]) + (255,), width=22)
+            d.arc([c - r, c - r, c + r, c + r], start=-90, end=-90 + end, fill=cols[i], width=22)
+    elif kind == "ecg":
+        pts = [(20, c), (90, c), (105, c - 14), (120, c), (140, c), (150, c + 20), (165, c - 100), (182, c + 50),
+               (195, c), (220, c), (235, c - 24), (255, c), (big - 10, c)]
+        d.line(pts, fill=rgb, width=12, joint="curve")
+    elif kind == "topo":
+        import math as _m
+        for k in range(1, 7):
+            base = k * 30
+            pts = []
+            for j in range(73):
+                a = j * 2 * _m.pi / 72
+                r = base * (1 + 0.13 * _m.sin(3 * a + k * 0.4) + 0.06 * _m.sin(5 * a - k * 0.9))
+                pts.append((c - 30 + _m.cos(a) * r, c - 30 + _m.sin(a) * r))
+            d.line(pts, fill=rgb if k % 5 == 0 else tuple(int(v * 0.6) for v in rgb[:3]) + (255,), width=8 if k % 5 == 0 else 5)
+        d.polygon([(c - 30, c - 48), (c - 14, c - 18), (c - 46, c - 18)], fill=white)
+    elif kind == "marquee":
+        p = 26
+        digit = ["01110", "10001", "10011", "10101", "11001", "10001", "01110"]
+        for row in range(9):
+            for col in range(9):
+                lit = 1 <= row <= 7 and 2 <= col <= 6 and digit[row - 1][col - 2] == "1"
+                x, y = c + (col - 4) * p, c + (row - 4) * p
+                d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=rgb if lit else tuple(v // 6 for v in rgb[:3]) + (255,))
+    elif kind == "vinyl":
+        d.ellipse([20, 20, big - 20, big - 20], fill=(18, 18, 18, 255))
+        for r in range(50, 120, 10):
+            d.ellipse([c - r, c - r, c + r, c + r], outline=(40, 40, 40, 255), width=3)
+        d.ellipse([c - 44, c - 44, c + 44, c + 44], fill=rgb)
+        d.ellipse([c - 6, c - 6, c + 6, c + 6], fill=(0, 0, 0, 255))
+        d.line([c + 100, c - 100, c + 96, c - 10], fill=(190, 190, 190, 255), width=12)
+        d.ellipse([c + 84, c - 116, c + 116, c - 84], fill=(150, 150, 150, 255))
     # Keep every icon inside its round badge.
     mask = Image.new("L", (big, big), 0)
     ImageDraw.Draw(mask).ellipse([0, 0, big - 1, big - 1], fill=255)

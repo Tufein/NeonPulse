@@ -1,0 +1,6 @@
+<properties>
+<property id="AccentColor" type="number">7</property>
+<property id="NeedleField" type="number">2</property>
+<property id="ShowSeconds" type="boolean">false</property>
+<property id="TimeFormat" type="number">0</property>
+</properties>
