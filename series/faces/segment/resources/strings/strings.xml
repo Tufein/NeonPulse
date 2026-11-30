@@ -1,0 +1,28 @@
+<strings>
+<string id="AppName">Segment Seven</string>
+<string id="LcdStyle">Screen</string>
+<string id="Opt0">Grey LCD</string>
+<string id="Opt1">Blue LCD</string>
+<string id="Opt2">Inverted (black)</string>
+<string id="Field1">Left field</string>
+<string id="Opt3">None</string>
+<string id="Opt4">Battery</string>
+<string id="Opt5">Heart rate</string>
+<string id="Opt6">Steps</string>
+<string id="Opt7">Calories</string>
+<string id="Opt8">Active minutes</string>
+<string id="Opt9">Body battery</string>
+<string id="Opt10">Floors</string>
+<string id="Opt11">Distance</string>
+<string id="Opt12">Stress</string>
+<string id="Opt13">Altitude</string>
+<string id="Opt14">Temperature</string>
+<string id="Opt15">Notifications</string>
+<string id="Opt16">Next sunrise/sunset</string>
+<string id="Field2">Right field</string>
+<string id="ShowSeconds">Show seconds (awake only)</string>
+<string id="TimeFormat">Time format</string>
+<string id="Opt17">Watch setting</string>
+<string id="Opt18">12 hour</string>
+<string id="Opt19">24 hour</string>
+</strings>
