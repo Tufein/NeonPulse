@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and sign Ion Ring (.iq for Connect IQ Developer Portal, .prg for USB sideload).
+# Build and sign Halo Pulse (.iq for Connect IQ Developer Portal, .prg for USB sideload).
 # Usage:
 #   tools/build.sh
 #
@@ -80,8 +80,8 @@ mkdir -p "$OUT_DIR"
 echo "==> Using compiler: $MONKEYC"
 "$MONKEYC" --version
 
-IQ_OUT="$OUT_DIR/IonRing.iq"
-PRG_OUT="$OUT_DIR/IonRing.prg"
+IQ_OUT="$OUT_DIR/HaloPulse.iq"
+PRG_OUT="$OUT_DIR/HaloPulse.prg"
 
 PRG_FLAGS=(-d "$DEVICE" -f monkey.jungle -o "$PRG_OUT" -y "$GARMIN_KEY" -w)
 if [[ "${DEBUG:-0}" != "1" ]]; then

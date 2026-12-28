@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates resources/properties, settings and strings XML for Ion Ring.
+"""Generates resources/properties, settings and strings XML for Halo Pulse.
 
 Edit the tables below and run:  python3 tools/gen_settings.py
 """
@@ -69,7 +69,7 @@ SETTINGS = [
 ]
 
 def main():
-    strings = {"AppName": "Ion Ring"}
+    strings = {"AppName": "Halo Pulse"}
     option_ids = {}  # option text -> string id (shared between settings)
     props, sets = [], []
 

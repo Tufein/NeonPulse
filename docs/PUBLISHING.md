@@ -1,4 +1,4 @@
-# Ion Ring publiceren (privé beta)
+# Halo Pulse publiceren (privé beta)
 
 ## 0. Eenmalige voorbereiding
 1. **Java-runtime (11+, aanbevolen 17 of 21) en Connect IQ SDK** installeren (buiten de repo, bijv. in `~/.garmin-sdk/` met wrappers in `~/.local/bin/`).
@@ -30,15 +30,15 @@ De snelste manier (draait eerst de resource- en settings-checks en maakt beide b
 ./tools/build.sh
 ```
 Dit levert op:
-- `bin/IonRing.iq` — gesigneerd release-pakket voor het Developer Portal
-- `bin/IonRing.prg` — gesigneerde build voor USB/sideload op de fenix 8 (`fenix847mm`)
+- `bin/HaloPulse.iq` — gesigneerd release-pakket voor het Developer Portal
+- `bin/HaloPulse.prg` — gesigneerde build voor USB/sideload op de fenix 8 (`fenix847mm`)
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 
 Handmatige commando's:
 ```bash
-monkeyc -e -r -f monkey.jungle -o bin/IonRing.iq -y ~/.garmin-keys/developer_key.der -w
-monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der -w
+monkeyc -e -r -f monkey.jungle -o bin/HaloPulse.iq -y ~/.garmin-keys/developer_key.der -w
+monkeyc -r -d fenix847mm -f monkey.jungle -o bin/HaloPulse.prg -y ~/.garmin-keys/developer_key.der -w
 ```
 
 > **Let op (headless Linux):**
@@ -46,13 +46,13 @@ monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/d
 > - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`). In een minimale server/container zonder GUI draait alleen de compiler (`monkeyc`); een echte simulator-capture maak je op een desktop.
 
 ## 2. Vandaag uploaden — checklist (privé beta)
-- [ ] `bin/IonRing.iq` gebouwd en getekend met `~/.garmin-keys/developer_key.der` (niet leeg).
-- [ ] Screenshot klaar (454×454 PNG/JPG). **Voorkeur:** echte capture uit de Connect IQ simulator (**File > Save Screen Capture**). Heb je nog geen simulator bij de hand? Open `docs/preview.html` in een browser en maak daar voorlopig een uitsnede van het *Ion Ring — new look*-canvas (vermeld dat dit een preview-render is en vervang later door een simulator-capture).
+- [ ] `bin/HaloPulse.iq` gebouwd en getekend met `~/.garmin-keys/developer_key.der` (niet leeg).
+- [ ] Screenshot klaar (454×454 PNG/JPG). **Voorkeur:** echte capture uit de Connect IQ simulator (**File > Save Screen Capture**). Heb je nog geen simulator bij de hand? Open `docs/preview.html` in een browser en maak daar voorlopig een uitsnede van het *Halo Pulse — new look*-canvas (vermeld dat dit een preview-render is en vervang later door een simulator-capture).
 - [ ] Inloggen op <https://apps-developer.garmin.com> (of direct <https://apps-developer.garmin.com/en-US/developer/dashboard>) met je Garmin-account en de developer-voorwaarden accepteren.
-- [ ] Klik **Upload an App** en selecteer `bin/IonRing.iq`.
+- [ ] Klik **Upload an App** en selecteer `bin/HaloPulse.iq`.
 - [ ] Kies als type **Watch Face**.
 - [ ] Vink **Beta App** aan (privé, alleen bereikbaar via de beta-link, wordt niet gereviewd).
-- [ ] Vul een korte beschrijving, titel (`Ion Ring`), versienummer (bijv. `1.0.0` — het versienummer wordt in het portal opgegeven, niet in `manifest.xml`) en screenshot in.
+- [ ] Vul een korte beschrijving, titel (`Halo Pulse`), versienummer (bijv. `1.0.0` — het versienummer wordt in het portal opgegeven, niet in `manifest.xml`) en screenshot in.
 - [ ] Sla op en dien in; kopieer de beta-link.
 
 ## 3. Installeren op het horloge
@@ -60,14 +60,14 @@ monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/d
 2. Installeer de watchface via de **Connect IQ Store**-app.
 3. Synchroniseer het horloge.
 
-> **Let op:** installeren gaat via de **Connect IQ Store**-app. Werkt de beta-link niet? Sluit de fenix 8 via USB aan en kopieer `bin/IonRing.prg` naar `GARMIN/APPS/` op het horloge (op macOS via Garmin Express, OpenMTP of Android File Transfer, omdat de fenix 8 MTP gebruikt). Koppel los en kies **Ion Ring** bij de wijzerplaten op het horloge.
+> **Let op:** installeren gaat via de **Connect IQ Store**-app. Werkt de beta-link niet? Sluit de fenix 8 via USB aan en kopieer `bin/HaloPulse.prg` naar `GARMIN/APPS/` op het horloge (op macOS via Garmin Express, OpenMTP of Android File Transfer, omdat de fenix 8 MTP gebruikt). Koppel los en kies **Halo Pulse** bij de wijzerplaten op het horloge.
 
 ## 4. Instellingen
-Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Apparaat > Wijzerplaten > Ion Ring > Instellingen (of in de Connect IQ-app).
+Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Apparaat > Wijzerplaten > Halo Pulse > Instellingen (of in de Connect IQ-app).
 
 ## Updates
 - Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Met een andere key wordt het een nieuwe app.
-- Verhoog het versienummer in het developer portal en upload een nieuwe `bin/IonRing.iq` bij dezelfde app.
+- Verhoog het versienummer in het developer portal en upload een nieuwe `bin/HaloPulse.iq` bij dezelfde app.
 
 ## Nooit committen
 De developer key (`*.der`, `developer_key*`) en de gebouwde `.iq`/`.prg`-bestanden horen niet in git. `.gitignore` sluit ze al uit. Maak een veilige back-up van de key buiten deze repository.
