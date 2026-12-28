@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #FFF1D6; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lumen <span>— face preview</span></h1>
+  <p class="sub">Maximum-legibility oversized stacked digital face. Rendered at 454 × 454 from <code>faces/lumen/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function drawFace(ctx, o) {
+  const bg = 0x0B0D10, surf = 0x151920, white = 0xFFFFFF, acc = o.acc;
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.fillStyle = dim(white, 0.52); ctx.font = "700 118px " + SANS_B; ctx.fillText("10", CX + 3, CY - 59);
+    ctx.fillStyle = dim(acc, 0.42); ctx.fillText("09", CX + 3, CY + 45);
+    ctx.fillStyle = dim(white, 0.52); ctx.font = "700 20px " + SANS_B; ctx.fillText("86%", CX + 3, CY + 129);
+    ctx.restore(); return;
+  }
+  ctx.strokeStyle = lerp(bg, acc, 0.14); ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(CX, CY, 206, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = lerp(bg, acc, 0.16); ctx.lineWidth = 14; arcCW(ctx, CX, CY, 206, 90, 359 * 0.86);
+  ctx.strokeStyle = hex(acc); ctx.lineWidth = 8; arcCW(ctx, CX, CY, 206, 90, 359 * 0.86);
+  const sa = (24/60)*Math.PI*2 - Math.PI/2;
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 194*Math.cos(sa), CY + 194*Math.sin(sa), 4, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(white); ctx.font = "700 22px " + SANS_B; ctx.fillText("SUN 22 NOV", CX, 62);
+  ctx.fillStyle = hex(acc); ctx.font = "700 20px " + SANS_B; ctx.fillText("86% BAT", CX, 92);
+  ctx.fillStyle = hex(white); ctx.font = "700 134px " + SANS_B; ctx.fillText("10", CX, 176);
+  ctx.fillStyle = hex(acc); ctx.fillText("09", CX, 286);
+  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.38); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(CX - 73, 358, 146, 36, 18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = hex(white); ctx.font = "700 20px " + SANS_B; ctx.fillText("62 BPM", CX, 376);
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Lumen — Warm Ivory", desc: "Effortless stacked readability with warm ivory contrast.", o: { acc: 0xFFF1D6 } },
+  { title: "Lumen — Crisp Mint", desc: "High-visibility mint accent for bright outdoor glare.", o: { acc: 0x7AF5C8 } },
+  { title: "Lumen — Always-on", desc: "High-contrast dimmed stacked digits and battery.", o: { acc: 0xFFF1D6, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>

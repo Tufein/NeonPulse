@@ -1,0 +1,37 @@
+<strings>
+<string id="AppName">Ember</string>
+<string id="Theme">Theme</string>
+<string id="Opt0">Synth Magenta</string>
+<string id="Opt1">Outrun Cyan</string>
+<string id="Opt2">Sunset Orange</string>
+<string id="Opt3">Laser Violet</string>
+<string id="TimeFormat">Time format</string>
+<string id="Opt4">Watch setting</string>
+<string id="Opt5">12 hour</string>
+<string id="Opt6">24 hour</string>
+<string id="ShowDate">Show date</string>
+<string id="DateFormat">Date format</string>
+<string id="Opt7">SUN 22 NOV</string>
+<string id="Opt8">22 NOV</string>
+<string id="Opt9">22.11</string>
+<string id="ShowScanlines">CRT scanlines</string>
+<string id="Field1">Left data field</string>
+<string id="Opt10">None</string>
+<string id="Opt11">Battery</string>
+<string id="Opt12">Steps</string>
+<string id="Opt13">Heart rate</string>
+<string id="Opt14">Calories</string>
+<string id="Opt15">Active minutes</string>
+<string id="Opt16">Body battery</string>
+<string id="Opt17">Floors</string>
+<string id="Opt18">Distance</string>
+<string id="Opt19">Temperature</string>
+<string id="Opt20">Notifications</string>
+<string id="Opt21">Stress</string>
+<string id="Opt22">Altitude</string>
+<string id="Field2">Right data field</string>
+<string id="AodContent">Always-on content</string>
+<string id="Opt23">Time + horizon</string>
+<string id="Opt24">Time only</string>
+<string id="BurnInShift">Shift always-on screen</string>
+</strings>

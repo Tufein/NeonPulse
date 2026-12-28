@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #D8E2FF; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Luna <span>— face preview</span></h1>
+  <p class="sub">Evening astronomy face with calculated moon phase disc. Rendered at 454 × 454 from <code>faces/luna/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function moon(ctx, mx, my, r, phase, acc, bg, surf) {
+  ctx.fillStyle = hex(surf); ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
+  const cosP = Math.cos(phase * Math.PI * 2), waxing = phase <= 0.5;
+  ctx.strokeStyle = hex(acc); ctx.lineWidth = 1.2;
+  for (let dy = -r; dy <= r; dy++) {
+    const f = dy / r, hw = Math.sqrt(Math.max(0, 1 - f * f)) * r, tx = cosP * hw;
+    const x0 = waxing ? tx : -hw, x1 = waxing ? hw : -tx;
+    if (x1 > x0) { ctx.beginPath(); ctx.moveTo(mx + x0, my + dy); ctx.lineTo(mx + x1, my + dy); ctx.stroke(); }
+  }
+  ctx.strokeStyle = lerp(bg, acc, 0.45); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
+}
+function drawFace(ctx, o) {
+  const bg = 0x090913, surf = 0x121226, muted = 0x8588A8, white = 0xEFF2FF;
+  const acc = o.acc, acc2 = o.acc2;
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    moon(ctx, CX + 3, CY - 69, 26, o.phase, acc, 0x000000, 0x121226);
+    ctx.fillStyle = dim(white, 0.45); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY + 11);
+    ctx.restore(); return;
+  }
+  const sx = [110, 146, 312, 348, 92, 362, 168, 290, 128, 330, 82, 372];
+  const sy = [108, 72, 76, 114, 178, 172, 146, 142, 238, 240, 292, 286];
+  sx.forEach((x, i) => {
+    ctx.fillStyle = lerp(bg, acc, 0.4 + 0.35 * ((i % 3) / 2));
+    ctx.beginPath(); ctx.arc(x, sy[i], i % 3 === 0 ? 2 : 1, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.strokeStyle = lerp(bg, acc2, 0.30); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 206, 0, Math.PI * 2); ctx.stroke();
+  const sa = (24/60)*Math.PI*2 - Math.PI/2;
+  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 206*Math.cos(sa), CY + 206*Math.sin(sa), 7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 206*Math.cos(sa), CY + 206*Math.sin(sa), 3, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = lerp(bg, acc, 0.11); ctx.beginPath(); ctx.arc(CX, 114, 67, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = lerp(bg, acc, 0.17); ctx.beginPath(); ctx.arc(CX, 114, 54, 0, Math.PI * 2); ctx.fill();
+  moon(ctx, CX, 114, 44, o.phase, acc, bg, surf);
+  ctx.fillStyle = hex(acc2); ctx.font = "400 11px " + SANS; ctx.fillText(o.label, CX, 182);
+  ctx.fillStyle = hex(white); ctx.font = "700 92px " + SANS_B; ctx.fillText("10:09", CX, 242);
+  ctx.fillStyle = hex(muted); ctx.font = "400 15px " + SANS; ctx.fillText("22 NOV  •  DAY 326", CX, 302);
+  ctx.strokeStyle = lerp(bg, muted, 0.28); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(CX - 104, 326); ctx.lineTo(CX + 104, 326); ctx.stroke();
+  ctx.fillStyle = hex(acc); ctx.font = "700 20px " + SANS_B; ctx.fillText("76", CX - 64, 356);
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BODY", CX - 64, 378);
+  ctx.fillStyle = hex(white); ctx.font = "700 20px " + SANS_B; ctx.fillText("58", CX + 64, 356);
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BPM", CX + 64, 378);
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Luna — Lunar Silver", desc: "True calculated waxing gibbous disc, starfield, and day of year.", o: { acc: 0xD8E2FF, acc2: 0x94A3D8, phase: 0.36, label: "WAX GIBB  82%" } },
+  { title: "Luna — Indigo Glow", desc: "Soft sleep-friendly indigo hue showing waning crescent.", o: { acc: 0x818CF8, acc2: 0xC084FC, phase: 0.84, label: "WAN CRESC  23%" } },
+  { title: "Luna — Always-on", desc: "Dimmed moon disc and calm time.", o: { acc: 0xD8E2FF, acc2: 0x94A3D8, phase: 0.36, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>

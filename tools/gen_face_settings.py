@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates resources/properties, settings and strings XML for Solstice, Meridian, and Atlas.
+"""Generates resources/properties, settings and strings XML for all faces in faces/.
 
 Usage:
-    python3 tools/gen_face_settings.py              # all 3 new faces
-    python3 tools/gen_face_settings.py solstice     # one face
+    python3 tools/gen_face_settings.py              # all 15 faces in faces/
+    python3 tools/gen_face_settings.py aurora       # one face
 """
 import os
 import sys
@@ -21,6 +21,23 @@ ATLAS_CELLS = [
     "None", "Date", "Battery", "Steps", "Heart rate", "Calories", "Body battery",
     "Floors", "Distance", "Temperature", "Notifications", "Stress"
 ]
+COLLECTION_FIELDS = [
+    "None", "Battery", "Steps", "Heart rate", "Calories", "Active minutes",
+    "Body battery", "Floors", "Distance", "Temperature", "Notifications",
+    "Stress", "Altitude"
+]
+RING_FIELDS = [
+    "Steps", "Battery", "Calories", "Active minutes", "Body battery", "Floors", "Distance"
+]
+TIME_FMTS = ["Watch setting", "12 hour", "24 hour"]
+DATE_FMTS = ["SUN 22 NOV", "22 NOV", "22.11"]
+TZ_OFFSETS = [
+    "UTC-12", "UTC-11", "UTC-10", "UTC-9", "UTC-8", "UTC-7", "UTC-6", "UTC-5",
+    "UTC-4", "UTC-3", "UTC-2", "UTC-1", "UTC+0", "UTC+1", "UTC+2", "UTC+3",
+    "UTC+4", "UTC+5", "UTC+5:30", "UTC+6", "UTC+7", "UTC+8", "UTC+9", "UTC+10",
+    "UTC+11", "UTC+12"
+]
+TZ_LABELS = ["UTC", "NYC", "LON", "AMS", "DXB", "TYO", "SYD", "SFO", "SIN", "HKG", "DEL", "HOME"]
 
 FACES = {
     "solstice": {
@@ -72,6 +89,174 @@ FACES = {
             ("BL", "Bottom-left cell", "list", 3, ATLAS_CELLS),
             ("BR", "Bottom-right cell", "list", 4, ATLAS_CELLS),
             ("AodContent", "Always-on content", "list", 0, ["Time + grid + battery", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "aurora": {
+        "app_name": "Aurora",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Aurora Teal", "Violet Dusk", "Rose Polar", "Ice Blue"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowSeconds", "Seconds glow bead", "boolean", True, None),
+            ("RingMetric", "Outer ring metric", "list", 0, RING_FIELDS),
+            ("BottomField", "Bottom data field", "list", 3, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + rings", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "helio": {
+        "app_name": "Helio",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Solar Gold", "Dawn Coral", "Zenith Cyan", "Dusk Amber"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowSeconds", "Sweeping seconds hand", "boolean", True, None),
+            ("Field1", "Left data field", "list", 2, COLLECTION_FIELDS),
+            ("Field2", "Right data field", "list", 1, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Hands + time + arc", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "eclipse": {
+        "app_name": "Eclipse",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Corona White", "Amber Rim", "Ice Rim", "Mint Rim"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowGlow", "Corona glow", "boolean", True, None),
+            ("BottomField", "Bottom data field", "list", 1, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + arc", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "pulse": {
+        "app_name": "Pulse",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Vital Mint", "Cardio Coral", "Electric Cyan", "Warm Volt"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("StepGoal", "Daily step goal override (0=watch)", "number", 0, (0, 50000)),
+            ("CalGoal", "Daily calorie goal", "number", 2400, (1000, 8000)),
+            ("HrMax", "Max heart rate", "number", 190, (120, 220)),
+            ("AodContent", "Always-on content", "list", 0, ["Time + heart rate", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "tempo": {
+        "app_name": "Tempo",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Volt Lime", "Track Orange", "Sprint Cyan", "Racer Red"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("Field1", "Tile 1 metric", "list", 8, COLLECTION_FIELDS),
+            ("Field2", "Tile 2 metric", "list", 5, COLLECTION_FIELDS),
+            ("CalGoal", "Daily calorie goal", "number", 2400, (1000, 8000)),
+            ("HrMax", "Max heart rate", "number", 190, (120, 220)),
+            ("AodContent", "Always-on content", "list", 0, ["Time + HR + battery", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "chrono": {
+        "app_name": "Chrono",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Heritage Gold", "Steel Blue", "Racing Red", "Emerald"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 1, DATE_FMTS),
+            ("ShowTicks", "Tachymeter bezel ticks", "boolean", True, None),
+            ("SubLeft", "Left subdial", "list", 0, ["Small seconds", "Heart rate", "Battery", "Steps"]),
+            ("SubBottom", "Bottom subdial", "list", 0, ["Day of week", "Body battery", "Steps goal"]),
+            ("AodContent", "Always-on content", "list", 0, ["Hands + markers", "Hands only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "duo": {
+        "app_name": "Duo",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Meridian Cyan", "Amber GMT", "Violet Jet", "Sage"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("TzOffset", "Second timezone offset", "list", 12, TZ_OFFSETS),
+            ("TzLabel", "Second timezone label", "list", 0, TZ_LABELS),
+            ("BottomField", "Bottom data field", "list", 1, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Local + dual time", "Local time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "lumen": {
+        "app_name": "Lumen",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Warm Ivory", "Crisp Mint", "Sky Glow", "Soft Amber"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowRing", "Perimeter battery ring", "boolean", True, None),
+            ("TopField", "Top status field", "list", 1, COLLECTION_FIELDS),
+            ("BottomField", "Bottom status field", "list", 3, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + battery", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "vantage": {
+        "app_name": "Vantage",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Tactical Sage", "Aviator Amber", "Polar Cyan", "Night Red"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowCompass", "Compass degree ring", "boolean", True, None),
+            ("Field1", "Left compartment", "list", 12, COLLECTION_FIELDS),
+            ("Field2", "Right compartment", "list", 9, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + compass + bat", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "tide": {
+        "app_name": "Tide",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Ocean Teal", "Deep Azure", "Surf Amber", "Foam Mint"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("CurveSource", "Wave curve data", "list", 0, ["Temperature trend", "Elevation profile"]),
+            ("Field1", "Left data field", "list", 2, COLLECTION_FIELDS),
+            ("Field2", "Right data field", "list", 1, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + temp", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "luna": {
+        "app_name": "Luna",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Lunar Silver", "Indigo Glow", "Warm Moon", "Aurora Rose"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 1, DATE_FMTS),
+            ("ShowStars", "Subtle starfield", "boolean", True, None),
+            ("Field1", "Left data field", "list", 6, COLLECTION_FIELDS),
+            ("Field2", "Right data field", "list", 3, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + moon", "Time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
+    "ember": {
+        "app_name": "Ember",
+        "settings": [
+            ("Theme", "Theme", "list", 0, ["Synth Magenta", "Outrun Cyan", "Sunset Orange", "Laser Violet"]),
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("ShowScanlines", "CRT scanlines", "boolean", True, None),
+            ("Field1", "Left data field", "list", 2, COLLECTION_FIELDS),
+            ("Field2", "Right data field", "list", 1, COLLECTION_FIELDS),
+            ("AodContent", "Always-on content", "list", 0, ["Time + horizon", "Time only"]),
             ("BurnInShift", "Shift always-on screen", "boolean", True, None),
         ],
     },

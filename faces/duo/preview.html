@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #38BDF8; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Duo <span>— face preview</span></h1>
+  <p class="sub">World time / dual-timezone 24h day-night bezel face. Rendered at 454 × 454 from <code>faces/duo/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function drawFace(ctx, o) {
+  const bg = 0x080C16, surf = 0x101728, muted = 0x8191A8, white = 0xF5F8FD;
+  const acc = o.acc, acc2 = o.acc2;
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 15);
+    ctx.fillStyle = dim(acc, 0.40); ctx.font = "700 28px " + SANS_B; ctx.fillText("UTC 09:09", CX + 3, CY + 55);
+    ctx.restore(); return;
+  }
+  ctx.strokeStyle = lerp(bg, muted, 0.22); ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(CX, CY, 198, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = lerp(bg, acc, 0.34); arcCW(ctx, CX, CY, 198, 180, 180);
+  for (let h = 0; h < 24; h++) {
+    const a = (h / 24) * Math.PI * 2 + Math.PI / 2, isK = h % 6 === 0;
+    ctx.strokeStyle = isK ? hex(white) : hex(muted); ctx.lineWidth = isK ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(CX + (isK ? 182 : 189) * Math.cos(a), CY + (isK ? 182 : 189) * Math.sin(a));
+    ctx.lineTo(CX + 194 * Math.cos(a), CY + 194 * Math.sin(a)); ctx.stroke();
+  }
+  ctx.strokeStyle = lerp(bg, muted, 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 176, 0, Math.PI * 2); ctx.stroke();
+  const sa = (24/60)*Math.PI*2 - Math.PI/2;
+  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 176*Math.cos(sa), CY + 176*Math.sin(sa), 8, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 176*Math.cos(sa), CY + 176*Math.sin(sa), 4, 0, Math.PI*2); ctx.fill();
+  const lA = (10.15/24)*Math.PI*2 + Math.PI/2;
+  ctx.fillStyle = lerp(bg, acc, 0.36); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(lA), CY + 198*Math.sin(lA), 12, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(lA), CY + 198*Math.sin(lA), 7, 0, Math.PI*2); ctx.fill();
+  const aA = (o.awayH/24)*Math.PI*2 + Math.PI/2;
+  ctx.fillStyle = lerp(bg, acc2, 0.35); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(aA), CY + 198*Math.sin(aA), 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc2); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(aA), CY + 198*Math.sin(aA), 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("12", CX, 62); ctx.fillText("00", CX, 392);
+  ctx.fillStyle = lerp(white, acc, 0.25); ctx.font = "400 16px " + SANS; ctx.fillText("SUN 22 NOV", CX, 118);
+  ctx.fillStyle = hex(white); ctx.font = "700 96px " + SANS_B; ctx.fillText("10:09", CX, 186);
+  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc2, 0.45); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(CX - 106, 256, 212, 52, 26); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = hex(acc2); ctx.font = "700 11px " + SANS_B; ctx.fillText(o.tz, CX - 66, 275);
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(o.gmt, CX - 66, 291);
+  ctx.fillStyle = hex(white); ctx.font = "700 28px " + SANS_B; ctx.fillText(o.dualTime, CX + 34, 282);
+  ctx.fillStyle = hex(acc); ctx.font = "700 18px " + SANS_B; ctx.fillText("86%", CX, 342);
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT", CX, 361);
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Duo — Meridian Cyan", desc: "Local time paired with 24h day/night bezel and UTC pill.", o: { acc: 0x38BDF8, acc2: 0x818CF8, tz: "UTC", gmt: "UTC+0", dualTime: "09:09", awayH: 9.15 } },
+  { title: "Duo — Amber GMT", desc: "Travel amber preset displaying Tokyo UTC+9.", o: { acc: 0xFBBF24, acc2: 0xFB923C, tz: "TYO", gmt: "UTC+9", dualTime: "18:09", awayH: 18.15 } },
+  { title: "Duo — Always-on", desc: "Dimmed local and second timezone readout.", o: { acc: 0x38BDF8, acc2: 0x818CF8, tz: "UTC", gmt: "UTC+0", dualTime: "09:09", awayH: 9.15, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>

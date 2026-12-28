@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantage — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #46E5A0; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vantage <span>— face preview</span></h1>
+  <p class="sub">Field/aviator compass rose degree-ring face. Rendered at 454 × 454 from <code>faces/vantage/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function drawFace(ctx, o) {
+  const bg = 0x0A0F0E, surf = 0x121B19, muted = 0x7F958F, white = 0xF3F7F6;
+  const acc = o.acc, acc2 = o.acc2;
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.strokeStyle = dim(acc, 0.38); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX + 3, CY - 3, 190, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 9);
+    ctx.fillStyle = dim(acc, 0.38); ctx.font = "700 16px " + SANS_B; ctx.fillText("86%", CX + 3, CY + 63);
+    ctx.restore(); return;
+  }
+  for (let d = 0; d < 360; d += 10) {
+    const a = (d / 360) * Math.PI * 2 - Math.PI / 2, c = d % 90 === 0, m = d % 30 === 0;
+    ctx.strokeStyle = c ? (d === 0 ? hex(acc) : hex(white)) : (m ? hex(white) : lerp(bg, muted, 0.45));
+    ctx.lineWidth = c ? 3 : (m ? 2 : 1);
+    const r0 = c ? 194 : (m ? 199 : 205);
+    ctx.beginPath(); ctx.moveTo(CX + r0 * Math.cos(a), CY + r0 * Math.sin(a));
+    ctx.lineTo(CX + 212 * Math.cos(a), CY + 212 * Math.sin(a)); ctx.stroke();
+  }
+  ctx.strokeStyle = lerp(bg, muted, 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 190, 0, Math.PI * 2); ctx.stroke();
+  ctx.font = "700 15px " + SANS_B; ctx.fillStyle = hex(acc); ctx.fillText("N", CX, 50);
+  ctx.fillStyle = hex(muted); ctx.fillText("E", CX + 176, CY); ctx.fillText("S", CX, 404); ctx.fillText("W", CX - 176, CY);
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.moveTo(CX, 28); ctx.lineTo(CX - 7, 17); ctx.lineTo(CX + 7, 17); ctx.closePath(); ctx.fill();
+  const pa = -Math.PI / 2 + 0.55;
+  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 190*Math.cos(pa), CY + 190*Math.sin(pa), 9, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc2); ctx.beginPath(); ctx.arc(CX + 190*Math.cos(pa), CY + 190*Math.sin(pa), 4, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.font = "400 11px " + SANS; ctx.fillText("HDG 032°", CX, 92);
+  ctx.fillStyle = hex(white); ctx.font = "700 16px " + SANS_B; ctx.fillText("SUN 22 NOV", CX, 116);
+  ctx.font = "700 92px " + SANS_B; ctx.fillText("10:09", CX, 186);
+  ctx.fillStyle = lerp(bg, acc, 0.18); ctx.beginPath(); ctx.roundRect(CX - 80, 242, 160, 6, 3); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.roundRect(CX - 80, 242, 160 * 0.86, 6, 3); ctx.fill();
+  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT 86%", CX, 262);
+  [[CX - 128, "42m", "ALT", acc], [CX + 6, "14°", "TEMP", white]].forEach(([x, v, l, c]) => {
+    ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.30); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x, 285, 122, 66, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = hex(c); ctx.font = "700 24px " + SANS_B; ctx.fillText(v, x + 61, 309);
+    ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(l, x + 61, 333);
+  });
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Vantage — Tactical Sage", desc: "Compass rose degree bezel, heading pip, and 2 data bays.", o: { acc: 0x46E5A0, acc2: 0x9CF5CE } },
+  { title: "Vantage — Aviator Amber", desc: "Instrument-cluster amber glow for night flights and hikes.", o: { acc: 0xF5B041, acc2: 0xFAD7A0 } },
+  { title: "Vantage — Always-on", desc: "Dimmed compass rim, time, and battery.", o: { acc: 0x46E5A0, acc2: 0x9CF5CE, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>

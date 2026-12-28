@@ -1,0 +1,11 @@
+<properties>
+<property id="Theme" type="number">0</property>
+<property id="TimeFormat" type="number">0</property>
+<property id="ShowDate" type="boolean">true</property>
+<property id="DateFormat" type="number">1</property>
+<property id="ShowTicks" type="boolean">true</property>
+<property id="SubLeft" type="number">0</property>
+<property id="SubBottom" type="number">0</property>
+<property id="AodContent" type="number">0</property>
+<property id="BurnInShift" type="boolean">true</property>
+</properties>

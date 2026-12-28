@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #2EE6A6; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pulse <span>— face preview</span></h1>
+  <p class="sub">Health & fitness ring dashboard with animated ECG strip. Rendered at 454 × 454 from <code>faces/pulse/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function drawFace(ctx, o) {
+  const bg = 0x080D12, surf = 0x101822, muted = 0x7E90A4, white = 0xF3F6FB;
+  const cols = [o.acc, o.acc2, 0xFFB020, 0xFF5D73];
+  const fracs = [0.78, 0.65, 0.58, 0.76];
+  const vals = ["7.8K", "39m", "1390", "76"], lbls = ["STP", "ACT", "KCL", "BB"];
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 84px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 15);
+    ctx.fillStyle = dim(o.acc, 0.40); ctx.font = "700 26px " + SANS_B; ctx.fillText("62 BPM", CX + 3, CY + 51);
+    ctx.restore(); return;
+  }
+  ctx.lineWidth = 10; ctx.lineCap = "round";
+  cols.forEach((col, i) => {
+    const r = 202 - i * 17;
+    ctx.strokeStyle = lerp(bg, col, 0.16); arcCW(ctx, CX, CY, r, 248, 160);
+    ctx.strokeStyle = hex(col); arcCW(ctx, CX, CY, r, 248, 160 * fracs[i]);
+  });
+  ctx.fillStyle = hex(muted); ctx.font = "400 15px " + SANS; ctx.fillText("SUN 22 NOV", CX + 46, 116);
+  ctx.fillStyle = hex(white); ctx.font = "700 76px " + SANS_B; ctx.fillText("10:09", CX + 42, 166);
+  const cx0 = CX - 32, cy0 = 212, cw = 164, ch = 58;
+  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, 0xFF5D73, 0.48); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#FF5D73"; ctx.beginPath(); ctx.arc(cx0 + 18, cy0 + 20, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "left"; ctx.fillStyle = hex(white); ctx.font = "700 26px " + SANS_B; ctx.fillText("62", cx0 + 32, cy0 + 21);
+  ctx.textAlign = "right"; ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("Z1", cx0 + cw - 12, cy0 + 21);
+  const pts = [0, 0, 0.12, 0, -0.18, 0.95, -0.45, 0, 0.25, 0.10, 0, 0];
+  const ex0 = cx0 + 12, ey0 = cy0 + 44, ew = cw - 24;
+  ctx.lineWidth = 2;
+  for (let k = 1; k < pts.length; k++) {
+    ctx.strokeStyle = (k >= 4 && k <= 7) ? "#FF7B8E" : lerp(bg, 0xFF5D73, 0.30);
+    ctx.beginPath();
+    ctx.moveTo(ex0 + ew * (k - 1) / (pts.length - 1), ey0 - pts[k - 1] * 11);
+    ctx.lineTo(ex0 + ew * k / (pts.length - 1), ey0 - pts[k] * 11);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) {
+    const ry = 290 + i * 26;
+    ctx.fillStyle = hex(cols[i]); ctx.beginPath(); ctx.roundRect(CX - 10, ry - 5, 12, 10, 4); ctx.fill();
+    ctx.textAlign = "left"; ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(lbls[i], CX + 10, ry);
+    ctx.textAlign = "right"; ctx.fillStyle = hex(white); ctx.font = "700 17px " + SANS_B; ctx.fillText(vals[i], CX + 116, ry);
+  }
+  ctx.textAlign = "center"; ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT 86%", CX + 38, 398);
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Pulse — Vital Mint", desc: "4 left concentric activity rings with live ECG heart rate card.", o: { acc: 0x2EE6A6, acc2: 0x38BDF8 } },
+  { title: "Pulse — Cardio Coral", desc: "High-energy cardio coral and warm orange palette.", o: { acc: 0xFF5D73, acc2: 0xFF9F43 } },
+  { title: "Pulse — Always-on", desc: "Dimmed time and live heart rate readout.", o: { acc: 0x2EE6A6, acc2: 0x38BDF8, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #B8FF2C; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tempo <span>— face preview</span></h1>
+  <p class="sub">Sport/running dashboard with HR zone bar and 2x2 tiles. Rendered at 454 × 454 from <code>faces/tempo/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => {
+  const r = Math.round(((n >> 16) & 255) * f);
+  const g = Math.round(((n >> 8) & 255) * f);
+  const b = Math.round((n & 255) * f);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
+const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
+  const s = -startDeg * Math.PI / 180;
+  const e = -(startDeg - spanDeg) * Math.PI / 180;
+  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
+};
+
+function drawFace(ctx, o) {
+  const bg = 0x090D10, surf = 0x131A21, muted = 0x8392A2, white = 0xF5F8FA;
+  const acc = o.acc, acc2 = o.acc2;
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 92px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 15);
+    ctx.fillStyle = dim(acc, 0.40); ctx.font = "700 24px " + SANS_B; ctx.fillText("142 BPM  |  86%", CX + 3, CY + 51);
+    ctx.restore(); return;
+  }
+  const zones = [0x60A5FA, 0x38D39F, 0xB8FF2C, 0xFFB020, 0xFF4057];
+  const zw = 34, zg = 6, zx0 = CX - (5 * zw + 4 * zg) / 2;
+  zones.forEach((zc, z) => {
+    const h = z === 2 ? 12 : 7;
+    ctx.fillStyle = z === 2 ? lerp(zc, white, 0.2) : lerp(bg, zc, 0.28);
+    ctx.beginPath(); ctx.roundRect(zx0 + z * (zw + zg), 56 - h / 2, zw, h, 3); ctx.fill();
+  });
+  ctx.fillStyle = hex(muted); ctx.font = "700 15px " + SANS_B; ctx.fillText("SUN 22 NOV", CX, 86);
+  ctx.fillStyle = hex(white); ctx.font = "700 84px " + SANS_B; ctx.fillText("10:09", CX - 38, 152);
+  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.45); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(CX + 81, 133, 54, 46, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = hex(acc); ctx.font = "700 28px " + SANS_B; ctx.fillText("24", CX + 108, 156);
+  ctx.fillStyle = lerp(bg, acc, 0.16); ctx.beginPath(); ctx.roundRect(CX - 144, 206, 288, 5, 2.5); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.roundRect(CX - 144, 206, 288 * 0.40, 5, 2.5); ctx.fill();
+  const tiles = [
+    ["KM", "8.4", 0.84, acc], ["HR Z3", "142", 0.68, 0xFF4057],
+    ["KCAL", "1390", 0.58, acc2], ["ACT", "42", 0.70, 0x60A5FA]
+  ];
+  const tw = 138, th = 68, gx = 12, gy = 10, tx0 = CX - tw - gx / 2, ty0 = 224;
+  tiles.forEach(([lbl, val, f, tc], i) => {
+    const tx = tx0 + (i % 2) * (tw + gx), ty = ty0 + Math.floor(i / 2) * (th + gy);
+    ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, muted, 0.25); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 12); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(lbl, tx + 14, ty + 20);
+    ctx.textAlign = "right"; ctx.fillStyle = hex(white); ctx.font = "700 22px " + SANS_B; ctx.fillText(val, tx + tw - 14, ty + 26);
+    ctx.fillStyle = lerp(bg, tc, 0.22); ctx.beginPath(); ctx.roundRect(tx + 14, ty + th - 14, tw - 28, 5, 2); ctx.fill();
+    ctx.fillStyle = hex(tc); ctx.beginPath(); ctx.roundRect(tx + 14, ty + th - 14, (tw - 28) * f, 5, 2); ctx.fill();
+  });
+  ctx.textAlign = "center"; ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BATTERY 86%", CX, 396);
+  ctx.restore();
+}
+const PANELS = [
+  { title: "Tempo — Volt Lime", desc: "5-zone HR bar, seconds rail, and 2x2 workout tiles.", o: { acc: 0xB8FF2C, acc2: 0x2EE6A6 } },
+  { title: "Tempo — Track Orange", desc: "High-visibility race orange and amber palette.", o: { acc: 0xFF6B35, acc2: 0xFFB830 } },
+  { title: "Tempo — Always-on", desc: "Dimmed time, heart rate, and battery.", o: { acc: 0xB8FF2C, acc2: 0x2EE6A6, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = '<div class="t">' + p.title + '</div><div class="d">' + p.desc + '</div>';
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
