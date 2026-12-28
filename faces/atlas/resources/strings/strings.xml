@@ -1,0 +1,37 @@
+<strings>
+<string id="AppName">Atlas</string>
+<string id="Theme">Color scheme</string>
+<string id="Opt0">Tactical</string>
+<string id="Opt1">Amber</string>
+<string id="Opt2">Slate</string>
+<string id="BgColor">Background</string>
+<string id="Opt3">Black</string>
+<string id="Opt4">Carbon</string>
+<string id="Opt5">Warm dark</string>
+<string id="TimeFormat">Time format</string>
+<string id="Opt6">Watch setting</string>
+<string id="Opt7">12 hour</string>
+<string id="Opt8">24 hour</string>
+<string id="ShowSeconds">Show seconds</string>
+<string id="ShowBars">Show cell meter bars</string>
+<string id="TL">Top-left cell</string>
+<string id="Opt9">None</string>
+<string id="Opt10">Date</string>
+<string id="Opt11">Battery</string>
+<string id="Opt12">Steps</string>
+<string id="Opt13">Heart rate</string>
+<string id="Opt14">Calories</string>
+<string id="Opt15">Body battery</string>
+<string id="Opt16">Floors</string>
+<string id="Opt17">Distance</string>
+<string id="Opt18">Temperature</string>
+<string id="Opt19">Notifications</string>
+<string id="Opt20">Stress</string>
+<string id="TR">Top-right cell</string>
+<string id="BL">Bottom-left cell</string>
+<string id="BR">Bottom-right cell</string>
+<string id="AodContent">Always-on content</string>
+<string id="Opt21">Time + grid + battery</string>
+<string id="Opt22">Time only</string>
+<string id="BurnInShift">Shift always-on screen</string>
+</strings>

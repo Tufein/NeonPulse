@@ -1,0 +1,15 @@
+<properties>
+<property id="Theme" type="number">0</property>
+<property id="Accent" type="number">0</property>
+<property id="BgColor" type="number">0</property>
+<property id="ShowSeconds" type="boolean">true</property>
+<property id="ShowDigital" type="boolean">true</property>
+<property id="TimeFormat" type="number">0</property>
+<property id="ShowDate" type="boolean">true</property>
+<property id="DateFormat" type="number">0</property>
+<property id="Foot1" type="number">1</property>
+<property id="Foot2" type="number">2</property>
+<property id="Foot3" type="number">3</property>
+<property id="AodMode" type="number">0</property>
+<property id="BurnInShift" type="boolean">true</property>
+</properties>

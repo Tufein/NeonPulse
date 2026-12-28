@@ -1,0 +1,15 @@
+<properties>
+<property id="Theme" type="number">0</property>
+<property id="BgColor" type="number">0</property>
+<property id="AccentMinutes" type="boolean">true</property>
+<property id="TimeFormat" type="number">0</property>
+<property id="ShowDate" type="boolean">true</property>
+<property id="DateFormat" type="number">0</property>
+<property id="ShowChips" type="boolean">true</property>
+<property id="Chip1" type="number">2</property>
+<property id="Chip2" type="number">3</property>
+<property id="Chip3" type="number">7</property>
+<property id="HrMax" type="number">190</property>
+<property id="AodContent" type="number">0</property>
+<property id="BurnInShift" type="boolean">true</property>
+</properties>

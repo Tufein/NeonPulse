@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Checks Connect IQ resources for a given face directory (reference drift & missing bitmaps).
+
+Usage:
+    python3 tools/check_face_resources.py faces/solstice
+"""
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+REF_RE = re.compile(r"@(Strings|Drawables|Properties)\.([A-Za-z0-9_]+)")
+CFG_RE = re.compile(r"Cfg\.[A-Za-z]+\(\s*\"([A-Za-z0-9_]+)\"")
+
+
+def parse(root, path):
+    try:
+        return ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as error:
+        print("ERROR: %s: %s" % (os.path.relpath(path, root), error))
+        return None
+
+
+def ids(elem, tag):
+    return {e.get("id") for e in elem.iter(tag) if e.get("id")}
+
+
+def refs_in(elem):
+    values = list(elem.attrib.values()) + [elem.text or ""]
+    for value in values:
+        for match in REF_RE.finditer(value):
+            yield match.group(1), match.group(2)
+
+
+def check_face(root):
+    res = os.path.join(root, "resources")
+    manifest = os.path.join(root, "manifest.xml")
+    strings = os.path.join(res, "strings", "strings.xml")
+    properties = os.path.join(res, "properties", "properties.xml")
+    settings = os.path.join(res, "settings", "settings.xml")
+    drawables = os.path.join(res, "drawables", "drawables.xml")
+
+    roots = {}
+    for p in (manifest, strings, properties, settings, drawables):
+        r = parse(root, p)
+        if r is None:
+            return 1
+        roots[p] = r
+
+    pools = {
+        "Strings": ids(roots[strings], "string"),
+        "Properties": ids(roots[properties], "property"),
+        "Drawables": ids(roots[drawables], "bitmap"),
+    }
+
+    failed = False
+    for p in (manifest, settings):
+        for elem in roots[p].iter():
+            for kind, ident in refs_in(elem):
+                if ident not in pools[kind]:
+                    print("ERROR: %s references @%s.%s, which does not exist" % (os.path.relpath(p, root), kind, ident))
+                    failed = True
+
+    src_dir = os.path.join(root, "source")
+    for entry in sorted(os.listdir(src_dir)):
+        if not entry.endswith(".mc"):
+            continue
+        with open(os.path.join(src_dir, entry), encoding="utf-8") as handle:
+            for line_no, line in enumerate(handle, 1):
+                for key in CFG_RE.findall(line):
+                    if key not in pools["Properties"]:
+                        print("ERROR: %s:%d reads setting \"%s\", missing from properties.xml" % (entry, line_no, key))
+                        failed = True
+
+    for bitmap in roots[drawables].iter("bitmap"):
+        filename = bitmap.get("filename")
+        if filename and not os.path.isfile(os.path.join(os.path.dirname(drawables), filename)):
+            print("ERROR: drawables.xml lists %s, which is missing" % filename)
+            failed = True
+
+    if failed:
+        return 1
+    print("OK [%s]: %d strings, %d settings, %d drawables, every reference resolves" % (
+        os.path.basename(root.rstrip("/")), len(pools["Strings"]), len(pools["Properties"]), len(pools["Drawables"])
+    ))
+    return 0
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python3 tools/check_face_resources.py <face-dir> [...]")
+        return 1
+    for arg in sys.argv[1:]:
+        if check_face(os.path.abspath(arg)) != 0:
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

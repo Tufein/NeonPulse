@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian — face preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070a0e; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1120px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+  h1 span { color: #00E5FF; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Meridian <span>— face preview</span></h1>
+  <p class="sub">High-contrast typographic digital watch face rendered at 454 × 454 from <code>faces/meridian/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+const dim = (n, f) => `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
+
+function drawVerticalBar(ctx, x, yTop, height, bw, frac, textCol, barCol, val, lbl, leftSide) {
+  const r = bw / 2;
+  ctx.fillStyle = dim(barCol, 0.22);
+  ctx.beginPath(); ctx.roundRect(x - r, yTop, bw, height, r); ctx.fill();
+  const fillH = Math.max(bw, Math.round(height * frac));
+  ctx.fillStyle = hex(barCol);
+  ctx.beginPath(); ctx.roundRect(x - r, yTop + height - fillH, bw, fillH, r); ctx.fill();
+
+  const tx = leftSide ? x + 34 : x - 34;
+  const midY = yTop + height / 2;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = hex(textCol); ctx.font = `700 16px ${SANS}`; ctx.fillText(val, tx, midY - 8);
+  ctx.fillStyle = "#8B94A3"; ctx.font = `400 11px ${SANS}`; ctx.fillText(lbl, tx, midY + 11);
+}
+
+function drawChip(ctx, x, y, w, h, val, lbl, valCol, lblCol) {
+  ctx.fillStyle = "#11161F";
+  ctx.strokeStyle = dim(valCol, 0.38);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = hex(valCol); ctx.font = `700 20px ${SANS}`; ctx.fillText(val, x + w / 2, y + 19);
+  ctx.fillStyle = hex(lblCol); ctx.font = `400 10.5px ${SANS}`; ctx.fillText(lbl, x + w / 2, y + 38);
+}
+
+function drawFace(ctx, o) {
+  const acc = o.acc !== undefined ? o.acc : 0x00E5FF;
+  const white = 0xFFFFFF, muted = 0x8B94A3;
+  const mono = !!o.mono;
+  ctx.save();
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SIZE, SIZE);
+
+  if (o.aod) {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 118px ${SANS}`;
+    ctx.fillStyle = dim(white, 0.5); ctx.fillText("10", CX + 3, CY - 56 - 3);
+    ctx.fillStyle = dim(acc, 0.45); ctx.fillText("09", CX + 3, CY + 48 - 3);
+    ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 126 - 3);
+    ctx.restore();
+    return;
+  }
+
+  // Date header
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = hex(white); ctx.font = `700 19px ${SANS}`;
+  ctx.fillText("SUN  22 NOV", CX, 62);
+  ctx.strokeStyle = dim(muted, 0.45); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(CX - 100, 82); ctx.lineTo(CX + 100, 82); ctx.stroke();
+  ctx.strokeStyle = hex(acc);
+  ctx.beginPath(); ctx.moveTo(CX - 26, 82); ctx.lineTo(CX + 26, 82); ctx.stroke();
+
+  // Giant stacked time
+  ctx.font = `700 118px ${SANS}`;
+  ctx.fillStyle = hex(white); ctx.fillText("10", CX, 162);
+  ctx.fillStyle = mono ? hex(white) : hex(acc); ctx.fillText("09", CX, 268);
+
+  // Vertical progress bars
+  drawVerticalBar(ctx, 54, 122, 182, 8, 0.78, white, acc, "7.8K", "STP", true);
+  drawVerticalBar(ctx, 400, 122, 80, 8, 0.86, mono ? white : acc, mono ? white : acc, "86%", "BAT", false);
+  drawVerticalBar(ctx, 400, 224, 80, 8, 0.34, white, mono ? 0xCCCCCC : 0xFF5A6E, "58", "BPM", false);
+
+  // Divider above chips
+  ctx.strokeStyle = dim(muted, 0.3); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(CX - 128, 336); ctx.lineTo(CX + 128, 336); ctx.stroke();
+
+  // 3 chips
+  const cw = 86, ch = 52, gap = 10, x0 = CX - (3 * cw + 2 * gap) / 2, y = 376 - ch / 2;
+  drawChip(ctx, x0, y, cw, ch, "512", "KCAL", white, muted);
+  drawChip(ctx, x0 + cw + gap, y, cw, ch, "76", "BODY", acc, muted);
+  drawChip(ctx, x0 + 2 * (cw + gap), y, cw, ch, "3", "MSG", white, muted);
+  ctx.restore();
+}
+
+const PANELS = [
+  { title: "Meridian — Signal Cyan", desc: "Oversized stacked time, vertical edge bars, 3 complication chips.", o: { acc: 0x00E5FF } },
+  { title: "Meridian — Monochrome", desc: "Pure high-contrast black & white typography.", o: { acc: 0xFFFFFF, mono: true } },
+  { title: "Meridian — Always-on", desc: "Dimmed stacked numerals and battery percentage.", o: { acc: 0x00E5FF, aod: true } },
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `<div class="t">${p.title}</div><div class="d">${p.desc}</div>`;
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
