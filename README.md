@@ -1,4 +1,4 @@
-# Halo Pulse (Garmin Connect IQ watchface)
+# Vesper (Garmin Connect IQ watchface)
 
 Customizable ring-style watchface for the Garmin Fenix 8 51mm AMOLED (454x454).
 
@@ -48,23 +48,23 @@ Manager with your Garmin account; headless alternative without login: extract on
 from the community CI bundle at `https://github.com/DuckSoft/setup-connectiq-actions`), and a Java
 runtime (11+, recommended 17/21), then:
 
-    ./tools/build.sh   # runs checks + builds signed bin/HaloPulse.iq and bin/HaloPulse.prg
+    ./tools/build.sh   # runs checks + builds signed bin/Vesper.iq and bin/Vesper.prg
 
 Or manually:
 
-    monkeyc -e -r -f monkey.jungle -o bin/HaloPulse.iq -y ~/.garmin-keys/developer_key.der -w
-    monkeyc -r -d fenix847mm -f monkey.jungle -o bin/HaloPulse.prg -y ~/.garmin-keys/developer_key.der -w
+    monkeyc -e -r -f monkey.jungle -o bin/Vesper.iq -y ~/.garmin-keys/developer_key.der -w
+    monkeyc -r -d fenix847mm -f monkey.jungle -o bin/Vesper.prg -y ~/.garmin-keys/developer_key.der -w
     connectiq   # start the simulator, then:
-    monkeydo bin/HaloPulse.prg fenix847mm
+    monkeydo bin/Vesper.prg fenix847mm
 
 `tools/build.sh` respects `GARMIN_KEY`, `DEVICE`, `OUT_DIR`, `MONKEYC`, `SKIP_CHECKS=1`, and `DEBUG=1`.
 `fenix847mm` is Garmin's device id for the fenix 8 47mm *and* 51mm AMOLED (454x454);
 there is no separate 51mm id. Keep the developer key outside the repo.
 
 ## Install on the watch
-Connect the watch by USB and copy `bin/HaloPulse.prg` into `GARMIN/APPS/` on the watch
+Connect the watch by USB and copy `bin/Vesper.prg` into `GARMIN/APPS/` on the watch
 (on macOS use Garmin Express or OpenMTP / Android File Transfer, since the fenix 8 uses MTP).
-Unplug, then pick Halo Pulse under Watch Face on the watch.
+Unplug, then pick Vesper under Watch Face on the watch.
 
 Add more devices in manifest.xml `<iq:products>`.
 
@@ -81,7 +81,7 @@ CI does not compile the face.
 
 ## License
 
-Halo Pulse is released under the [MIT license](LICENSE). The Garmin Connect IQ SDK, its APIs and the
+Vesper is released under the [MIT license](LICENSE). The Garmin Connect IQ SDK, its APIs and the
 device names are Garmin's; this watchface is an independent project and is not affiliated with Garmin.
 
 ## Security

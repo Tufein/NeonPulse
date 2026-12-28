@@ -1,6 +1,6 @@
-# Contributing to Halo Pulse
+# Contributing to Vesper
 
-Halo Pulse is a single-device watchface for the Garmin fenix 8. Changes are small and mostly about
+Vesper is a single-device watchface for the Garmin fenix 8. Changes are small and mostly about
 what the dial draws and what it costs in battery.
 
 ## Layout
@@ -29,8 +29,8 @@ headless from the community CI bundle in `docs/PUBLISHING.md`), and a Java runti
 in CI, so CI does not compile):
 
 ```sh
-./tools/build.sh   # runs checks + builds signed bin/HaloPulse.iq and bin/HaloPulse.prg
-monkeydo bin/HaloPulse.prg fenix847mm
+./tools/build.sh   # runs checks + builds signed bin/Vesper.iq and bin/Vesper.prg
+monkeydo bin/Vesper.prg fenix847mm
 ```
 
 Or run `monkeyc` directly (see `README.md` and `docs/PUBLISHING.md`).

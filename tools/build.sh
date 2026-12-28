@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and sign Halo Pulse (.iq for Connect IQ Developer Portal, .prg for USB sideload).
+# Build and sign Vesper (.iq for Connect IQ Developer Portal, .prg for USB sideload).
 # Usage:
 #   tools/build.sh
 #
@@ -80,8 +80,8 @@ mkdir -p "$OUT_DIR"
 echo "==> Using compiler: $MONKEYC"
 "$MONKEYC" --version
 
-IQ_OUT="$OUT_DIR/HaloPulse.iq"
-PRG_OUT="$OUT_DIR/HaloPulse.prg"
+IQ_OUT="$OUT_DIR/Vesper.iq"
+PRG_OUT="$OUT_DIR/Vesper.prg"
 
 PRG_FLAGS=(-d "$DEVICE" -f monkey.jungle -o "$PRG_OUT" -y "$GARMIN_KEY" -w)
 if [[ "${DEBUG:-0}" != "1" ]]; then
