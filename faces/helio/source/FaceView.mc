@@ -5,16 +5,16 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Helio: hybrid analog-digital face anchored by a warm upper daylight arc,
-// real sunrise/sunset markers, glowing sun disc, sweeping tapered hands, and weather pill.
+// Helio: warm sunlit ceramic-dial horizon hybrid with sunlit sky hemisphere, rotating geometric sun orb
+// tracking sunrise-to-sunset, matte lower stone deck, faceted Dauphine analog hands, and sweeping seconds.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 67; // ~15 fps
-    private const CORONA_MS = 3800;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps sweeping seconds + rotating sun rays
     private const TWO_PI = 6.283185307179586;
     private const PI = 3.141592653589793;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xFAF5EC;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
 
     // Lifecycle
     private var _lowPower as Boolean = false;
@@ -27,24 +27,26 @@ class FaceView extends WatchUi.WatchFace {
 
     // Fonts
     private var _fontW as Number = -1;
-    private var _digFont as VectorFont? = null;
     private var _tempFont as VectorFont? = null;
+    private var _digFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & colors
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x100D0A;
-    private var _surface as Number = 0x1B1510;
-    private var _muted as Number = 0x998C7C;
-    private var _acc as Number = 0xF6B756;
-    private var _acc2 as Number = 0xFFDE9A;
-    private var _trackCol as Number = 0;
-    private var _horizonCol as Number = 0;
-    private var _tickCol as Number = 0;
-    private var _whiteAod as Number = 0;
-    private var _accAod as Number = 0;
+    private var _sky as Number = 0xEFE5D1;
+    private var _skyHalo as Number = 0xF7CFA0;
+    private var _sun as Number = 0xD95929;
+    private var _card as Number = 0xE2D4BA;
+    private var _cardLine as Number = 0xC2B193;
+    private var _ink as Number = 0x1E1813;
+    private var _muted as Number = 0x6E5E4F;
+    private var _handL as Number = 0x2C231D;
+    private var _handD as Number = 0x15110E;
+    private var _secCol as Number = 0xD94526;
+    private var _aodWhite as Number = 0;
+    private var _aodAcc as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 0;
@@ -54,30 +56,31 @@ class FaceView extends WatchUi.WatchFace {
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached strings & daylight info
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _lastSunMin as Number = -1;
+    private var _timeStr as String = "10:09";
+    private var _dateStr as String = "SUN 22 NOV";
+    private var _tempStr as String = "--";
     private var _sunFrac as Float = 0.55;
     private var _riseStr as String = "06:00";
     private var _setStr as String = "20:00";
-    private var _timeStr as String = "00:00";
-    private var _dateStr as String = "";
-    private var _tempStr as String = "--";
-    private var _f1Val as String = "";
-    private var _f1Lbl as String = "";
-    private var _f2Val as String = "";
-    private var _f2Lbl as String = "";
+    private var _f1Val as String = "--";
+    private var _f1Lbl as String = "STEPS";
+    private var _f2Val as String = "--";
+    private var _f2Lbl as String = "BAT";
 
-    // Reusable 4-vertex tapered hand polygon buffer
-    private var _handPts as Array<Array<Numeric>>;
+    // Reusable 3-point facet triangles for 3D Dauphine hands
+    private var _triA as Array<Array<Numeric>>;
+    private var _triB as Array<Array<Numeric>>;
 
     function initialize() {
         WatchFace.initialize();
-        _handPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         var now = System.getTimer();
         _animAnchorMs = now;
         _secAnchorMs = now;
+        _triA = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _triB = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         refreshSettings();
     }
 
@@ -103,7 +106,6 @@ class FaceView extends WatchUi.WatchFace {
         _lastSec = -1;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
-        _lastSunMin = -1;
         if (_visible) { startAnim(); }
         WatchUi.requestUpdate();
     }
@@ -138,16 +140,19 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        _acc = Cfg.accent();
-        _acc2 = Cfg.accent2();
-        _trackCol = Cfg.lerp(_bg, _acc, 0.16);
-        _horizonCol = Cfg.lerp(_bg, _muted, 0.36);
-        _tickCol = Cfg.lerp(_bg, WHITE, 0.28);
-        _whiteAod = Cfg.dim(WHITE, 0.45);
-        _accAod = Cfg.dim(_acc, 0.40);
+        var pal = Cfg.palette();
+        _sky = pal[0];
+        _skyHalo = pal[1];
+        _sun = pal[2];
+        _card = pal[3];
+        _cardLine = pal[4];
+        _ink = pal[5];
+        _muted = pal[6];
+        _handL = pal[7];
+        _handD = pal[8];
+        _secCol = pal[9];
+        _aodWhite = Cfg.dim(0xF5EFE4, 0.46);
+        _aodAcc = Cfg.dim(pal[10], 0.44);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
@@ -159,31 +164,24 @@ class FaceView extends WatchUi.WatchFace {
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
-        _lastSunMin = -1;
     }
 
     private function loadFonts(w as Number) as Void {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _digFont = vfont(true, 30.0, w);
-        _tempFont = vfont(true, 22.0, w);
-        _valFont = vfont(true, 18.0, w);
-        _lblFont = vfont(false, 11.0, w);
-        _aodFont = vfont(true, 34.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _tempFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (26.0 * w / 454.0).toNumber() });
+        _digFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (28.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (21.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (48.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function refreshCaches(ct as System.ClockTime) as Void {
+    private function updateCaches(ct as System.ClockTime) as Void {
         var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
         var key = ct.hour * 60 + ct.min;
         if (key != _lastTimeKey) {
@@ -192,51 +190,54 @@ class FaceView extends WatchUi.WatchFace {
             if (_showDate) {
                 _dateStr = Metrics.dateLabel(_dateFormat);
             }
-        }
-        if (key != _lastSunMin) {
-            _lastSunMin = key;
             var dl = Metrics.daylightInfo(is24);
             _sunFrac = dl[0] as Float;
             _riseStr = dl[1] as String;
             _setStr = dl[2] as String;
-            _tempStr = Metrics.temperatureStr();
         }
         if (ct.sec != _lastMetricSec) {
             _lastMetricSec = ct.sec;
+            _tempStr = Metrics.temperatureStr();
             if (_field1 > 0) {
                 var d1 = Metrics.field(_field1);
                 _f1Val = d1[0];
                 _f1Lbl = d1[1];
-            } else { _f1Val = ""; _f1Lbl = ""; }
+            } else {
+                _f1Val = ""; _f1Lbl = "";
+            }
             if (_field2 > 0) {
                 var d2 = Metrics.field(_field2);
                 _f2Val = d2[0];
                 _f2Lbl = d2[1];
-            } else { _f2Val = ""; _f2Lbl = ""; }
+            } else {
+                _f2Val = ""; _f2Lbl = "";
+            }
         }
     }
 
-    private function drawTaperedHand(dc as Dc, cx as Number, cy as Number, angleRad as Float,
-                                     len as Float, tail as Float, wBase as Float, wTip as Float,
-                                     col as Number) as Void {
-        var ca = Math.cos(angleRad).toFloat();
-        var sa = Math.sin(angleRad).toFloat();
+    private function drawDauphineHand(dc as Dc, cx as Number, cy as Number, ang as Float,
+                                      len as Float, tail as Float, halfW as Float,
+                                      colLight as Number, colDark as Number) as Void {
+        var ca = Math.cos(ang).toFloat();
+        var sa = Math.sin(ang).toFloat();
         var px = -sa;
         var py = ca;
-        var p0 = _handPts[0];
-        var p1 = _handPts[1];
-        var p2 = _handPts[2];
-        var p3 = _handPts[3];
-        p0[0] = cx - ca * tail + px * wBase;
-        p0[1] = cy - sa * tail + py * wBase;
-        p1[0] = cx + ca * len + px * wTip;
-        p1[1] = cy + sa * len + py * wTip;
-        p2[0] = cx + ca * len - px * wTip;
-        p2[1] = cy + sa * len - py * wTip;
-        p3[0] = cx - ca * tail - px * wBase;
-        p3[1] = cy - sa * tail - py * wBase;
-        dc.setColor(col, CLEAR);
-        dc.fillPolygon(_handPts as Array<Point2D>);
+        var tipX = cx + ca * len;
+        var tipY = cy + sa * len;
+        var tailX = cx - ca * tail;
+        var tailY = cy - sa * tail;
+
+        var a0 = _triA[0]; a0[0] = tailX; a0[1] = tailY;
+        var a1 = _triA[1]; a1[0] = cx + px * halfW; a1[1] = cy + py * halfW;
+        var a2 = _triA[2]; a2[0] = tipX; a2[1] = tipY;
+        dc.setColor(colLight, CLEAR);
+        dc.fillPolygon(_triA as Array<Point2D>);
+
+        var b0 = _triB[0]; b0[0] = tailX; b0[1] = tailY;
+        var b1 = _triB[1]; b1[0] = cx - px * halfW; b1[1] = cy - py * halfW;
+        var b2 = _triB[2]; b2[0] = tipX; b2[1] = tipY;
+        dc.setColor(colDark, CLEAR);
+        dc.fillPolygon(_triB as Array<Point2D>);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -258,7 +259,7 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct);
+        updateCaches(ct);
         if (ct.sec != _lastSec) {
             _lastSec = ct.sec;
             _secAnchorMs = nowMs;
@@ -269,161 +270,153 @@ class FaceView extends WatchUi.WatchFace {
 
         var animMs = nowMs - _animAnchorMs;
         if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
-        var cp = (animMs % CORONA_MS).toFloat() / CORONA_MS.toFloat();
-        var corona = (0.5 - 0.5 * Math.cos(cp * TWO_PI)).toFloat();
+        var tSec = animMs.toFloat() / 1000.0;
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        // Upper sunlit ceramic sky
+        dc.setColor(_ink, _sky);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Subtle outer minute ticks
-        var rTickOut = (212 * s).toNumber();
-        var rTickMaj = (199 * s).toNumber();
-        var rTickMin = (205 * s).toNumber();
-        for (var i = 0; i < 60; i += 5) {
-            var a = (i / 60.0) * TWO_PI - PI * 0.5;
-            var ca = Math.cos(a);
-            var sa = Math.sin(a);
-            var isMajor = (i % 15 == 0);
-            dc.setPenWidth(isMajor ? (3 * s).toNumber() : (2 * s).toNumber());
-            dc.setColor(isMajor ? _acc : _tickCol, CLEAR);
-            var r0 = isMajor ? rTickMaj : rTickMin;
-            dc.drawLine(cx + (r0 * ca).toNumber(), cy + (r0 * sa).toNumber(),
-                        cx + (rTickOut * ca).toNumber(), cy + (rTickOut * sa).toNumber());
+        // Sun position along arched daylight sky path (166 deg left -> 14 deg right)
+        var sunDeg = 166.0 - 152.0 * _sunFrac;
+        var sunRad = -sunDeg * PI / 180.0;
+        var sunR = 136.0 * s;
+        var sunX = cx + (sunR * Math.cos(sunRad)).toNumber();
+        var sunY = cy + (sunR * Math.sin(sunRad)).toNumber();
+
+        // Warm concentric sunlit dome wash around the sun
+        dc.setColor(Cfg.lerp(_sky, _skyHalo, 0.55), CLEAR);
+        dc.fillCircle(sunX, sunY, (86 * s).toNumber());
+        dc.setColor(_skyHalo, CLEAR);
+        dc.fillCircle(sunX, sunY, (46 * s).toNumber());
+
+        // Subtle dashed solar trajectory arc
+        dc.setPenWidth((2 * s).toNumber());
+        dc.setColor(Cfg.lerp(_sky, _cardLine, 0.72), CLEAR);
+        for (var i = 0; i <= 18; i++) {
+            var a1 = -(166.0 - i.toFloat() * (152.0 / 18.0)) * PI / 180.0;
+            var px = cx + (sunR * Math.cos(a1)).toNumber();
+            var py = cy + (sunR * Math.sin(a1)).toNumber();
+            dc.fillCircle(px, py, (2 * s).toNumber());
         }
 
-        // Upper daylight solar arc (centered at (cx, cy + 4*s), r = 154*s, 175°..5°)
-        var arcR = (154 * s).toNumber();
-        var arcCy = cy + (4 * s).toNumber();
-        var horizonY = arcCy - (12 * s).toNumber();
-        dc.setPenWidth(1);
-        dc.setColor(_horizonCol, CLEAR);
-        dc.drawLine(cx - (168 * s).toNumber(), horizonY, cx + (168 * s).toNumber(), horizonY);
+        // Rotating 12-ray geometric sun emblem
+        var raySpin = tSec * 0.42;
+        dc.setPenWidth((2 * s).toNumber());
+        dc.setColor(_sun, CLEAR);
+        for (var r = 0; r < 12; r++) {
+            var ra = raySpin + (r.toFloat() / 12.0) * TWO_PI;
+            var rIn = 15.0 * s;
+            var rOut = ((r % 2 == 0) ? 24.0 : 20.0) * s;
+            dc.drawLine(sunX + (rIn * Math.cos(ra)).toNumber(), sunY + (rIn * Math.sin(ra)).toNumber(),
+                        sunX + (rOut * Math.cos(ra)).toNumber(), sunY + (rOut * Math.sin(ra)).toNumber());
+        }
+        dc.fillCircle(sunX, sunY, (11 * s).toNumber());
+        dc.setColor(Cfg.lerp(_sun, 0xFFF7E6, 0.35), CLEAR);
+        dc.fillCircle(sunX, sunY, (6 * s).toNumber());
 
-        dc.setPenWidth((6 * s).toNumber());
-        dc.setColor(_trackCol, CLEAR);
-        dc.drawArc(cx, arcCy, arcR, Graphics.ARC_CLOCKWISE, 175, 5);
-        var span = 170.0 * _sunFrac;
-        if (span >= 1.0) {
-            var endDeg = 175.0 - span;
-            dc.setPenWidth((14 * s).toNumber());
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.14 + 0.08 * corona), CLEAR);
-            dc.drawArc(cx, arcCy, arcR, Graphics.ARC_CLOCKWISE, 175, endDeg.toNumber());
-            dc.setPenWidth((6 * s).toNumber());
-            dc.setColor(_acc, CLEAR);
-            dc.drawArc(cx, arcCy, arcR, Graphics.ARC_CLOCKWISE, 175, endDeg.toNumber());
+        // Matte stone lower hemisphere (clean architectural horizon split at cy)
+        dc.setColor(_card, CLEAR);
+        dc.fillRectangle(0, cy, w, w - cy);
+        dc.setPenWidth((2 * s).toNumber());
+        dc.setColor(_cardLine, CLEAR);
+        dc.drawLine(0, cy, w, cy);
+
+        // 12 precision architectural perimeter batons (inside r=210)
+        for (var hIdx = 0; hIdx < 12; hIdx++) {
+            var ha = (hIdx.toFloat() / 12.0) * TWO_PI - PI * 0.5;
+            var major = (hIdx % 3 == 0);
+            var r0 = (major ? 192.0 : 200.0) * s;
+            var r1 = 212.0 * s;
+            dc.setPenWidth(((major ? 4 : 2) * s).toNumber());
+            dc.setColor(major ? _ink : _muted, CLEAR);
+            dc.drawLine(cx + (r0 * Math.cos(ha)).toNumber(), cy + (r0 * Math.sin(ha)).toNumber(),
+                        cx + (r1 * Math.cos(ha)).toNumber(), cy + (r1 * Math.sin(ha)).toNumber());
         }
 
-        // Sun marker with breathing corona
-        var sunAng = (175.0 - 170.0 * _sunFrac) * PI / 180.0;
-        var sx = cx + (arcR * Math.cos(sunAng)).toNumber();
-        var sy = arcCy - (arcR * Math.sin(sunAng)).toNumber();
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.22 + 0.12 * corona), CLEAR);
-        dc.fillCircle(sx, sy, ((14.0 + 4.0 * corona) * s).toNumber());
-        dc.setColor(_acc, CLEAR);
-        dc.fillCircle(sx, sy, (8 * s).toNumber());
-        dc.setColor(_acc2, CLEAR);
-        dc.fillCircle(sx, sy, (4 * s).toNumber());
-
-        // Sunrise & sunset labels flanking horizon
-        dc.setColor(_muted, CLEAR);
-        dc.drawText(cx - (130 * s).toNumber(), horizonY + (18 * s).toNumber(),
-                    pick(_lblFont, Graphics.FONT_XTINY), _riseStr, JUST);
-        dc.drawText(cx + (130 * s).toNumber(), horizonY + (18 * s).toNumber(),
-                    pick(_lblFont, Graphics.FONT_XTINY), _setStr, JUST);
-
-        // Temperature hero badge inside upper dome
-        var tw = (76 * s).toNumber();
-        var th = (34 * s).toNumber();
-        var ty = (128 * s).toNumber();
-        dc.setColor(_surface, CLEAR);
-        dc.fillRoundedRectangle(cx - tw / 2, ty - th / 2, tw, th, th / 2);
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.35), CLEAR);
-        dc.drawRoundedRectangle(cx - tw / 2, ty - th / 2, tw, th, th / 2);
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, ty, pick(_tempFont, Graphics.FONT_SMALL), _tempStr, JUST);
-
-        // Date tucked under temperature
+        // Upper-center weather temperature & date cleanly floating in sunlit sky
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(cx, (124 * s).toNumber(), pick(_tempFont, Graphics.FONT_SMALL), _tempStr, JUST);
         if (_showDate) {
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, (166 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.drawText(cx, (152 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
 
-        // Digital time pill + 2 bottom fields below center hub
-        var digY = (302 * s).toNumber();
-        var dw = (104 * s).toNumber();
-        var dh = (40 * s).toNumber();
-        dc.setColor(_surface, CLEAR);
-        dc.fillRoundedRectangle(cx - dw / 2, digY - dh / 2, dw, dh, (12 * s).toNumber());
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.28), CLEAR);
-        dc.drawRoundedRectangle(cx - dw / 2, digY - dh / 2, dw, dh, (12 * s).toNumber());
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, digY, pick(_digFont, Graphics.FONT_MEDIUM), _timeStr, JUST);
+        // Sunrise & sunset horizon annotations just below equator
+        dc.setColor(_muted, CLEAR);
+        dc.drawText((46 * s).toNumber(), (246 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "UP " + _riseStr, LEFT_VC);
+        dc.drawText((408 * s).toNumber(), (246 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "DN " + _setStr, RIGHT_VC);
 
-        // 2 bottom data readouts
+        // Recessed stone digital time aperture at 6 o'clock
+        var boxW = (118 * s).toNumber();
+        var boxH = (38 * s).toNumber();
+        var boxY = (292 * s).toNumber();
+        dc.setColor(_sky, CLEAR);
+        dc.fillRoundedRectangle(cx - boxW / 2, boxY - boxH / 2, boxW, boxH, (8 * s).toNumber());
+        dc.setPenWidth(1);
+        dc.setColor(_cardLine, CLEAR);
+        dc.drawRoundedRectangle(cx - boxW / 2, boxY - boxH / 2, boxW, boxH, (8 * s).toNumber());
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(cx, boxY, pick(_digFont, Graphics.FONT_SMALL), _timeStr, JUST);
+
+        // Two clean flanking lower data readouts
         if (_field1 > 0) {
-            dc.setColor(_acc, CLEAR);
-            dc.drawText(cx - (66 * s).toNumber(), (354 * s).toNumber(), pick(_valFont, Graphics.FONT_XTINY), _f1Val, JUST);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText((138 * s).toNumber(), (350 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx - (66 * s).toNumber(), (373 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
+            dc.drawText((138 * s).toNumber(), (372 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
         }
         if (_field2 > 0) {
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx + (66 * s).toNumber(), (354 * s).toNumber(), pick(_valFont, Graphics.FONT_XTINY), _f2Val, JUST);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText((316 * s).toNumber(), (350 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (66 * s).toNumber(), (373 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
+            dc.drawText((316 * s).toNumber(), (372 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
         }
 
-        // Analog hands (hour, minute, smooth sweeping seconds)
-        var hrAng = (((ct.hour % 12) + ct.min / 60.0) / 12.0) * TWO_PI - PI * 0.5;
-        var minAng = ((ct.min + smoothSec / 60.0) / 60.0) * TWO_PI - PI * 0.5;
-        drawTaperedHand(dc, cx, cy, hrAng.toFloat(), 108.0 * s, 20.0 * s, 5.5 * s, 2.2 * s, WHITE);
-        drawTaperedHand(dc, cx, cy, minAng.toFloat(), 158.0 * s, 24.0 * s, 4.2 * s, 1.8 * s, _acc2);
+        // Faceted Dauphine analog hour & minute hands
+        var hrAng = (((ct.hour % 12).toFloat() + ct.min.toFloat() / 60.0) / 12.0) * TWO_PI - PI * 0.5;
+        var minAng = ((ct.min.toFloat() + smoothSec / 60.0) / 60.0) * TWO_PI - PI * 0.5;
+        drawDauphineHand(dc, cx, cy, hrAng, 108.0 * s, 20.0 * s, 9.0 * s, _handL, _handD);
+        drawDauphineHand(dc, cx, cy, minAng, 164.0 * s, 24.0 * s, 7.0 * s, _handL, _handD);
 
+        // Sweeping coral-terracotta seconds needle
         if (_showSeconds) {
             var secAng = (smoothSec / 60.0) * TWO_PI - PI * 0.5;
-            dc.setPenWidth((2 * s).toNumber());
-            dc.setColor(_acc, CLEAR);
-            dc.drawLine(cx - (26.0 * s * Math.cos(secAng)).toNumber(),
-                        cy - (26.0 * s * Math.sin(secAng)).toNumber(),
-                        cx + (182.0 * s * Math.cos(secAng)).toNumber(),
-                        cy + (182.0 * s * Math.sin(secAng)).toNumber());
+            var cs = Math.cos(secAng).toFloat();
+            var ss = Math.sin(secAng).toFloat();
+            dc.setPenWidth((3 * s).toNumber());
+            dc.setColor(_secCol, CLEAR);
+            dc.drawLine(cx - (32.0 * s * cs).toNumber(), cy - (32.0 * s * ss).toNumber(),
+                        cx + (182.0 * s * cs).toNumber(), cy + (182.0 * s * ss).toNumber());
+            dc.fillCircle(cx - (26.0 * s * cs).toNumber(), cy - (26.0 * s * ss).toNumber(), (5 * s).toNumber());
         }
 
-        dc.setColor(_acc, CLEAR);
-        dc.fillCircle(cx, cy, (7 * s).toNumber());
-        dc.setColor(_bg, CLEAR);
-        dc.fillCircle(cx, cy, (3 * s).toNumber());
+        // Center pinion cap
+        dc.setColor(_handD, CLEAR);
+        dc.fillCircle(cx, cy, (8 * s).toNumber());
+        dc.setColor(_secCol, CLEAR);
+        dc.fillCircle(cx, cy, (4 * s).toNumber());
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct);
+        updateCaches(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
-        var ox = cx + dx;
-        var oy = cy + dy;
+        var hcx = cx + dx;
+        var hcy = cy + dy;
 
         if (_aodContent == 0) {
-            dc.setPenWidth((3 * s).toNumber());
-            dc.setColor(_accAod, CLEAR);
-            dc.drawArc(ox, oy + (4 * s).toNumber(), (154 * s).toNumber(), Graphics.ARC_CLOCKWISE, 175, 5);
-            var hrAng = (((ct.hour % 12) + ct.min / 60.0) / 12.0) * TWO_PI - PI * 0.5;
-            var minAng = (ct.min / 60.0) * TWO_PI - PI * 0.5;
-            drawTaperedHand(dc, ox, oy, hrAng.toFloat(), 102.0 * s, 14.0 * s, 4.5 * s, 2.0 * s, _whiteAod);
-            drawTaperedHand(dc, ox, oy, minAng.toFloat(), 148.0 * s, 16.0 * s, 3.4 * s, 1.5 * s, _accAod);
-            var bw = (98 * s).toNumber();
-            var bh = (40 * s).toNumber();
-            var ty = oy + (74 * s).toNumber();
-            dc.setColor(Graphics.COLOR_BLACK, CLEAR);
-            dc.fillRoundedRectangle(ox - bw / 2, ty - bh / 2, bw, bh, (10 * s).toNumber());
-            dc.setColor(_whiteAod, CLEAR);
-            dc.drawText(ox, ty, pick(_aodFont, Graphics.FONT_MEDIUM), _timeStr, JUST);
+            var hrAng = (((ct.hour % 12).toFloat() + ct.min.toFloat() / 60.0) / 12.0) * TWO_PI - PI * 0.5;
+            var minAng = (ct.min.toFloat() / 60.0) * TWO_PI - PI * 0.5;
+            drawDauphineHand(dc, hcx, hcy, hrAng, 102.0 * s, 16.0 * s, 7.0 * s, _aodWhite, _aodWhite);
+            drawDauphineHand(dc, hcx, hcy, minAng, 154.0 * s, 20.0 * s, 5.5 * s, _aodAcc, _aodAcc);
+            dc.setColor(_aodWhite, CLEAR);
+            dc.fillCircle(hcx, hcy, (5 * s).toNumber());
+            dc.drawText(hcx, hcy + (96 * s).toNumber(), pick(_digFont, Graphics.FONT_SMALL), _timeStr, JUST);
         } else {
-            dc.setColor(_whiteAod, CLEAR);
-            dc.drawText(ox, oy, pick(_aodFont, Graphics.FONT_LARGE), _timeStr, JUST);
+            dc.setColor(_aodWhite, CLEAR);
+            dc.drawText(hcx, hcy, pick(_aodFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
         }
     }
 }

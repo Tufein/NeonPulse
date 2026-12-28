@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Pulse.
+// Settings lookup and clinical biometric oscilloscope palettes for Pulse.
 module Cfg {
-    const ACCENTS = [0x2EE6A6, 0xFF5D73, 0x00D8FF, 0xC8F53B];
-    const ACCENTS2 = [0x38BDF8, 0xFF9F43, 0x818CF8, 0x2EE6A6];
-    const BG_COLOR = 0x080D12;
-    const SURFACE_COLOR = 0x101822;
-    const MUTED_COLOR = 0x7E90A4;
+    // [bg, grid, panel, border, acc, acc2, warn, ink, muted]
+    const PALETTES = [
+        [0x080D0B, 0x13221C, 0x0E1713, 0x223E31, 0x00E676, 0x38D9FF, 0xFF4B5C, 0xEEF7F2, 0x7A9889], // Biometric Green
+        [0x10090B, 0x241319, 0x180F13, 0x3D212B, 0xFF4262, 0xFFB547, 0xFF4262, 0xFAF2F4, 0xA07D88], // Cardiac Coral
+        [0x070C12, 0x12202E, 0x0D1620, 0x213A52, 0x00D8FF, 0x59F0A8, 0xFF5263, 0xEEF6FC, 0x7891AA], // Clinical Cyan
+        [0x110D07, 0x241B0F, 0x1A140B, 0x3F3019, 0xFFB020, 0x68E398, 0xFF4D4D, 0xFAF5EC, 0xA28F73]  // Amber Lab
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

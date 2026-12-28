@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Vantage.
+// Settings lookup and military field / aviation cockpit HUD palettes for Vantage.
 module Cfg {
-    const ACCENTS = [0x46E5A0, 0xF5B041, 0x56CCF2, 0xFF5C5C];
-    const ACCENTS2 = [0x9CF5CE, 0xFAD7A0, 0xA9E2F8, 0xFF9F9F];
-    const BG_COLOR = 0x0A0F0E;
-    const SURFACE_COLOR = 0x121B19;
-    const MUTED_COLOR = 0x7F958F;
+    // [bg, topo, bay, border, acc, acc2, ink, muted]
+    const PALETTES = [
+        [0x111710, 0x1D291A, 0x172115, 0x395233, 0x8CE864, 0xE8A838, 0xEBF5E6, 0x7A9674], // Olive Field
+        [0x1C1711, 0x2D251B, 0x261F16, 0x544431, 0xF0A840, 0x76D4B6, 0xF6F0E6, 0xA0907A], // Coyote Sand
+        [0x141008, 0x241C0E, 0x1D160B, 0x4F3B18, 0xFFB000, 0xFFE07D, 0xFFF4D9, 0xA68D5B], // Cockpit Amber
+        [0x120909, 0x221111, 0x1B0E0E, 0x522121, 0xFF3A3A, 0xFF8C66, 0xFCECEC, 0xA27070]  // Night Ops Red
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

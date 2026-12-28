@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #2DD4BF; }
+  h1 span { color: #9BEBEE; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Tide <span>— face preview</span></h1>
-  <p class="sub">Outdoor/weather layered wave & forecast curve face. Rendered at 454 × 454 from <code>faces/tide/source/FaceView.mc</code>.</p>
+  <p class="sub">Illustrated layered coastal horizon with open gradient sky, three parallax rolling ocean swells, and bobbing buoy. Rendered at 454 × 454 from <code>faces/tide/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,65 +48,85 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
 
-function drawFace(ctx, o) {
-  const bg = 0x070E14, surf = 0x0E1A24, muted = 0x7A93A5, white = 0xF2F8FC;
-  const acc = o.acc, acc2 = o.acc2;
-  ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  if (o.aod) {
-    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 90px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 15);
-    ctx.fillStyle = dim(acc, 0.40); ctx.font = "700 24px " + SANS_B; ctx.fillText("14°", CX + 3, CY + 51);
-    ctx.restore(); return;
-  }
-  ctx.strokeStyle = lerp(bg, acc, 0.22); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX, CY, 212, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = hex(muted); ctx.font = "400 15px " + SANS; ctx.fillText("SUN 22 NOV", CX, 62);
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.40); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 43, 77, 86, 34, 17); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = hex(acc); ctx.font = "700 24px " + SANS_B; ctx.fillText("14°", CX, 94);
-  ctx.fillStyle = hex(white); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX, 162);
-  const xL = CX - 166, spanW = 332, yMid = 264, base = yMid + 22, amp = 34;
-  ctx.strokeStyle = lerp(bg, muted, 0.28); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(xL, yMid + 18); ctx.lineTo(xL + spanW, yMid + 18); ctx.stroke();
-  const N = 18;
-  ctx.strokeStyle = lerp(bg, acc2, 0.36); ctx.lineWidth = 2; ctx.beginPath();
-  for (let i = 0; i < N; i++) {
-    const f = i / (N - 1), x = xL + spanW * f, y = yMid + 14 - Math.sin(f * Math.PI * 2 + 0.8) * 14;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-  let mx = xL, my = yMid;
+const PALETTES = [
+  { sT: 0x133042, sB: 0x397B90, sun: 0xF5D28C, cr: 0x9BEBEE, w1: 0x1D596E, w2: 0x10384A, w3: 0x071C29, sInk: 0xF2FAFC, sMut: 0xAED4E0, oInk: 0xECF8FA, oMut: 0x86B4C4, buoy: 0xFFB84D, aod: 0x6CE0EA },
+  { sT: 0xB5DFF0, sB: 0xE6F6FA, sun: 0xFFF3B8, cr: 0xFFFFFF, w1: 0x3D94B8, w2: 0x1C6588, w3: 0x0D3852, sInk: 0x0D2A3D, sMut: 0x3A657A, oInk: 0xF2FAFC, oMut: 0x9AC8DC, buoy: 0xF05A3A, aod: 0x69C8E8 },
+  { sT: 0x3B253A, sB: 0xE68858, sun: 0xFFE3A8, cr: 0xFFE0A8, w1: 0x295268, w2: 0x163345, w3: 0x0A1A26, sInk: 0xFFF7EE, sMut: 0xF2CBB4, oInk: 0xFAF4EC, oMut: 0x99B4C2, buoy: 0xFFE07D, aod: 0xF5A46B },
+];
+
+function drawWave(ctx, P, yBase, curveAmp, swellAmp, freq, phase, col, crest) {
+  const N = 17, stepX = SIZE / (N - 1);
   const pts = [];
   for (let i = 0; i < N; i++) {
-    const f = i / (N - 1), v = 0.5 + 0.36 * Math.sin((f - 0.15) * Math.PI * 2);
-    const x = xL + spanW * f, y = base - v * amp * 1.4;
-    pts.push([x, y]); if (i === 7) { mx = x; my = y; }
+    const nx = i / (N - 1);
+    const cv = 0.5 + 0.36 * Math.sin((nx - 0.15) * Math.PI * 2);
+    const wy = yBase - (cv - 0.5) * curveAmp + swellAmp * Math.sin(nx * freq + phase);
+    pts.push([i * stepX, wy]);
   }
-  [[8, lerp(bg, acc, 0.24)], [3, hex(acc)]].forEach(([lw, st]) => {
-    ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath();
-    pts.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-    ctx.stroke();
-  });
-  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(white); ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS;
-  ctx.fillText("UP 07:14", xL + 36, 314); ctx.fillText("TEMP TREND", CX, 314); ctx.fillText("DN 16:48", xL + spanW - 36, 314);
-  ctx.fillStyle = hex(acc); ctx.font = "700 20px " + SANS_B; ctx.fillText("7.8K", CX - 64, 356);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("STEPS", CX - 64, 378);
-  ctx.fillStyle = hex(white); ctx.font = "700 20px " + SANS_B; ctx.fillText("86%", CX + 64, 356);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT", CX + 64, 378);
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  pts.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.lineTo(SIZE, SIZE); ctx.lineTo(0, SIZE); ctx.closePath(); ctx.fill();
+  if (crest) {
+    ctx.strokeStyle = hex(P.cr); ctx.lineWidth = 3;
+    ctx.beginPath(); pts.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  }
+  return pts[8][1];
+}
+
+function drawFace(ctx, o) {
+  const P = PALETTES[o.pal || 0];
+  ctx.save();
+  ctx.fillStyle = o.aod ? "#000" : hex(P.sT);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
+  if (o.aod) {
+    ctx.textAlign = "center";
+    ctx.fillStyle = dim(0xF2FAFC, 0.46); ctx.font = "400 76px " + ROB_R; ctx.fillText("10:09", CX + 3, CY - 19);
+    ctx.strokeStyle = dim(P.aod, 0.42); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(CX - 81, CY + 31); ctx.lineTo(CX + 87, CY + 31); ctx.stroke();
+    ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 59);
+    ctx.restore(); return;
+  }
+
+  for (let b = 0; b < 16; b++) {
+    ctx.fillStyle = lerp(P.sT, P.sB, b / 15);
+    ctx.fillRect(0, Math.floor(b * 264 / 16), SIZE, Math.floor(264 / 16) + 2);
+  }
+  ctx.fillStyle = lerp(P.sB, P.sun, 0.32); ctx.beginPath(); ctx.arc(348, 92, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.sun); ctx.beginPath(); ctx.arc(348, 92, 13, 0, Math.PI * 2); ctx.fill();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.sMut); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV  ·  14°", CX, 68);
+  ctx.fillStyle = hex(P.sInk); ctx.font = "400 86px " + ROB_R; ctx.fillText("10:09", CX, 150);
+
+  const t = 2.1;
+  drawWave(ctx, P, 234, 26, 9, 5.2, -t * 0.85, P.w1, true);
+  const by = drawWave(ctx, P, 268, 18, 11, 6.4, t * 1.35 + 1.4, P.w2, false);
+  drawWave(ctx, P, 304, 10, 7, 7.8, -t * 1.85 + 2.6, P.w3, false);
+
+  const bx = CX + 18 * Math.sin(t * 0.9);
+  ctx.fillStyle = hex(P.buoy); ctx.beginPath(); ctx.arc(bx, by - 4, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.cr); ctx.beginPath(); ctx.arc(bx, by - 4, 3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hex(P.oMut); ctx.font = "400 12px " + ROB_R;
+  ctx.textAlign = "left"; ctx.fillText("UP 07:14", 56, 326);
+  ctx.textAlign = "center"; ctx.fillText("TEMP SWELL", CX, 326);
+  ctx.textAlign = "right"; ctx.fillText("DN 16:48", 398, 326);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.oInk); ctx.font = "500 22px " + ROB_M;
+  ctx.fillText("7.8K", 146, 368); ctx.fillText("86%", 308, 368);
+  ctx.fillStyle = hex(P.oMut); ctx.font = "400 12px " + ROB_R;
+  ctx.fillText("STEPS", 146, 390); ctx.fillText("BAT", 308, 390);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Tide — Ocean Teal", desc: "Layered live wave curve with current temperature pill and sun times.", o: { acc: 0x2DD4BF, acc2: 0x0EA5E9 } },
-  { title: "Tide — Surf Amber", desc: "Warm coastal sunset curve palette.", o: { acc: 0xF59E0B, acc2: 0xFB7185 } },
-  { title: "Tide — Always-on", desc: "Dimmed time and current temperature.", o: { acc: 0x2DD4BF, acc2: 0x0EA5E9, aod: true } },
+  { title: "Tide — Nordic Sea", desc: "Layered coastal swells rolling beneath serene open-sky typography and bobbing buoy.", o: { pal: 0 } },
+  { title: "Tide — Pacific Daylight", desc: "Crisp daylight coastal sky over deep Prussian ocean swells and coral buoy.", o: { pal: 1 } },
+  { title: "Tide — Always-on", desc: "Dimmed wide time, wave horizon, and temperature on black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

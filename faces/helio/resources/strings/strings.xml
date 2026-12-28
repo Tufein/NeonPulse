@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Helio</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Solar Gold</string>
-<string id="Opt1">Dawn Coral</string>
-<string id="Opt2">Zenith Cyan</string>
-<string id="Opt3">Dusk Amber</string>
+<string id="Opt0">Tuscan Ivory</string>
+<string id="Opt1">Desert Clay</string>
+<string id="Opt2">Golden Dusk</string>
+<string id="Opt3">Nordic Sand</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -31,7 +31,7 @@
 <string id="Opt22">Altitude</string>
 <string id="Field2">Right data field</string>
 <string id="AodContent">Always-on content</string>
-<string id="Opt23">Hands + time + arc</string>
+<string id="Opt23">Hands + time</string>
 <string id="Opt24">Time only</string>
 <string id="BurnInShift">Shift always-on screen</string>
 </strings>

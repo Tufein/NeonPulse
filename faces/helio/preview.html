@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #F6B756; }
+  h1 span { color: #D95929; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Helio <span>— face preview</span></h1>
-  <p class="sub">Hybrid analog-digital daylight arc & weather face. Rendered at 454 × 454 from <code>faces/helio/source/FaceView.mc</code>.</p>
+  <p class="sub">Warm sunlit ceramic-dial horizon hybrid with rotating solar disc and faceted Dauphine hands. Rendered at 454 × 454 from <code>faces/helio/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,76 +48,113 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
 
-function hand(ctx, cx, cy, ang, len, tail, wb, wt, col) {
+const PALETTES = [
+  { sky: 0xEFE5D1, halo: 0xF7CFA0, sun: 0xD95929, card: 0xE2D4BA, line: 0xC2B193, ink: 0x1E1813, muted: 0x6E5E4F, hL: 0x2C231D, hD: 0x15110E, sec: 0xD94526, aodAcc: 0xF2B866 },
+  { sky: 0x3B2119, halo: 0x6E3925, sun: 0xF59D42, card: 0x261510, line: 0x573428, ink: 0xFAF0E4, muted: 0xC2A08D, hL: 0xFAF0E4, hD: 0xD4BFA8, sec: 0xFF7043, aodAcc: 0xF59D42 },
+  { sky: 0xE4E7E2, halo: 0xC6D8D4, sun: 0x276B73, card: 0xD3D8D1, line: 0xA8B3AD, ink: 0x182225, muted: 0x5A6A6C, hL: 0x253438, hD: 0x131C1E, sec: 0xD45A32, aodAcc: 0x7EC8CE },
+];
+
+function drawDauphine(ctx, cx, cy, ang, len, tail, hw, colL, colD) {
   const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
-  ctx.fillStyle = col; ctx.beginPath();
-  ctx.moveTo(cx - ca * tail + px * wb, cy - sa * tail + py * wb);
-  ctx.lineTo(cx + ca * len + px * wt, cy + sa * len + py * wt);
-  ctx.lineTo(cx + ca * len - px * wt, cy + sa * len - py * wt);
-  ctx.lineTo(cx - ca * tail - px * wb, cy - sa * tail - py * wb);
-  ctx.closePath(); ctx.fill();
+  const tx = cx + ca * len, ty = cy + sa * len, bx = cx - ca * tail, by = cy - sa * tail;
+  ctx.fillStyle = colL;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx + px * hw, cy + py * hw); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = colD;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx - px * hw, cy - py * hw); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
 }
+
 function drawFace(ctx, o) {
-  const bg = 0x100D0A, surf = 0x1B1510, muted = 0x998C7C, white = 0xFAF5EC;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.aod ? "#000" : hex(P.sky);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
+  const hrAng = ((10 + 9 / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+  const minAng = (9 / 60) * Math.PI * 2 - Math.PI / 2;
+
   if (o.aod) {
-    ctx.strokeStyle = dim(acc, 0.40); ctx.lineWidth = 3; arcCW(ctx, CX + 3, CY + 1, 154, 175, 170);
-    hand(ctx, CX + 3, CY - 3, ((10 + 9/60)/12)*Math.PI*2 - Math.PI/2, 102, 14, 4.5, 2, dim(white, 0.45));
-    hand(ctx, CX + 3, CY - 3, (9/60)*Math.PI*2 - Math.PI/2, 148, 16, 3.4, 1.5, dim(acc, 0.40));
-    ctx.fillStyle = dim(white, 0.45); ctx.font = "700 34px " + SANS_B; ctx.fillText("10:09", CX + 3, CY + 71);
+    const hcx = CX + 3, hcy = CY - 3;
+    drawDauphine(ctx, hcx, hcy, hrAng, 102, 16, 7, dim(0xF5EFE4, 0.46), dim(0xF5EFE4, 0.46));
+    drawDauphine(ctx, hcx, hcy, minAng, 154, 20, 5.5, dim(P.aodAcc, 0.44), dim(P.aodAcc, 0.44));
+    ctx.fillStyle = dim(0xF5EFE4, 0.46);
+    ctx.beginPath(); ctx.arc(hcx, hcy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "500 28px " + ROB_M; ctx.textAlign = "center";
+    ctx.fillText("10:09", hcx, hcy + 96);
     ctx.restore(); return;
   }
-  for (let i = 0; i < 60; i += 5) {
-    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, maj = i % 15 === 0;
-    ctx.strokeStyle = maj ? hex(acc) : lerp(bg, white, 0.28); ctx.lineWidth = maj ? 3 : 2;
-    ctx.beginPath(); ctx.moveTo(CX + (maj ? 199 : 205) * Math.cos(a), CY + (maj ? 199 : 205) * Math.sin(a));
-    ctx.lineTo(CX + 212 * Math.cos(a), CY + 212 * Math.sin(a)); ctx.stroke();
+
+  const sunDeg = 166 - 152 * 0.62, sunRad = -sunDeg * Math.PI / 180;
+  const sunX = CX + 136 * Math.cos(sunRad), sunY = CY + 136 * Math.sin(sunRad);
+  ctx.fillStyle = lerp(P.sky, P.halo, 0.55); ctx.beginPath(); ctx.arc(sunX, sunY, 86, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.halo); ctx.beginPath(); ctx.arc(sunX, sunY, 46, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = lerp(P.sky, P.line, 0.72);
+  for (let i = 0; i <= 18; i++) {
+    const a = -(166 - i * (152 / 18)) * Math.PI / 180;
+    ctx.beginPath(); ctx.arc(CX + 136 * Math.cos(a), CY + 136 * Math.sin(a), 2, 0, Math.PI * 2); ctx.fill();
   }
-  const arcCy = CY + 4, hy = arcCy - 12;
-  ctx.strokeStyle = lerp(bg, muted, 0.36); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(CX - 168, hy); ctx.lineTo(CX + 168, hy); ctx.stroke();
-  ctx.strokeStyle = lerp(bg, acc, 0.16); ctx.lineWidth = 6; ctx.lineCap = "round"; arcCW(ctx, CX, arcCy, 154, 175, 170);
-  ctx.strokeStyle = lerp(bg, acc, 0.18); ctx.lineWidth = 14; arcCW(ctx, CX, arcCy, 154, 175, 170 * 0.62);
-  ctx.strokeStyle = hex(acc); ctx.lineWidth = 6; arcCW(ctx, CX, arcCy, 154, 175, 170 * 0.62);
-  const sa = (175 - 170 * 0.62) * Math.PI / 180, sx = CX + 154 * Math.cos(sa), sy = arcCy - 154 * Math.sin(sa);
-  ctx.fillStyle = lerp(bg, acc, 0.28); ctx.beginPath(); ctx.arc(sx, sy, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(acc2); ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS;
-  ctx.fillText("07:14", CX - 130, hy + 18); ctx.fillText("16:48", CX + 130, hy + 18);
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.35); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 38, 111, 76, 34, 17); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = hex(white); ctx.font = "700 22px " + SANS_B; ctx.fillText("14°", CX, 128);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("SUN 22 NOV", CX, 166);
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.28); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 52, 282, 104, 40, 12); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = hex(white); ctx.font = "700 30px " + SANS_B; ctx.fillText("10:09", CX, 302);
-  ctx.fillStyle = hex(acc); ctx.font = "700 18px " + SANS_B; ctx.fillText("7.8K", CX - 66, 354);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("STEPS", CX - 66, 373);
-  ctx.fillStyle = hex(white); ctx.font = "700 18px " + SANS_B; ctx.fillText("86%", CX + 66, 354);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT", CX + 66, 373);
-  hand(ctx, CX, CY, ((10 + 9/60)/12)*Math.PI*2 - Math.PI/2, 108, 20, 5.5, 2.2, hex(white));
-  hand(ctx, CX, CY, (9/60)*Math.PI*2 - Math.PI/2, 158, 24, 4.2, 1.8, hex(acc2));
-  const secA = (24/60)*Math.PI*2 - Math.PI/2;
-  ctx.strokeStyle = hex(acc); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(CX - 26*Math.cos(secA), CY - 26*Math.sin(secA)); ctx.lineTo(CX + 182*Math.cos(secA), CY + 182*Math.sin(secA)); ctx.stroke();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX, CY, 7, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(bg); ctx.beginPath(); ctx.arc(CX, CY, 3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = hex(P.sun); ctx.lineWidth = 2;
+  for (let r = 0; r < 12; r++) {
+    const ra = 0.25 + (r / 12) * Math.PI * 2;
+    const rOut = (r % 2 === 0) ? 24 : 20;
+    ctx.beginPath();
+    ctx.moveTo(sunX + 15 * Math.cos(ra), sunY + 15 * Math.sin(ra));
+    ctx.lineTo(sunX + rOut * Math.cos(ra), sunY + rOut * Math.sin(ra));
+    ctx.stroke();
+  }
+  ctx.fillStyle = hex(P.sun); ctx.beginPath(); ctx.arc(sunX, sunY, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = lerp(P.sun, 0xFFF7E6, 0.35); ctx.beginPath(); ctx.arc(sunX, sunY, 6, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hex(P.card); ctx.fillRect(0, CY, SIZE, SIZE - CY);
+  ctx.strokeStyle = hex(P.line); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, CY); ctx.lineTo(SIZE, CY); ctx.stroke();
+
+  for (let h = 0; h < 12; h++) {
+    const ha = (h / 12) * Math.PI * 2 - Math.PI / 2, maj = (h % 3 === 0);
+    ctx.strokeStyle = hex(maj ? P.ink : P.muted); ctx.lineWidth = maj ? 4 : 2;
+    ctx.beginPath();
+    ctx.moveTo(CX + (maj ? 192 : 200) * Math.cos(ha), CY + (maj ? 192 : 200) * Math.sin(ha));
+    ctx.lineTo(CX + 212 * Math.cos(ha), CY + 212 * Math.sin(ha));
+    ctx.stroke();
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 26px " + ROB_M; ctx.fillText("14°", CX, 124);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R; ctx.fillText("SUN 22 NOV", CX, 152);
+  ctx.textAlign = "left"; ctx.fillText("UP 07:14", 46, 246);
+  ctx.textAlign = "right"; ctx.fillText("DN 16:48", 408, 246);
+
+  ctx.fillStyle = hex(P.sky); ctx.strokeStyle = hex(P.line); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(CX - 59, 273, 118, 38, 8); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.ink); ctx.font = "500 28px " + ROB_M; ctx.fillText("10:09", CX, 292);
+
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 21px " + ROB_M;
+  ctx.fillText("7.8K", 138, 350); ctx.fillText("86%", 316, 350);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R;
+  ctx.fillText("STEPS", 138, 372); ctx.fillText("BAT", 316, 372);
+
+  drawDauphine(ctx, CX, CY, hrAng, 108, 20, 9, hex(P.hL), hex(P.hD));
+  drawDauphine(ctx, CX, CY, minAng, 164, 24, 7, hex(P.hL), hex(P.hD));
+
+  const secAng = (24 / 60) * Math.PI * 2 - Math.PI / 2;
+  ctx.strokeStyle = hex(P.sec); ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(CX - 32 * Math.cos(secAng), CY - 32 * Math.sin(secAng));
+  ctx.lineTo(CX + 182 * Math.cos(secAng), CY + 182 * Math.sin(secAng));
+  ctx.stroke();
+  ctx.fillStyle = hex(P.sec); ctx.beginPath(); ctx.arc(CX - 26 * Math.cos(secAng), CY - 26 * Math.sin(secAng), 5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hex(P.hD); ctx.beginPath(); ctx.arc(CX, CY, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.sec); ctx.beginPath(); ctx.arc(CX, CY, 4, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Helio — Solar Gold", desc: "Daylight arc with live sun position, temp pill, and sweeping hands.", o: { acc: 0xF6B756, acc2: 0xFFDE9A } },
-  { title: "Helio — Zenith Cyan", desc: "Crisp high-altitude cyan solar palette.", o: { acc: 0x56CCF2, acc2: 0xA8E6FF } },
-  { title: "Helio — Always-on", desc: "Dimmed hands, arc, and digital readout.", o: { acc: 0xF6B756, acc2: 0xFFDE9A, aod: true } },
+  { title: "Helio — Tuscan Ivory", desc: "Warm ceramic parchment dial, rotating terracotta sun orb, faceted Dauphine hands.", o: { pal: 0 } },
+  { title: "Helio — Desert Clay", desc: "Warm roasted terracotta dusk dial with glowing golden sun.", o: { pal: 1 } },
+  { title: "Helio — Always-on", desc: "OLED-safe pure black mode with dimmed amber hands and time.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

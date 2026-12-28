@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #38BDF8; }
+  h1 span { color: #FFB020; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Duo <span>— face preview</span></h1>
-  <p class="sub">World time / dual-timezone 24h day-night bezel face. Rendered at 454 × 454 from <code>faces/duo/source/FaceView.mc</code>.</p>
+  <p class="sub">Solari airport split-flap departure board world clock with linear 24h day/night timeline and mechanical shutter-flip seconds. Rendered at 454 × 454 from <code>faces/duo/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,58 +48,98 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
+
+const PALETTES = [
+  { bg: 0x121417, tBot: 0x1E2229, tTop: 0x282E37, hng: 0x0B0D10, acc: 0xFFB020, day: 0xF0BE4C, night: 0x2B3D6B, ink: 0xF5F2EA, muted: 0x8D95A2, aod: 0xFFB020 },
+  { bg: 0xE6E8EC, tBot: 0xFFFFFF, tTop: 0xF3F5F8, hng: 0xCBD0DA, acc: 0xD94826, day: 0xF0B542, night: 0x2E4478, ink: 0x16191F, muted: 0x626A78, aod: 0xF07856 },
+];
+
+function drawFlap(ctx, P, x, y, tw, th, digit, font, inkCol) {
+  const midY = y + th / 2;
+  ctx.fillStyle = hex(P.tBot); ctx.beginPath(); ctx.roundRect(x, y, tw, th, 8); ctx.fill();
+  ctx.fillStyle = hex(P.tTop); ctx.beginPath(); ctx.roundRect(x, y, tw, th / 2 + 4, 8); ctx.fill();
+  ctx.fillRect(x, midY - 4, tw, 4);
+  ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x, y, tw, th, 8); ctx.stroke();
+  ctx.textAlign = "center"; ctx.fillStyle = hex(inkCol); ctx.font = font; ctx.fillText(digit, x + tw / 2, midY);
+  ctx.fillStyle = hex(P.hng); ctx.fillRect(x, midY - 1, tw, 3);
+  ctx.fillRect(x, midY - 5, 4, 10); ctx.fillRect(x + tw - 4, midY - 5, 4, 10);
+}
 
 function drawFace(ctx, o) {
-  const bg = 0x080C16, surf = 0x101728, muted = 0x8191A8, white = 0xF5F8FD;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.aod ? "#000" : hex(P.bg);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
   if (o.aod) {
-    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 15);
-    ctx.fillStyle = dim(acc, 0.40); ctx.font = "700 28px " + SANS_B; ctx.fillText("UTC 09:09", CX + 3, CY + 55);
+    ctx.textAlign = "center";
+    ctx.fillStyle = dim(0xF5F2EA, 0.48); ctx.font = "500 72px " + ROB_M; ctx.fillText("10:09", CX + 3, CY - 17);
+    ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 14px " + ROB_M; ctx.fillText("TYO  18:09", CX + 3, CY + 43);
     ctx.restore(); return;
   }
-  ctx.strokeStyle = lerp(bg, muted, 0.22); ctx.lineWidth = 10;
-  ctx.beginPath(); ctx.arc(CX, CY, 198, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = lerp(bg, acc, 0.34); arcCW(ctx, CX, CY, 198, 180, 180);
-  for (let h = 0; h < 24; h++) {
-    const a = (h / 24) * Math.PI * 2 + Math.PI / 2, isK = h % 6 === 0;
-    ctx.strokeStyle = isK ? hex(white) : hex(muted); ctx.lineWidth = isK ? 2 : 1;
-    ctx.beginPath(); ctx.moveTo(CX + (isK ? 182 : 189) * Math.cos(a), CY + (isK ? 182 : 189) * Math.sin(a));
-    ctx.lineTo(CX + 194 * Math.cos(a), CY + 194 * Math.sin(a)); ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 50);
+
+  const barX = 92, barY = 76, barW = 270, barH = 16, qW = barW / 4;
+  ctx.fillStyle = hex(P.night); ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 4); ctx.fill();
+  ctx.fillStyle = hex(P.day); ctx.fillRect(barX + qW, barY, barW - qW * 2, barH);
+  ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 4); ctx.stroke();
+
+  const hx = barX + barW * (10.15 / 24), dx2 = barX + barW * (o.pal ? 18.15 / 24 : 9.15 / 24);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = hex(P.ink); ctx.beginPath(); ctx.moveTo(hx, barY - 4); ctx.lineTo(hx, barY + barH + 4); ctx.stroke();
+  ctx.strokeStyle = hex(P.acc); ctx.beginPath(); ctx.moveTo(dx2, barY - 5); ctx.lineTo(dx2, barY + barH + 5); ctx.stroke();
+  ctx.fillStyle = hex(P.acc); ctx.beginPath(); ctx.arc(dx2, barY - 7, 3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R;
+  ctx.fillText("00", barX, 105); ctx.fillText("12", CX, 105); ctx.fillText("24", barX + barW, 105);
+
+  const tw = 76, th = 104, ty = 128, gS = 8, gM = 22, x0 = CX - (tw * 4 + gS * 2 + gM) / 2;
+  const fT = "500 74px " + ROB_M;
+  drawFlap(ctx, P, x0, ty, tw, th, "1", fT, P.ink);
+  drawFlap(ctx, P, x0 + tw + gS, ty, tw, th, "0", fT, P.ink);
+  drawFlap(ctx, P, x0 + tw * 2 + gS + gM, ty, tw, th, "0", fT, P.ink);
+  drawFlap(ctx, P, x0 + tw * 3 + gS * 2 + gM, ty, tw, th, "9", fT, P.ink);
+
+  ctx.fillStyle = hex(P.acc);
+  ctx.beginPath(); ctx.arc(CX, ty + 36, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(CX, ty + 68, 4, 0, Math.PI * 2); ctx.fill();
+
+  const tearY = 254, tearL = 56, tearR = 398, secPx = tearL + (tearR - tearL) * (24 / 60);
+  ctx.lineWidth = 2;
+  for (let dx = tearL; dx < tearR; dx += 14) {
+    ctx.strokeStyle = (dx <= secPx) ? hex(P.acc) : lerp(P.bg, P.muted, 0.35);
+    ctx.beginPath(); ctx.moveTo(dx, tearY); ctx.lineTo(dx + 7, tearY); ctx.stroke();
   }
-  ctx.strokeStyle = lerp(bg, muted, 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 176, 0, Math.PI * 2); ctx.stroke();
-  const sa = (24/60)*Math.PI*2 - Math.PI/2;
-  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 176*Math.cos(sa), CY + 176*Math.sin(sa), 8, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 176*Math.cos(sa), CY + 176*Math.sin(sa), 4, 0, Math.PI*2); ctx.fill();
-  const lA = (10.15/24)*Math.PI*2 + Math.PI/2;
-  ctx.fillStyle = lerp(bg, acc, 0.36); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(lA), CY + 198*Math.sin(lA), 12, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(lA), CY + 198*Math.sin(lA), 7, 0, Math.PI*2); ctx.fill();
-  const aA = (o.awayH/24)*Math.PI*2 + Math.PI/2;
-  ctx.fillStyle = lerp(bg, acc2, 0.35); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(aA), CY + 198*Math.sin(aA), 10, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc2); ctx.beginPath(); ctx.arc(CX + 198*Math.cos(aA), CY + 198*Math.sin(aA), 6, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("12", CX, 62); ctx.fillText("00", CX, 392);
-  ctx.fillStyle = lerp(white, acc, 0.25); ctx.font = "400 16px " + SANS; ctx.fillText("SUN 22 NOV", CX, 118);
-  ctx.fillStyle = hex(white); ctx.font = "700 96px " + SANS_B; ctx.fillText("10:09", CX, 186);
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc2, 0.45); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 106, 256, 212, 52, 26); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = hex(acc2); ctx.font = "700 11px " + SANS_B; ctx.fillText(o.tz, CX - 66, 275);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(o.gmt, CX - 66, 291);
-  ctx.fillStyle = hex(white); ctx.font = "700 28px " + SANS_B; ctx.fillText(o.dualTime, CX + 34, 282);
-  ctx.fillStyle = hex(acc); ctx.font = "700 18px " + SANS_B; ctx.fillText("86%", CX, 342);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT", CX, 361);
+
+  const cardY = 274, cardH = 76, leftX = 64, leftW = 242;
+  ctx.fillStyle = hex(P.tBot); ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(leftX, cardY, leftW, cardH, 10); ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = hex(P.acc); ctx.beginPath(); ctx.roundRect(leftX + 12, cardY + 14, 54, 24, 4); ctx.fill();
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.bg); ctx.font = "500 14px " + ROB_M;
+  ctx.fillText(o.pal ? "TYO" : "UTC", leftX + 39, cardY + 26);
+
+  ctx.fillStyle = hex(P.day); ctx.beginPath(); ctx.arc(leftX + 26, cardY + 56, 6, 0, Math.PI * 2); ctx.fill();
+  if (o.pal) { ctx.fillStyle = hex(P.tBot); ctx.beginPath(); ctx.arc(leftX + 29, cardY + 54, 5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.textAlign = "left"; ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R;
+  ctx.fillText(o.pal ? "UTC+9" : "UTC+0", leftX + 40, cardY + 56);
+
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.ink); ctx.font = "500 32px " + ROB_M;
+  ctx.fillText(o.pal ? "18:09" : "09:09", leftX + 166, cardY + cardH / 2);
+
+  drawFlap(ctx, P, leftX + leftW + 12, cardY, 72, cardH, "24", "500 30px " + ROB_M, P.acc);
+
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M;
+  ctx.fillText("BAT  86%", CX, 384);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Duo — Meridian Cyan", desc: "Local time paired with 24h day/night bezel and UTC pill.", o: { acc: 0x38BDF8, acc2: 0x818CF8, tz: "UTC", gmt: "UTC+0", dualTime: "09:09", awayH: 9.15 } },
-  { title: "Duo — Amber GMT", desc: "Travel amber preset displaying Tokyo UTC+9.", o: { acc: 0xFBBF24, acc2: 0xFB923C, tz: "TYO", gmt: "UTC+9", dualTime: "18:09", awayH: 18.15 } },
-  { title: "Duo — Always-on", desc: "Dimmed local and second timezone readout.", o: { acc: 0x38BDF8, acc2: 0x818CF8, tz: "UTC", gmt: "UTC+0", dualTime: "09:09", awayH: 9.15, aod: true } },
+  { title: "Duo — Terminal Amber", desc: "Solari split-flap digit board, linear 24h world timeline, perforated boarding deck.", o: { pal: 0 } },
+  { title: "Duo — Boarding Paper", desc: "Crisp light boarding-pass colorway with Tokyo dual time and animated flip seconds.", o: { pal: 1 } },
+  { title: "Duo — Always-on", desc: "Dimmed local and world time on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

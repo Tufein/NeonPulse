@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Chrono</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Heritage Gold</string>
-<string id="Opt1">Steel Blue</string>
-<string id="Opt2">Racing Red</string>
-<string id="Opt3">Emerald</string>
+<string id="Opt0">Champagne Enamel</string>
+<string id="Opt1">Racing Green</string>
+<string id="Opt2">Midnight Rose</string>
+<string id="Opt3">Silver Panda</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,7 +14,7 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="ShowTicks">Tachymeter bezel ticks</string>
+<string id="ShowTicks">Railway minute track</string>
 <string id="SubLeft">Left subdial</string>
 <string id="Opt10">Small seconds</string>
 <string id="Opt11">Heart rate</string>

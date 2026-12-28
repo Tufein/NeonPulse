@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Luna.
+// Settings lookup and celestial astronomical observatory palettes for Luna.
 module Cfg {
-    const ACCENTS = [0xD8E2FF, 0x818CF8, 0xFDE68A, 0xF472B6];
-    const ACCENTS2 = [0x94A3D8, 0xC084FC, 0xFCA5A5, 0xA78BFA];
-    const BG_COLOR = 0x090913;
-    const SURFACE_COLOR = 0x121226;
-    const MUTED_COLOR = 0x8588A8;
+    // [sky, skyInner, brass, orbit, moonLit, moonCrater, moonDark, ink, muted, aodAcc]
+    const PALETTES = [
+        [0x090D22, 0x131B3E, 0xE0C180, 0x333D6B, 0xF5EDD8, 0xD8CCB2, 0x141A36, 0xF7F1E4, 0x909AC0, 0xE0C180], // Royal Brass
+        [0x080B12, 0x151B2A, 0xC8D6EB, 0x2E3850, 0xEDF3FC, 0xCDD8E8, 0x121724, 0xF2F6FC, 0x8290A8, 0xC8D6EB], // Obsidian Silver
+        [0x160A18, 0x2C1430, 0xF2B8B0, 0x522C52, 0xFAF0EE, 0xDFCAC6, 0x201024, 0xFCF4F2, 0xB892AC, 0xF2B8B0], // Rose Nebula
+        [0x071412, 0x102A25, 0xDEC684, 0x234D42, 0xF2F5EC, 0xD2DACA, 0x0D201C, 0xF0F7F4, 0x80A69A, 0xDEC684]  // Midnight Emerald
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

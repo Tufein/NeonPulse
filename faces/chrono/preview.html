@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #E5B96F; }
+  h1 span { color: #DFB968; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Chrono <span>— face preview</span></h1>
-  <p class="sub">Classic 3-subdial mechanical chronograph. Rendered at 454 × 454 from <code>faces/chrono/source/FaceView.mc</code>.</p>
+  <p class="sub">Heritage mechanical dress chronograph with champagne enamel / silver panda dials, railway track, Tri-Compax subdials, and Dauphine hands. Rendered at 454 × 454 from <code>faces/chrono/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,85 +48,128 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
 
-function hand(ctx, cx, cy, ang, len, tail, wb, wt, col) {
+const PALETTES = [
+  { dial: 0xF1E8D5, sub: 0xE2D5BC, rim: 0xB8A482, ink: 0x1A1714, muted: 0x6E6252, sInk: 0x1A1714, sMut: 0x6E6252, bat: 0xB58834, hL: 0x24467A, hD: 0x102546, tip: 0xC82E26, aod: 0xE5C17B },
+  { dial: 0x0D261A, sub: 0x081B12, rim: 0x3D6852, ink: 0xF3EBDC, muted: 0x90AF9E, sInk: 0xF3EBDC, sMut: 0x90AF9E, bat: 0xDFB968, hL: 0xF5EFE0, hD: 0xC8BA9D, tip: 0xE54B3C, aod: 0xDFB968 },
+  { dial: 0xE8ECEF, sub: 0x171B21, rim: 0x8C95A2, ink: 0x15181C, muted: 0x5B6472, sInk: 0xF2F5F8, sMut: 0x94A0B0, bat: 0x2B323C, hL: 0x353C45, hD: 0x13171C, tip: 0xD92B2B, aod: 0xDCE3EC },
+];
+
+function drawDauphine(ctx, cx, cy, ang, len, tail, hw, colL, colD) {
   const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
-  ctx.fillStyle = col; ctx.beginPath();
-  ctx.moveTo(cx - ca * tail + px * wb, cy - sa * tail + py * wb);
-  ctx.lineTo(cx + ca * len + px * wt, cy + sa * len + py * wt);
-  ctx.lineTo(cx + ca * len - px * wt, cy + sa * len - py * wt);
-  ctx.lineTo(cx - ca * tail - px * wb, cy - sa * tail - py * wb);
+  const tx = cx + ca * len, ty = cy + sa * len, bx = cx - ca * tail, by = cy - sa * tail;
+  ctx.fillStyle = colL; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx + px * hw, cy + py * hw); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = colD; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(cx - px * hw, cy - py * hw); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
+}
+
+function drawBaton(ctx, cx, cy, ang, rIn, rOut, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * rIn + px * hw, cy + sa * rIn + py * hw);
+  ctx.lineTo(cx + ca * rOut + px * hw, cy + sa * rOut + py * hw);
+  ctx.lineTo(cx + ca * rOut - px * hw, cy + sa * rOut - py * hw);
+  ctx.lineTo(cx + ca * rIn - px * hw, cy + sa * rIn - py * hw);
   ctx.closePath(); ctx.fill();
 }
-function sub(ctx, sx, sy, sr, frac, txt, lbl, acc, surf, ring, muted, white) {
-  ctx.fillStyle = hex(surf); ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = ring; ctx.lineWidth = 1; ctx.stroke();
+
+function drawSubdial(ctx, P, sx, sy, sr, frac, txt, lbl) {
+  ctx.fillStyle = hex(P.sub); ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.beginPath(); ctx.arc(sx, sy, sr - 4, 0, Math.PI * 2); ctx.stroke();
   for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, r0 = i % 3 === 0 ? sr - 8 : sr - 5;
-    ctx.strokeStyle = i % 3 === 0 ? hex(acc) : hex(muted);
-    ctx.beginPath(); ctx.moveTo(sx + r0 * Math.cos(a), sy + r0 * Math.sin(a));
-    ctx.lineTo(sx + (sr - 2) * Math.cos(a), sy + (sr - 2) * Math.sin(a)); ctx.stroke();
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, maj = (i % 3 === 0);
+    ctx.strokeStyle = hex(maj ? P.sInk : P.sMut);
+    ctx.beginPath();
+    ctx.moveTo(sx + (maj ? sr - 9 : sr - 6) * Math.cos(a), sy + (maj ? sr - 9 : sr - 6) * Math.sin(a));
+    ctx.lineTo(sx + (sr - 2) * Math.cos(a), sy + (sr - 2) * Math.sin(a));
+    ctx.stroke();
   }
   const ha = frac * Math.PI * 2 - Math.PI / 2;
-  ctx.strokeStyle = lerp(0x0B0D11, acc, 0.72); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (sr - 12) * Math.cos(ha), sy + (sr - 12) * Math.sin(ha)); ctx.stroke();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(muted); ctx.font = "400 10px " + SANS; ctx.fillText(lbl, sx, sy - 20);
-  ctx.fillStyle = hex(white); ctx.font = "700 16px " + SANS_B; ctx.fillText(txt, sx, sy + 20);
+  ctx.strokeStyle = hex(P.tip); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx - 6 * Math.cos(ha), sy - 6 * Math.sin(ha)); ctx.lineTo(sx + (sr - 11) * Math.cos(ha), sy + (sr - 11) * Math.sin(ha)); ctx.stroke();
+  ctx.fillStyle = hex(P.sInk); ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.sMut); ctx.font = "400 10px " + ROB_R; ctx.fillText(lbl, sx, sy - 14);
+  ctx.fillStyle = hex(P.sInk); ctx.font = "500 15px " + ROB_M; ctx.fillText(txt, sx, sy + 15);
 }
+
 function drawFace(ctx, o) {
-  const bg = 0x0B0D11, surf = 0x141820, muted = 0x88919E, white = 0xF5F3EE;
-  const acc = o.acc, acc2 = o.acc2, ring = lerp(bg, muted, 0.34);
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.aod ? "#000" : hex(P.dial);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
+  const hrAng = ((10 + 9 / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+  const minAng = (9 / 60) * Math.PI * 2 - Math.PI / 2;
   if (o.aod) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-      ctx.strokeStyle = dim(acc, 0.40); ctx.lineWidth = i % 3 === 0 ? 3 : 1;
-      ctx.beginPath(); ctx.moveTo(CX + 3 + 182 * Math.cos(a), CY - 3 + 182 * Math.sin(a));
-      ctx.lineTo(CX + 3 + 198 * Math.cos(a), CY - 3 + 198 * Math.sin(a)); ctx.stroke();
+    const hcx = CX + 3, hcy = CY - 3;
+    for (let h = 0; h < 12; h++) {
+      const a = (h / 12) * Math.PI * 2 - Math.PI / 2, maj = (h % 3 === 0);
+      ctx.strokeStyle = maj ? dim(P.aod, 0.44) : dim(0xF5EFE3, 0.25); ctx.lineWidth = maj ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(hcx + (maj ? 176 : 184) * Math.cos(a), hcy + (maj ? 176 : 184) * Math.sin(a));
+      ctx.lineTo(hcx + 196 * Math.cos(a), hcy + 196 * Math.sin(a)); ctx.stroke();
     }
-    hand(ctx, CX + 3, CY - 3, ((10 + 9/60)/12)*Math.PI*2 - Math.PI/2, 110, 14, 5.5, 2, dim(white, 0.48));
-    hand(ctx, CX + 3, CY - 3, (9/60)*Math.PI*2 - Math.PI/2, 160, 18, 4, 1.8, dim(acc, 0.40));
-    ctx.fillStyle = dim(acc, 0.40); ctx.beginPath(); ctx.arc(CX + 3, CY - 3, 5, 0, Math.PI * 2); ctx.fill();
+    drawDauphine(ctx, hcx, hcy, hrAng, 102, 16, 7.5, dim(0xF5EFE3, 0.46), dim(0xF5EFE3, 0.46));
+    drawDauphine(ctx, hcx, hcy, minAng, 156, 20, 6.0, dim(P.aod, 0.44), dim(P.aod, 0.44));
+    ctx.fillStyle = dim(0xF5EFE3, 0.46); ctx.beginPath(); ctx.arc(hcx, hcy, 5, 0, Math.PI * 2); ctx.fill();
     ctx.restore(); return;
   }
-  ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX, CY, 212, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = lerp(bg, acc, 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 186, 0, Math.PI * 2); ctx.stroke();
-  for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, isH = i % 5 === 0;
-    ctx.strokeStyle = isH ? (i % 15 === 0 ? hex(acc) : hex(white)) : lerp(bg, white, 0.30);
-    ctx.lineWidth = isH ? 4 : 1;
-    ctx.beginPath(); ctx.moveTo(CX + (isH ? 190 : 201) * Math.cos(a), CY + (isH ? 190 : 201) * Math.sin(a));
-    ctx.lineTo(CX + 209 * Math.cos(a), CY + 209 * Math.sin(a)); ctx.stroke();
+
+  ctx.strokeStyle = lerp(P.dial, P.rim, 0.16); ctx.lineWidth = 1;
+  for (let g = 0; g < 36; g++) {
+    const ga = (g / 36) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(CX + 22 * Math.cos(ga), CY + 22 * Math.sin(ga));
+    ctx.lineTo(CX + 196 * Math.cos(ga), CY + 196 * Math.sin(ga)); ctx.stroke();
   }
-  ctx.fillStyle = hex(acc); ctx.font = "400 10px " + SANS; ctx.fillText("CHRONO", CX, 104);
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.40); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 42, 117, 84, 26, 5); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = hex(white); ctx.font = "700 15px " + SANS_B; ctx.fillText("22 NOV", CX, 130);
-  sub(ctx, CX - 102, CY, 52, 24/60, "24", "SEC", acc, surf, ring, muted, white);
-  sub(ctx, CX + 102, CY, 52, 10.15/24, "10H", "24H", acc, surf, ring, muted, white);
-  sub(ctx, CX, CY + 100, 52, 0, "S", "DAY", acc, surf, ring, muted, white);
-  hand(ctx, CX, CY, ((10 + 9/60)/12)*Math.PI*2 - Math.PI/2, 114, 22, 7, 2.5, hex(white));
-  hand(ctx, CX, CY, (9/60)*Math.PI*2 - Math.PI/2, 168, 26, 5.2, 2, hex(acc2));
-  const sa = (24/60)*Math.PI*2 - Math.PI/2;
-  ctx.strokeStyle = hex(acc); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(CX - 32*Math.cos(sa), CY - 32*Math.sin(sa)); ctx.lineTo(CX + 186*Math.cos(sa), CY + 186*Math.sin(sa)); ctx.stroke();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX, CY, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(bg); ctx.beginPath(); ctx.arc(CX, CY, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(CX, CY, 211, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX, CY, 198, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, maj = (i % 5 === 0);
+    ctx.strokeStyle = hex(maj ? P.ink : P.muted); ctx.lineWidth = maj ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(CX + 198 * Math.cos(a), CY + 198 * Math.sin(a));
+    ctx.lineTo(CX + 211 * Math.cos(a), CY + 211 * Math.sin(a)); ctx.stroke();
+  }
+  for (let h = 0; h < 12; h++) {
+    const ha = (h / 12) * Math.PI * 2 - Math.PI / 2;
+    if (h === 0) {
+      drawBaton(ctx, CX - 4, CY, ha, 170, 192, 2.6, hex(P.bat));
+      drawBaton(ctx, CX + 4, CY, ha, 170, 192, 2.6, hex(P.bat));
+    } else {
+      const maj = (h % 3 === 0);
+      drawBaton(ctx, CX, CY, ha, maj ? 172 : 178, 192, maj ? 3.4 : 2.2, hex(P.bat));
+    }
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("CHRONOGRAPH", CX, 92);
+  ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 1;
+  ctx.fillRect(CX - 38, 110, 76, 24); ctx.strokeRect(CX - 38, 110, 76, 24);
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV", CX, 122);
+
+  drawSubdial(ctx, P, CX - 84, CY, 48, 24 / 60, "24", "SEC");
+  drawSubdial(ctx, P, CX + 84, CY, 48, 10.15 / 24, "10H", "24H");
+  drawSubdial(ctx, P, CX, CY + 84, 48, 0, "SUN", "DAY");
+
+  drawDauphine(ctx, CX, CY, hrAng, 108, 20, 9.5, hex(P.hL), hex(P.hD));
+  drawDauphine(ctx, CX, CY, minAng, 166, 24, 7.5, hex(P.hL), hex(P.hD));
+
+  const secAng = (24 / 60) * Math.PI * 2 - Math.PI / 2;
+  ctx.strokeStyle = hex(P.tip); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(CX - 34 * Math.cos(secAng), CY - 34 * Math.sin(secAng));
+  ctx.lineTo(CX + 188 * Math.cos(secAng), CY + 188 * Math.sin(secAng)); ctx.stroke();
+  ctx.fillStyle = hex(P.tip); ctx.beginPath(); ctx.arc(CX - 26 * Math.cos(secAng), CY - 26 * Math.sin(secAng), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.dial); ctx.beginPath(); ctx.arc(CX - 26 * Math.cos(secAng), CY - 26 * Math.sin(secAng), 2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.hD); ctx.beginPath(); ctx.arc(CX, CY, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.bat); ctx.beginPath(); ctx.arc(CX, CY, 4, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Chrono — Heritage Gold", desc: "Three recessed subdials with luminous batons and sweeping seconds.", o: { acc: 0xE5B96F, acc2: 0xF5E1B8 } },
-  { title: "Chrono — Steel Blue", desc: "Cool horological steel blue accent palette.", o: { acc: 0x6EB5FF, acc2: 0xA8D4FF } },
-  { title: "Chrono — Always-on", desc: "Dimmed hands and hour indices.", o: { acc: 0xE5B96F, acc2: 0xF5E1B8, aod: true } },
+  { title: "Chrono — Champagne Enamel", desc: "Warm enamel dial, blued-steel Dauphine hands, railway track, and Tri-Compax subdials.", o: { pal: 0 } },
+  { title: "Chrono — Silver Panda", desc: "Classic contrasting black panda subdials on silver sunburst with crimson chronograph sweep.", o: { pal: 2 } },
+  { title: "Chrono — Always-on", desc: "Dimmed classic hands and baton indices on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

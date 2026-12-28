@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Duo.
+// Settings lookup and Solari split-flap airport departure board palettes for Duo.
 module Cfg {
-    const ACCENTS = [0x38BDF8, 0xFBBF24, 0xA78BFA, 0x34D399];
-    const ACCENTS2 = [0x818CF8, 0xFB923C, 0xF472B6, 0x38BDF8];
-    const BG_COLOR = 0x080C16;
-    const SURFACE_COLOR = 0x101728;
-    const MUTED_COLOR = 0x8191A8;
+    // [bg, tileBot, tileTop, hinge, acc, dayCol, nightCol, ink, muted, aodAcc]
+    const PALETTES = [
+        [0x121417, 0x1E2229, 0x282E37, 0x0B0D10, 0xFFB020, 0xF0BE4C, 0x2B3D6B, 0xF5F2EA, 0x8D95A2, 0xFFB020], // Terminal Amber
+        [0x0C1218, 0x15202B, 0x1E2D3C, 0x070B0F, 0x26D9FF, 0x4AD4FF, 0x22335C, 0xF0F7FC, 0x7E98B2, 0x26D9FF], // Eurostar Cyan
+        [0x14120F, 0x231F1A, 0x2F2A22, 0x0C0A08, 0xE6B84C, 0xE6B84C, 0x2F3B54, 0xF7F3EB, 0x9C9486, 0xE6B84C], // Aviation Gold
+        [0xE6E8EC, 0xFFFFFF, 0xF3F5F8, 0xCBD0DA, 0xD94826, 0xF0B542, 0x2E4478, 0x16191F, 0x626A78, 0xF07856]  // Boarding Paper (Light!)
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Aurora.
+// Settings lookup and multi-layer northern lights palettes for Aurora.
 module Cfg {
-    const ACCENTS = [0x38F2D6, 0xB388FF, 0xFF7EB6, 0x6BCBFF];
-    const ACCENTS2 = [0x3B9EFF, 0xFF7EB6, 0xFFC857, 0x38F2D6];
-    const BG_COLOR = 0x080C14;
-    const SURFACE_COLOR = 0x101828;
-    const MUTED_COLOR = 0x7E8DA3;
+    // [skyTop, skyLow, rib1, rib2, rib3, fjord, ink, muted]
+    const PALETTES = [
+        [0x040B14, 0x0A2430, 0x1DF2A4, 0x00C4D4, 0x7A6BFF, 0x050C12, 0xF2FAF7, 0x84B3A4], // Boreal Emerald
+        [0x090516, 0x20103C, 0xCC7DFF, 0xFF66B3, 0x48C9F5, 0x070412, 0xF8F3FF, 0xB29DD0], // Polar Violet
+        [0x150610, 0x301226, 0xFF7CA5, 0xFFB066, 0x9C78FF, 0x0E050C, 0xFFF4F7, 0xC89AA8], // Arctic Rose
+        [0x040E1A, 0x0E2E46, 0x7CE8FF, 0x35F2D4, 0xE2F7FF, 0x040A12, 0xF2FAFF, 0x8EB6CE]  // Solar Ice
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

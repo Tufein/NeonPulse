@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #38F2D6; }
+  h1 span { color: #1DF2A4; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Aurora <span>— face preview</span></h1>
-  <p class="sub">Minimal concentric glow-ring digital face. Rendered at 454 × 454 from <code>faces/aurora/source/FaceView.mc</code>.</p>
+  <p class="sub">Organic multi-layer northern lights curtains over a calm Arctic fjord silhouette. Rendered at 454 × 454 from <code>faces/aurora/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,53 +48,116 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
+
+const PALETTES = [
+  { skyTop: 0x040B14, skyLow: 0x0A2430, rib1: 0x1DF2A4, rib2: 0x00C4D4, rib3: 0x7A6BFF, fjord: 0x050C12, ink: 0xF2FAF7, muted: 0x84B3A4 },
+  { skyTop: 0x090516, skyLow: 0x20103C, rib1: 0xCC7DFF, rib2: 0xFF66B3, rib3: 0x48C9F5, fjord: 0x070412, ink: 0xF8F3FF, muted: 0xB29DD0 },
+  { skyTop: 0x150610, skyLow: 0x301226, rib1: 0xFF7CA5, rib2: 0xFFB066, rib3: 0x9C78FF, fjord: 0x0E050C, ink: 0xFFF4F7, muted: 0xC89AA8 },
+];
+
+function drawCurtain(ctx, yBase, thickness, amp1, freq1, phase1, amp2, freq2, phase2, col) {
+  const N = 15, stepX = SIZE / (N - 1);
+  const top = [], bot = [];
+  for (let i = 0; i < N; i++) {
+    const x = i * stepX, nx = i / (N - 1);
+    const wave = amp1 * Math.sin(nx * freq1 + phase1) + amp2 * Math.cos(nx * freq2 - phase2);
+    const ty = yBase + wave;
+    const by = ty + thickness + 14 * Math.sin(nx * 5 + phase1 * 0.7);
+    top.push([x, ty]);
+    bot.unshift([x, by]);
+  }
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  top.concat(bot).forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fill();
+}
 
 function drawFace(ctx, o) {
-  const bg = 0x080C14, surf = 0x101828, muted = 0x7E8DA3, white = 0xF4F7FC;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.aod ? "#000" : hex(P.skyTop);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
   if (o.aod) {
-    ctx.strokeStyle = dim(acc, 0.38); ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(CX + 3, CY - 3, 176, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 3);
+    ctx.strokeStyle = dim(P.rib1, 0.36); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(CX - 110 + 3, CY + 48 - 3); ctx.lineTo(CX + 110 + 3, CY + 48 - 3); ctx.stroke();
+    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "400 84px " + ROB_R; ctx.textAlign = "center";
+    ctx.fillText("10:09", CX + 3, CY - 4 - 3);
     ctx.restore(); return;
   }
-  ctx.strokeStyle = lerp(bg, acc, 0.12); ctx.lineWidth = 28;
-  ctx.beginPath(); ctx.arc(CX, CY, 152, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = lerp(bg, acc2, 0.12); ctx.lineWidth = 12;
-  ctx.beginPath(); ctx.arc(CX, CY, 124, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineCap = "round";
-  ctx.strokeStyle = lerp(bg, acc, 0.12); ctx.lineWidth = 20; arcCW(ctx, CX, CY, 198, 225, 270 * 0.78);
-  ctx.strokeStyle = lerp(bg, acc, 0.14); ctx.lineWidth = 10; arcCW(ctx, CX, CY, 198, 225, 270);
-  ctx.strokeStyle = hex(acc); arcCW(ctx, CX, CY, 198, 225, 270 * 0.78);
-  ctx.strokeStyle = lerp(bg, acc2, 0.12); ctx.lineWidth = 6; arcCW(ctx, CX, CY, 176, 225, 270);
-  ctx.strokeStyle = hex(acc2); arcCW(ctx, CX, CY, 176, 225, 270 * 0.86);
-  ctx.strokeStyle = lerp(bg, acc, 0.32); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(CX, CY, 152, 0, Math.PI * 2); ctx.stroke();
-  const a = (24 / 60) * Math.PI * 2 - Math.PI / 2, bx = CX + 152 * Math.cos(a), by = CY + 152 * Math.sin(a);
-  ctx.fillStyle = lerp(bg, acc, 0.30); ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = lerp(bg, acc, 0.65); ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(white); ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.30); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(CX - 70, 117, 140, 30, 15); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = lerp(white, acc, 0.30); ctx.font = "400 18px " + SANS; ctx.fillText("SUN 22 NOV", CX, 132);
-  ctx.fillStyle = hex(white); ctx.font = "700 96px " + SANS_B; ctx.fillText("10:09", CX, 218);
-  ctx.fillStyle = hex(acc); ctx.font = "700 22px " + SANS_B; ctx.fillText("58", CX, 314);
-  ctx.fillStyle = hex(muted); ctx.font = "400 12px " + SANS; ctx.fillText("BPM", CX, 336);
-  ctx.fillText("86%", CX, 396);
+  const tSec = 3.2;
+  const skyH = 264, bands = 10;
+  for (let b = 0; b < bands; b++) {
+    ctx.fillStyle = lerp(P.skyTop, P.skyLow, b / (bands - 1));
+    ctx.fillRect(0, Math.floor(b * skyH / bands), SIZE, Math.floor(skyH / bands) + 2);
+  }
+  drawCurtain(ctx, 72, 96, 22, 4.4, tSec * 0.55, 11, 7.2, tSec * 0.38, lerp(P.skyLow, P.rib3, 0.34));
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 16; i++) {
+    const nx = (i + 0.5) / 16, sx = nx * SIZE;
+    const sh = 0.5 + 0.5 * Math.sin(nx * 10 - tSec * 1.8);
+    if (sh < 0.40) continue;
+    ctx.strokeStyle = lerp(P.rib2, P.ink, (sh - 0.40) * 0.65);
+    ctx.beginPath();
+    ctx.moveTo(sx, 64 + 26 * Math.sin(nx * 5 + tSec * 0.9));
+    ctx.lineTo(sx, 168 + 18 * Math.cos(nx * 4 - tSec * 0.7));
+    ctx.stroke();
+  }
+  drawCurtain(ctx, 108, 88, 24, 5.1, tSec * 0.82 + 1.2, 12, 8.6, tSec * 0.50, lerp(P.skyLow, P.rib2, 0.50));
+  drawCurtain(ctx, 144, 62, 20, 5.8, tSec * 1.05 + 2.5, 10, 9.4, tSec * 0.65, lerp(P.skyLow, P.rib1, 0.66));
+  drawCurtain(ctx, 168, 24, 18, 6.2, tSec * 1.15 + 2.7, 8, 9.8, tSec * 0.72, lerp(P.rib1, P.ink, 0.25));
+  const px = [68, 108, 148, 186, 224, 266, 306, 344, 382, 130, 290, 208];
+  const py = [92, 146, 78, 128, 66, 152, 86, 134, 102, 186, 174, 198];
+  const pp = [0, 1.1, 2.3, 0.7, 3.4, 1.8, 4.2, 2.9, 5.1, 0.4, 3.8, 2.0];
+  for (let i = 0; i < px.length; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(pp[i] + tSec * 1.4);
+    ctx.fillStyle = lerp(P.skyTop, P.ink, 0.28 + 0.65 * tw);
+    ctx.beginPath(); ctx.arc(px[i], py[i] - 12, tw > 0.75 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const far = [[0,254],[56,224],[116,240],[176,212],[238,234],[302,206],[364,232],[412,218],[454,244],[454,454],[0,454]];
+  ctx.fillStyle = lerp(P.fjord, P.rib2, 0.14);
+  ctx.beginPath(); far.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+  const near = [[0,252],[74,238],[148,248],[228,234],[312,246],[390,238],[454,250],[454,454],[0,454]];
+  ctx.fillStyle = hex(P.fjord);
+  ctx.beginPath(); near.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R;
+  ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 68, 260);
+  ctx.textAlign = "right"; ctx.fillText("86%", 386, 260);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 82px " + ROB_M;
+  ctx.fillText("10", 64, 310);
+  const hrW = ctx.measureText("10").width;
+  const colX = 64 + hrW + 6;
+  ctx.fillStyle = hex(P.rib1);
+  ctx.beginPath(); ctx.arc(colX, 298, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(colX, 322, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = lerp(P.ink, P.rib1, 0.24); ctx.font = "400 82px " + ROB_R;
+  ctx.fillText("09", colX + 8, 310);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = hex(P.rib1); ctx.font = "500 26px " + ROB_M; ctx.fillText("58", 388, 298);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("BPM", 388, 322);
+
+  ctx.fillStyle = lerp(P.fjord, P.rib2, 0.22);
+  ctx.beginPath(); ctx.roundRect(88, 364, 278, 7, 3.5); ctx.fill();
+  ctx.fillStyle = hex(P.rib1);
+  ctx.beginPath(); ctx.roundRect(88, 364, 217, 7, 3.5); ctx.fill();
+  ctx.fillStyle = lerp(P.rib1, P.ink, 0.55);
+  ctx.beginPath(); ctx.roundRect(218, 364, 26, 7, 3.5); ctx.fill();
+
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R;
+  ctx.fillText("STEPS  78%", CX, 388);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Aurora — Aurora Teal", desc: "Layered concentric glow arcs, seconds bead, minimal pill date.", o: { acc: 0x38F2D6, acc2: 0x3B9EFF } },
-  { title: "Aurora — Violet Dusk", desc: "Soft violet and polar rose pairing on deep midnight AMOLED.", o: { acc: 0xB388FF, acc2: 0xFF7EB6 } },
-  { title: "Aurora — Always-on", desc: "Dimmed ring and time with burn-in shift.", o: { acc: 0x38F2D6, acc2: 0x3B9EFF, aod: true } },
+  { title: "Aurora — Boreal Emerald", desc: "Layered flowing northern lights curtains over an Arctic fjord, asymmetric wide typography.", o: { pal: 0 } },
+  { title: "Aurora — Polar Violet", desc: "Violet and polar magenta ribbons with shimmering vertical light columns.", o: { pal: 1 } },
+  { title: "Aurora — Always-on", desc: "Dimmed airy time and horizon rule on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

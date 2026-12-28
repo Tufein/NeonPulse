@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Pulse</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Vital Mint</string>
-<string id="Opt1">Cardio Coral</string>
-<string id="Opt2">Electric Cyan</string>
-<string id="Opt3">Warm Volt</string>
+<string id="Opt0">Biometric Green</string>
+<string id="Opt1">Cardiac Coral</string>
+<string id="Opt2">Clinical Cyan</string>
+<string id="Opt3">Amber Lab</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>

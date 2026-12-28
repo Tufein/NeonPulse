@@ -6,18 +6,22 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Pulse: health & fitness dashboard combining 4 color-coded concentric rounded rings
-// (Steps, Active Min, Calories, Body Battery), a live animated ECG sweep bar, and compact time.
+// Pulse: clinical biometric telemetry monitor with zero circular rings.
+// Features an etched coordinate grid, full-width sweeping phosphor ECG oscilloscope strip
+// with erase gap and live BPM/zone readout, and three vertical segmented bar meters below.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 80; // 12.5 fps
-    private const ECG_PERIOD_MS = 1800;
-    private const EASE_MS = 750;
-    private const TWO_PI = 6.283185307179586;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-    private const LEFT_J = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-    private const RIGHT_J = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps real-time ECG beam
+    private const EASE_MS = 700;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xF3F6FB;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+
+    // 24-sample normalized P-QRS-T heartbeat cardiac cycle waveform (-1..+1)
+    private const ECG_WAVE = [
+        0.00, 0.00, 0.14, 0.22, 0.10, 0.00, -0.16, 0.96, -0.44, 0.06,
+        0.00, 0.08, 0.28, 0.32, 0.16, 0.00, 0.00, 0.00, 0.00, 0.00,
+        0.00, 0.00, 0.00, 0.00
+    ];
 
     // Lifecycle
     private var _lowPower as Boolean = false;
@@ -26,29 +30,32 @@ class FaceView extends WatchUi.WatchFace {
     private var _timerRunning as Boolean = false;
     private var _animAnchorMs as Number = 0;
 
-    // Easing
+    // Eased vertical telemetry columns [steps, bodyBattery, calories]
     private var _easeStartMs as Number = -1;
-    private var _disp as Array<Float> = [0.0, 0.0, 0.0, 0.0];
-    private var _start as Array<Float> = [0.0, 0.0, 0.0, 0.0];
-    private var _tgt as Array<Float> = [0.0, 0.0, 0.0, 0.0];
+    private var _disp as Array<Float>;
+    private var _start as Array<Float>;
+    private var _tgt as Array<Float>;
 
     // Fonts
     private var _fontW as Number = -1;
     private var _timeFont as VectorFont? = null;
-    private var _dateFont as VectorFont? = null;
+    private var _bpmFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
-    private var _hrFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & palette
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x080D12;
-    private var _surface as Number = 0x101822;
-    private var _muted as Number = 0x7E90A4;
-    private var _ringCols as Array<Number> = [0x2EE6A6, 0x38BDF8, 0xFFB020, 0xFF5D73];
-    private var _trackCols as Array<Number> = [0, 0, 0, 0];
-    private var _whiteAod as Number = 0;
+    private var _bg as Number = 0x080D0B;
+    private var _grid as Number = 0x13221C;
+    private var _panel as Number = 0x0E1713;
+    private var _border as Number = 0x223E31;
+    private var _acc as Number = 0x00E676;
+    private var _acc2 as Number = 0x38D9FF;
+    private var _warn as Number = 0xFF4B5C;
+    private var _ink as Number = 0xEEF7F2;
+    private var _muted as Number = 0x7A9889;
+    private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
@@ -59,31 +66,33 @@ class FaceView extends WatchUi.WatchFace {
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached metrics & strings
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _timeStr as String = "00:00";
-    private var _dateStr as String = "";
+    private var _timeStr as String = "10:09";
+    private var _dateStr as String = "SUN 22 NOV";
+    private var _hrVal as Number? = null;
     private var _hrStr as String = "--";
     private var _zoneStr as String = "Z--";
-    private var _batStr as String = "100%";
+    private var _stpStr as String = "0";
+    private var _bbStr as String = "--";
+    private var _calStr as String = "0";
+    private var _batPct as Number = 86;
     private var _lowBat as Boolean = false;
-    private var _vals as Array<String> = ["0", "0", "0", "--"];
-    private var _lbls as Array<String> = ["STP", "ACT", "KCL", "BB"];
-
-    // Pre-allocated ECG relative offsets (normalized -1..1)
-    private const ECG_PTS = [0.0, 0.0, 0.12, 0.0, -0.18, 0.95, -0.45, 0.0, 0.25, 0.10, 0.0, 0.0];
 
     function initialize() {
         WatchFace.initialize();
         _animAnchorMs = System.getTimer();
+        _disp = [0.0, 0.0, 0.0];
+        _start = [0.0, 0.0, 0.0];
+        _tgt = [0.0, 0.0, 0.0];
         refreshSettings();
     }
 
     function onShow() as Void {
         _visible = true;
         refreshSettings();
-        for (var i = 0; i < 4; i++) { _disp[i] = 0.0; }
+        for (var i = 0; i < 3; i++) { _disp[i] = 0.0; }
         _easeStartMs = -1;
         if (!_lowPower) { startAnim(); }
     }
@@ -103,7 +112,7 @@ class FaceView extends WatchUi.WatchFace {
         _lowPower = false;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
-        for (var i = 0; i < 4; i++) { _disp[i] = 0.0; }
+        for (var i = 0; i < 3; i++) { _disp[i] = 0.0; }
         _easeStartMs = -1;
         if (_visible) { startAnim(); }
         WatchUi.requestUpdate();
@@ -136,26 +145,27 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        var a1 = Cfg.accent();
-        var a2 = Cfg.accent2();
-        _ringCols[0] = a1;
-        _ringCols[1] = a2;
-        _ringCols[2] = 0xFFB020;
-        _ringCols[3] = 0xFF5D73;
-        for (var i = 0; i < 4; i++) {
-            _trackCols[i] = Cfg.lerp(_bg, _ringCols[i], 0.16);
-        }
-        _whiteAod = Cfg.dim(WHITE, 0.48);
-        _accAod = Cfg.dim(a1, 0.40);
+        var pal = Cfg.palette();
+        _bg = pal[0];
+        _grid = pal[1];
+        _panel = pal[2];
+        _border = pal[3];
+        _acc = pal[4];
+        _acc2 = pal[5];
+        _warn = pal[6];
+        _ink = pal[7];
+        _muted = pal[8];
+        _inkAod = Cfg.dim(_ink, 0.46);
+        _accAod = Cfg.dim(_acc, 0.42);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
         _stepGoal = Cfg.num("StepGoal", 0);
         _calGoal = Cfg.num("CalGoal", 2400);
+        if (_calGoal < 1000) { _calGoal = 1000; }
         _hrMax = Cfg.num("HrMax", 190);
+        if (_hrMax < 120) { _hrMax = 120; }
+        if (_hrMax > 220) { _hrMax = 220; }
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
         _cfgReady = true;
@@ -167,76 +177,91 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 76.0, w);
-        _dateFont = vfont(false, 15.0, w);
-        _valFont = vfont(true, 17.0, w);
-        _lblFont = vfont(false, 11.0, w);
-        _hrFont = vfont(true, 26.0, w);
-        _aodFont = vfont(true, 84.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _timeFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (58.0 * w / 454.0).toNumber() });
+        _bpmFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (42.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (20.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (74.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function refreshCaches(ct as System.ClockTime, nowMs as Number) as Void {
+    private function updateTime(ct as System.ClockTime) as Void {
         var key = ct.hour * 60 + ct.min;
-        if (key != _lastTimeKey) {
-            _lastTimeKey = key;
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
-            if (_showDate) { _dateStr = Metrics.dateLabel(_dateFormat); }
-        }
-        if (ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            var info = ActivityMonitor.getInfo();
-            var steps = (info.steps != null) ? (info.steps as Number) : 0;
-            var f0 = Metrics.stepsFrac(_stepGoal);
-            var am = Metrics.activeMinutes();
-            var f1 = (am != null) ? Metrics.clamp(am.toFloat() / 60.0) : 0.0;
-            var cal = (info.calories != null) ? (info.calories as Number) : 0;
-            var cg = (_calGoal > 0) ? _calGoal : 2400;
-            var f2 = Metrics.clamp(cal.toFloat() / cg.toFloat());
-            var bb = Metrics.bodyBattery();
-            var f3 = (bb != null) ? Metrics.clamp(bb.toFloat() / 100.0) : 0.0;
-
-            _vals[0] = Metrics.formatStepsShort(steps);
-            _vals[1] = (am != null) ? (am.toString() + "m") : "--";
-            _vals[2] = cal.toString();
-            _vals[3] = (bb != null) ? bb.toString() : "--";
-
-            var hr = Metrics.heartRate();
-            _hrStr = (hr != null) ? hr.toString() : "--";
-            var z = Metrics.hrZone(hr, _hrMax);
-            _zoneStr = (z > 0) ? ("Z" + z.toString()) : "Z--";
-            _batStr = Metrics.batteryPct().toString() + "%";
-            _lowBat = Metrics.lowBattery();
-
-            var changed = (_easeStartMs < 0);
-            var nf = [f0, f1, f2, f3];
-            for (var i = 0; i < 4; i++) {
-                if ((nf[i] - _tgt[i]).abs() > 0.002) { changed = true; }
-            }
-            if (changed) {
-                for (var i = 0; i < 4; i++) {
-                    _start[i] = _disp[i];
-                    _tgt[i] = nf[i];
-                }
-                _easeStartMs = nowMs;
-            }
+        if (key == _lastTimeKey) { return; }
+        _lastTimeKey = key;
+        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+        _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
+        if (_showDate) {
+            _dateStr = Metrics.dateLabel(_dateFormat);
         }
     }
 
-    private function drawSafeArc(dc as Dc, cx as Number, cy as Number, r as Number,
-                                 startDeg as Float, spanDeg as Float) as Void {
-        if (spanDeg < 1.0) { return; }
-        dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, startDeg.toNumber(), (startDeg - spanDeg).toNumber());
+    private function refreshMetrics(ct as System.ClockTime, nowMs as Number) as Void {
+        if (ct.sec == _lastMetricSec) { return; }
+        _lastMetricSec = ct.sec;
+        var info = ActivityMonitor.getInfo();
+        var stp = (info.steps != null) ? (info.steps as Number) : 0;
+        var cal = (info.calories != null) ? (info.calories as Number) : 0;
+        var bb = Metrics.bodyBattery();
+        _hrVal = Metrics.heartRate();
+        _hrStr = (_hrVal != null) ? _hrVal.toString() : "--";
+        var z = Metrics.hrZone(_hrVal, _hrMax);
+        _zoneStr = (z > 0) ? ("Z" + z.toString()) : "Z--";
+        _stpStr = Metrics.formatStepsShort(stp);
+        _bbStr = (bb != null) ? bb.toString() : "--";
+        _calStr = cal.toString();
+        _batPct = Metrics.batteryPct();
+        _lowBat = Metrics.lowBattery();
+
+        var f0 = Metrics.stepsFrac(_stepGoal);
+        var f1 = (bb != null) ? Metrics.clamp(bb.toFloat() / 100.0) : 0.0;
+        var f2 = Metrics.clamp(cal.toFloat() / _calGoal.toFloat());
+        var changed = (_easeStartMs < 0)
+            || (f0 - _tgt[0]).abs() > 0.002
+            || (f1 - _tgt[1]).abs() > 0.002
+            || (f2 - _tgt[2]).abs() > 0.002;
+        if (changed) {
+            _start[0] = _disp[0]; _start[1] = _disp[1]; _start[2] = _disp[2];
+            _tgt[0] = f0; _tgt[1] = f1; _tgt[2] = f2;
+            _easeStartMs = nowMs;
+        }
+    }
+
+    private function drawVertMeter(dc as Dc, x as Number, y as Number, bw as Number, bh as Number,
+                                   s as Float, frac as Float, col as Number, val as String, lbl as String) as Void {
+        // Card outline
+        dc.setColor(_panel, CLEAR);
+        dc.fillRoundedRectangle(x, y, bw, bh, (6 * s).toNumber());
+        dc.setPenWidth(1);
+        dc.setColor(_border, CLEAR);
+        dc.drawRoundedRectangle(x, y, bw, bh, (6 * s).toNumber());
+
+        // 7-segment vertical equalizer bar on left inside column
+        var segs = 7;
+        var segX = x + (10 * s).toNumber();
+        var segW = (14 * s).toNumber();
+        var segGap = (3 * s).toNumber();
+        var totalH = bh - (24 * s).toNumber();
+        var segH = (totalH - segGap * (segs - 1)) / segs;
+        if (segH < 3) { segH = 3; }
+        var lit = (frac * segs.toFloat() + 0.45).toNumber();
+        if (lit > segs) { lit = segs; }
+        var baseY = y + bh - (12 * s).toNumber();
+        for (var k = 0; k < segs; k++) {
+            var sy = baseY - (k + 1) * segH - k * segGap;
+            dc.setColor((k < lit) ? col : Cfg.lerp(_panel, col, 0.16), CLEAR);
+            dc.fillRectangle(segX, sy, segW, segH);
+        }
+
+        // Right-aligned value & label
+        var rx = x + bw - (9 * s).toNumber();
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(rx, y + (bh * 0.36).toNumber(), pick(_valFont, Graphics.FONT_SMALL), val, RIGHT_VC);
+        dc.setColor(_muted, CLEAR);
+        dc.drawText(rx, y + (bh * 0.72).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), lbl, RIGHT_VC);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -258,123 +283,167 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct, nowMs);
+        updateTime(ct);
+        refreshMetrics(ct, nowMs);
 
+        // Ease bar meters
         var el = nowMs - _easeStartMs;
         if (_easeStartMs < 0 || el >= EASE_MS || el < 0) {
-            for (var i = 0; i < 4; i++) { _disp[i] = _tgt[i]; }
+            for (var i = 0; i < 3; i++) { _disp[i] = _tgt[i]; }
         } else {
             var p = el.toFloat() / EASE_MS.toFloat();
             var inv = 1.0 - p;
             var e = 1.0 - inv * inv * inv;
-            for (var i = 0; i < 4; i++) {
+            for (var i = 0; i < 3; i++) {
                 _disp[i] = _start[i] + (_tgt[i] - _start[i]) * e;
             }
         }
 
         var animMs = nowMs - _animAnchorMs;
         if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
-        var ecgPhase = (animMs % ECG_PERIOD_MS).toFloat() / ECG_PERIOD_MS.toFloat();
-        var pulse = (0.5 - 0.5 * Math.cos(ecgPhase * TWO_PI)).toFloat();
+        var tSec = animMs.toFloat() / 1000.0;
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        dc.setColor(_ink, _bg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // 4 bold concentric arcs sweeping cleanly up the left hemisphere (248° CW to 88°)
-        var baseR = 202.0;
-        var stepR = 17.0;
-        var penW = (10 * s).toNumber();
-        if (penW < 4) { penW = 4; }
-        dc.setPenWidth(penW);
-        for (var i = 0; i < 4; i++) {
-            var r = ((baseR - i * stepR) * s).toNumber();
-            dc.setColor(_trackCols[i], CLEAR);
-            drawSafeArc(dc, cx, cy, r, 248.0, 160.0);
-            dc.setColor(_ringCols[i], CLEAR);
-            drawSafeArc(dc, cx, cy, r, 248.0, 160.0 * _disp[i]);
+        // Clinical oscilloscope coordinate grid background
+        dc.setPenWidth(1);
+        dc.setColor(_grid, CLEAR);
+        var step = (28 * s).toNumber();
+        if (step < 10) { step = 10; }
+        for (var g = step; g < w; g += step) {
+            dc.drawLine(g, 0, g, w);
+            dc.drawLine(0, g, w, g);
         }
 
-        // Time block inside open right hemisphere
+        // Top clinical header: live indicator + date + time
+        var recPulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * 4.5).toFloat());
+        dc.setColor(Cfg.lerp(_bg, _warn, recPulse), CLEAR);
+        dc.fillCircle((148 * s).toNumber(), (58 * s).toNumber(), (4 * s).toNumber());
         if (_showDate) {
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (46 * s).toNumber(), (116 * s).toNumber(),
-                        pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.drawText(cx + (8 * s).toNumber(), (58 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx + (42 * s).toNumber(), (166 * s).toNumber(),
-                    pick(_timeFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(cx, (106 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
 
-        // Live HR pill card with animated ECG waveform sweep
-        var cardX = cx - (32 * s).toNumber();
-        var cardY = (212 * s).toNumber();
-        var cardW = (164 * s).toNumber();
-        var cardH = (58 * s).toNumber();
-        dc.setColor(_surface, CLEAR);
-        dc.fillRoundedRectangle(cardX, cardY, cardW, cardH, (12 * s).toNumber());
+        // CENTER HERO: Full-width live oscilloscope ECG cardiac monitor strip
+        var ex = (34 * s).toNumber();
+        var ey = (150 * s).toNumber();
+        var ew = (386 * s).toNumber();
+        var eh = (100 * s).toNumber();
+        dc.setColor(_panel, CLEAR);
+        dc.fillRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
         dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, 0xFF5D73, 0.35 + 0.25 * pulse), CLEAR);
-        dc.drawRoundedRectangle(cardX, cardY, cardW, cardH, (12 * s).toNumber());
+        dc.setColor(_border, CLEAR);
+        dc.drawRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
 
-        // Heart dot pulsing
-        dc.setColor(Cfg.lerp(_bg, 0xFF5D73, 0.45 + 0.55 * pulse), CLEAR);
-        dc.fillCircle(cardX + (18 * s).toNumber(), cardY + (20 * s).toNumber(), ((4.0 + 2.0 * pulse) * s).toNumber());
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cardX + (32 * s).toNumber(), cardY + (21 * s).toNumber(),
-                    pick(_hrFont, Graphics.FONT_SMALL), _hrStr, LEFT_J);
-        dc.setColor(_muted, CLEAR);
-        dc.drawText(cardX + cardW - (12 * s).toNumber(), cardY + (21 * s).toNumber(),
-                    pick(_lblFont, Graphics.FONT_XTINY), _zoneStr, RIGHT_J);
-
-        // ECG animated sweep line
-        var ex0 = cardX + (12 * s).toNumber();
-        var ey0 = cardY + (44 * s).toNumber();
-        var ew = cardW - (24 * s).toNumber();
-        var segs = ECG_PTS.size() - 1;
-        var activeSeg = (ecgPhase * (segs + 2)).toNumber();
+        // Corner calibration L-brackets
+        var br = (10 * s).toNumber();
         dc.setPenWidth((2 * s).toNumber());
-        var prevX = ex0;
-        var prevY = ey0;
-        for (var k = 1; k <= segs; k++) {
-            var nx = ex0 + (ew * k / segs);
-            var ny = ey0 - ((ECG_PTS[k] as Float) * 11.0 * s).toNumber();
-            var dist = (k - activeSeg).abs();
-            var col = (dist <= 1) ? 0xFF7B8E : Cfg.lerp(_bg, 0xFF5D73, 0.30);
-            dc.setColor(col, CLEAR);
-            dc.drawLine(prevX, prevY, nx, ny);
-            prevX = nx;
-            prevY = ny;
-        }
+        dc.setColor(_acc, CLEAR);
+        dc.drawLine(ex, ey, ex + br, ey); dc.drawLine(ex, ey, ex, ey + br);
+        dc.drawLine(ex + ew, ey, ex + ew - br, ey); dc.drawLine(ex + ew, ey, ex + ew, ey + br);
+        dc.drawLine(ex, ey + eh, ex + br, ey + eh); dc.drawLine(ex, ey + eh, ex, ey + eh - br);
+        dc.drawLine(ex + ew, ey + eh, ex + ew - br, ey + eh); dc.drawLine(ex + ew, ey + eh, ex + ew, ey + eh - br);
 
-        // 4 compact metric legend rows aligned right of the concentric rings
-        var rowY0 = (290 * s).toNumber();
-        var rowStep = (26 * s).toNumber();
-        for (var i = 0; i < 4; i++) {
-            var ry = rowY0 + i * rowStep;
-            dc.setColor(_ringCols[i], CLEAR);
-            dc.fillRoundedRectangle(cx - (10 * s).toNumber(), ry - (5 * s).toNumber(), (12 * s).toNumber(), (10 * s).toNumber(), (4 * s).toNumber());
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (10 * s).toNumber(), ry, pick(_lblFont, Graphics.FONT_XTINY), _lbls[i], LEFT_J);
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx + (116 * s).toNumber(), ry, pick(_valFont, Graphics.FONT_XTINY), _vals[i], RIGHT_J);
-        }
+        // Baseline inside ECG trace area (left 272px reserved for live trace, right 114px for BPM readout)
+        var traceX = ex + (12 * s).toNumber();
+        var traceW = (258 * s).toNumber();
+        var baseY = ey + (58 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(Cfg.lerp(_panel, _border, 0.7), CLEAR);
+        dc.drawLine(traceX, baseY, traceX + traceW, baseY);
 
-        // Battery tag tucked at bottom
-        dc.setColor(_lowBat ? 0xFF4D6A : _muted, CLEAR);
-        dc.drawText(cx + (38 * s).toNumber(), (398 * s).toNumber(),
-                    pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batStr, JUST);
+        // Sweeping phosphor ECG beam (scales subtly with HR if available)
+        var bpm = (_hrVal != null && (_hrVal as Number) >= 40 && (_hrVal as Number) <= 200) ? (_hrVal as Number).toFloat() : 66.0;
+        var sweepPeriod = 2.6 * (66.0 / bpm);
+        if (sweepPeriod < 1.1) { sweepPeriod = 1.1; }
+        if (sweepPeriod > 3.2) { sweepPeriod = 3.2; }
+        var headNorm = (tSec / sweepPeriod) - Math.floor(tSec / sweepPeriod).toFloat();
+
+        var nPts = 48;
+        var headIdx = (headNorm * nPts.toFloat()).toNumber();
+        var dxStep = traceW.toFloat() / (nPts - 1).toFloat();
+        var amp = 34.0 * s;
+        var prevX = traceX;
+        var prevY = baseY;
+        var headX = traceX;
+        var headY = baseY;
+
+        dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
+        for (var i = 0; i < nPts; i++) {
+            var px = traceX + (i.toFloat() * dxStep).toNumber();
+            var wv = ECG_WAVE[i % 24] as Float;
+            var py = baseY - (wv * amp).toNumber();
+            // Age behind the sweep head (0 = at head, 1 = oldest)
+            var age = headIdx - i;
+            if (age < 0) { age += nPts; }
+            if (i == headIdx) {
+                headX = px;
+                headY = py;
+            }
+            // Erase gap (5 samples immediately ahead of beam remain dark!)
+            if (i > 0 && age < nPts - 5) {
+                var fade = 1.0 - (age.toFloat() / (nPts - 5).toFloat());
+                fade = fade * fade;
+                dc.setColor(Cfg.lerp(_panel, _acc, 0.14 + 0.86 * fade), CLEAR);
+                dc.drawLine(prevX, prevY, px, py);
+            }
+            prevX = px;
+            prevY = py;
+        }
+        // Bright phosphor sweep head dot
+        dc.setColor(Cfg.lerp(_panel, _acc, 0.35), CLEAR);
+        dc.fillCircle(headX, headY, (7 * s).toNumber());
+        dc.setColor(_ink, CLEAR);
+        dc.fillCircle(headX, headY, (3 * s).toNumber());
+
+        // Vertical divider + large live BPM readout on right side of ECG box
+        var divX = traceX + traceW + (8 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(_border, CLEAR);
+        dc.drawLine(divX, ey + (12 * s).toNumber(), divX, ey + eh - (12 * s).toNumber());
+        var bpmCx = divX + ((ex + ew - divX) / 2);
+        dc.setColor(_acc, CLEAR);
+        dc.drawText(bpmCx, ey + (38 * s).toNumber(), pick(_bpmFont, Graphics.FONT_MEDIUM), _hrStr, JUST);
+        dc.setColor(_muted, CLEAR);
+        dc.drawText(bpmCx, ey + (76 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BPM " + _zoneStr, JUST);
+
+        // Bottom 3-column vertical equalizer telemetry deck (safely inside r=212)
+        var colW = (102 * s).toNumber();
+        var colH = (92 * s).toNumber();
+        var colY = (268 * s).toNumber();
+        var gap = (10 * s).toNumber();
+        var startX = cx - (colW * 3 + gap * 2) / 2;
+        drawVertMeter(dc, startX, colY, colW, colH, s, _disp[0], _acc, _stpStr, "STEPS");
+        drawVertMeter(dc, startX + colW + gap, colY, colW, colH, s, _disp[1], _acc2, _bbStr, "BODY");
+        drawVertMeter(dc, startX + (colW + gap) * 2, colY, colW, colH, s, _disp[2], _warn, _calStr, "KCAL");
+
+        // Compact battery micro bar at bottom
+        var barW = (130 * s).toNumber();
+        var barX = cx - barW / 2;
+        var barY = (382 * s).toNumber();
+        dc.setColor(_border, CLEAR);
+        dc.fillRectangle(barX, barY, barW, (5 * s).toNumber());
+        var batCol = _lowBat ? _warn : _acc;
+        dc.setColor(batCol, CLEAR);
+        dc.fillRectangle(barX, barY, (barW.toFloat() * Metrics.clamp(_batPct / 100.0)).toNumber(), (5 * s).toNumber());
+        dc.setColor(_lowBat ? _warn : _muted, CLEAR);
+        dc.drawText(cx, (402 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct, System.getTimer());
+        updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
-        dc.setColor(_whiteAod, CLEAR);
+        dc.setColor(_inkAod, CLEAR);
         dc.drawText(cx + dx, cy - (12 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
         if (_aodContent == 0) {
             dc.setColor(_accAod, CLEAR);
-            dc.drawText(cx + dx, cy + (54 * s).toNumber() + dy, pick(_hrFont, Graphics.FONT_SMALL), _hrStr + " BPM", JUST);
+            dc.drawText(cx + dx, cy + (48 * s).toNumber() + dy, pick(_valFont, Graphics.FONT_SMALL), _hrStr + " BPM  " + _zoneStr, JUST);
         }
     }
 }

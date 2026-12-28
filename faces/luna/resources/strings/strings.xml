@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Luna</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Lunar Silver</string>
-<string id="Opt1">Indigo Glow</string>
-<string id="Opt2">Warm Moon</string>
-<string id="Opt3">Aurora Rose</string>
+<string id="Opt0">Royal Brass</string>
+<string id="Opt1">Obsidian Silver</string>
+<string id="Opt2">Rose Nebula</string>
+<string id="Opt3">Midnight Emerald</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,7 +14,7 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="ShowStars">Subtle starfield</string>
+<string id="ShowStars">Constellations &amp; stars</string>
 <string id="Field1">Left data field</string>
 <string id="Opt10">None</string>
 <string id="Opt11">Battery</string>

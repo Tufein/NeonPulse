@@ -16,7 +16,7 @@
 <listEntry value="1">@Strings.Opt8</listEntry>
 <listEntry value="2">@Strings.Opt9</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.ShowScanlines" title="@Strings.ShowScanlines"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.ShowGhost" title="@Strings.ShowGhost"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.Field1" title="@Strings.Field1"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt10</listEntry>
 <listEntry value="1">@Strings.Opt11</listEntry>

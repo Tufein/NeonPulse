@@ -5,16 +5,21 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Aurora: minimalist aesthetic digital face with soft layered concentric glow rings,
-// orbiting seconds glow bead, crisp centered digital time, date pill, and single metric.
+// Aurora: organic multi-layer flowing northern lights curtains over a calm Arctic fjord silhouette,
+// zero circular rings, asymmetric wide Roboto typography, horizontal goal bar, and drifting shimmer dust.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 67; // ~15 fps
-    private const BREATH_MS = 4200;
-    private const EASE_MS = 700;
-    private const TWO_PI = 6.283185307179586;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps fluid aurora motion
+    private const EASE_MS = 750;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xF4F7FC;
+    private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const CENTER_VC = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+
+    private const CURTAIN_N = 15;
+    private const PARTICLE_X = [68, 108, 148, 186, 224, 266, 306, 344, 382, 130, 290, 208];
+    private const PARTICLE_Y = [92, 146, 78, 128, 66, 152, 86, 134, 102, 186, 174, 198];
+    private const PARTICLE_P = [0.0, 1.1, 2.3, 0.7, 3.4, 1.8, 4.2, 2.9, 5.1, 0.4, 3.8, 2.0];
+    private const GOAL_LABELS = ["STEPS", "BATTERY", "KCAL", "ACTIVE", "BODY", "FLOORS", "DIST"];
 
     // Lifecycle & animation
     private var _lowPower as Boolean = false;
@@ -22,72 +27,85 @@ class FaceView extends WatchUi.WatchFace {
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
     private var _animAnchorMs as Number = 0;
-    private var _secAnchorMs as Number = 0;
-    private var _lastSec as Number = -1;
 
-    // Eased ring fractions
+    // Eased goal bar fraction
     private var _easeStartMs as Number = -1;
-    private var _dispMain as Float = 0.0;
-    private var _dispBat as Float = 0.0;
-    private var _startMain as Float = 0.0;
-    private var _startBat as Float = 0.0;
-    private var _tgtMain as Float = 0.0;
-    private var _tgtBat as Float = 0.0;
+    private var _dispGoal as Float = 0.0;
+    private var _startGoal as Float = 0.0;
+    private var _tgtGoal as Float = 0.0;
 
     // Fonts
     private var _fontW as Number = -1;
-    private var _timeFont as VectorFont? = null;
+    private var _hrFont as VectorFont? = null;
+    private var _minFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & colors
+    // Cached palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x080C14;
-    private var _surface as Number = 0x101828;
-    private var _muted as Number = 0x7E8DA3;
-    private var _acc as Number = 0x38F2D6;
-    private var _acc2 as Number = 0x3B9EFF;
-    private var _trackOuter as Number = 0;
-    private var _trackInner as Number = 0;
-    private var _haloSoft as Number = 0;
-    private var _pillBorder as Number = 0;
-    private var _whiteAod as Number = 0;
-    private var _accAod as Number = 0;
+    private var _skyTop as Number = 0x040B14;
+    private var _skyLow as Number = 0x0A2430;
+    private var _rib1 as Number = 0x1DF2A4;
+    private var _rib2 as Number = 0x00C4D4;
+    private var _rib3 as Number = 0x7A6BFF;
+    private var _fjord as Number = 0x050C12;
+    private var _ink as Number = 0xF2FAF7;
+    private var _muted as Number = 0x84B3A4;
+    private var _inkAod as Number = 0;
+    private var _ribAod as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 0;
-    private var _showSeconds as Boolean = true;
-    private var _ringMetric as Number = 0;
+    private var _showParticles as Boolean = true;
+    private var _goalMetric as Number = 0;
     private var _bottomField as Number = 3;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached strings (refreshed <= 1 Hz)
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _timeStr as String = "00:00";
+    private var _hrStr as String = "10";
+    private var _minStr as String = "09";
+    private var _timeFull as String = "10:09";
     private var _ampmStr as String = "";
-    private var _dateStr as String = "";
+    private var _dateStr as String = "SUN 22 NOV";
     private var _botVal as String = "--";
     private var _botLbl as String = "BPM";
+    private var _goalLbl as String = "STEPS";
+    private var _goalPctStr as String = "0%";
+    private var _batStr as String = "86%";
     private var _lowBat as Boolean = false;
-    private var _batPct as Number = 0;
+
+    // Reusable pre-allocated polygon buffers (zero per-frame alloc)
+    private var _curtainPts as Array<Array<Numeric>>;
+    private var _ridgeFar as Array<Array<Numeric>>;
+    private var _ridgeNear as Array<Array<Numeric>>;
 
     function initialize() {
         WatchFace.initialize();
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
+        _animAnchorMs = System.getTimer();
+        _curtainPts = new Array<Array<Numeric>>[CURTAIN_N * 2];
+        for (var i = 0; i < CURTAIN_N * 2; i++) {
+            _curtainPts[i] = [0.0, 0.0];
+        }
+        _ridgeFar = [
+            [0.0, 260.0], [56.0, 234.0], [116.0, 248.0], [176.0, 222.0], [238.0, 242.0],
+            [302.0, 214.0], [364.0, 238.0], [412.0, 226.0], [454.0, 250.0], [454.0, 454.0], [0.0, 454.0]
+        ];
+        _ridgeNear = [
+            [0.0, 266.0], [74.0, 252.0], [148.0, 260.0], [228.0, 246.0], [312.0, 258.0],
+            [390.0, 248.0], [454.0, 262.0], [454.0, 454.0], [0.0, 454.0]
+        ];
         refreshSettings();
     }
 
     function onShow() as Void {
         _visible = true;
         refreshSettings();
-        _dispMain = 0.0;
-        _dispBat = 0.0;
+        _dispGoal = 0.0;
         _easeStartMs = -1;
         if (!_lowPower) { startAnim(); }
     }
@@ -105,11 +123,9 @@ class FaceView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _lowPower = false;
-        _lastSec = -1;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
-        _dispMain = 0.0;
-        _dispBat = 0.0;
+        _dispGoal = 0.0;
         _easeStartMs = -1;
         if (_visible) { startAnim(); }
         WatchUi.requestUpdate();
@@ -125,10 +141,7 @@ class FaceView extends WatchUi.WatchFace {
 
     private function startAnim() as Void {
         if (_timerRunning || !_visible || _lowPower) { return; }
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
-        _lastSec = -1;
+        _animAnchorMs = System.getTimer();
         if (_animTimer == null) { _animTimer = new Timer.Timer(); }
         _timerRunning = true;
         try {
@@ -145,22 +158,24 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        _acc = Cfg.accent();
-        _acc2 = Cfg.accent2();
-        _trackOuter = Cfg.lerp(_bg, _acc, 0.14);
-        _trackInner = Cfg.lerp(_bg, _acc2, 0.12);
-        _haloSoft = Cfg.lerp(_bg, _acc, 0.09);
-        _pillBorder = Cfg.lerp(_bg, _acc, 0.30);
-        _whiteAod = Cfg.dim(WHITE, 0.48);
-        _accAod = Cfg.dim(_acc, 0.38);
+        var pal = Cfg.palette();
+        _skyTop = pal[0];
+        _skyLow = pal[1];
+        _rib1 = pal[2];
+        _rib2 = pal[3];
+        _rib3 = pal[4];
+        _fjord = pal[5];
+        _ink = pal[6];
+        _muted = pal[7];
+        _inkAod = Cfg.dim(_ink, 0.46);
+        _ribAod = Cfg.dim(_rib1, 0.36);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
-        _showSeconds = Cfg.flag("ShowSeconds", true);
-        _ringMetric = Cfg.num("RingMetric", 0);
+        _showParticles = Cfg.flag("ShowParticles", true);
+        _goalMetric = Cfg.num("GoalMetric", 0);
+        if (_goalMetric < 0 || _goalMetric >= GOAL_LABELS.size()) { _goalMetric = 0; }
+        _goalLbl = GOAL_LABELS[_goalMetric] as String;
         _bottomField = Cfg.num("BottomField", 3);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
@@ -173,17 +188,12 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 96.0, w);
-        _dateFont = vfont(false, 18.0, w);
-        _valFont = vfont(true, 22.0, w);
-        _lblFont = vfont(false, 12.0, w);
-        _aodFont = vfont(true, 88.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _hrFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (82.0 * w / 454.0).toNumber() });
+        _minFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (82.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (26.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (13.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (84.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
@@ -200,11 +210,13 @@ class FaceView extends WatchUi.WatchFace {
             _ampmStr = (h >= 12) ? "PM" : "AM";
             h = h % 12;
             if (h == 0) { h = 12; }
-            _timeStr = h.format("%d") + ":" + ct.min.format("%02d");
+            _hrStr = h.format("%d");
         } else {
             _ampmStr = "";
-            _timeStr = h.format("%02d") + ":" + ct.min.format("%02d");
+            _hrStr = h.format("%02d");
         }
+        _minStr = ct.min.format("%02d");
+        _timeFull = _hrStr + ":" + _minStr;
         if (_showDate) {
             _dateStr = Metrics.dateLabel(_dateFormat);
         }
@@ -213,9 +225,9 @@ class FaceView extends WatchUi.WatchFace {
     private function refreshMetrics(ct as System.ClockTime, nowMs as Number) as Void {
         if (ct.sec == _lastMetricSec) { return; }
         _lastMetricSec = ct.sec;
-        var nm = Metrics.ringFrac(_ringMetric, 2400);
-        var nb = Metrics.clamp(System.getSystemStats().battery / 100.0);
-        _batPct = Metrics.batteryPct();
+        var ng = Metrics.ringFrac(_goalMetric, 2400);
+        _goalPctStr = (ng * 100.0).toNumber().toString() + "%";
+        _batStr = Metrics.batteryPct().toString() + "%";
         _lowBat = Metrics.lowBattery();
         if (_bottomField > 0) {
             var d = Metrics.field(_bottomField);
@@ -225,20 +237,35 @@ class FaceView extends WatchUi.WatchFace {
             _botVal = "";
             _botLbl = "";
         }
-        if (_easeStartMs < 0 || (nm - _tgtMain).abs() > 0.002 || (nb - _tgtBat).abs() > 0.002) {
-            _startMain = _dispMain;
-            _startBat = _dispBat;
-            _tgtMain = nm;
-            _tgtBat = nb;
+        if (_easeStartMs < 0 || (ng - _tgtGoal).abs() > 0.002) {
+            _startGoal = _dispGoal;
+            _tgtGoal = ng;
             _easeStartMs = nowMs;
         }
     }
 
-    private function drawSafeArc(dc as Dc, cx as Number, cy as Number, r as Number,
-                                 startDeg as Float, spanDeg as Float) as Void {
-        if (spanDeg < 1.0) { return; }
-        var endDeg = startDeg - spanDeg;
-        dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, startDeg.toNumber(), endDeg.toNumber());
+    private function drawCurtain(dc as Dc, w as Number, s as Float,
+                                 yBase as Float, thickness as Float,
+                                 amp1 as Float, freq1 as Float, phase1 as Float,
+                                 amp2 as Float, freq2 as Float, phase2 as Float,
+                                 col as Number) as Void {
+        var stepX = w.toFloat() / (CURTAIN_N - 1).toFloat();
+        for (var i = 0; i < CURTAIN_N; i++) {
+            var x = i.toFloat() * stepX;
+            var nx = i.toFloat() / (CURTAIN_N - 1).toFloat();
+            var wave = amp1 * Math.sin(nx * freq1 + phase1).toFloat()
+                     + amp2 * Math.cos(nx * freq2 - phase2).toFloat();
+            var topY = (yBase + wave) * s;
+            var botY = topY + (thickness + 14.0 * Math.sin(nx * 5.0 + phase1 * 0.7).toFloat()) * s;
+            var ptTop = _curtainPts[i];
+            ptTop[0] = x;
+            ptTop[1] = topY;
+            var ptBot = _curtainPts[CURTAIN_N * 2 - 1 - i];
+            ptBot[0] = x;
+            ptBot[1] = botY;
+        }
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_curtainPts as Array<Point2D>);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -263,121 +290,169 @@ class FaceView extends WatchUi.WatchFace {
         updateTime(ct);
         refreshMetrics(ct, nowMs);
 
-        // Ease progress rings
+        // Ease goal horizon bar
         var el = nowMs - _easeStartMs;
         if (_easeStartMs < 0 || el >= EASE_MS || el < 0) {
-            _dispMain = _tgtMain;
-            _dispBat = _tgtBat;
+            _dispGoal = _tgtGoal;
         } else {
             var p = el.toFloat() / EASE_MS.toFloat();
             var inv = 1.0 - p;
-            var e = 1.0 - inv * inv * inv;
-            _dispMain = _startMain + (_tgtMain - _startMain) * e;
-            _dispBat = _startBat + (_tgtBat - _startBat) * e;
+            _dispGoal = _startGoal + (_tgtGoal - _startGoal) * (1.0 - inv * inv * inv);
         }
-
-        if (ct.sec != _lastSec) {
-            _lastSec = ct.sec;
-            _secAnchorMs = nowMs;
-        }
-        var subMs = nowMs - _secAnchorMs;
-        if (subMs < 0 || subMs > 1200) { subMs = 0; }
-        var smoothSec = ct.sec.toFloat() + Metrics.clamp(subMs.toFloat() / 1000.0);
 
         var animMs = nowMs - _animAnchorMs;
         if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
-        var bp = (animMs % BREATH_MS).toFloat() / BREATH_MS.toFloat();
-        var breath = (0.5 - 0.5 * Math.cos(bp * TWO_PI)).toFloat();
+        var tSec = animMs.toFloat() / 1000.0;
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        dc.setColor(_ink, _skyTop);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Soft ambient glow halo behind dial center (layered thin circles)
-        var haloR = ((146.0 + 10.0 * breath) * s).toNumber();
-        dc.setPenWidth((28 * s).toNumber());
-        dc.setColor(_haloSoft, CLEAR);
-        dc.drawCircle(cx, cy, haloR);
-        dc.setPenWidth((12 * s).toNumber());
-        dc.setColor(Cfg.lerp(_bg, _acc2, 0.08 + 0.07 * breath), CLEAR);
-        dc.drawCircle(cx, cy, (124 * s).toNumber());
-
-        // Outer metric ring (r = 198, gap at bottom)
-        var rOut = (198 * s).toNumber();
-        var wOut = (10 * s).toNumber();
-        if (wOut < 4) { wOut = 4; }
-        dc.setPenWidth(wOut + (10 * s).toNumber());
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.08 + 0.06 * breath), CLEAR);
-        drawSafeArc(dc, cx, cy, rOut, 225.0, 270.0 * _dispMain);
-        dc.setPenWidth(wOut);
-        dc.setColor(_trackOuter, CLEAR);
-        drawSafeArc(dc, cx, cy, rOut, 225.0, 270.0);
-        dc.setColor(_acc, CLEAR);
-        drawSafeArc(dc, cx, cy, rOut, 225.0, 270.0 * _dispMain);
-
-        // Middle battery ring (r = 176, paired softer arc)
-        var rMid = (176 * s).toNumber();
-        var wMid = (6 * s).toNumber();
-        if (wMid < 3) { wMid = 3; }
-        var batCol = _lowBat ? 0xFF4D6A : _acc2;
-        dc.setPenWidth(wMid);
-        dc.setColor(_trackInner, CLEAR);
-        drawSafeArc(dc, cx, cy, rMid, 225.0, 270.0);
-        dc.setColor(batCol, CLEAR);
-        drawSafeArc(dc, cx, cy, rMid, 225.0, 270.0 * _dispBat);
-
-        // Inner breathing hairline ring
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.20 + 0.22 * breath), CLEAR);
-        dc.drawCircle(cx, cy, (152 * s).toNumber());
-
-        // Orbiting glowing seconds bead on r = 152
-        if (_showSeconds) {
-            var ang = (smoothSec / 60.0) * TWO_PI - 1.57079632679;
-            var px = cx + (152.0 * s * Math.cos(ang)).toNumber();
-            var py = cy + (152.0 * s * Math.sin(ang)).toNumber();
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.30), CLEAR);
-            dc.fillCircle(px, py, (10 * s).toNumber());
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.65), CLEAR);
-            dc.fillCircle(px, py, (6 * s).toNumber());
-            dc.setColor(WHITE, CLEAR);
-            dc.fillCircle(px, py, (3 * s).toNumber());
+        // Smooth vertical Arctic twilight sky gradient (10 horizontal bands)
+        var skyH = (264 * s).toNumber();
+        var bands = 10;
+        var bh = skyH / bands + 2;
+        for (var b = 0; b < bands; b++) {
+            var frac = b.toFloat() / (bands - 1).toFloat();
+            dc.setColor(Cfg.lerp(_skyTop, _skyLow, frac), CLEAR);
+            dc.fillRectangle(0, (b * skyH) / bands, w, bh);
         }
 
-        // Date pill above time
+        // Layer 1: Upper violet/tertiary wide aurora veil
+        drawCurtain(dc, w, s, 72.0, 96.0,
+                    22.0, 4.4, tSec * 0.55,
+                    11.0, 7.2, tSec * 0.38,
+                    Cfg.lerp(_skyLow, _rib3, 0.34));
+
+        // Soft luminous vertical aurora shimmer rays (bright upward curtains, never dark bars)
+        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+        for (var colIdx = 0; colIdx < 16; colIdx++) {
+            var nx = (colIdx.toFloat() + 0.5) / 16.0;
+            var shimmer = 0.5 + 0.5 * Math.sin(nx * 10.0 - tSec * 1.8).toFloat();
+            if (shimmer < 0.40) { continue; }
+            var sx = (nx * w.toFloat()).toNumber();
+            var rayTop = ((64.0 + 26.0 * Math.sin(nx * 5.0 + tSec * 0.9).toFloat()) * s).toNumber();
+            var rayBot = ((168.0 + 18.0 * Math.cos(nx * 4.0 - tSec * 0.7).toFloat()) * s).toNumber();
+            dc.setColor(Cfg.lerp(_rib2, _ink, (shimmer - 0.40) * 0.65), CLEAR);
+            dc.drawLine(sx, rayTop, sx, rayBot);
+        }
+
+        // Layer 2: Mid cyan-teal flowing borealis curtain
+        drawCurtain(dc, w, s, 108.0, 88.0,
+                    24.0, 5.1, tSec * 0.82 + 1.2,
+                    12.0, 8.6, tSec * 0.50,
+                    Cfg.lerp(_skyLow, _rib2, 0.50));
+
+        // Layer 3: Bright emerald/signature core curtain
+        drawCurtain(dc, w, s, 144.0, 62.0,
+                    20.0, 5.8, tSec * 1.05 + 2.5,
+                    10.0, 9.4, tSec * 0.65,
+                    Cfg.lerp(_skyLow, _rib1, 0.66));
+
+        // Layer 4: Luminous bright crest edge
+        drawCurtain(dc, w, s, 168.0, 24.0,
+                    18.0, 6.2, tSec * 1.15 + 2.7,
+                    8.0, 9.8, tSec * 0.72,
+                    Cfg.lerp(_rib1, _ink, 0.25));
+
+        // Optional drifting polar shimmer particles
+        if (_showParticles) {
+            for (var p = 0; p < PARTICLE_X.size(); p++) {
+                var ph = (PARTICLE_P[p] as Float) + tSec * 1.4;
+                var tw = 0.5 + 0.5 * Math.sin(ph).toFloat();
+                var px = ((PARTICLE_X[p] as Number) * s).toNumber();
+                var drift = ((tSec * 9.0 + (p * 17).toFloat()).toNumber()) % 42;
+                var py = (((PARTICLE_Y[p] as Number) - drift) * s).toNumber();
+                if (py < (34 * s).toNumber()) { py += (170 * s).toNumber(); }
+                dc.setColor(Cfg.lerp(_skyTop, _ink, 0.28 + 0.65 * tw), CLEAR);
+                dc.fillCircle(px, py, (tw > 0.75) ? (2 * s).toNumber() : 1);
+            }
+        }
+
+        // Far mountain ridge silhouette
+        var fFar = _ridgeFar;
+        var rawFarX = [0.0, 56.0, 116.0, 176.0, 238.0, 302.0, 364.0, 412.0, 454.0, 454.0, 0.0];
+        var rawFarY = [254.0, 224.0, 240.0, 212.0, 234.0, 206.0, 232.0, 218.0, 244.0, 454.0, 454.0];
+        for (var k = 0; k < fFar.size(); k++) {
+            var pt = fFar[k];
+            pt[0] = (rawFarX[k] as Float) * s;
+            pt[1] = (rawFarY[k] as Float) * s;
+        }
+        dc.setColor(Cfg.lerp(_fjord, _rib2, 0.14), CLEAR);
+        dc.fillPolygon(fFar as Array<Point2D>);
+
+        // Near calm dark Arctic fjord foreground
+        var fNear = _ridgeNear;
+        var rawNearX = [0.0, 74.0, 148.0, 228.0, 312.0, 390.0, 454.0, 454.0, 0.0];
+        var rawNearY = [252.0, 238.0, 248.0, 234.0, 246.0, 238.0, 250.0, 454.0, 454.0];
+        for (var j = 0; j < fNear.size(); j++) {
+            var pt2 = fNear[j];
+            pt2[0] = (rawNearX[j] as Float) * s;
+            pt2[1] = (rawNearY[j] as Float) * s;
+        }
+        dc.setColor(_fjord, CLEAR);
+        dc.fillPolygon(fNear as Array<Point2D>);
+
+        // Asymmetric editorial date (left) & battery (right) floating just below ridge
         if (_showDate) {
-            var pw = (140 * s).toNumber();
-            var ph = (30 * s).toNumber();
-            var pyDate = (132 * s).toNumber();
-            dc.setColor(_surface, CLEAR);
-            dc.fillRoundedRectangle(cx - pw / 2, pyDate - ph / 2, pw, ph, ph / 2);
-            dc.setPenWidth(1);
-            dc.setColor(_pillBorder, CLEAR);
-            dc.drawRoundedRectangle(cx - pw / 2, pyDate - ph / 2, pw, ph, ph / 2);
-            dc.setColor(Cfg.lerp(WHITE, _acc, 0.30), CLEAR);
-            dc.drawText(cx, pyDate, pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText((68 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
         }
+        dc.setColor(_lowBat ? 0xFF5A6E : _muted, CLEAR);
+        dc.drawText((386 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _batStr, RIGHT_VC);
 
-        // Crisp central digital time
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, (218 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        // Asymmetric wide Roboto time left-aligned (dual weight: Medium hours + Regular minutes)
+        var tx = (64 * s).toNumber();
+        var ty = (310 * s).toNumber();
+        var fHr = pick(_hrFont, Graphics.FONT_NUMBER_THAI_HOT);
+        var fMin = pick(_minFont, Graphics.FONT_NUMBER_THAI_HOT);
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(tx, ty, fHr, _hrStr, LEFT_VC);
+        var hrW = dc.getTextWidthInPixels(_hrStr, fHr);
+        var colBlink = 0.55 + 0.45 * Math.sin(tSec * 3.14159).toFloat();
+        dc.setColor(Cfg.lerp(_fjord, _rib1, colBlink), CLEAR);
+        var colX = tx + hrW + (6 * s).toNumber();
+        dc.fillCircle(colX, ty - (12 * s).toNumber(), (3 * s).toNumber());
+        dc.fillCircle(colX, ty + (12 * s).toNumber(), (3 * s).toNumber());
+        dc.setColor(Cfg.lerp(_ink, _rib1, 0.24), CLEAR);
+        dc.drawText(colX + (8 * s).toNumber(), ty, fMin, _minStr, LEFT_VC);
         if (_ampmStr.length() > 0) {
+            var minW = dc.getTextWidthInPixels(_minStr, fMin);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, (268 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, JUST);
+            dc.drawText(colX + (12 * s).toNumber() + minW, ty - (18 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, LEFT_VC);
         }
 
-        // Minimal bottom stat nestled inside bottom ring gap
+        // Right-aligned quiet secondary metric
         if (_bottomField > 0) {
-            var by = (314 * s).toNumber();
-            dc.setColor(_acc, CLEAR);
-            dc.drawText(cx, by, pick(_valFont, Graphics.FONT_SMALL), _botVal, JUST);
+            dc.setColor(_rib1, CLEAR);
+            dc.drawText((388 * s).toNumber(), (298 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botVal, RIGHT_VC);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, by + (22 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, JUST);
+            dc.drawText((388 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, RIGHT_VC);
         }
 
-        // Bottom battery micro readout
-        dc.setColor(_lowBat ? 0xFF4D6A : _muted, CLEAR);
-        dc.drawText(cx, (396 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _batPct + "%", JUST);
+        // Sleek horizontal aurora horizon goal bar (no circular rings!)
+        var bx = (88 * s).toNumber();
+        var bw = (278 * s).toNumber();
+        var by = (364 * s).toNumber();
+        var bhBar = (7 * s).toNumber();
+        if (bhBar < 3) { bhBar = 3; }
+        dc.setColor(Cfg.lerp(_fjord, _rib2, 0.22), CLEAR);
+        dc.fillRoundedRectangle(bx, by, bw, bhBar, bhBar / 2);
+        var fw = (bw.toFloat() * _dispGoal).toNumber();
+        if (fw > 2) {
+            dc.setColor(_rib1, CLEAR);
+            dc.fillRoundedRectangle(bx, by, fw, bhBar, bhBar / 2);
+            // Travelling subtle shimmer glint along filled bar
+            var gx = bx + (((tSec * 90.0).toNumber()) % fw);
+            var gw = (26 * s).toNumber();
+            if (gx + gw > bx + fw) { gw = (bx + fw) - gx; }
+            if (gw > 2) {
+                dc.setColor(Cfg.lerp(_rib1, _ink, 0.55), CLEAR);
+                dc.fillRoundedRectangle(gx, by, gw, bhBar, bhBar / 2);
+            }
+        }
+        dc.setColor(_muted, CLEAR);
+        dc.drawText(cx, (388 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _goalLbl + "  " + _goalPctStr, CENTER_VC);
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
@@ -386,11 +461,12 @@ class FaceView extends WatchUi.WatchFace {
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
         if (_aodContent == 0) {
-            dc.setPenWidth((3 * s).toNumber());
-            dc.setColor(_accAod, CLEAR);
-            dc.drawCircle(cx + dx, cy + dy, (176 * s).toNumber());
+            dc.setPenWidth((2 * s).toNumber());
+            dc.setColor(_ribAod, CLEAR);
+            dc.drawLine(cx - (110 * s).toNumber() + dx, cy + (48 * s).toNumber() + dy,
+                        cx + (110 * s).toNumber() + dx, cy + (48 * s).toNumber() + dy);
         }
-        dc.setColor(_whiteAod, CLEAR);
-        dc.drawText(cx + dx, cy + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        dc.setColor(_inkAod, CLEAR);
+        dc.drawText(cx + dx, cy - (4 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeFull, CENTER_VC);
     }
 }

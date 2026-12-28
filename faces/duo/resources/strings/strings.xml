@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Duo</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Meridian Cyan</string>
-<string id="Opt1">Amber GMT</string>
-<string id="Opt2">Violet Jet</string>
-<string id="Opt3">Sage</string>
+<string id="Opt0">Terminal Amber</string>
+<string id="Opt1">Eurostar Cyan</string>
+<string id="Opt2">Aviation Gold</string>
+<string id="Opt3">Boarding Paper</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -54,7 +54,7 @@
 <string id="Opt45">HKG</string>
 <string id="Opt46">DEL</string>
 <string id="Opt47">HOME</string>
-<string id="BottomField">Bottom data field</string>
+<string id="BottomField">Boarding metric field</string>
 <string id="Opt48">None</string>
 <string id="Opt49">Battery</string>
 <string id="Opt50">Steps</string>

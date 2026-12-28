@@ -5,17 +5,13 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Vantage: field/aviator outdoor watch face with compass degree ring (N/E/S/W ticks),
-// heading/radar sweep indicator, bold tactical time, battery bar pill, and 2 data compartments.
+// Vantage: military field expedition & aviation cockpit HUD instrument (zero circular ring!).
+// Features a linear sliding fighter-HUD compass heading tape, artificial-horizon wing ticks,
+// corner reticle brackets, chamfered octagonal telemetry bays, and segmented tactical power bar.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 80; // 12.5 fps
-    private const SWEEP_MS = 6000;
-    private const PULSE_MS = 2000;
-    private const TWO_PI = 6.283185307179586;
-    private const PI = 3.141592653589793;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const ANIM_INTERVAL_MS = 80; // 12.5 fps avionics HUD cadence
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xF3F7F6;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
     // Lifecycle
     private var _lowPower as Boolean = false;
@@ -27,22 +23,22 @@ class FaceView extends WatchUi.WatchFace {
     // Fonts
     private var _fontW as Number = -1;
     private var _timeFont as VectorFont? = null;
-    private var _dateFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
+    private var _hudFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
-    private var _cardFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & colors
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x0A0F0E;
-    private var _surface as Number = 0x121B19;
-    private var _muted as Number = 0x7F958F;
-    private var _acc as Number = 0x46E5A0;
-    private var _acc2 as Number = 0x9CF5CE;
-    private var _tickCol as Number = 0;
-    private var _borderCol as Number = 0;
-    private var _whiteAod as Number = 0;
+    private var _bg as Number = 0x111710;
+    private var _topo as Number = 0x1D291A;
+    private var _bay as Number = 0x172115;
+    private var _border as Number = 0x395233;
+    private var _acc as Number = 0x8CE864;
+    private var _acc2 as Number = 0xE8A838;
+    private var _ink as Number = 0xEBF5E6;
+    private var _muted as Number = 0x7A9674;
+    private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
@@ -53,27 +49,30 @@ class FaceView extends WatchUi.WatchFace {
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached strings & telemetry
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _timeStr as String = "00:00";
-    private var _dateStr as String = "";
-    private var _batPct as Number = 100;
-    private var _lowBat as Boolean = false;
-    private var _heading as Float? = null;
-    private var _hdgStr as String = "HDG --";
+    private var _timeStr as String = "10:09";
+    private var _secStr as String = "00";
+    private var _dateStr as String = "SUN 22 NOV";
+    private var _hdgDeg as Float? = null;
     private var _f1Val as String = "--";
     private var _f1Lbl as String = "ALT";
     private var _f2Val as String = "--";
     private var _f2Lbl as String = "TEMP";
+    private var _batPct as Number = 86;
+    private var _lowBat as Boolean = false;
 
-    // Pre-allocated North beacon triangle buffer
-    private var _triPts as Array<Array<Numeric>>;
+    // Pre-allocated 8-point chamfered octagon polygon buffer (zero per-frame alloc)
+    private var _oct as Array<Array<Numeric>>;
+    private var _caret as Array<Array<Numeric>>;
 
     function initialize() {
         WatchFace.initialize();
-        _triPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _animAnchorMs = System.getTimer();
+        _oct = new Array<Array<Numeric>>[8];
+        for (var i = 0; i < 8; i++) { _oct[i] = [0.0, 0.0]; }
+        _caret = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         refreshSettings();
     }
 
@@ -129,15 +128,17 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        _acc = Cfg.accent();
-        _acc2 = Cfg.accent2();
-        _tickCol = Cfg.lerp(_bg, _muted, 0.45);
-        _borderCol = Cfg.lerp(_bg, _acc, 0.30);
-        _whiteAod = Cfg.dim(WHITE, 0.48);
-        _accAod = Cfg.dim(_acc, 0.38);
+        var pal = Cfg.palette();
+        _bg = pal[0];
+        _topo = pal[1];
+        _bay = pal[2];
+        _border = pal[3];
+        _acc = pal[4];
+        _acc2 = pal[5];
+        _ink = pal[6];
+        _muted = pal[7];
+        _inkAod = Cfg.dim(_ink, 0.46);
+        _accAod = Cfg.dim(_acc, 0.42);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
@@ -155,55 +156,84 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 92.0, w);
-        _dateFont = vfont(true, 16.0, w);
-        _valFont = vfont(true, 24.0, w);
-        _lblFont = vfont(false, 11.0, w);
-        _cardFont = vfont(true, 15.0, w);
-        _aodFont = vfont(true, 88.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _timeFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (86.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (27.0 * w / 454.0).toNumber() });
+        _hudFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (74.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function refreshCaches(ct as System.ClockTime) as Void {
+    private function updateTime(ct as System.ClockTime) as Void {
         var key = ct.hour * 60 + ct.min;
-        if (key != _lastTimeKey) {
-            _lastTimeKey = key;
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
-            if (_showDate) { _dateStr = Metrics.dateLabel(_dateFormat); }
+        if (key == _lastTimeKey) { return; }
+        _lastTimeKey = key;
+        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+        _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
+        if (_showDate) {
+            _dateStr = Metrics.dateLabel(_dateFormat);
         }
-        if (ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            _batPct = Metrics.batteryPct();
-            _lowBat = Metrics.lowBattery();
-            _heading = Metrics.headingRad();
-            if (_heading != null) {
-                var deg = ((_heading as Float) * 180.0 / PI).toNumber() % 360;
-                if (deg < 0) { deg += 360; }
-                _hdgStr = "HDG " + deg.format("%03d") + "°";
-            } else {
-                _hdgStr = "HDG --";
-            }
-            if (_field1 > 0) {
-                var d1 = Metrics.field(_field1);
-                _f1Val = d1[0];
-                _f1Lbl = d1[1];
-            } else { _f1Val = ""; _f1Lbl = ""; }
-            if (_field2 > 0) {
-                var d2 = Metrics.field(_field2);
-                _f2Val = d2[0];
-                _f2Lbl = d2[1];
-            } else { _f2Val = ""; _f2Lbl = ""; }
+    }
+
+    private function refreshMetrics(ct as System.ClockTime) as Void {
+        if (ct.sec == _lastMetricSec) { return; }
+        _lastMetricSec = ct.sec;
+        _secStr = ct.sec.format("%02d");
+        _batPct = Metrics.batteryPct();
+        _lowBat = Metrics.lowBattery();
+        var hRad = Metrics.headingRad();
+        if (hRad != null) {
+            var deg = (hRad * 57.2957795).toFloat();
+            while (deg < 0.0) { deg += 360.0; }
+            while (deg >= 360.0) { deg -= 360.0; }
+            _hdgDeg = deg;
+        } else {
+            _hdgDeg = null;
         }
+        if (_field1 > 0) {
+            var d1 = Metrics.field(_field1);
+            _f1Val = d1[0]; _f1Lbl = d1[1];
+        } else { _f1Val = ""; _f1Lbl = ""; }
+        if (_field2 > 0) {
+            var d2 = Metrics.field(_field2);
+            _f2Val = d2[0]; _f2Lbl = d2[1];
+        } else { _f2Val = ""; _f2Lbl = ""; }
+    }
+
+    // Draws a chamfered octagonal tactical compartment (zero round pills!)
+    private function drawChamferBay(dc as Dc, x as Float, y as Float, bw as Float, bh as Float,
+                                    ch as Float, fillCol as Number, strokeCol as Number) as Void {
+        var p0 = _oct[0]; p0[0] = x + ch;      p0[1] = y;
+        var p1 = _oct[1]; p1[0] = x + bw - ch; p1[1] = y;
+        var p2 = _oct[2]; p2[0] = x + bw;      p2[1] = y + ch;
+        var p3 = _oct[3]; p3[0] = x + bw;      p3[1] = y + bh - ch;
+        var p4 = _oct[4]; p4[0] = x + bw - ch; p4[1] = y + bh;
+        var p5 = _oct[5]; p5[0] = x + ch;      p5[1] = y + bh;
+        var p6 = _oct[6]; p6[0] = x;           p6[1] = y + bh - ch;
+        var p7 = _oct[7]; p7[0] = x;           p7[1] = y + ch;
+        dc.setColor(fillCol, CLEAR);
+        dc.fillPolygon(_oct as Array<Point2D>);
+        dc.setPenWidth(1);
+        dc.setColor(strokeCol, CLEAR);
+        for (var i = 0; i < 8; i++) {
+            var a = _oct[i];
+            var b = _oct[(i + 1) % 8];
+            dc.drawLine((a[0] as Float).toNumber(), (a[1] as Float).toNumber(),
+                        (b[0] as Float).toNumber(), (b[1] as Float).toNumber());
+        }
+    }
+
+    private function hdgMarkLabel(deg as Number) as String {
+        var d = deg % 360;
+        if (d < 0) { d += 360; }
+        if (d == 0) { return "N"; }
+        if (d == 90) { return "E"; }
+        if (d == 180) { return "S"; }
+        if (d == 270) { return "W"; }
+        return (d / 10).format("%02d");
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -225,135 +255,175 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct);
+        updateTime(ct);
+        refreshMetrics(ct);
+
         var animMs = nowMs - _animAnchorMs;
         if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
-        var sweepAng = ((animMs % SWEEP_MS).toFloat() / SWEEP_MS.toFloat()) * TWO_PI - PI * 0.5;
-        var pulse = (0.5 - 0.5 * Math.cos(((animMs % PULSE_MS).toFloat() / PULSE_MS.toFloat()) * TWO_PI)).toFloat();
+        var tSec = animMs.toFloat() / 1000.0;
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        dc.setColor(_ink, _bg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Compass rose degree ring (36 ticks every 10°, majors every 30°, cardinals N/E/S/W)
+        // Subtle topographic contour map rings offset in background
+        dc.setPenWidth(1);
+        dc.setColor(_topo, CLEAR);
+        dc.drawEllipse((96 * s).toNumber(), (310 * s).toNumber(), (110 * s).toNumber(), (74 * s).toNumber());
+        dc.drawEllipse((96 * s).toNumber(), (310 * s).toNumber(), (165 * s).toNumber(), (112 * s).toNumber());
+        dc.drawEllipse((370 * s).toNumber(), (140 * s).toNumber(), (95 * s).toNumber(), (64 * s).toNumber());
+        dc.drawEllipse((370 * s).toNumber(), (140 * s).toNumber(), (148 * s).toNumber(), (98 * s).toNumber());
+
+        // TOP: Sliding Fighter-Jet HUD Linear Compass Heading Tape
+        var curHdg = (_hdgDeg != null) ? (_hdgDeg as Float) : (32.0 + 18.0 * Math.sin(tSec * 0.65).toFloat());
+        while (curHdg < 0.0) { curHdg += 360.0; }
+        while (curHdg >= 360.0) { curHdg -= 360.0; }
+
         if (_showCompass) {
-            var rOut = 212.0 * s;
-            for (var deg = 0; deg < 360; deg += 10) {
-                var a = (deg / 360.0) * TWO_PI - PI * 0.5;
-                var isCard = (deg % 90 == 0);
-                var isMaj = (deg % 30 == 0);
-                var rIn = isCard ? (194.0 * s) : (isMaj ? (199.0 * s) : (205.0 * s));
-                dc.setPenWidth(isCard ? (3 * s).toNumber() : (isMaj ? (2 * s).toNumber() : 1));
-                dc.setColor(isCard ? ((deg == 0) ? _acc : WHITE) : (isMaj ? WHITE : _tickCol), CLEAR);
-                dc.drawLine(cx + (rIn * Math.cos(a)).toNumber(), cy + (rIn * Math.sin(a)).toNumber(),
-                            cx + (rOut * Math.cos(a)).toNumber(), cy + (rOut * Math.sin(a)).toNumber());
-            }
-            // Subtle inner compass track
+            var tapeL = (92 * s).toNumber();
+            var tapeR = (362 * s).toNumber();
+            var tapeY = (84 * s).toNumber();
             dc.setPenWidth(1);
-            dc.setColor(Cfg.lerp(_bg, _muted, 0.25), CLEAR);
-            dc.drawCircle(cx, cy, (190 * s).toNumber());
+            dc.setColor(_border, CLEAR);
+            dc.drawLine(tapeL, tapeY, tapeR, tapeY);
 
-            // Cardinal letters
-            dc.setColor(Cfg.lerp(_acc, WHITE, 0.25 * pulse), CLEAR);
-            dc.drawText(cx, (50 * s).toNumber(), pick(_cardFont, Graphics.FONT_XTINY), "N", JUST);
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (176 * s).toNumber(), cy, pick(_cardFont, Graphics.FONT_XTINY), "E", JUST);
-            dc.drawText(cx, (404 * s).toNumber(), pick(_cardFont, Graphics.FONT_XTINY), "S", JUST);
-            dc.drawText(cx - (176 * s).toNumber(), cy, pick(_cardFont, Graphics.FONT_XTINY), "W", JUST);
+            // 2.6 px per degree across linear tape
+            var pxPerDeg = 2.6 * s;
+            var baseStep = ((curHdg / 15.0).toNumber()) * 15;
+            var fHud = pick(_hudFont, Graphics.FONT_XTINY);
+            for (var off = -4; off <= 4; off++) {
+                var degVal = baseStep + off * 15;
+                var delta = degVal.toFloat() - curHdg;
+                var tx = cx + (delta * pxPerDeg).toNumber();
+                if (tx < tapeL + (8 * s).toNumber() || tx > tapeR - (8 * s).toNumber()) { continue; }
+                var major = (degVal % 30 == 0);
+                var normDeg = degVal % 360;
+                if (normDeg < 0) { normDeg += 360; }
+                var isNorth = (normDeg == 0);
+                dc.setPenWidth(major ? (2 * s).toNumber() : 1);
+                dc.setColor(isNorth ? _acc2 : (major ? _acc : _muted), CLEAR);
+                dc.drawLine(tx, tapeY - ((major ? 10 : 6) * s).toNumber(), tx, tapeY);
+                if (major) {
+                    dc.drawText(tx, tapeY - (20 * s).toNumber(), fHud, hdgMarkLabel(normDeg), JUST);
+                }
+            }
 
-            // North triangle beacon at 12 o'clock
-            var t0 = _triPts[0];
-            var t1 = _triPts[1];
-            var t2 = _triPts[2];
-            t0[0] = cx;
-            t0[1] = (28 * s);
-            t1[0] = cx - (7 * s);
-            t1[1] = (17 * s);
-            t2[0] = cx + (7 * s);
-            t2[1] = (17 * s);
+            // Center inverted tactical heading caret
+            var c0 = _caret[0]; c0[0] = cx.toFloat();           c0[1] = (tapeY + 2 * s);
+            var c1 = _caret[1]; c1[0] = (cx - 6 * s);           c1[1] = (tapeY + 10 * s);
+            var c2 = _caret[2]; c2[0] = (cx + 6 * s);           c2[1] = (tapeY + 10 * s);
             dc.setColor(_acc, CLEAR);
-            dc.fillPolygon(_triPts as Array<Point2D>);
+            dc.fillPolygon(_caret as Array<Point2D>);
 
-            // Heading pip (if GPS/compass heading active) or subtle animated radar sweep bead
-            var pipAng = (_heading != null) ? ((_heading as Float) - PI * 0.5) : sweepAng;
-            var px = cx + ((190.0 * s) * Math.cos(pipAng)).toNumber();
-            var py = cy + ((190.0 * s) * Math.sin(pipAng)).toNumber();
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.35), CLEAR);
-            dc.fillCircle(px, py, (9 * s).toNumber());
+            // Live numeric heading tag at top
+            var hdgInt = curHdg.toNumber() % 360;
             dc.setColor(_acc2, CLEAR);
-            dc.fillCircle(px, py, (4 * s).toNumber());
+            dc.drawText(cx, (44 * s).toNumber(), fHud, "[HDG " + hdgInt.format("%03d") + "°]", JUST);
         }
 
-        // Heading & Date top cluster
+        // 4 Corner HUD Reticle Brackets framing central flight deck
+        var fx0 = (44 * s).toNumber();
+        var fx1 = (410 * s).toNumber();
+        var fy0 = (114 * s).toNumber();
+        var fy1 = (232 * s).toNumber();
+        var br = (16 * s).toNumber();
+        dc.setPenWidth((2 * s).toNumber());
         dc.setColor(_acc, CLEAR);
-        dc.drawText(cx, (92 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _hdgStr, JUST);
+        dc.drawLine(fx0, fy0, fx0 + br, fy0); dc.drawLine(fx0, fy0, fx0, fy0 + br);
+        dc.drawLine(fx1, fy0, fx1 - br, fy0); dc.drawLine(fx1, fy0, fx1, fy0 + br);
+        dc.drawLine(fx0, fy1, fx0 + br, fy1); dc.drawLine(fx0, fy1, fx0, fy1 - br);
+        dc.drawLine(fx1, fy1, fx1 - br, fy1); dc.drawLine(fx1, fy1, fx1, fy1 - br);
+
+        // Gently oscillating Artificial-Horizon flanking pitch wing ticks
+        var pitchShift = (7.0 * Math.sin(tSec * 1.4).toFloat() * s).toNumber();
+        var wingY = (172 * s).toNumber() + pitchShift;
+        dc.setPenWidth((2 * s).toNumber());
+        dc.setColor(_acc2, CLEAR);
+        dc.drawLine(fx0 + (8 * s).toNumber(), wingY, fx0 + (32 * s).toNumber(), wingY);
+        dc.drawLine(fx0 + (32 * s).toNumber(), wingY, fx0 + (32 * s).toNumber(), wingY + (7 * s).toNumber());
+        dc.drawLine(fx1 - (32 * s).toNumber(), wingY, fx1 - (8 * s).toNumber(), wingY);
+        dc.drawLine(fx1 - (32 * s).toNumber(), wingY, fx1 - (32 * s).toNumber(), wingY + (7 * s).toNumber());
+
+        // Date tag + Stencil Time + Live Scanning Tactical Pip
         if (_showDate) {
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx, (116 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(cx, (124 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
+        dc.setColor(_ink, CLEAR);
+        dc.drawText(cx, (174 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
 
-        // Central field time
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, (186 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        // Scanning HUD sweep bar + seconds tag along bottom of central reticle
+        var scanSpan = (180 * s).toNumber();
+        var scanPos = (((0.5 + 0.5 * Math.sin(tSec * 2.1).toFloat()) * scanSpan.toFloat())).toNumber();
+        var scanX0 = cx - scanSpan / 2;
+        dc.setPenWidth(1);
+        dc.setColor(_border, CLEAR);
+        dc.drawLine(scanX0, fy1 - (10 * s).toNumber(), scanX0 + scanSpan, fy1 - (10 * s).toNumber());
+        dc.setColor(_acc, CLEAR);
+        dc.fillRectangle(scanX0 + scanPos - (12 * s).toNumber(), fy1 - (12 * s).toNumber(), (24 * s).toNumber(), (4 * s).toNumber());
+        dc.setColor(_acc2, CLEAR);
+        dc.drawText(fx1 - (36 * s).toNumber(), (124 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _secStr + "S", JUST);
 
-        // Battery slim bar pill between time and compartments
-        var bw = (160 * s).toNumber();
-        var bh = (6 * s).toNumber();
-        var by = (242 * s).toNumber();
-        var batCol = _lowBat ? 0xFF5C5C : _acc;
-        dc.setColor(Cfg.lerp(_bg, batCol, 0.18), CLEAR);
-        dc.fillRoundedRectangle(cx - bw / 2, by, bw, bh, 3);
-        var fw = (bw * Metrics.clamp(_batPct / 100.0)).toNumber();
-        if (fw > 3) {
-            dc.setColor(batCol, CLEAR);
-            dc.fillRoundedRectangle(cx - bw / 2, by, fw, bh, 3);
-        }
-        dc.setColor(_lowBat ? 0xFF5C5C : _muted, CLEAR);
-        dc.drawText(cx, (262 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
-
-        // 2 symmetric framed data compartments
-        var cw = (122 * s).toNumber();
-        var ch = (66 * s).toNumber();
-        var gap = (12 * s).toNumber();
-        var cyBox = (318 * s).toNumber();
-        var lx = cx - cw - gap / 2;
-        var rx = cx + gap / 2;
-        var yBox = cyBox - ch / 2;
+        // LOWER DECK: Two Chamfered Octagonal Tactical Telemetry Bays
+        var bayW = (156 * s).toNumber();
+        var bayH = (86 * s).toNumber();
+        var bayY = (252 * s).toNumber();
+        var ch = 12.0 * s;
+        var leftBx = cx - bayW - (8 * s).toNumber();
+        var rightBx = cx + (8 * s).toNumber();
+        drawChamferBay(dc, leftBx.toFloat(), bayY.toFloat(), bayW.toFloat(), bayH.toFloat(), ch, _bay, _border);
+        drawChamferBay(dc, rightBx.toFloat(), bayY.toFloat(), bayW.toFloat(), bayH.toFloat(), ch, _bay, _border);
 
         if (_field1 > 0) {
-            drawCompartment(dc, lx, yBox, cw, ch, s, _f1Val, _f1Lbl, _acc);
+            dc.setColor(_acc, CLEAR);
+            dc.drawText(leftBx + bayW / 2, bayY + (34 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(leftBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f1Lbl + "]", JUST);
         }
         if (_field2 > 0) {
-            drawCompartment(dc, rx, yBox, cw, ch, s, _f2Val, _f2Lbl, WHITE);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText(rightBx + bayW / 2, bayY + (34 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(rightBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f2Lbl + "]", JUST);
         }
-    }
 
-    private function drawCompartment(dc as Dc, x as Number, y as Number, w as Number, h as Number, s as Float,
-                                     val as String, lbl as String, valCol as Number) as Void {
-        dc.setColor(_surface, CLEAR);
-        dc.fillRoundedRectangle(x, y, w, h, (10 * s).toNumber());
-        dc.setPenWidth(1);
-        dc.setColor(_borderCol, CLEAR);
-        dc.drawRoundedRectangle(x, y, w, h, (10 * s).toNumber());
-        dc.setColor(valCol, CLEAR);
-        dc.drawText(x + w / 2, y + (24 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), val, JUST);
-        dc.setColor(_muted, CLEAR);
-        dc.drawText(x + w / 2, y + (48 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), lbl, JUST);
+        // Bottom 10-block Segmented Tactical Battery Gauge
+        var bN = 10;
+        var bW = (13 * s).toNumber();
+        var bG = (4 * s).toNumber();
+        var bTot = bN * bW + (bN - 1) * bG;
+        var bX0 = cx - bTot / 2;
+        var bY = (362 * s).toNumber();
+        var lit = (_batPct + 5) / 10;
+        var batCol = _lowBat ? 0xFF3A3A : _acc;
+        for (var k = 0; k < bN; k++) {
+            dc.setColor((k < lit) ? batCol : _border, CLEAR);
+            dc.fillRectangle(bX0 + k * (bW + bG), bY, bW, (9 * s).toNumber());
+        }
+        dc.setColor(_lowBat ? 0xFF3A3A : _muted, CLEAR);
+        dc.drawText(cx, (390 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct);
+        updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
         if (_aodContent == 0) {
+            var bx0 = cx - (116 * s).toNumber() + dx;
+            var bx1 = cx + (116 * s).toNumber() + dx;
+            var by0 = cy - (56 * s).toNumber() + dy;
+            var by1 = cy + (44 * s).toNumber() + dy;
+            var br = (14 * s).toNumber();
             dc.setPenWidth((2 * s).toNumber());
             dc.setColor(_accAod, CLEAR);
-            dc.drawCircle(cx + dx, cy + dy, (190 * s).toNumber());
-            dc.setColor(_accAod, CLEAR);
-            dc.drawText(cx + dx, cy + (66 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), _batPct + "%", JUST);
+            dc.drawLine(bx0, by0, bx0 + br, by0); dc.drawLine(bx0, by0, bx0, by0 + br);
+            dc.drawLine(bx1, by0, bx1 - br, by0); dc.drawLine(bx1, by0, bx1, by0 + br);
+            dc.drawLine(bx0, by1, bx0 + br, by1); dc.drawLine(bx0, by1, bx0, by1 - br);
+            dc.drawLine(bx1, by1, bx1 - br, by1); dc.drawLine(bx1, by1, bx1, by1 - br);
+            dc.drawText(cx + dx, cy + (66 * s).toNumber() + dy, pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
         }
-        dc.setColor(_whiteAod, CLEAR);
+        dc.setColor(_inkAod, CLEAR);
         dc.drawText(cx + dx, cy - (6 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
     }
 }

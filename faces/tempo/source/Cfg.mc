@@ -1,13 +1,16 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Tempo.
+// Settings lookup and athletic motorsport telemetry palettes for Tempo.
 module Cfg {
-    const ACCENTS = [0xB8FF2C, 0xFF6B35, 0x24D8FF, 0xFF4057];
-    const ACCENTS2 = [0x2EE6A6, 0xFFB830, 0x60A5FA, 0xFF8A5B];
-    const BG_COLOR = 0x090D10;
-    const SURFACE_COLOR = 0x131A21;
-    const MUTED_COLOR = 0x8392A2;
+    // [bg, card, border, acc, acc2, ink, muted]
+    const PALETTES = [
+        [0x0E1013, 0x181C22, 0x2B323D, 0xDBFF00, 0x2CE8FF, 0xF7F9FA, 0x8994A2], // Volt Yellow
+        [0x120D0C, 0x1F1714, 0x3A2A24, 0xFF5B1F, 0xFFD038, 0xFAF5F0, 0xA69085], // Track Orange
+        [0x0A1016, 0x131D28, 0x24364A, 0x00E0FF, 0x70FF5C, 0xF2FAFF, 0x7E9AB2], // Racing Cyan
+        [0x140A0B, 0x221215, 0x3D2025, 0xFF263B, 0xFFC83D, 0xFCF4F4, 0xA88589]  // Scuderia Red
+    ];
+    const ZONE_COLS = [0x4B5563, 0x38BDF8, 0x34D399, 0xFBBF24, 0xF43F5E];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +30,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

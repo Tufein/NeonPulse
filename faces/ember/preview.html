@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #FF3CAC; }
+  h1 span { color: #FF8C24; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Ember <span>— face preview</span></h1>
-  <p class="sub">Retro-neon synthwave horizon sun and perspective grid face. Rendered at 454 × 454 from <code>faces/ember/source/FaceView.mc</code>.</p>
+  <p class="sub">Authentic 1980s retro digital LCD / Ember VFD quartz instrument watch with custom vector 7-segment numerals and ghosted segments. Rendered at 454 × 454 from <code>faces/ember/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_CR = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const ROB_CB = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,70 +48,126 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
+
+const PALETTES = [
+  { bez: 0x0E0A08, lcd: 0x1A110B, frm: 0x472C1A, on: 0xFF8C24, gh: 0x2E1D12, ink: 0xFFB870, mut: 0x99623D, aod: 0xFF8C24 },
+  { bez: 0x242823, lcd: 0xB6C4A6, frm: 0x7A876D, on: 0x192116, gh: 0xA2B192, ink: 0x192116, mut: 0x45523D, aod: 0x9AB886 },
+  { bez: 0x091618, lcd: 0x113B42, frm: 0x266A73, on: 0x48FFE2, gh: 0x1B4E56, ink: 0x8CFFF0, mut: 0x4EA6A8, aod: 0x48FFE2 },
+];
+const MASK = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+const DAYS = ["S", "M", "T", "W", "T", "F", "S"];
+
+function hSeg(ctx, x0, x1, y, t, col) {
+  const ht = t * 0.5;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x0, y); ctx.lineTo(x0 + ht, y - ht); ctx.lineTo(x1 - ht, y - ht);
+  ctx.lineTo(x1, y); ctx.lineTo(x1 - ht, y + ht); ctx.lineTo(x0 + ht, y + ht);
+  ctx.closePath(); ctx.fill();
+}
+function vSeg(ctx, x, y0, y1, t, col) {
+  const ht = t * 0.5;
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x, y0); ctx.lineTo(x + ht, y0 + ht); ctx.lineTo(x + ht, y1 - ht);
+  ctx.lineTo(x, y1); ctx.lineTo(x - ht, y1 - ht); ctx.lineTo(x - ht, y0 + ht);
+  ctx.closePath(); ctx.fill();
+}
+function drawDigit(ctx, x, y, dw, dh, t, dig, onC, ghC, showGh) {
+  const m = MASK[dig], g = t * 0.28, xL = x + t * 0.5, xR = x + dw - t * 0.5;
+  const yT = y + t * 0.5, yM = y + dh * 0.5, yB = y + dh - t * 0.5;
+  const H = (bit, yy) => { if (m & bit) hSeg(ctx, xL + g, xR - g, yy, t, onC); else if (showGh) hSeg(ctx, xL + g, xR - g, yy, t, ghC); };
+  const V = (bit, xx, y0, y1) => { if (m & bit) vSeg(ctx, xx, y0 + g, y1 - g, t, onC); else if (showGh) vSeg(ctx, xx, y0 + g, y1 - g, t, ghC); };
+  H(0x01, yT); H(0x40, yM); H(0x08, yB);
+  V(0x20, xL, yT, yM); V(0x02, xR, yT, yM); V(0x10, xL, yM, yB); V(0x04, xR, yM, yB);
+}
 
 function drawFace(ctx, o) {
-  const bg = 0x0D0814, muted = 0x9988B0, white = 0xFFF4FA;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.aod ? "#000" : hex(P.bez);
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textBaseline = "middle";
   if (o.aod) {
-    ctx.strokeStyle = dim(acc, 0.40); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CX - 117, CY + 45); ctx.lineTo(CX + 123, CY + 45); ctx.stroke();
-    ctx.fillStyle = dim(white, 0.46); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 9);
+    const dw = 48, dh = 88, st = 8, gap = 12, cGap = 24, tot = dw * 4 + gap * 2 + cGap;
+    const x0 = CX + 3 - tot / 2, y0 = CY - 3 - dh / 2 - 10;
+    const onC = dim(P.aod, 0.44);
+    drawDigit(ctx, x0, y0, dw, dh, st, 1, onC, "", false);
+    drawDigit(ctx, x0 + dw + gap, y0, dw, dh, st, 0, onC, "", false);
+    ctx.fillStyle = onC;
+    const colX = x0 + dw * 2 + gap + cGap * 0.5 - 3.5;
+    ctx.fillRect(colX, y0 + 24, 7, 7); ctx.fillRect(colX, y0 + 56, 7, 7);
+    const mx0 = x0 + dw * 2 + gap + cGap;
+    drawDigit(ctx, mx0, y0, dw, dh, st, 0, onC, "", false);
+    drawDigit(ctx, mx0 + dw + gap, y0, dw, dh, st, 9, onC, "", false);
+    ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
+    ctx.fillText("SUN 22 NOV", CX + 3, CY + 63);
     ctx.restore(); return;
   }
-  const horizonY = 274, sunCy = 182, sunR = 104, maxR = 212;
-  ctx.fillStyle = lerp(bg, acc, 0.18); ctx.beginPath(); ctx.arc(CX, sunCy, sunR + 25, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = lerp(bg, acc, 0.30); ctx.beginPath(); ctx.arc(CX, sunCy, sunR + 8, 0, Math.PI * 2); ctx.fill();
-  for (let dy = -sunR; dy <= sunR; dy += 2) {
-    const y = sunCy + dy; if (y >= horizonY) continue;
-    if (dy > 10 && Math.floor(dy / 12) % 2 === 0) continue;
-    const f = dy / sunR, hw = Math.sqrt(Math.max(0, 1 - f * f)) * sunR;
-    ctx.strokeStyle = lerp(acc2, acc, (f + 1) * 0.5); ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(CX - hw, y); ctx.lineTo(CX + hw, y); ctx.stroke();
+
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR;
+  ctx.fillText("EMBER  ·  QUARTZ LCD", CX, 62);
+  ctx.fillText("WATER RESIST  ·  ILLUMINATOR", CX, 392);
+
+  const lx = 64, ly = 94, lw = 326, lh = 266;
+  ctx.fillStyle = hex(P.lcd); ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 10); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = lerp(P.lcd, P.on, 0.22); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(lx + 5, ly + 5, lw - 10, lh - 10, 7); ctx.stroke();
+
+  ctx.font = "700 13px " + ROB_CB; ctx.textAlign = "center";
+  for (let d = 0; d < 7; d++) {
+    const dx = lx + 18 + d * 23, dy = ly + 24;
+    if (d === 0) {
+      ctx.fillStyle = hex(P.on); ctx.beginPath(); ctx.roundRect(dx - 9, dy - 11, 18, 22, 3); ctx.fill();
+      ctx.fillStyle = hex(P.lcd);
+    } else ctx.fillStyle = hex(P.mut);
+    ctx.fillText(DAYS[d], dx, dy);
   }
-  ctx.strokeStyle = lerp(bg, acc, 0.34); ctx.lineWidth = 1;
-  for (let k = -4; k <= 4; k++) {
-    let xb = CX + k * 46, yb = horizonY + 132, dx = xb - CX, dy = yb - CY, d = Math.hypot(dx, dy);
-    if (d > maxR) { xb = CX + dx * maxR / d; yb = CY + dy * maxR / d; }
-    ctx.beginPath(); ctx.moveTo(CX + k * 16, horizonY); ctx.lineTo(xb, yb); ctx.stroke();
+
+  const bx = lx + lw - 56, by = ly + 14;
+  ctx.strokeStyle = hex(P.on); ctx.fillStyle = hex(P.on); ctx.lineWidth = 1;
+  ctx.strokeRect(bx, by, 40, 14); ctx.fillRect(bx + 40, by + 4, 3, 6);
+  for (let bs = 0; bs < 4; bs++) ctx.fillRect(bx + 3 + bs * 9, by + 3, 7, 8);
+  ctx.textAlign = "right"; ctx.fillStyle = hex(P.ink); ctx.font = "400 11px " + ROB_CR;
+  ctx.fillText("SUN 22 NOV  24H", lx + lw - 14, ly + 38);
+
+  ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 50); ctx.lineTo(lx + lw - 10, ly + 50); ctx.stroke();
+
+  const dw = 46, dh = 86, st = 8.2, digY = ly + 64, xS = lx + 16, dG = 10, cG = 18;
+  drawDigit(ctx, xS, digY, dw, dh, st, 1, hex(P.on), hex(P.gh), true);
+  drawDigit(ctx, xS + dw + dG, digY, dw, dh, st, 0, hex(P.on), hex(P.gh), true);
+  const colX = xS + (dw + dG) * 2 + 3;
+  ctx.fillStyle = hex(P.on); ctx.fillRect(colX, digY + 24, 7, 7); ctx.fillRect(colX, digY + 54, 7, 7);
+  const mx0 = xS + (dw + dG) * 2 + cG;
+  drawDigit(ctx, mx0, digY, dw, dh, st, 0, hex(P.on), hex(P.gh), true);
+  drawDigit(ctx, mx0 + dw + dG, digY, dw, dh, st, 9, hex(P.on), hex(P.gh), true);
+
+  const sdw = 23, sdh = 44, sst = 4.6, sx0 = mx0 + (dw + dG) * 2 + 4, sdy = digY + (dh - sdh);
+  drawDigit(ctx, sx0, sdy, sdw, sdh, sst, 2, hex(P.on), hex(P.gh), true);
+  drawDigit(ctx, sx0 + sdw + 5, sdy, sdw, sdh, sst, 4, hex(P.on), hex(P.gh), true);
+
+  const cN = 10, cW = 24, cG2 = 5, cX0 = CX - (cN * cW + (cN - 1) * cG2) / 2;
+  for (let k = 0; k < cN; k++) {
+    ctx.fillStyle = hex(k <= 6 ? P.on : P.gh);
+    ctx.fillRect(cX0 + k * (cW + cG2), ly + 164, cW, 7);
   }
-  for (let r = 0; r < 6; r++) {
-    const t = (r + 0.4) / 6, ry = horizonY + t * t * 148, rem = maxR * maxR - (ry - CY) * (ry - CY);
-    if (rem <= 0) continue; const hw = Math.sqrt(rem);
-    ctx.strokeStyle = lerp(bg, acc2, 0.25 + 0.55 * t); ctx.beginPath(); ctx.moveTo(CX - hw, ry); ctx.lineTo(CX + hw, ry); ctx.stroke();
-  }
-  const hRem = maxR * maxR - (horizonY - CY) * (horizonY - CY), hHw = Math.sqrt(hRem);
-  ctx.strokeStyle = lerp(acc, white, 0.35); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(CX - hHw, horizonY); ctx.lineTo(CX + hHw, horizonY); ctx.stroke();
-  ctx.fillStyle = hex(acc2); ctx.font = "700 15px " + SANS_B; ctx.fillText("SUN 22 NOV", CX, 52);
-  ctx.font = "700 96px " + SANS_B;
-  ctx.fillStyle = hex(bg); ctx.fillText("10:09", CX + 2, 216);
-  ctx.fillStyle = lerp(bg, acc, 0.45); ctx.fillText("10:09", CX - 2, 212);
-  ctx.fillStyle = hex(white); ctx.fillText("10:09", CX, 214);
-  ctx.strokeStyle = lerp(bg, acc, 0.55); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX, CY, 212, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = lerp(bg, 0x000000, 0.45); ctx.lineWidth = 1;
-  for (let sy = 24; sy < SIZE - 24; sy += 8) {
-    const rr = maxR * maxR - (sy - CY) * (sy - CY);
-    if (rr > 0) { const hw = Math.sqrt(rr); ctx.beginPath(); ctx.moveTo(CX - hw, sy); ctx.lineTo(CX + hw, sy); ctx.stroke(); }
-  }
-  [[CX - 62, "7.8K", "STEPS", acc2], [CX + 62, "86%", "BAT", acc]].forEach(([x, v, l, c]) => {
-    ctx.fillStyle = hex(bg); ctx.strokeStyle = lerp(bg, c, 0.55); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(x - 48, 330, 96, 48, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = hex(c); ctx.font = "700 20px " + SANS_B; ctx.fillText(v, x, 346);
-    ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(l, x, 366);
-  });
+
+  ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 182); ctx.lineTo(lx + lw - 10, ly + 182);
+  ctx.moveTo(CX, ly + 190); ctx.lineTo(CX, ly + lh - 10); ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR;
+  ctx.fillText("STEPS", lx + 18, ly + 206); ctx.fillText("BPM", CX + 16, ly + 206);
+  ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB;
+  ctx.fillText("7.8K", lx + 18, ly + 234); ctx.fillText("62", CX + 16, ly + 234);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Ember — Synth Magenta", desc: "Sliced neon sun, perspective grid floor, and CRT scanlines.", o: { acc: 0xFF3CAC, acc2: 0x00E5FF } },
-  { title: "Ember — Sunset Orange", desc: "Outrun sunset gradient with glowing gold horizon.", o: { acc: 0xFF7B00, acc2: 0xFFD000 } },
-  { title: "Ember — Always-on", desc: "Minimal dimmed horizon line and neon time.", o: { acc: 0xFF3CAC, acc2: 0x00E5FF, aod: true } },
+  { title: "Ember — Ember VFD", desc: "Warm amber vacuum-fluorescent 7-segment display with ghost segments and cadence bar.", o: { pal: 0 } },
+  { title: "Ember — Classic Sage LCD", desc: "Authentic 1980s reflective sage-grey digital LCD with charcoal beveled segments.", o: { pal: 1 } },
+  { title: "Ember — Always-on", desc: "Dimmed custom 7-segment vector numerals on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

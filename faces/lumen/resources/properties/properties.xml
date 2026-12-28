@@ -3,7 +3,7 @@
 <property id="TimeFormat" type="number">0</property>
 <property id="ShowDate" type="boolean">true</property>
 <property id="DateFormat" type="number">0</property>
-<property id="ShowRing" type="boolean">true</property>
+<property id="ShowVeil" type="boolean">true</property>
 <property id="TopField" type="number">1</property>
 <property id="BottomField" type="number">3</property>
 <property id="AodContent" type="number">0</property>

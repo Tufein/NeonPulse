@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Chrono.
+// Settings lookup and luxury horological enamel/sunburst/panda palettes for Chrono.
 module Cfg {
-    const ACCENTS = [0xE5B96F, 0x6EB5FF, 0xFF5252, 0x38D39F];
-    const ACCENTS2 = [0xF5E1B8, 0xA8D4FF, 0xFF9E9E, 0x9EF0D4];
-    const BG_COLOR = 0x0B0D11;
-    const SURFACE_COLOR = 0x141820;
-    const MUTED_COLOR = 0x88919E;
+    // [dial, subDial, subRim, ink, muted, subInk, subMuted, baton, handL, handD, chronoTip, aodAcc]
+    const PALETTES = [
+        [0xF1E8D5, 0xE2D5BC, 0xB8A482, 0x1A1714, 0x6E6252, 0x1A1714, 0x6E6252, 0xB58834, 0x24467A, 0x102546, 0xC82E26, 0xE5C17B], // Champagne Enamel (Light!)
+        [0x0D261A, 0x081B12, 0x3D6852, 0xF3EBDC, 0x90AF9E, 0xF3EBDC, 0x90AF9E, 0xDFB968, 0xF5EFE0, 0xC8BA9D, 0xE54B3C, 0xDFB968], // Racing Green
+        [0x0B182C, 0x07101F, 0x344E73, 0xF5ECE6, 0x8DA2BE, 0xF5ECE6, 0x8DA2BE, 0xE4A88B, 0xF5DFD3, 0xC2917A, 0xE4A88B, 0xE4A88B], // Midnight Rose
+        [0xE8ECEF, 0x171B21, 0x8C95A2, 0x15181C, 0x5B6472, 0xF2F5F8, 0x94A0B0, 0x2B323C, 0x353C45, 0x13171C, 0xD92B2B, 0xDCE3EC]  // Silver Panda (Light + Black Subdials!)
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

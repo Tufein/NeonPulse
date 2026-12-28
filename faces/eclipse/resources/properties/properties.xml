@@ -3,7 +3,7 @@
 <property id="TimeFormat" type="number">0</property>
 <property id="ShowDate" type="boolean">true</property>
 <property id="DateFormat" type="number">0</property>
-<property id="ShowGlow" type="boolean">true</property>
+<property id="ShowEclipseBar" type="boolean">true</property>
 <property id="BottomField" type="number">1</property>
 <property id="AodContent" type="number">0</property>
 <property id="BurnInShift" type="boolean">true</property>

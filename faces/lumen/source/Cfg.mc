@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Lumen.
+// Settings lookup and graphic editorial poster palettes for Lumen.
 module Cfg {
-    const ACCENTS = [0xFFF1D6, 0x7AF5C8, 0x7DD3FC, 0xFFC857];
-    const ACCENTS2 = [0xE5CFA8, 0x38BDF8, 0xC4B5FD, 0xFFE5A3];
-    const BG_COLOR = 0x0B0D10;
-    const SURFACE_COLOR = 0x151920;
-    const MUTED_COLOR = 0x9099A6;
+    // [bg, veil, veilLine, hrCol, minCol, muted, aodAcc]
+    const PALETTES = [
+        [0xF5EFE4, 0xE8D8BE, 0xE64A2B, 0x151412, 0xE64A2B, 0x6B6257, 0xF2745A], // Bone & Coral (Light Editorial!)
+        [0x102A70, 0x1A3D9A, 0xFFD43B, 0xF7F8FA, 0xFFD43B, 0x99B0E6, 0xFFD43B], // Klein Cobalt
+        [0xDCE6D2, 0xC2D5B3, 0x1E5434, 0x152A1D, 0x266B40, 0x566D5B, 0x8AD9A4], // Matcha Ink (Light Sage!)
+        [0x0C0E12, 0x19211B, 0xC8FF2E, 0xF5F3EB, 0xC8FF2E, 0x808A82, 0xC8FF2E]  // Obsidian Volt
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

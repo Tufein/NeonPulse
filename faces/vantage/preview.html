@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #46E5A0; }
+  h1 span { color: #8CE864; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Vantage <span>— face preview</span></h1>
-  <p class="sub">Field/aviator compass rose degree-ring face. Rendered at 454 × 454 from <code>faces/vantage/source/FaceView.mc</code>.</p>
+  <p class="sub">Military field expedition and fighter-HUD cockpit instrument with sliding compass tape and chamfered telemetry bays. Rendered at 454 × 454 from <code>faces/vantage/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_CR = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const ROB_CB = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -40,65 +40,104 @@ const dim = (n, f) => {
   const b = Math.round((n & 255) * f);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const lerp = (c1, c2, t) => {
-  const tt = Math.max(0, Math.min(1, t));
-  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
-  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
-  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
-  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
-  return "rgb(" + r + "," + g + "," + b + ")";
-};
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
+
+const PALETTES = [
+  { bg: 0x111710, topo: 0x1D291A, bay: 0x172115, bdr: 0x395233, acc: 0x8CE864, acc2: 0xE8A838, ink: 0xEBF5E6, muted: 0x7A9674 },
+  { bg: 0x1C1711, topo: 0x2D251B, bay: 0x261F16, bdr: 0x544431, acc: 0xF0A840, acc2: 0x76D4B6, ink: 0xF6F0E6, muted: 0xA0907A },
+  { bg: 0x141008, topo: 0x241C0E, bay: 0x1D160B, bdr: 0x4F3B18, acc: 0xFFB000, acc2: 0xFFE07D, ink: 0xFFF4D9, muted: 0xA68D5B },
+];
+
+function drawChamfer(ctx, x, y, w, h, ch, fill, stroke) {
+  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x + ch, y); ctx.lineTo(x + w - ch, y); ctx.lineTo(x + w, y + ch);
+  ctx.lineTo(x + w, y + h - ch); ctx.lineTo(x + w - ch, y + h); ctx.lineTo(x + ch, y + h);
+  ctx.lineTo(x, y + h - ch); ctx.lineTo(x, y + ch); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+}
 
 function drawFace(ctx, o) {
-  const bg = 0x0A0F0E, surf = 0x121B19, muted = 0x7F958F, white = 0xF3F7F6;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.fillStyle = o.aod ? "#000" : hex(P.bg);
+  ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (o.aod) {
-    ctx.strokeStyle = dim(acc, 0.38); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(CX + 3, CY - 3, 190, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = dim(white, 0.48); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY - 9);
-    ctx.fillStyle = dim(acc, 0.38); ctx.font = "700 16px " + SANS_B; ctx.fillText("86%", CX + 3, CY + 63);
+    const bx0 = CX - 113, bx1 = CX + 119, by0 = CY - 59, by1 = CY + 41, br = 14;
+    ctx.strokeStyle = dim(P.acc, 0.42); ctx.lineWidth = 2;
+    [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,dx,dy]) => {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
+    });
+    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "700 74px " + ROB_CB; ctx.fillText("10:09", CX + 3, CY - 9);
+    ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 63);
     ctx.restore(); return;
   }
-  for (let d = 0; d < 360; d += 10) {
-    const a = (d / 360) * Math.PI * 2 - Math.PI / 2, c = d % 90 === 0, m = d % 30 === 0;
-    ctx.strokeStyle = c ? (d === 0 ? hex(acc) : hex(white)) : (m ? hex(white) : lerp(bg, muted, 0.45));
-    ctx.lineWidth = c ? 3 : (m ? 2 : 1);
-    const r0 = c ? 194 : (m ? 199 : 205);
-    ctx.beginPath(); ctx.moveTo(CX + r0 * Math.cos(a), CY + r0 * Math.sin(a));
-    ctx.lineTo(CX + 212 * Math.cos(a), CY + 212 * Math.sin(a)); ctx.stroke();
-  }
-  ctx.strokeStyle = lerp(bg, muted, 0.25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 190, 0, Math.PI * 2); ctx.stroke();
-  ctx.font = "700 15px " + SANS_B; ctx.fillStyle = hex(acc); ctx.fillText("N", CX, 50);
-  ctx.fillStyle = hex(muted); ctx.fillText("E", CX + 176, CY); ctx.fillText("S", CX, 404); ctx.fillText("W", CX - 176, CY);
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.moveTo(CX, 28); ctx.lineTo(CX - 7, 17); ctx.lineTo(CX + 7, 17); ctx.closePath(); ctx.fill();
-  const pa = -Math.PI / 2 + 0.55;
-  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 190*Math.cos(pa), CY + 190*Math.sin(pa), 9, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc2); ctx.beginPath(); ctx.arc(CX + 190*Math.cos(pa), CY + 190*Math.sin(pa), 4, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.font = "400 11px " + SANS; ctx.fillText("HDG 032°", CX, 92);
-  ctx.fillStyle = hex(white); ctx.font = "700 16px " + SANS_B; ctx.fillText("SUN 22 NOV", CX, 116);
-  ctx.font = "700 92px " + SANS_B; ctx.fillText("10:09", CX, 186);
-  ctx.fillStyle = lerp(bg, acc, 0.18); ctx.beginPath(); ctx.roundRect(CX - 80, 242, 160, 6, 3); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.roundRect(CX - 80, 242, 160 * 0.86, 6, 3); ctx.fill();
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BAT 86%", CX, 262);
-  [[CX - 128, "42m", "ALT", acc], [CX + 6, "14°", "TEMP", white]].forEach(([x, v, l, c]) => {
-    ctx.fillStyle = hex(surf); ctx.strokeStyle = lerp(bg, acc, 0.30); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(x, 285, 122, 66, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = hex(c); ctx.font = "700 24px " + SANS_B; ctx.fillText(v, x + 61, 309);
-    ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText(l, x + 61, 333);
+
+  ctx.strokeStyle = hex(P.topo); ctx.lineWidth = 1;
+  [[96,310,110,74],[96,310,165,112],[370,140,95,64],[370,140,148,98]].forEach(([x,y,rx,ry]) => {
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
   });
+
+  const curHdg = 32, tapeL = 92, tapeR = 362, tapeY = 84;
+  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(tapeL, tapeY); ctx.lineTo(tapeR, tapeY); ctx.stroke();
+  ctx.font = "700 14px " + ROB_CB;
+  for (let off = -4; off <= 4; off++) {
+    const degVal = 30 + off * 15, tx = CX + (degVal - curHdg) * 2.6;
+    if (tx < tapeL + 8 || tx > tapeR - 8) continue;
+    const maj = degVal % 30 === 0, n = ((degVal % 360) + 360) % 360;
+    const isN = n === 0;
+    ctx.strokeStyle = hex(isN ? P.acc2 : (maj ? P.acc : P.muted)); ctx.lineWidth = maj ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(tx, tapeY - (maj ? 10 : 6)); ctx.lineTo(tx, tapeY); ctx.stroke();
+    if (maj) {
+      ctx.fillStyle = hex(isN ? P.acc2 : P.acc);
+      ctx.fillText(n === 0 ? "N" : n === 90 ? "E" : String(n / 10).padStart(2, "0"), tx, tapeY - 20);
+    }
+  }
+  ctx.fillStyle = hex(P.acc);
+  ctx.beginPath(); ctx.moveTo(CX, tapeY + 2); ctx.lineTo(CX - 6, tapeY + 10); ctx.lineTo(CX + 6, tapeY + 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = hex(P.acc2); ctx.fillText("[HDG 032°]", CX, 44);
+
+  const fx0 = 44, fx1 = 410, fy0 = 114, fy1 = 232, br = 16;
+  ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 2;
+  [[fx0,fy0,1,1],[fx1,fy0,-1,1],[fx0,fy1,1,-1],[fx1,fy1,-1,-1]].forEach(([x,y,dx,dy]) => {
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
+  });
+
+  ctx.strokeStyle = hex(P.acc2); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(fx0 + 8, 172); ctx.lineTo(fx0 + 32, 172); ctx.lineTo(fx0 + 32, 179); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(fx1 - 32, 172); ctx.lineTo(fx1 - 8, 172); ctx.moveTo(fx1 - 32, 172); ctx.lineTo(fx1 - 32, 179); ctx.stroke();
+
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR; ctx.fillText("SUN 22 NOV", CX, 124);
+  ctx.fillStyle = hex(P.acc2); ctx.font = "700 14px " + ROB_CB; ctx.fillText("24S", fx1 - 36, 124);
+  ctx.fillStyle = hex(P.ink); ctx.font = "700 86px " + ROB_CB; ctx.fillText("10:09", CX, 174);
+
+  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(CX - 90, fy1 - 10); ctx.lineTo(CX + 90, fy1 - 10); ctx.stroke();
+  ctx.fillStyle = hex(P.acc); ctx.fillRect(CX + 18, fy1 - 12, 24, 4);
+
+  const bayW = 156, bayH = 86, bayY = 252;
+  drawChamfer(ctx, CX - bayW - 8, bayY, bayW, bayH, 12, hex(P.bay), hex(P.bdr));
+  drawChamfer(ctx, CX + 8, bayY, bayW, bayH, 12, hex(P.bay), hex(P.bdr));
+
+  ctx.fillStyle = hex(P.acc); ctx.font = "700 27px " + ROB_CB; ctx.fillText("42m", CX - bayW / 2 - 8, bayY + 34);
+  ctx.fillStyle = hex(P.ink); ctx.fillText("14°", CX + bayW / 2 + 8, bayY + 34);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR;
+  ctx.fillText("[ALT]", CX - bayW / 2 - 8, bayY + 64); ctx.fillText("[TEMP]", CX + bayW / 2 + 8, bayY + 64);
+
+  const bN = 10, bW = 13, bG = 4, bX0 = CX - (bN * bW + (bN - 1) * bG) / 2;
+  for (let k = 0; k < bN; k++) {
+    ctx.fillStyle = hex(k < 9 ? P.acc : P.bdr);
+    ctx.fillRect(bX0 + k * (bW + bG), 362, bW, 9);
+  }
+  ctx.fillStyle = hex(P.muted); ctx.fillText("PWR 86%", CX, 390);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Vantage — Tactical Sage", desc: "Compass rose degree bezel, heading pip, and 2 data bays.", o: { acc: 0x46E5A0, acc2: 0x9CF5CE } },
-  { title: "Vantage — Aviator Amber", desc: "Instrument-cluster amber glow for night flights and hikes.", o: { acc: 0xF5B041, acc2: 0xFAD7A0 } },
-  { title: "Vantage — Always-on", desc: "Dimmed compass rim, time, and battery.", o: { acc: 0x46E5A0, acc2: 0x9CF5CE, aod: true } },
+  { title: "Vantage — Olive Field", desc: "Military olive drab HUD with sliding compass tape, artificial horizon, and chamfered bays.", o: { pal: 0 } },
+  { title: "Vantage — Coyote Sand", desc: "Desert expedition coyote palette with amber avionics markers.", o: { pal: 1 } },
+  { title: "Vantage — Always-on", desc: "Dimmed reticle corners, stencil time, and battery readout on black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

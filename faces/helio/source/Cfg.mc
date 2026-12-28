@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Helio.
+// Settings lookup and warm ceramic / Mediterranean sunlit palettes for Helio.
 module Cfg {
-    const ACCENTS = [0xF6B756, 0xFF8562, 0x56CCF2, 0xE09F3E];
-    const ACCENTS2 = [0xFFDE9A, 0xFFC299, 0xA8E6FF, 0xF5D08A];
-    const BG_COLOR = 0x100D0A;
-    const SURFACE_COLOR = 0x1B1510;
-    const MUTED_COLOR = 0x998C7C;
+    // [sky, skyHalo, sun, card, cardLine, ink, muted, handLight, handDark, secCol, aodAcc]
+    const PALETTES = [
+        [0xEFE5D1, 0xF7CFA0, 0xD95929, 0xE2D4BA, 0xC2B193, 0x1E1813, 0x6E5E4F, 0x2C231D, 0x15110E, 0xD94526, 0xF2B866], // Tuscan Ivory (Light!)
+        [0x3B2119, 0x6E3925, 0xF59D42, 0x261510, 0x573428, 0xFAF0E4, 0xC2A08D, 0xFAF0E4, 0xD4BFA8, 0xFF7043, 0xF59D42], // Desert Clay
+        [0x1E212B, 0x3D3735, 0xF2BA49, 0x151720, 0x363A47, 0xF7F1E3, 0x9C978D, 0xF7F1E3, 0xCFC6B4, 0xF2BA49, 0xF2BA49], // Golden Dusk
+        [0xE4E7E2, 0xC6D8D4, 0x276B73, 0xD3D8D1, 0xA8B3AD, 0x182225, 0x5A6A6C, 0x253438, 0x131C1E, 0xD45A32, 0x7EC8CE]  // Nordic Sand (Light!)
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

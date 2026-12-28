@@ -6,53 +6,53 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Tempo: athletic sport/running watch face with 5-segment HR zone bar, bold block time
-// with seconds readout, animated seconds rail, and 2x2 rounded metric tiles.
+// Tempo: athletic motorsport/running speedometer with forward-leaning RobotoItalic numerals,
+// 10-block F1 RPM HR-zone chevron counter, sweeping slanted seconds rev-bar, and diagonal split telemetry deck.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 67; // ~15 fps
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps race rev sweep
     private const EASE_MS = 650;
-    private const PULSE_MS = 900;
-    private const TWO_PI = 6.283185307179586;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-    private const LEFT_J = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-    private const RIGHT_J = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xF5F8FA;
-    private const ZONE_COLS = [0x60A5FA, 0x38D39F, 0xB8FF2C, 0xFFB020, 0xFF4057];
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
 
     // Lifecycle
     private var _lowPower as Boolean = false;
     private var _visible as Boolean = false;
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
+    private var _animAnchorMs as Number = 0;
     private var _secAnchorMs as Number = 0;
     private var _lastSec as Number = -1;
 
-    // Easing for tile bars
+    // Eased metric bars [f1, f2]
     private var _easeStartMs as Number = -1;
-    private var _disp as Array<Float> = [0.0, 0.0, 0.0, 0.0];
-    private var _start as Array<Float> = [0.0, 0.0, 0.0, 0.0];
-    private var _tgt as Array<Float> = [0.0, 0.0, 0.0, 0.0];
+    private var _disp0 as Float = 0.0;
+    private var _disp1 as Float = 0.0;
+    private var _start0 as Float = 0.0;
+    private var _start1 as Float = 0.0;
+    private var _tgt0 as Float = 0.0;
+    private var _tgt1 as Float = 0.0;
 
     // Fonts
     private var _fontW as Number = -1;
     private var _timeFont as VectorFont? = null;
     private var _secFont as VectorFont? = null;
-    private var _dateFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
+    private var _dateFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Settings cache
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x090D10;
-    private var _surface as Number = 0x131A21;
-    private var _muted as Number = 0x8392A2;
-    private var _acc as Number = 0xB8FF2C;
-    private var _acc2 as Number = 0x2EE6A6;
-    private var _borderCol as Number = 0;
-    private var _trackCol as Number = 0;
-    private var _whiteAod as Number = 0;
+    private var _bg as Number = 0x0E1013;
+    private var _card as Number = 0x181C22;
+    private var _border as Number = 0x2B323D;
+    private var _acc as Number = 0xDBFF00;
+    private var _acc2 as Number = 0x2CE8FF;
+    private var _ink as Number = 0xF7F9FA;
+    private var _muted as Number = 0x8994A2;
+    private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
@@ -64,29 +64,37 @@ class FaceView extends WatchUi.WatchFace {
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached strings
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _timeStr as String = "00:00";
+    private var _timeStr as String = "10:09";
     private var _secStr as String = "00";
-    private var _dateStr as String = "";
-    private var _hrZone as Number = 0;
+    private var _dateStr as String = "SUN 22 NOV";
     private var _hrStr as String = "--";
-    private var _batStr as String = "100%";
+    private var _hrZone as Number = 0;
+    private var _f1Val as String = "--";
+    private var _f1Lbl as String = "KM";
+    private var _f2Val as String = "--";
+    private var _f2Lbl as String = "ACT";
+    private var _batPct as Number = 86;
     private var _lowBat as Boolean = false;
-    private var _tileVals as Array<String> = ["", "", "", ""];
-    private var _tileLbls as Array<String> = ["", "", "", ""];
+
+    // Pre-allocated skewed quad buffer (zero per-frame alloc)
+    private var _quad as Array<Array<Numeric>>;
 
     function initialize() {
         WatchFace.initialize();
-        _secAnchorMs = System.getTimer();
+        var now = System.getTimer();
+        _animAnchorMs = now;
+        _secAnchorMs = now;
+        _quad = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         refreshSettings();
     }
 
     function onShow() as Void {
         _visible = true;
         refreshSettings();
-        for (var i = 0; i < 4; i++) { _disp[i] = 0.0; }
+        _disp0 = 0.0; _disp1 = 0.0;
         _easeStartMs = -1;
         if (!_lowPower) { startAnim(); }
     }
@@ -107,7 +115,7 @@ class FaceView extends WatchUi.WatchFace {
         _lastSec = -1;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
-        for (var i = 0; i < 4; i++) { _disp[i] = 0.0; }
+        _disp0 = 0.0; _disp1 = 0.0;
         _easeStartMs = -1;
         if (_visible) { startAnim(); }
         WatchUi.requestUpdate();
@@ -123,7 +131,9 @@ class FaceView extends WatchUi.WatchFace {
 
     private function startAnim() as Void {
         if (_timerRunning || !_visible || _lowPower) { return; }
-        _secAnchorMs = System.getTimer();
+        var now = System.getTimer();
+        _animAnchorMs = now;
+        _secAnchorMs = now;
         _lastSec = -1;
         if (_animTimer == null) { _animTimer = new Timer.Timer(); }
         _timerRunning = true;
@@ -141,14 +151,15 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        _acc = Cfg.accent();
-        _acc2 = Cfg.accent2();
-        _borderCol = Cfg.lerp(_bg, _muted, 0.25);
-        _trackCol = Cfg.lerp(_bg, _acc, 0.16);
-        _whiteAod = Cfg.dim(WHITE, 0.48);
+        var pal = Cfg.palette();
+        _bg = pal[0];
+        _card = pal[1];
+        _border = pal[2];
+        _acc = pal[3];
+        _acc2 = pal[4];
+        _ink = pal[5];
+        _muted = pal[6];
+        _inkAod = Cfg.dim(_ink, 0.46);
         _accAod = Cfg.dim(_acc, 0.40);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
@@ -156,7 +167,10 @@ class FaceView extends WatchUi.WatchFace {
         _field1 = Cfg.num("Field1", 8);
         _field2 = Cfg.num("Field2", 5);
         _calGoal = Cfg.num("CalGoal", 2400);
+        if (_calGoal < 1000) { _calGoal = 1000; }
         _hrMax = Cfg.num("HrMax", 190);
+        if (_hrMax < 120) { _hrMax = 120; }
+        if (_hrMax > 220) { _hrMax = 220; }
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
         _cfgReady = true;
@@ -168,85 +182,86 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 84.0, w);
-        _secFont = vfont(true, 28.0, w);
-        _dateFont = vfont(true, 15.0, w);
-        _valFont = vfont(true, 22.0, w);
-        _lblFont = vfont(false, 11.0, w);
-        _aodFont = vfont(true, 92.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _timeFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold", "RobotoRegular"], :size => (86.0 * w / 454.0).toNumber() });
+        _secFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold"], :size => (30.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold"], :size => (34.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (13.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoRegular"], :size => (78.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function metricFrac(id as Number) as Float {
-        if (id == 1) { return Metrics.clamp(System.getSystemStats().battery / 100.0); }
-        if (id == 2) { return Metrics.stepsFrac(0); }
-        if (id == 3) { return Metrics.hrFrac(_hrMax); }
-        if (id == 4) { return Metrics.ringFrac(2, _calGoal); }
-        if (id == 5) { return Metrics.ringFrac(3, _calGoal); }
-        if (id == 6) { return Metrics.ringFrac(4, _calGoal); }
-        if (id == 7) { return Metrics.ringFrac(5, _calGoal); }
-        if (id == 8) { return Metrics.ringFrac(6, _calGoal); }
+    private function fieldFrac(fid as Number) as Float {
+        var info = ActivityMonitor.getInfo();
+        if (fid == 1) { return Metrics.clamp(Metrics.batteryPct() / 100.0); }
+        if (fid == 2) { return Metrics.stepsFrac(0); }
+        if (fid == 3) { return Metrics.hrFrac(_hrMax); }
+        if (fid == 4) {
+            var c = (info.calories != null) ? (info.calories as Number) : 0;
+            return Metrics.clamp(c.toFloat() / _calGoal.toFloat());
+        }
+        if (fid == 5) {
+            var am = Metrics.activeMinutes();
+            return (am != null) ? Metrics.clamp(am.toFloat() / 60.0) : 0.0;
+        }
+        if (fid == 6) {
+            var bb = Metrics.bodyBattery();
+            return (bb != null) ? Metrics.clamp(bb.toFloat() / 100.0) : 0.0;
+        }
+        if (fid == 7) { return Metrics.ringFrac(5, _calGoal); }
+        if (fid == 8) { return Metrics.ringFrac(6, _calGoal); }
         return 0.5;
     }
 
-    private function refreshCaches(ct as System.ClockTime, nowMs as Number) as Void {
+    private function updateTime(ct as System.ClockTime) as Void {
         var key = ct.hour * 60 + ct.min;
-        if (key != _lastTimeKey) {
-            _lastTimeKey = key;
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
-            if (_showDate) { _dateStr = Metrics.dateLabel(_dateFormat); }
+        if (key == _lastTimeKey) { return; }
+        _lastTimeKey = key;
+        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+        _timeStr = Metrics.fmtClock(ct.hour, ct.min, is24);
+        if (_showDate) {
+            _dateStr = Metrics.dateLabel(_dateFormat);
         }
-        if (ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            _secStr = ct.sec.format("%02d");
-            var hr = Metrics.heartRate();
-            _hrStr = (hr != null) ? hr.toString() : "--";
-            _hrZone = Metrics.hrZone(hr, _hrMax);
-            _batStr = Metrics.batteryPct().toString() + "%";
-            _lowBat = Metrics.lowBattery();
+    }
 
-            var info = ActivityMonitor.getInfo();
-            var cal = (info.calories != null) ? (info.calories as Number) : 0;
-            var d1 = (_field1 > 0) ? Metrics.field(_field1) : ["--", ""];
-            var d2 = (_field2 > 0) ? Metrics.field(_field2) : ["--", ""];
-
-            _tileVals[0] = d1[0];
-            _tileLbls[0] = d1[1];
-            _tileVals[1] = _hrStr;
-            _tileLbls[1] = (_hrZone > 0) ? ("HR Z" + _hrZone.toString()) : "BPM";
-            _tileVals[2] = cal.toString();
-            _tileLbls[2] = "KCAL";
-            _tileVals[3] = d2[0];
-            _tileLbls[3] = d2[1];
-
-            var nf = [
-                metricFrac(_field1),
-                Metrics.hrFrac(_hrMax),
-                Metrics.clamp(cal.toFloat() / ((_calGoal > 0) ? _calGoal.toFloat() : 2400.0)),
-                metricFrac(_field2)
-            ];
-            var chg = (_easeStartMs < 0);
-            for (var i = 0; i < 4; i++) {
-                if ((nf[i] - _tgt[i]).abs() > 0.002) { chg = true; }
-            }
-            if (chg) {
-                for (var i = 0; i < 4; i++) {
-                    _start[i] = _disp[i];
-                    _tgt[i] = nf[i];
-                }
-                _easeStartMs = nowMs;
-            }
+    private function refreshMetrics(ct as System.ClockTime, nowMs as Number) as Void {
+        if (ct.sec == _lastMetricSec) { return; }
+        _lastMetricSec = ct.sec;
+        _secStr = ct.sec.format("%02d");
+        var hr = Metrics.heartRate();
+        _hrStr = (hr != null) ? hr.toString() : "--";
+        _hrZone = Metrics.hrZone(hr, _hrMax);
+        _batPct = Metrics.batteryPct();
+        _lowBat = Metrics.lowBattery();
+        if (_field1 > 0) {
+            var d1 = Metrics.field(_field1);
+            _f1Val = d1[0]; _f1Lbl = d1[1];
+        } else { _f1Val = ""; _f1Lbl = ""; }
+        if (_field2 > 0) {
+            var d2 = Metrics.field(_field2);
+            _f2Val = d2[0]; _f2Lbl = d2[1];
+        } else { _f2Val = ""; _f2Lbl = ""; }
+        var nf0 = fieldFrac(_field1);
+        var nf1 = fieldFrac(_field2);
+        if (_easeStartMs < 0 || (nf0 - _tgt0).abs() > 0.002 || (nf1 - _tgt1).abs() > 0.002) {
+            _start0 = _disp0; _start1 = _disp1;
+            _tgt0 = nf0; _tgt1 = nf1;
+            _easeStartMs = nowMs;
         }
+    }
+
+    // Draws a forward-slanted parallelogram (top shifted right by skew)
+    private function fillSkewRect(dc as Dc, x as Float, y as Float, bw as Float, bh as Float,
+                                  skew as Float, col as Number) as Void {
+        var q0 = _quad[0]; q0[0] = x + skew;      q0[1] = y;
+        var q1 = _quad[1]; q1[0] = x + bw + skew; q1[1] = y;
+        var q2 = _quad[2]; q2[0] = x + bw;        q2[1] = y + bh;
+        var q3 = _quad[3]; q3[0] = x;             q3[1] = y + bh;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_quad as Array<Point2D>);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -268,16 +283,18 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct, nowMs);
+        updateTime(ct);
+        refreshMetrics(ct, nowMs);
 
         var el = nowMs - _easeStartMs;
         if (_easeStartMs < 0 || el >= EASE_MS || el < 0) {
-            for (var i = 0; i < 4; i++) { _disp[i] = _tgt[i]; }
+            _disp0 = _tgt0; _disp1 = _tgt1;
         } else {
             var p = el.toFloat() / EASE_MS.toFloat();
             var inv = 1.0 - p;
             var e = 1.0 - inv * inv * inv;
-            for (var i = 0; i < 4; i++) { _disp[i] = _start[i] + (_tgt[i] - _start[i]) * e; }
+            _disp0 = _start0 + (_tgt0 - _start0) * e;
+            _disp1 = _start1 + (_tgt1 - _start1) * e;
         }
 
         if (ct.sec != _lastSec) {
@@ -287,115 +304,124 @@ class FaceView extends WatchUi.WatchFace {
         var subMs = nowMs - _secAnchorMs;
         if (subMs < 0 || subMs > 1200) { subMs = 0; }
         var smoothSec = ct.sec.toFloat() + Metrics.clamp(subMs.toFloat() / 1000.0);
-        var pulse = (0.5 - 0.5 * Math.cos(((nowMs % PULSE_MS).toFloat() / PULSE_MS.toFloat()) * TWO_PI)).toFloat();
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        var animMs = nowMs - _animAnchorMs;
+        if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
+        var tSec = animMs.toFloat() / 1000.0;
+        var pulse = 0.5 + 0.5 * Math.sin(tSec * 5.2).toFloat();
+
+        dc.setColor(_ink, _bg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Top 5-zone HR bar
-        var zW = (34 * s).toNumber();
-        var zGap = (6 * s).toNumber();
-        var zTotal = 5 * zW + 4 * zGap;
-        var zx0 = cx - zTotal / 2;
-        var zy = (56 * s).toNumber();
-        for (var z = 0; z < 5; z++) {
-            var active = (_hrZone == z + 1);
-            var h = active ? (12 * s).toNumber() : (7 * s).toNumber();
-            var zCol = ZONE_COLS[z] as Number;
-            dc.setColor(active ? Cfg.lerp(zCol, WHITE, 0.25 * pulse) : Cfg.lerp(_bg, zCol, 0.28), CLEAR);
-            dc.fillRoundedRectangle(zx0 + z * (zW + zGap), zy - h / 2, zW, h, (3 * s).toNumber());
+        // Subtle diagonal racing stripe watermark across top-right
+        fillSkewRect(dc, 314.0 * s, 0.0, 26.0 * s, 118.0 * s, 28.0 * s, Cfg.lerp(_bg, _acc, 0.08));
+        fillSkewRect(dc, 350.0 * s, 0.0, 12.0 * s, 118.0 * s, 28.0 * s, Cfg.lerp(_bg, _acc, 0.05));
+
+        // TOP: 10-block F1 RPM Heart-Rate Zone Chevron Bar
+        var rpmN = 10;
+        var rpmW = 18.0 * s;
+        var rpmGap = 5.0 * s;
+        var rpmTotal = rpmN.toFloat() * rpmW + (rpmN - 1).toFloat() * rpmGap;
+        var rpmStartX = cx.toFloat() - rpmTotal * 0.5 - 4.0 * s;
+        var activeBlocks = (_hrZone > 0) ? (_hrZone * 2) : 2;
+        for (var i = 0; i < rpmN; i++) {
+            var zCol = Cfg.ZONE_COLS[i / 2] as Number;
+            var rx = rpmStartX + i.toFloat() * (rpmW + rpmGap);
+            var bh = (11.0 + (i.toFloat() * 0.9)) * s;
+            var ry = 76.0 * s - bh;
+            var lit = (i < activeBlocks);
+            var col = lit ? ((i == activeBlocks - 1) ? Cfg.lerp(zCol, _ink, 0.25 + 0.35 * pulse) : zCol)
+                          : Cfg.lerp(_bg, zCol, 0.20);
+            fillSkewRect(dc, rx, ry, rpmW, bh, 6.0 * s, col);
         }
 
-        // Date header
+        // Date (left) & live HR zone readout (right)
         if (_showDate) {
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, (86 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.drawText((78 * s).toNumber(), (104 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
         }
+        var zStr = (_hrZone > 0) ? ("Z" + _hrZone.toString()) : "HR";
+        dc.setColor(_acc2, CLEAR);
+        dc.drawText((376 * s).toNumber(), (104 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _hrStr + " " + zStr, RIGHT_VC);
 
-        // Big athletic time + seconds pill badge on right (spaced cleanly for 23:59)
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx - (38 * s).toNumber(), (152 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
-        var sx = cx + (108 * s).toNumber();
-        var sy = (156 * s).toNumber();
-        var sw = (54 * s).toNumber();
-        var sh = (46 * s).toNumber();
-        dc.setColor(_surface, CLEAR);
-        dc.fillRoundedRectangle(sx - sw / 2, sy - sh / 2, sw, sh, (10 * s).toNumber());
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.45), CLEAR);
-        dc.drawRoundedRectangle(sx - sw / 2, sy - sh / 2, sw, sh, (10 * s).toNumber());
-        dc.setColor(_acc, CLEAR);
-        dc.drawText(sx, sy, pick(_secFont, Graphics.FONT_SMALL), _secStr, JUST);
+        // HERO: Giant forward-leaning Italic Time + Skewed Neon Seconds Badge
+        dc.setColor(_ink, CLEAR);
+        dc.drawText((194 * s).toNumber(), (162 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
 
-        // Full-width smooth seconds progress rail across center seam
-        var railW = (288 * s).toNumber();
-        var railX = cx - railW / 2;
-        var railY = (206 * s).toNumber();
-        var railH = (5 * s).toNumber();
-        if (railH < 3) { railH = 3; }
-        dc.setColor(_trackCol, CLEAR);
-        dc.fillRoundedRectangle(railX, railY, railW, railH, railH / 2);
-        var fillW = (railW * (smoothSec / 60.0)).toNumber();
-        if (fillW < railH) { fillW = railH; }
-        dc.setColor(_acc, CLEAR);
-        dc.fillRoundedRectangle(railX, railY, fillW, railH, railH / 2);
+        // Skewed solid accent seconds badge on right
+        fillSkewRect(dc, 318.0 * s, 134.0 * s, 68.0 * s, 54.0 * s, 12.0 * s, _acc);
+        dc.setColor(_bg, CLEAR);
+        dc.drawText((356 * s).toNumber(), (162 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _secStr, JUST);
 
-        // 2x2 rounded metric tiles
-        var tw = (138 * s).toNumber();
-        var th = (68 * s).toNumber();
-        var tGapX = (12 * s).toNumber();
-        var tGapY = (10 * s).toNumber();
-        var tx0 = cx - tw - tGapX / 2;
-        var ty0 = (224 * s).toNumber();
-        for (var i = 0; i < 4; i++) {
-            var colIdx = i % 2;
-            var rowIdx = i / 2;
-            var tx = tx0 + colIdx * (tw + tGapX);
-            var ty = ty0 + rowIdx * (th + tGapY);
-            var accentTile = (i == 1) ? 0xFF4057 : ((i == 0) ? _acc : ((i == 2) ? _acc2 : 0x60A5FA));
-
-            dc.setColor(_surface, CLEAR);
-            dc.fillRoundedRectangle(tx, ty, tw, th, (12 * s).toNumber());
-            dc.setPenWidth(1);
-            dc.setColor(_borderCol, CLEAR);
-            dc.drawRoundedRectangle(tx, ty, tw, th, (12 * s).toNumber());
-
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(tx + (14 * s).toNumber(), ty + (20 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _tileLbls[i], LEFT_J);
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(tx + tw - (14 * s).toNumber(), ty + (26 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _tileVals[i], RIGHT_J);
-
-            // Bottom eased meter bar inside tile
-            var bx = tx + (14 * s).toNumber();
-            var bw = tw - (28 * s).toNumber();
-            var by = ty + th - (14 * s).toNumber();
-            var bh = (5 * s).toNumber();
-            dc.setColor(Cfg.lerp(_bg, accentTile, 0.22), CLEAR);
-            dc.fillRoundedRectangle(bx, by, bw, bh, 2);
-            var fw = (bw * Metrics.clamp(_disp[i])).toNumber();
-            if (fw > 2) {
-                dc.setColor(accentTile, CLEAR);
-                dc.fillRoundedRectangle(bx, by, fw, bh, 2);
+        // Sweeping 12-chevron Kinetic Seconds Rev-Strip (edge-to-edge athletic speed rail)
+        var revN = 12;
+        var revW = 24.0 * s;
+        var revGap = 5.0 * s;
+        var revTotal = revN.toFloat() * revW + (revN - 1).toFloat() * revGap;
+        var revX0 = cx.toFloat() - revTotal * 0.5 - 4.0 * s;
+        var secF = smoothSec / 60.0;
+        var exactIdx = secF * revN.toFloat();
+        for (var r = 0; r < revN; r++) {
+            var bx = revX0 + r.toFloat() * (revW + revGap);
+            var colR = _border;
+            if (r.toFloat() + 1.0 <= exactIdx) {
+                colR = _acc;
+            } else if (r.toFloat() < exactIdx) {
+                var frac = exactIdx - r.toFloat();
+                colR = Cfg.lerp(_border, _acc, 0.25 + 0.75 * frac);
             }
+            fillSkewRect(dc, bx, 212.0 * s, revW, 12.0 * s, 6.0 * s, colR);
         }
 
-        // Bottom battery strip
-        dc.setColor(_lowBat ? 0xFF4057 : _muted, CLEAR);
-        dc.drawText(cx, (396 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BATTERY " + _batStr, JUST);
+        // LOWER DECK: Asymmetric Diagonal Split Telemetry Bay (skewed card divided by '/')
+        fillSkewRect(dc, 50.0 * s, 242.0 * s, 342.0 * s, 108.0 * s, 14.0 * s, _card);
+
+        // Diagonal racing slash dividing left and right fields
+        dc.setPenWidth((3 * s).toNumber());
+        dc.setColor(_acc, CLEAR);
+        dc.drawLine((238 * s).toNumber(), (242 * s).toNumber(), (222 * s).toNumber(), (350 * s).toNumber());
+
+        // Left Telemetry Metric + angled bar
+        if (_field1 > 0) {
+            dc.setColor(_muted, CLEAR);
+            dc.drawText((82 * s).toNumber(), (266 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText((80 * s).toNumber(), (302 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f1Val, LEFT_VC);
+            fillSkewRect(dc, 74.0 * s, 332.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
+            var fw0 = 126.0 * s * _disp0;
+            if (fw0 > 2.0) { fillSkewRect(dc, 74.0 * s, 332.0 * s, fw0, 7.0 * s, 4.0 * s, _acc); }
+        }
+
+        // Right Telemetry Metric + angled bar
+        if (_field2 > 0) {
+            dc.setColor(_muted, CLEAR);
+            dc.drawText((256 * s).toNumber(), (266 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText((254 * s).toNumber(), (302 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f2Val, LEFT_VC);
+            fillSkewRect(dc, 248.0 * s, 332.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
+            var fw1 = 126.0 * s * _disp1;
+            if (fw1 > 2.0) { fillSkewRect(dc, 248.0 * s, 332.0 * s, fw1, 7.0 * s, 4.0 * s, _acc2); }
+        }
+
+        // Bottom slanted battery gauge
+        var batCol = _lowBat ? 0xFF3B4E : _acc;
+        fillSkewRect(dc, 152.0 * s, 372.0 * s, 146.0 * s, 7.0 * s, 4.0 * s, _border);
+        fillSkewRect(dc, 152.0 * s, 372.0 * s, 146.0 * s * Metrics.clamp(_batPct / 100.0), 7.0 * s, 4.0 * s, batCol);
+        dc.setColor(_lowBat ? 0xFF3B4E : _muted, CLEAR);
+        dc.drawText(cx, (396 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct, System.getTimer());
+        updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
-        dc.setColor(_whiteAod, CLEAR);
-        dc.drawText(cx + dx, cy - (12 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        dc.setColor(_inkAod, CLEAR);
+        dc.drawText(cx + dx, cy - (10 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
         if (_aodContent == 0) {
             dc.setColor(_accAod, CLEAR);
-            dc.drawText(cx + dx, cy + (54 * s).toNumber() + dy, pick(_secFont, Graphics.FONT_SMALL),
-                        _hrStr + " BPM  |  " + _batStr, JUST);
+            dc.drawText(cx + dx, cy + (48 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), _hrStr + " BPM  /  " + _batPct + "%", JUST);
         }
     }
 }

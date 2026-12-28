@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Tide</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Ocean Teal</string>
-<string id="Opt1">Deep Azure</string>
-<string id="Opt2">Surf Amber</string>
-<string id="Opt3">Foam Mint</string>
+<string id="Opt0">Nordic Sea</string>
+<string id="Opt1">Pacific Daylight</string>
+<string id="Opt2">Golden Cove</string>
+<string id="Opt3">Storm Slate</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,10 +14,10 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="CurveSource">Wave curve data</string>
+<string id="CurveSource">Swell curve data</string>
 <string id="Opt10">Temperature trend</string>
 <string id="Opt11">Elevation profile</string>
-<string id="Field1">Left data field</string>
+<string id="Field1">Left coastal field</string>
 <string id="Opt12">None</string>
 <string id="Opt13">Battery</string>
 <string id="Opt14">Steps</string>
@@ -31,7 +31,7 @@
 <string id="Opt22">Notifications</string>
 <string id="Opt23">Stress</string>
 <string id="Opt24">Altitude</string>
-<string id="Field2">Right data field</string>
+<string id="Field2">Right coastal field</string>
 <string id="AodContent">Always-on content</string>
 <string id="Opt25">Time + temp</string>
 <string id="Opt26">Time only</string>

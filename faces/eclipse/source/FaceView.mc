@@ -5,65 +5,66 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Eclipse: ultra-high-contrast big-time digital face framed by a luminous crescent corona.
-// Engineered for maximum outdoor/glance legibility and calm AMOLED minimalism.
+// Eclipse: Swiss editorial 50/50 high-contrast duotone split face with zero glow and zero rings.
+// Huge inverted stacked hours/minutes across the light-dark horizon, plus a sharp kinetic gliding
+// eclipse slider tracking seconds across the equator.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 80; // 12.5 fps
-    private const SHIMMER_MS = 5000;
-    private const TWO_PI = 6.283185307179586;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps crisp kinetic glide
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xFFFFFF;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
 
     // Lifecycle
     private var _lowPower as Boolean = false;
     private var _visible as Boolean = false;
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
-    private var _animAnchorMs as Number = 0;
     private var _secAnchorMs as Number = 0;
     private var _lastSec as Number = -1;
 
     // Fonts
     private var _fontW as Number = -1;
-    private var _timeFont as VectorFont? = null;
+    private var _bigFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
-    private var _botFont as VectorFont? = null;
+    private var _secFont as VectorFont? = null;
+    private var _valFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & colors
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x090A0D;
-    private var _muted as Number = 0x868E9B;
-    private var _acc as Number = 0xF5F7FA;
-    private var _acc2 as Number = 0x94A3B8;
-    private var _glowMid as Number = 0;
-    private var _whiteAod as Number = 0;
-    private var _accAod as Number = 0;
+    private var _topBg as Number = 0xF3F2EE;
+    private var _botBg as Number = 0x0B0B0D;
+    private var _inkTop as Number = 0x0B0B0D;
+    private var _inkBot as Number = 0xF3F2EE;
+    private var _acc as Number = 0xE03A2E;
+    private var _mutedTop as Number = 0x696862;
+    private var _mutedBot as Number = 0x8A8A90;
+    private var _aodWhite as Number = 0;
+    private var _aodAcc as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 0;
-    private var _showGlow as Boolean = true;
+    private var _showEclipseBar as Boolean = true;
     private var _bottomField as Number = 1;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached strings
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _timeStr as String = "00:00";
+    private var _hrStr as String = "10";
+    private var _minStr as String = "09";
     private var _ampmStr as String = "";
-    private var _dateStr as String = "";
-    private var _botVal as String = "100%";
+    private var _dateStr as String = "SUN 22 NOV";
+    private var _secStr as String = "00";
+    private var _botVal as String = "86%";
     private var _botLbl as String = "BAT";
-    private var _lowBat as Boolean = false;
 
     function initialize() {
         WatchFace.initialize();
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
+        _secAnchorMs = System.getTimer();
         refreshSettings();
     }
 
@@ -103,9 +104,7 @@ class FaceView extends WatchUi.WatchFace {
 
     private function startAnim() as Void {
         if (_timerRunning || !_visible || _lowPower) { return; }
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
+        _secAnchorMs = System.getTimer();
         _lastSec = -1;
         if (_animTimer == null) { _animTimer = new Timer.Timer(); }
         _timerRunning = true;
@@ -123,17 +122,20 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _muted = Cfg.MUTED_COLOR;
-        _acc = Cfg.accent();
-        _acc2 = Cfg.accent2();
-        _glowMid = Cfg.lerp(_bg, _acc, 0.34);
-        _whiteAod = Cfg.dim(WHITE, 0.50);
-        _accAod = Cfg.dim(_acc, 0.35);
+        var pal = Cfg.palette();
+        _topBg = pal[0];
+        _botBg = pal[1];
+        _inkTop = pal[2];
+        _inkBot = pal[3];
+        _acc = pal[4];
+        _mutedTop = pal[5];
+        _mutedBot = pal[6];
+        _aodWhite = Cfg.dim(0xF3F2EE, 0.48);
+        _aodAcc = Cfg.dim(_acc, 0.45);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
-        _showGlow = Cfg.flag("ShowGlow", true);
+        _showEclipseBar = Cfg.flag("ShowEclipseBar", true);
         _bottomField = Cfg.num("BottomField", 1);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
@@ -146,51 +148,50 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 134.0, w);
-        _dateFont = vfont(true, 22.0, w);
-        _botFont = vfont(true, 24.0, w);
-        _lblFont = vfont(false, 13.0, w);
-        _aodFont = vfont(true, 118.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _bigFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (124.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _secFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (20.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (20.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (13.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (108.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function refreshCaches(ct as System.ClockTime) as Void {
+    private function updateTime(ct as System.ClockTime) as Void {
         var key = ct.hour * 60 + ct.min;
-        if (key != _lastTimeKey) {
-            _lastTimeKey = key;
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            var h = ct.hour;
-            if (!is24) {
-                _ampmStr = (h >= 12) ? "PM" : "AM";
-                h = h % 12;
-                if (h == 0) { h = 12; }
-                _timeStr = h.format("%d") + ":" + ct.min.format("%02d");
-            } else {
-                _ampmStr = "";
-                _timeStr = h.format("%02d") + ":" + ct.min.format("%02d");
-            }
-            if (_showDate) { _dateStr = Metrics.dateLabel(_dateFormat); }
+        if (key == _lastTimeKey) { return; }
+        _lastTimeKey = key;
+        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+        var h = ct.hour;
+        if (!is24) {
+            _ampmStr = (h >= 12) ? "PM" : "AM";
+            h = h % 12;
+            if (h == 0) { h = 12; }
+            _hrStr = h.format("%02d");
+        } else {
+            _ampmStr = "";
+            _hrStr = h.format("%02d");
         }
-        if (ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            _lowBat = Metrics.lowBattery();
-            if (_bottomField > 0) {
-                var d = Metrics.field(_bottomField);
-                _botVal = d[0];
-                _botLbl = d[1];
-            } else {
-                _botVal = "";
-                _botLbl = "";
-            }
+        _minStr = ct.min.format("%02d");
+        if (_showDate) {
+            _dateStr = Metrics.dateLabel(_dateFormat);
+        }
+    }
+
+    private function refreshMetrics(ct as System.ClockTime) as Void {
+        if (ct.sec == _lastMetricSec) { return; }
+        _lastMetricSec = ct.sec;
+        _secStr = ct.sec.format("%02d");
+        if (_bottomField > 0) {
+            var d = Metrics.field(_bottomField);
+            _botVal = d[0];
+            _botLbl = d[1];
+        } else {
+            _botVal = "";
+            _botLbl = "";
         }
     }
 
@@ -213,89 +214,91 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct);
+        updateTime(ct);
+        refreshMetrics(ct);
         if (ct.sec != _lastSec) {
             _lastSec = ct.sec;
             _secAnchorMs = nowMs;
         }
         var subMs = nowMs - _secAnchorMs;
-        if (subMs < 0 || subMs > 1000) { subMs = 0; }
-        var pulse = 1.0 - (subMs.toFloat() / 1000.0);
-        pulse = pulse * pulse;
+        if (subMs < 0 || subMs > 1200) { subMs = 0; }
+        var smoothSec = ct.sec.toFloat() + Metrics.clamp(subMs.toFloat() / 1000.0);
+        var secFrac = Metrics.clamp(smoothSec / 60.0);
 
-        var animMs = nowMs - _animAnchorMs;
-        if (animMs < 0) { _animAnchorMs = nowMs; animMs = 0; }
-        var sp = (animMs % SHIMMER_MS).toFloat() / SHIMMER_MS.toFloat();
-        var breath = (0.5 - 0.5 * Math.cos(sp * TWO_PI)).toFloat();
-
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        // 50/50 High-contrast Swiss duotone split
+        dc.setColor(_inkTop, _topBg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Crescent eclipse corona at upper rim (offset circle occluder creates authentic eclipse curve)
-        var rCorona = (196 * s).toNumber();
-        var yCorona = cy + (10 * s).toNumber();
-        if (_showGlow) {
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.12 + 0.08 * breath), CLEAR);
-            dc.fillCircle(cx, yCorona - (14 * s).toNumber(), rCorona);
-            dc.setColor(_glowMid, CLEAR);
-            dc.fillCircle(cx, yCorona - (10 * s).toNumber(), rCorona - (2 * s).toNumber());
-        }
-        dc.setColor(_acc, CLEAR);
-        dc.fillCircle(cx, yCorona - (6 * s).toNumber(), rCorona - (5 * s).toNumber());
-        // Inner dark occluder shifted down creates luminous crescent crown
-        dc.setColor(_bg, CLEAR);
-        dc.fillCircle(cx, yCorona + (8 * s).toNumber(), rCorona - (6 * s).toNumber());
+        dc.setColor(_botBg, CLEAR);
+        dc.fillRectangle(0, cy, w, w - cy);
 
-        // Subtle crisp perimeter arc shimmer
+        // Subtle Swiss registration crosshairs on left/right equator margin
+        var railL = (42 * s).toNumber();
+        var railR = (412 * s).toNumber();
         dc.setPenWidth((2 * s).toNumber());
-        dc.setColor(Cfg.lerp(_bg, _acc2, 0.25 + 0.35 * breath), CLEAR);
-        dc.drawArc(cx, cy, (206 * s).toNumber(), Graphics.ARC_CLOCKWISE, 150, 30);
+        dc.setColor(_acc, CLEAR);
+        dc.drawLine(railL, cy, railL + ((railR - railL).toFloat() * secFrac).toNumber(), cy);
 
-        // Date high & super clear
+        // Top editorial metadata (centered neatly inside upper arc)
         if (_showDate) {
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx, (116 * s).toNumber(), pick(_dateFont, Graphics.FONT_SMALL), _dateStr, JUST);
+            dc.setColor(_mutedTop, CLEAR);
+            dc.drawText(cx, (62 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
 
-        // Ultra-high-contrast big time
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, (226 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        // Massive inverted Swiss Hours (upper light/bold zone)
+        dc.setColor(_inkTop, CLEAR);
+        dc.drawText(cx, (144 * s).toNumber(), pick(_bigFont, Graphics.FONT_NUMBER_THAI_HOT), _hrStr, JUST);
         if (_ampmStr.length() > 0) {
-            dc.setColor(_acc2, CLEAR);
-            dc.drawText(cx, (296 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, JUST);
+            dc.setColor(_mutedTop, CLEAR);
+            dc.drawText((352 * s).toNumber(), (116 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, LEFT_VC);
         }
 
-        // Hairline divider with breathing center pulse dot
-        var divY = (324 * s).toNumber();
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_bg, _muted, 0.35), CLEAR);
-        dc.drawLine(cx - (110 * s).toNumber(), divY, cx + (110 * s).toNumber(), divY);
-        var dotR = ((3.0 + 3.0 * pulse) * s).toNumber();
-        dc.setColor(Cfg.lerp(_bg, _acc, 0.35 + 0.65 * pulse), CLEAR);
-        dc.fillCircle(cx, divY, dotR);
+        // Massive inverted Swiss Minutes (lower jet-black zone)
+        dc.setColor(_inkBot, CLEAR);
+        dc.drawText(cx, (308 * s).toNumber(), pick(_bigFont, Graphics.FONT_NUMBER_THAI_HOT), _minStr, JUST);
 
-        // Single bold bottom data metric
+        // Crisp live seconds readout anchored cleanly on right side above/below equator
+        dc.setColor(_acc, CLEAR);
+        dc.drawText((396 * s).toNumber(), (204 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _secStr, RIGHT_VC);
+
+        // Kinetic gliding eclipse aperture disc moving cleanly across the 50/50 split line
+        if (_showEclipseBar) {
+            var span = (railR - railL).toFloat();
+            var orbX = railL + (span * secFrac).toNumber();
+            var orbR = (13 * s).toNumber();
+            // Outer Swiss dark/light disc
+            dc.setColor(_inkTop, CLEAR);
+            dc.fillCircle(orbX, cy, orbR);
+            // Offset eclipsing crescent disc (creates a true shifting crescent across 0..60s)
+            var shift = ((0.5 - secFrac) * 14.0 * s).toNumber();
+            dc.setColor(_topBg, CLEAR);
+            dc.fillCircle(orbX + shift, cy, (10 * s).toNumber());
+            // Precision Swiss red/accent hairline rim
+            dc.setPenWidth((2 * s).toNumber());
+            dc.setColor(_acc, CLEAR);
+            dc.drawCircle(orbX, cy, orbR);
+        }
+
+        // Minimal bottom Swiss metric readout (single clean line)
         if (_bottomField > 0) {
-            var valCol = (_bottomField == 1 && _lowBat) ? 0xFF4D6A : _acc;
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(cx, (362 * s).toNumber(), pick(_botFont, Graphics.FONT_SMALL), _botVal, JUST);
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, (388 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, JUST);
+            dc.setColor(_mutedBot, CLEAR);
+            dc.drawText(cx, (392 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botLbl + "  " + _botVal, JUST);
         }
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct);
+        updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
         if (_aodContent == 0) {
-            dc.setPenWidth((3 * s).toNumber());
-            dc.setColor(_accAod, CLEAR);
-            dc.drawArc(cx + dx, cy + dy, (194 * s).toNumber(), Graphics.ARC_CLOCKWISE, 145, 35);
+            dc.setPenWidth((2 * s).toNumber());
+            dc.setColor(_aodAcc, CLEAR);
+            dc.drawLine(cx - (126 * s).toNumber() + dx, cy + dy, cx + (126 * s).toNumber() + dx, cy + dy);
         }
-        dc.setColor(_whiteAod, CLEAR);
-        dc.drawText(cx + dx, cy + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        dc.setColor(_aodWhite, CLEAR);
+        dc.drawText(cx + dx, cy - (66 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _hrStr, JUST);
+        dc.drawText(cx + dx, cy + (66 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _minStr, JUST);
     }
 }

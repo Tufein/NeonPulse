@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Tempo</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Volt Lime</string>
+<string id="Opt0">Volt Yellow</string>
 <string id="Opt1">Track Orange</string>
-<string id="Opt2">Sprint Cyan</string>
-<string id="Opt3">Racer Red</string>
+<string id="Opt2">Racing Cyan</string>
+<string id="Opt3">Scuderia Red</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,7 +14,7 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="Field1">Tile 1 metric</string>
+<string id="Field1">Left telemetry field</string>
 <string id="Opt10">None</string>
 <string id="Opt11">Battery</string>
 <string id="Opt12">Steps</string>
@@ -28,7 +28,7 @@
 <string id="Opt20">Notifications</string>
 <string id="Opt21">Stress</string>
 <string id="Opt22">Altitude</string>
-<string id="Field2">Tile 2 metric</string>
+<string id="Field2">Right telemetry field</string>
 <string id="CalGoal">Daily calorie goal</string>
 <string id="HrMax">Max heart rate</string>
 <string id="AodContent">Always-on content</string>

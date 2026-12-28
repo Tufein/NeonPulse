@@ -12,7 +12,7 @@
   header, .grid { max-width: 1120px; margin: 0 auto; }
   header { margin-bottom: 28px; }
   h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
-  h1 span { color: #D8E2FF; }
+  h1 span { color: #E0C180; }
   .sub { margin: 0; color: #8c98a8; }
   .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
   figure { margin: 0; padding: 16px; background: #0e1319; border: 1px solid #1d2530; border-radius: 18px; }
@@ -25,14 +25,14 @@
 <body>
 <header>
   <h1>Luna <span>— face preview</span></h1>
-  <p class="sub">Evening astronomy face with calculated moon phase disc. Rendered at 454 × 454 from <code>faces/luna/source/FaceView.mc</code>.</p>
+  <p class="sub">Celestial observatory planisphere with cratered synodic moon disc, inclined brass orbit, and twinkling constellations. Rendered at 454 × 454 from <code>faces/luna/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
-const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
-const SANS_B = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const ROB_R = '"Roboto", "Open Sans", Arial, sans-serif';
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
@@ -48,61 +48,97 @@ const lerp = (c1, c2, t) => {
   const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
   return "rgb(" + r + "," + g + "," + b + ")";
 };
-const arcCW = (ctx, cx, cy, r, startDeg, spanDeg) => {
-  const s = -startDeg * Math.PI / 180;
-  const e = -(startDeg - spanDeg) * Math.PI / 180;
-  ctx.beginPath(); ctx.arc(cx, cy, r, s, e, false); ctx.stroke();
-};
 
-function moon(ctx, mx, my, r, phase, acc, bg, surf) {
-  ctx.fillStyle = hex(surf); ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
-  const cosP = Math.cos(phase * Math.PI * 2), waxing = phase <= 0.5;
-  ctx.strokeStyle = hex(acc); ctx.lineWidth = 1.2;
-  for (let dy = -r; dy <= r; dy++) {
-    const f = dy / r, hw = Math.sqrt(Math.max(0, 1 - f * f)) * r, tx = cosP * hw;
-    const x0 = waxing ? tx : -hw, x1 = waxing ? hw : -tx;
-    if (x1 > x0) { ctx.beginPath(); ctx.moveTo(mx + x0, my + dy); ctx.lineTo(mx + x1, my + dy); ctx.stroke(); }
+const PALETTES = [
+  { sky: 0x090D22, skyIn: 0x131B3E, br: 0xE0C180, orb: 0x333D6B, lit: 0xF5EDD8, cr: 0xD8CCB2, dk: 0x141A36, ink: 0xF7F1E4, muted: 0x909AC0 },
+  { sky: 0x160A18, skyIn: 0x2C1430, br: 0xF2B8B0, orb: 0x522C52, lit: 0xFAF0EE, cr: 0xDFCAC6, dk: 0x201024, ink: 0xFCF4F2, muted: 0xB892AC },
+];
+
+function drawMoon(ctx, P, mx, my, r, phase, litCol, crCol, dkCol) {
+  ctx.fillStyle = dkCol; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
+  const k = Math.cos(phase * Math.PI * 2), wax = phase < 0.5;
+  ctx.strokeStyle = litCol; ctx.lineWidth = 1.2;
+  for (let dy = -r + 1; dy < r; dy++) {
+    const hw = Math.sqrt(r * r - dy * dy), tx = hw * k;
+    const x0 = wax ? tx : -hw, x1 = wax ? hw : -tx;
+    if (x1 > x0 + 0.5) { ctx.beginPath(); ctx.moveTo(mx + x0, my + dy); ctx.lineTo(mx + x1, my + dy); ctx.stroke(); }
   }
-  ctx.strokeStyle = lerp(bg, acc, 0.45); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = lerp(P.lit, P.cr, 0.55);
+  [[0.24,-0.22,0.24],[0.36,0.18,0.14],[-0.20,0.08,0.16]].forEach(([fx,fy,fr]) => {
+    const cx = fx * r;
+    if ((wax && cx > k * r * 0.85) || (!wax && cx < -k * r * 0.85)) {
+      ctx.beginPath(); ctx.arc(mx + cx, my + fy * r, r * fr, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.strokeStyle = hex(P.br); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
 }
+
 function drawFace(ctx, o) {
-  const bg = 0x090913, surf = 0x121226, muted = 0x8588A8, white = 0xEFF2FF;
-  const acc = o.acc, acc2 = o.acc2;
+  const P = PALETTES[o.pal || 0];
   ctx.save();
-  ctx.fillStyle = o.aod ? "#000" : hex(bg); ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.fillStyle = o.aod ? "#000" : hex(P.sky);
+  ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (o.aod) {
-    moon(ctx, CX + 3, CY - 69, 26, o.phase, acc, 0x000000, 0x121226);
-    ctx.fillStyle = dim(white, 0.45); ctx.font = "700 88px " + SANS_B; ctx.fillText("10:09", CX + 3, CY + 11);
+    drawMoon(ctx, P, CX + 3, CY - 77, 26, 0.36, dim(P.br, 0.42), dim(P.br, 0.42), "#0A0A0A");
+    ctx.fillStyle = dim(0xF7F1E4, 0.44); ctx.font = "400 70px " + ROB_R; ctx.fillText("10:09", CX + 3, CY + 15);
     ctx.restore(); return;
   }
-  const sx = [110, 146, 312, 348, 92, 362, 168, 290, 128, 330, 82, 372];
-  const sy = [108, 72, 76, 114, 178, 172, 146, 142, 238, 240, 292, 286];
-  sx.forEach((x, i) => {
-    ctx.fillStyle = lerp(bg, acc, 0.4 + 0.35 * ((i % 3) / 2));
-    ctx.beginPath(); ctx.arc(x, sy[i], i % 3 === 0 ? 2 : 1, 0, Math.PI * 2); ctx.fill();
+
+  const moonY = 122;
+  ctx.fillStyle = hex(P.skyIn); ctx.beginPath(); ctx.arc(CX, moonY, 162, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = lerp(P.skyIn, P.br, 0.11); ctx.beginPath(); ctx.arc(CX, moonY, 86, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = hex(P.orb); ctx.lineWidth = 1;
+  [[94,118,126,92],[126,92,152,124],[94,118,82,158],[304,98,336,122],[336,122,364,96],[336,122,344,156]].forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
   });
-  ctx.strokeStyle = lerp(bg, acc2, 0.30); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, 206, 0, Math.PI * 2); ctx.stroke();
-  const sa = (24/60)*Math.PI*2 - Math.PI/2;
-  ctx.fillStyle = lerp(bg, acc, 0.35); ctx.beginPath(); ctx.arc(CX + 206*Math.cos(sa), CY + 206*Math.sin(sa), 7, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(CX + 206*Math.cos(sa), CY + 206*Math.sin(sa), 3, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = lerp(bg, acc, 0.11); ctx.beginPath(); ctx.arc(CX, 114, 67, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = lerp(bg, acc, 0.17); ctx.beginPath(); ctx.arc(CX, 114, 54, 0, Math.PI * 2); ctx.fill();
-  moon(ctx, CX, 114, 44, o.phase, acc, bg, surf);
-  ctx.fillStyle = hex(acc2); ctx.font = "400 11px " + SANS; ctx.fillText(o.label, CX, 182);
-  ctx.fillStyle = hex(white); ctx.font = "700 92px " + SANS_B; ctx.fillText("10:09", CX, 242);
-  ctx.fillStyle = hex(muted); ctx.font = "400 15px " + SANS; ctx.fillText("22 NOV  •  DAY 326", CX, 302);
-  ctx.strokeStyle = lerp(bg, muted, 0.28); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(CX - 104, 326); ctx.lineTo(CX + 104, 326); ctx.stroke();
-  ctx.fillStyle = hex(acc); ctx.font = "700 20px " + SANS_B; ctx.fillText("76", CX - 64, 356);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BODY", CX - 64, 378);
-  ctx.fillStyle = hex(white); ctx.font = "700 20px " + SANS_B; ctx.fillText("58", CX + 64, 356);
-  ctx.fillStyle = hex(muted); ctx.font = "400 11px " + SANS; ctx.fillText("BPM", CX + 64, 378);
+  const sx = [94,126,152,82,304,336,364,344,68,386,114,342];
+  const sy = [118,92,124,158,98,122,96,156,224,224,334,334];
+  const sp = [0.2,1.4,2.7,4.1,0.8,2.2,3.6,5.0,1.7,3.9,0.5,4.7];
+  for (let i = 0; i < sx.length; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(3.0 + sp[i]), arm = tw > 0.65 ? 4 : 2;
+    ctx.strokeStyle = lerp(P.sky, P.br, 0.25 + 0.70 * tw);
+    ctx.beginPath(); ctx.moveTo(sx[i] - arm, sy[i]); ctx.lineTo(sx[i] + arm, sy[i]);
+    ctx.moveTo(sx[i], sy[i] - arm); ctx.lineTo(sx[i], sy[i] + arm); ctx.stroke();
+  }
+
+  const rx = 128, ry = 34, ct = Math.cos(-0.28), st = Math.sin(-0.28);
+  const orbPt = a => { const lx = rx * Math.cos(a), ly = ry * Math.sin(a); return [CX + lx * ct - ly * st, moonY + lx * st + ly * ct]; };
+  ctx.strokeStyle = hex(P.orb); ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= 16; i++) { const [x, y] = orbPt((i / 32) * Math.PI * 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+
+  drawMoon(ctx, P, CX, moonY, 52, 0.36, hex(P.lit), hex(P.cr), hex(P.dk));
+
+  ctx.strokeStyle = lerp(P.orb, P.br, 0.55); ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 16; i <= 32; i++) { const [x, y] = orbPt((i / 32) * Math.PI * 2); i === 16 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+  ctx.stroke();
+
+  const [px, py] = orbPt((24 / 60) * Math.PI * 2);
+  ctx.fillStyle = lerp(P.sky, P.br, 0.35); ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.br); ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = lerp(P.sky, P.br, 0.45); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(68, 198); ctx.lineTo(124, 198); ctx.moveTo(330, 198); ctx.lineTo(386, 198); ctx.stroke();
+  ctx.fillStyle = hex(P.br); ctx.font = "400 13px " + ROB_R; ctx.fillText("WAX GIBB  ·  82%", CX, 198);
+
+  ctx.fillStyle = hex(P.ink); ctx.font = "400 74px " + ROB_R; ctx.fillText("10:09", CX, 256);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("22 NOV  ·  DAY 326", CX, 308);
+
+  ctx.strokeStyle = hex(P.orb); ctx.beginPath(); ctx.moveTo(CX, 342); ctx.lineTo(CX, 386); ctx.stroke();
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 22px " + ROB_M; ctx.fillText("76", 156, 354); ctx.fillText("58", 298, 354);
+  ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("BODY", 156, 378); ctx.fillText("BPM", 298, 378);
   ctx.restore();
 }
+
 const PANELS = [
-  { title: "Luna — Lunar Silver", desc: "True calculated waxing gibbous disc, starfield, and day of year.", o: { acc: 0xD8E2FF, acc2: 0x94A3D8, phase: 0.36, label: "WAX GIBB  82%" } },
-  { title: "Luna — Indigo Glow", desc: "Soft sleep-friendly indigo hue showing waning crescent.", o: { acc: 0x818CF8, acc2: 0xC084FC, phase: 0.84, label: "WAN CRESC  23%" } },
-  { title: "Luna — Always-on", desc: "Dimmed moon disc and calm time.", o: { acc: 0xD8E2FF, acc2: 0x94A3D8, phase: 0.36, aod: true } },
+  { title: "Luna — Royal Brass", desc: "Observatory indigo planisphere, cratered synodic moon, inclined brass orbit, constellations.", o: { pal: 0 } },
+  { title: "Luna — Rose Nebula", desc: "Deep plum nebula dome with rose-gold celestial rings and twinkling diamond stars.", o: { pal: 1 } },
+  { title: "Luna — Always-on", desc: "Dimmed moon silhouette and airy time on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

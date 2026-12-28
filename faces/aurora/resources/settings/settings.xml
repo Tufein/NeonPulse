@@ -16,8 +16,8 @@
 <listEntry value="1">@Strings.Opt8</listEntry>
 <listEntry value="2">@Strings.Opt9</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSeconds"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.RingMetric" title="@Strings.RingMetric"><settingConfig type="list">
+<setting propertyKey="@Properties.ShowParticles" title="@Strings.ShowParticles"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.GoalMetric" title="@Strings.GoalMetric"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt10</listEntry>
 <listEntry value="1">@Strings.Opt11</listEntry>
 <listEntry value="2">@Strings.Opt12</listEntry>

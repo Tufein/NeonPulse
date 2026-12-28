@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Eclipse.
+// Settings lookup and Swiss high-contrast duotone palettes for Eclipse.
 module Cfg {
-    const ACCENTS = [0xF5F7FA, 0xFFAE42, 0x7DD3FC, 0x4ADE80];
-    const ACCENTS2 = [0x94A3B8, 0xFFE0A3, 0xBAE6FD, 0xA7F3D0];
-    const BG_COLOR = 0x090A0D;
-    const SURFACE_COLOR = 0x12151C;
-    const MUTED_COLOR = 0x868E9B;
+    // [topBg, botBg, inkTop, inkBot, acc, mutedTop, mutedBot]
+    const PALETTES = [
+        [0xF3F2EE, 0x0B0B0D, 0x0B0B0D, 0xF3F2EE, 0xE03A2E, 0x696862, 0x8A8A90], // Swiss Mono (B/W + Swiss Red)
+        [0xE63B2E, 0x0E0E10, 0x0E0E10, 0xF5F3EE, 0xF5F3EE, 0x57140E, 0x999690], // Vermilion Ink
+        [0x1A48DB, 0x090C16, 0xF4F6FA, 0xF4F6FA, 0xFFD23F, 0xA4BDF6, 0x7A88A8], // Cobalt Print
+        [0xDCF538, 0x0B0D0A, 0x0B0D0A, 0xF2F5EC, 0xDCF538, 0x4E5C10, 0x88927E]  // Acid Noir
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

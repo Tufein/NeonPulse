@@ -16,7 +16,7 @@
 <listEntry value="1">@Strings.Opt8</listEntry>
 <listEntry value="2">@Strings.Opt9</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.ShowGlow" title="@Strings.ShowGlow"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.ShowEclipseBar" title="@Strings.ShowEclipseBar"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.BottomField" title="@Strings.BottomField"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt10</listEntry>
 <listEntry value="1">@Strings.Opt11</listEntry>

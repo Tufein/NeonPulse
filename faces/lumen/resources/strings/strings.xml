@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Lumen</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Warm Ivory</string>
-<string id="Opt1">Crisp Mint</string>
-<string id="Opt2">Sky Glow</string>
-<string id="Opt3">Soft Amber</string>
+<string id="Opt0">Bone &amp; Coral</string>
+<string id="Opt1">Klein Cobalt</string>
+<string id="Opt2">Matcha Ink</string>
+<string id="Opt3">Obsidian Volt</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,7 +14,7 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="ShowRing">Perimeter battery ring</string>
+<string id="ShowVeil">Rising seconds color veil</string>
 <string id="TopField">Top status field</string>
 <string id="Opt10">None</string>
 <string id="Opt11">Battery</string>

@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Tide.
+// Settings lookup and layered coastal landscape palettes for Tide.
 module Cfg {
-    const ACCENTS = [0x2DD4BF, 0x38BDF8, 0xF59E0B, 0x6EE7B7];
-    const ACCENTS2 = [0x0EA5E9, 0x818CF8, 0xFB7185, 0x38BDF8];
-    const BG_COLOR = 0x070E14;
-    const SURFACE_COLOR = 0x0E1A24;
-    const MUTED_COLOR = 0x7A93A5;
+    // [skyTop, skyBot, sunOrb, crest, wave1, wave2, wave3, skyInk, skyMuted, seaInk, seaMuted, buoy, aodAcc]
+    const PALETTES = [
+        [0x133042, 0x397B90, 0xF5D28C, 0x9BEBEE, 0x1D596E, 0x10384A, 0x071C29, 0xF2FAFC, 0xAED4E0, 0xECF8FA, 0x86B4C4, 0xFFB84D, 0x6CE0EA], // Nordic Sea
+        [0xB5DFF0, 0xE6F6FA, 0xFFF3B8, 0xFFFFFF, 0x3D94B8, 0x1C6588, 0x0D3852, 0x0D2A3D, 0x3A657A, 0xF2FAFC, 0x9AC8DC, 0xF05A3A, 0x69C8E8], // Pacific Daylight (Light Sky!)
+        [0x3B253A, 0xE68858, 0xFFE3A8, 0xFFE0A8, 0x295268, 0x163345, 0x0A1A26, 0xFFF7EE, 0xF2CBB4, 0xFAF4EC, 0x99B4C2, 0xFFE07D, 0xF5A46B], // Golden Cove
+        [0x161E24, 0x334850, 0xC4DCD6, 0x7AF2C8, 0x203A42, 0x14262D, 0x0A1419, 0xEDF6F5, 0x95B3AE, 0xEAF5F3, 0x7FA19C, 0x5CE8B6, 0x5CE8B6]  // Storm Slate
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

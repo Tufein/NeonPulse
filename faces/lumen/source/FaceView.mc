@@ -5,67 +5,69 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Lumen: maximum-legibility big stacked digital watch face designed for effortless
-// outdoor and low-light reading, framed by a soft perimeter battery ring and clean pills.
+// Lumen: oversized kinetic editorial poster typography with zero rings and zero boxes.
+// Full-bleed rising 60-second liquid color veil behind colossal dual-tone 148px stacked numerals
+// for instant effortless legibility in any lighting.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 80; // 12.5 fps
-    private const BREATH_MS = 3800;
-    private const TWO_PI = 6.283185307179586;
-    private const PI = 3.141592653589793;
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps silky rising color tide
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xFFFFFF;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const WAVE_N = 15;
 
     // Lifecycle
     private var _lowPower as Boolean = false;
     private var _visible as Boolean = false;
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
-    private var _animAnchorMs as Number = 0;
     private var _secAnchorMs as Number = 0;
     private var _lastSec as Number = -1;
 
     // Fonts
     private var _fontW as Number = -1;
-    private var _timeFont as VectorFont? = null;
-    private var _dateFont as VectorFont? = null;
-    private var _pillFont as VectorFont? = null;
+    private var _giantFont as VectorFont? = null;
+    private var _metaFont as VectorFont? = null;
+    private var _botFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
-    // Cached settings & colors
+    // Palette & settings
     private var _cfgReady as Boolean = false;
-    private var _bg as Number = 0x0B0D10;
-    private var _surface as Number = 0x151920;
-    private var _acc as Number = 0xFFF1D6;
-    private var _trackCol as Number = 0;
-    private var _whiteAod as Number = 0;
-    private var _accAod as Number = 0;
+    private var _bg as Number = 0xF5EFE4;
+    private var _veil as Number = 0xE8D8BE;
+    private var _veilLine as Number = 0xE64A2B;
+    private var _hrCol as Number = 0x151412;
+    private var _minCol as Number = 0xE64A2B;
+    private var _muted as Number = 0x6B6257;
+    private var _aodWhite as Number = 0;
+    private var _aodAcc as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 0;
-    private var _showRing as Boolean = true;
+    private var _showVeil as Boolean = true;
     private var _topField as Number = 1;
     private var _bottomField as Number = 3;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
 
-    // Cached data
+    // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
     private var _lastTimeKey as Number = -1;
-    private var _hhStr as String = "00";
-    private var _mmStr as String = "00";
-    private var _dateStr as String = "";
-    private var _topTxt as String = "100%";
-    private var _botTxt as String = "-- BPM";
-    private var _batFrac as Float = 1.0;
-    private var _batPct as Number = 100;
-    private var _lowBat as Boolean = false;
+    private var _hrStr as String = "10";
+    private var _minStr as String = "09";
+    private var _dateStr as String = "SUN 22 NOV";
+    private var _topTxt as String = "86% BAT";
+    private var _botTxt as String = "62 BPM";
+    private var _batStr as String = "86%";
+
+    // Pre-allocated wave polygon for rising color tide (zero per-frame alloc)
+    private var _veilPts as Array<Array<Numeric>>;
 
     function initialize() {
         WatchFace.initialize();
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
+        _secAnchorMs = System.getTimer();
+        _veilPts = new Array<Array<Numeric>>[WAVE_N + 2];
+        for (var i = 0; i < WAVE_N + 2; i++) {
+            _veilPts[i] = [0.0, 0.0];
+        }
         refreshSettings();
     }
 
@@ -105,9 +107,7 @@ class FaceView extends WatchUi.WatchFace {
 
     private function startAnim() as Void {
         if (_timerRunning || !_visible || _lowPower) { return; }
-        var now = System.getTimer();
-        _animAnchorMs = now;
-        _secAnchorMs = now;
+        _secAnchorMs = System.getTimer();
         _lastSec = -1;
         if (_animTimer == null) { _animTimer = new Timer.Timer(); }
         _timerRunning = true;
@@ -125,16 +125,19 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshSettings() as Void {
-        _bg = Cfg.BG_COLOR;
-        _surface = Cfg.SURFACE_COLOR;
-        _acc = Cfg.accent();
-        _trackCol = Cfg.lerp(_bg, _acc, 0.14);
-        _whiteAod = Cfg.dim(WHITE, 0.52);
-        _accAod = Cfg.dim(_acc, 0.42);
+        var pal = Cfg.palette();
+        _bg = pal[0];
+        _veil = pal[1];
+        _veilLine = pal[2];
+        _hrCol = pal[3];
+        _minCol = pal[4];
+        _muted = pal[5];
+        _aodWhite = Cfg.dim(0xF5EFE4, 0.48);
+        _aodAcc = Cfg.dim(pal[6], 0.44);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
-        _showRing = Cfg.flag("ShowRing", true);
+        _showVeil = Cfg.flag("ShowVeil", true);
         _topField = Cfg.num("TopField", 1);
         _bottomField = Cfg.num("BottomField", 3);
         _aodContent = Cfg.num("AodContent", 0);
@@ -148,51 +151,50 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _timeFont = vfont(true, 134.0, w);
-        _dateFont = vfont(true, 22.0, w);
-        _pillFont = vfont(true, 20.0, w);
-        _aodFont = vfont(true, 118.0, w);
-    }
-
-    private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
-        var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
-                         : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        _giantFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (148.0 * w / 454.0).toNumber() });
+        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
+        _botFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (18.0 * w / 454.0).toNumber() });
+        _aodFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (126.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
         return (v != null) ? v : fb;
     }
 
-    private function refreshCaches(ct as System.ClockTime) as Void {
+    private function updateTime(ct as System.ClockTime) as Void {
         var key = ct.hour * 60 + ct.min;
-        if (key != _lastTimeKey) {
-            _lastTimeKey = key;
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            var h = ct.hour;
-            if (!is24) {
-                h = h % 12;
-                if (h == 0) { h = 12; }
-                _hhStr = h.format("%d");
-            } else {
-                _hhStr = h.format("%02d");
-            }
-            _mmStr = ct.min.format("%02d");
-            if (_showDate) { _dateStr = Metrics.dateLabel(_dateFormat); }
+        if (key == _lastTimeKey) { return; }
+        _lastTimeKey = key;
+        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+        var h = ct.hour;
+        if (!is24) {
+            h = h % 12;
+            if (h == 0) { h = 12; }
+            _hrStr = h.format("%02d");
+        } else {
+            _hrStr = h.format("%02d");
         }
-        if (ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            _batPct = Metrics.batteryPct();
-            _batFrac = Metrics.clamp(_batPct / 100.0);
-            _lowBat = Metrics.lowBattery();
-            if (_topField > 0) {
-                var d1 = Metrics.field(_topField);
-                _topTxt = d1[0] + " " + d1[1];
-            } else { _topTxt = ""; }
-            if (_bottomField > 0) {
-                var d2 = Metrics.field(_bottomField);
-                _botTxt = d2[0] + " " + d2[1];
-            } else { _botTxt = ""; }
+        _minStr = ct.min.format("%02d");
+        if (_showDate) {
+            _dateStr = Metrics.dateLabel(_dateFormat);
+        }
+    }
+
+    private function refreshMetrics(ct as System.ClockTime) as Void {
+        if (ct.sec == _lastMetricSec) { return; }
+        _lastMetricSec = ct.sec;
+        _batStr = Metrics.batteryPct().toString() + "%";
+        if (_topField > 0) {
+            var d1 = Metrics.field(_topField);
+            _topTxt = d1[0] + " " + d1[1];
+        } else {
+            _topTxt = "";
+        }
+        if (_bottomField > 0) {
+            var d2 = Metrics.field(_bottomField);
+            _botTxt = d2[0] + " " + d2[1];
+        } else {
+            _botTxt = "";
         }
     }
 
@@ -215,7 +217,8 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        refreshCaches(ct);
+        updateTime(ct);
+        refreshMetrics(ct);
         if (ct.sec != _lastSec) {
             _lastSec = ct.sec;
             _secAnchorMs = nowMs;
@@ -223,80 +226,77 @@ class FaceView extends WatchUi.WatchFace {
         var subMs = nowMs - _secAnchorMs;
         if (subMs < 0 || subMs > 1200) { subMs = 0; }
         var smoothSec = ct.sec.toFloat() + Metrics.clamp(subMs.toFloat() / 1000.0);
-        var breath = (0.5 - 0.5 * Math.cos(((nowMs - _animAnchorMs) % BREATH_MS).toFloat() / BREATH_MS.toFloat() * TWO_PI)).toFloat();
+        var secFrac = Metrics.clamp(smoothSec / 60.0);
 
-        dc.setColor(Graphics.COLOR_WHITE, _bg);
+        dc.setColor(_hrCol, _bg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Soft perimeter battery ring + travelling luminous seconds dot
-        if (_showRing) {
-            var rRing = (206 * s).toNumber();
-            var batCol = _lowBat ? 0xFF4D6A : _acc;
-            dc.setPenWidth((8 * s).toNumber());
-            dc.setColor(_trackCol, CLEAR);
-            dc.drawCircle(cx, cy, rRing);
-            var span = 359.0 * _batFrac;
-            if (span >= 1.0) {
-                dc.setPenWidth((14 * s).toNumber());
-                dc.setColor(Cfg.lerp(_bg, batCol, 0.12 + 0.06 * breath), CLEAR);
-                dc.drawArc(cx, cy, rRing, Graphics.ARC_CLOCKWISE, 90, (90.0 - span).toNumber());
-                dc.setPenWidth((8 * s).toNumber());
-                dc.setColor(batCol, CLEAR);
-                dc.drawArc(cx, cy, rRing, Graphics.ARC_CLOCKWISE, 90, (90.0 - span).toNumber());
+        // Full-bleed rising kinetic 60-second liquid color veil (no rings!)
+        if (_showVeil) {
+            var waterY = (430.0 - secFrac * 406.0) * s;
+            var stepX = w.toFloat() / (WAVE_N - 1).toFloat();
+            var ph = smoothSec * 2.2;
+            for (var i = 0; i < WAVE_N; i++) {
+                var nx = i.toFloat() / (WAVE_N - 1).toFloat();
+                var wy = waterY + 6.0 * s * Math.sin(nx * 6.283185 + ph).toFloat();
+                var pt = _veilPts[i];
+                pt[0] = i.toFloat() * stepX;
+                pt[1] = wy;
             }
-            var sa = (smoothSec / 60.0) * TWO_PI - PI * 0.5;
-            var sx = cx + ((194 * s) * Math.cos(sa)).toNumber();
-            var sy = cy + ((194 * s) * Math.sin(sa)).toNumber();
-            dc.setColor(_acc, CLEAR);
-            dc.fillCircle(sx, sy, (4 * s).toNumber());
+            var pR = _veilPts[WAVE_N]; pR[0] = w.toFloat(); pR[1] = w.toFloat();
+            var pL = _veilPts[WAVE_N + 1]; pL[0] = 0.0; pL[1] = w.toFloat();
+            dc.setColor(_veil, CLEAR);
+            dc.fillPolygon(_veilPts as Array<Point2D>);
+
+            // Crisp hairline meniscus crest riding the rising color veil
+            dc.setPenWidth((2 * s).toNumber());
+            dc.setColor(_veilLine, CLEAR);
+            for (var j = 1; j < WAVE_N; j++) {
+                var a = _veilPts[j - 1];
+                var b = _veilPts[j];
+                dc.drawLine((a[0] as Float).toNumber(), (a[1] as Float).toNumber(),
+                            (b[0] as Float).toNumber(), (b[1] as Float).toNumber());
+            }
         }
 
-        // High-contrast top date + optional status pill
+        // Top editorial micro-header
         if (_showDate) {
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx, (62 * s).toNumber(), pick(_dateFont, Graphics.FONT_SMALL), _dateStr, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(cx, (44 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
-        if (_topField > 0) {
-            dc.setColor(_acc, CLEAR);
-            dc.drawText(cx, (92 * s).toNumber(), pick(_pillFont, Graphics.FONT_XTINY), _topTxt, JUST);
+        if (_topTxt.length() > 0) {
+            dc.setColor(_hrCol, CLEAR);
+            dc.drawText(cx, (66 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), _topTxt, JUST);
         }
 
-        // Giant ultra-legible stacked hours & minutes
-        var tf = pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, (176 * s).toNumber(), tf, _hhStr, JUST);
-        dc.setColor(_acc, CLEAR);
-        dc.drawText(cx, (286 * s).toNumber(), tf, _mmStr, JUST);
+        // COLOSSAL 148px stacked dual-tone editorial numerals
+        var fBig = pick(_giantFont, Graphics.FONT_NUMBER_THAI_HOT);
+        dc.setColor(_hrCol, CLEAR);
+        dc.drawText(cx, (158 * s).toNumber(), fBig, _hrStr, JUST);
+        dc.setColor(_minCol, CLEAR);
+        dc.drawText(cx, (292 * s).toNumber(), fBig, _minStr, JUST);
 
-        // Clean bottom rounded pill badge
-        if (_bottomField > 0) {
-            var pw = (146 * s).toNumber();
-            var ph = (36 * s).toNumber();
-            var py = (376 * s).toNumber();
-            dc.setColor(_surface, CLEAR);
-            dc.fillRoundedRectangle(cx - pw / 2, py - ph / 2, pw, ph, ph / 2);
-            dc.setPenWidth(1);
-            dc.setColor(Cfg.lerp(_bg, _acc, 0.38), CLEAR);
-            dc.drawRoundedRectangle(cx - pw / 2, py - ph / 2, pw, ph, ph / 2);
-            dc.setColor(WHITE, CLEAR);
-            dc.drawText(cx, py, pick(_pillFont, Graphics.FONT_XTINY), _botTxt, JUST);
+        // Clean bottom pole metric (no pill, pure editorial type)
+        if (_botTxt.length() > 0) {
+            dc.setColor(_hrCol, CLEAR);
+            dc.drawText(cx, (396 * s).toNumber(), pick(_botFont, Graphics.FONT_SMALL), _botTxt, JUST);
         }
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
-        refreshCaches(ct);
+        updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
-        var af = pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT);
-        dc.setColor(_whiteAod, CLEAR);
-        dc.drawText(cx + dx, cy - (56 * s).toNumber() + dy, af, _hhStr, JUST);
-        dc.setColor(_accAod, CLEAR);
-        dc.drawText(cx + dx, cy + (48 * s).toNumber() + dy, af, _mmStr, JUST);
+        var fAod = pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT);
+        dc.setColor(_aodWhite, CLEAR);
+        dc.drawText(cx + dx, cy - (62 * s).toNumber() + dy, fAod, _hrStr, JUST);
+        dc.setColor(_aodAcc, CLEAR);
+        dc.drawText(cx + dx, cy + (54 * s).toNumber() + dy, fAod, _minStr, JUST);
         if (_aodContent == 0) {
-            dc.setColor(_whiteAod, CLEAR);
-            dc.drawText(cx + dx, cy + (132 * s).toNumber() + dy, pick(_pillFont, Graphics.FONT_SMALL), _batPct + "%", JUST);
+            dc.setColor(_aodWhite, CLEAR);
+            dc.drawText(cx + dx, cy + (136 * s).toNumber() + dy, pick(_metaFont, Graphics.FONT_XTINY), _batStr, JUST);
         }
     }
 }

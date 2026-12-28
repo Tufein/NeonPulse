@@ -1,13 +1,15 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// Settings lookup, signature palette, and color blending helpers for Ember.
+// Settings lookup and authentic 1980s retro LCD / Ember VFD quartz palettes for Ember.
 module Cfg {
-    const ACCENTS = [0xFF3CAC, 0x00F5D4, 0xFF7B00, 0xA855F7];
-    const ACCENTS2 = [0x00E5FF, 0xFF4ECD, 0xFFD000, 0xFF3CAC];
-    const BG_COLOR = 0x0D0814;
-    const SURFACE_COLOR = 0x181026;
-    const MUTED_COLOR = 0x9988B0;
+    // [bezel, lcdBg, frame, segOn, segGhost, ink, muted, aodAcc]
+    const PALETTES = [
+        [0x0E0A08, 0x1A110B, 0x472C1A, 0xFF8C24, 0x2E1D12, 0xFFB870, 0x99623D, 0xFF8C24], // Ember VFD (Glowing amber retro!)
+        [0x242823, 0xB6C4A6, 0x7A876D, 0x192116, 0xA2B192, 0x192116, 0x45523D, 0x9AB886], // Classic Sage LCD (Authentic Casio!)
+        [0x1C150C, 0xDCA03B, 0x8F631F, 0x1F160A, 0xC58D30, 0x1F160A, 0x5E4116, 0xF0A838], // Amber Illuminator
+        [0x091618, 0x113B42, 0x266A73, 0x48FFE2, 0x1B4E56, 0x8CFFF0, 0x4EA6A8, 0x48FFE2]  // Indiglo Teal
+    ];
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -27,16 +29,10 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    function accent() as Number {
+    function palette() as Array<Number> {
         var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS.size()) { return ACCENTS[0] as Number; }
-        return ACCENTS[i] as Number;
-    }
-
-    function accent2() as Number {
-        var i = num("Theme", 0);
-        if (i < 0 || i >= ACCENTS2.size()) { return ACCENTS2[0] as Number; }
-        return ACCENTS2[i] as Number;
+        if (i < 0 || i >= PALETTES.size()) { i = 0; }
+        return PALETTES[i] as Array<Number>;
     }
 
     function dim(c as Number, f as Float) as Number {

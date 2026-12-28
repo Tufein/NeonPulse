@@ -1,10 +1,10 @@
 <strings>
 <string id="AppName">Eclipse</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Corona White</string>
-<string id="Opt1">Amber Rim</string>
-<string id="Opt2">Ice Rim</string>
-<string id="Opt3">Mint Rim</string>
+<string id="Opt0">Swiss Mono</string>
+<string id="Opt1">Vermilion Ink</string>
+<string id="Opt2">Cobalt Print</string>
+<string id="Opt3">Acid Noir</string>
 <string id="TimeFormat">Time format</string>
 <string id="Opt4">Watch setting</string>
 <string id="Opt5">12 hour</string>
@@ -14,8 +14,8 @@
 <string id="Opt7">SUN 22 NOV</string>
 <string id="Opt8">22 NOV</string>
 <string id="Opt9">22.11</string>
-<string id="ShowGlow">Corona glow</string>
-<string id="BottomField">Bottom data field</string>
+<string id="ShowEclipseBar">Kinetic eclipse slider</string>
+<string id="BottomField">Corner data field</string>
 <string id="Opt10">None</string>
 <string id="Opt11">Battery</string>
 <string id="Opt12">Steps</string>
@@ -30,7 +30,7 @@
 <string id="Opt21">Stress</string>
 <string id="Opt22">Altitude</string>
 <string id="AodContent">Always-on content</string>
-<string id="Opt23">Time + arc</string>
+<string id="Opt23">Time + split line</string>
 <string id="Opt24">Time only</string>
 <string id="BurnInShift">Shift always-on screen</string>
 </strings>
