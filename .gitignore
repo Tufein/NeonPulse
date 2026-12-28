@@ -1,4 +1,5 @@
 bin/
+upload/
 *.prg
 *.iq
 developer_key*

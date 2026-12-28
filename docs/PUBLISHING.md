@@ -66,15 +66,23 @@ Op Debian 13 (trixie) zonder root werkt de Connect IQ 9.3.1 `simulator` volledig
    - **Symboolbotsing (`DF_SYMBOLIC`):** de Linux `simulator`-binary exporteert per ongeluk eigen statisch gelinkte FreeType-, libpng- en libjpeg-symbolen (73/246/113 overlap), wat segfaults veroorzaakt in `TT_New_Context()`. Zet daarom `DT_FLAGS |= 0x2` (`DF_SYMBOLIC`) op `~/.garmin-sdk/sysroot/usr/lib/x86_64-linux-gnu/{libfreetype.so.6,libpng16.so.16,libjpeg.so.62}` (het originele `simulator`-bestand blijft ongewijzigd).
    - **Systeemfonts (`~/.Garmin/ConnectIQ/Fonts/`):** zonder officiële SDK Manager is deze map leeg en segfaultet de VM bij `getVectorFont()`. Kopieer `RobotoCondensed-{Regular,Bold}.ttf` en `Roboto-{Regular,Medium,Italic,Bold}.ttf` uit Debian's `fonts-roboto-unhinted` daarheen (plus symlinks voor `Roboto-Medium-Outdoor.ttf`, `Bionic_Bold.ttf` en `Bionic_Medium.ttf`).
    - **Caches & `Xvfb`:** compileer GSettings-schemas (`glib-compile-schemas`), genereer `etc/gdk-pixbuf-2.0/loaders.cache` (`gdk-pixbuf-query-loaders`), configureer `etc/fonts/local.conf` + `fc-cache`, en relocate in een kopie `Xvfb-local` de hardcoded `/usr/bin` → `/tmp/xk` (symlink naar `sysroot/usr/bin/xkbcomp`) en `/var/lib/xkb/` → `/tmp/xk/km/`.
-3. **Wrappers buiten de repo:** `~/.garmin-sdk/sysroot-env.sh` exporteert `LD_LIBRARY_PATH`, `XDG_DATA_DIRS`, `GSETTINGS_SCHEMA_DIR`, `GDK_PIXBUF_MODULE*`, `GIO_MODULE_DIR`, `FONTCONFIG_*`, `XKB_CONFIG_ROOT`, `XDG_RUNTIME_DIR`, `LIBGL_ALWAYS_SOFTWARE=1`, `GIO_USE_PROXY_RESOLVER=dummy`, `GDK_BACKEND=x11`, `NO_AT_BRIDGE=1`, `WEBKIT_DISABLE_COMPOSITING_MODE=1` en `DISPLAY=:99`. `~/.local/bin/connectiq` en `~/.local/bin/monkeydo` sourcen dat bestand.
+3. **Wrappers buiten de repo:** `~/.garmin-sdk/sysroot-env.sh` exporteert `LD_LIBRARY_PATH`, `XDG_DATA_DIRS`, `GSETTINGS_SCHEMA_DIR`, `GDK_PIXBUF_MODULE*`, `GIO_MODULE_DIR`, `FONTCONFIG_*`, `XKB_CONFIG_ROOT`, `XDG_RUNTIME_DIR`, `LIBGL_ALWAYS_SOFTWARE=1`, `GIO_USE_PROXY_RESOLVER=dummy`, `GDK_BACKEND=x11`, `NO_AT_BRIDGE=1`, `WEBKIT_DISABLE_COMPOSITING_MODE=1` en `DISPLAY=:99`. `~/.local/bin/start-ciq-sim` is een idempotente starter voor `Xvfb-local` (maakt `/tmp/opencode/xvfb-fb`, `/tmp/opencode/xdg-runtime` en `/tmp/xk/km` aan, herstelt de `xkbcomp`-symlink zo nodig, geeft alle XKB/fbdir-vlaggen mee en wacht tot `:99` reageert). `~/.local/bin/connectiq` en `~/.local/bin/monkeydo` sourcen `sysroot-env.sh`; `connectiq` roept `start-ciq-sim` automatisch aan op `:99` (uit te zetten met `CIQ_AUTO_START_XVFB=0`).
 4. **Starten en testen:**
    ```bash
    . "$HOME/.garmin-sdk/sysroot-env.sh"
-   mkdir -p /tmp/opencode/xvfb-fb
-   "$CIQ_SYSROOT/usr/bin/Xvfb-local" :99 -screen 0 1280x1024x24 -nolisten tcp -noreset -extension GLX -ac -xkbdir "$CIQ_SYSROOT/usr/share/X11/xkb" -fbdir /tmp/opencode/xvfb-fb &
+   start-ciq-sim
    "$HOME/.local/bin/connectiq" &
    sleep 3
    "$HOME/.local/bin/monkeydo" bin/Solstice.prg fenix847mm   # idem voor Meridian.prg, Atlas.prg
+   ```
+   Handmatig zonder `start-ciq-sim` (let op `-nolisten tcp`, `-xkbdir` en `-fbdir` + `mkdir -p` — zonder `-xkbdir` faalt XKB):
+   ```bash
+   . "$HOME/.garmin-sdk/sysroot-env.sh"
+   mkdir -p /tmp/opencode/xvfb-fb /tmp/opencode/xdg-runtime /tmp/xk/km
+   "$CIQ_SYSROOT/usr/bin/Xvfb-local" :99 -screen 0 1280x1024x24 -nolisten tcp -noreset -extension GLX -ac -xkbdir "$CIQ_SYSROOT/usr/share/X11/xkb" -fbdir /tmp/opencode/xvfb-fb &
+   "$HOME/.local/bin/connectiq" &
+   sleep 3
+   "$HOME/.local/bin/monkeydo" bin/Solstice.prg fenix847mm
    ```
    Frames kun je headless vastleggen met `xwd -id <WID> -silent` (of `-root`) en Always-On omschakelen via **Settings → Display Mode → Always-On** in het simulator-venster.
 
