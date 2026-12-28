@@ -24,8 +24,8 @@
    ```
    Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
 
-## 1. Bouwen en tekenen (alle 4 faces)
-Deze repo bevat een reeks van **4 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`):
+## 1. Bouwen en tekenen (alle 16 faces)
+Deze repo bevat een collectie van **16 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Zie [COLLECTION.md](COLLECTION.md) voor het volledige overzicht en ontwerp-DNA.
 
 | Face | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- |
@@ -33,8 +33,20 @@ Deze repo bevat een reeks van **4 zelfstandige wijzerplaten**, elk met een eigen
 | **Solstice** | Minimalistisch analoog-digitaal + zonboog | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
 | **Meridian** | Typografisch gestapeld digitaal + balken | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
 | **Atlas** | Modulair 2×2-raster, geen bogen/cirkels | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
+| **Aurora** | Minimal glow-ringen + tijd/datum | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
+| **Helio** | Hybride analoog-digitaal + daglichtboog/weer | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | `bin/Helio.iq` / `.prg` |
+| **Eclipse** | Ultra-contrast big time + corona-sikkel | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | `bin/Eclipse.iq` / `.prg` |
+| **Pulse** | Gezondheidsdashboard: 4 ringen + ECG-kaart | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
+| **Tempo** | Sport/running: 5-zone HR-balk + 2×2 tegels | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
+| **Chrono** | Klassieke 3-subdial chronograaf | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
+| **Duo** | Wereldtijd / dubbele tijdzone + 24h-ring | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
+| **Lumen** | Zeer grote gestapelde cijfers + batterijring | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | `bin/Lumen.iq` / `.prg` |
+| **Vantage** | Field/aviator kompasroos + 2 datacompartimenten | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
+| **Tide** | Weer-/hoogtegolflijn + zonsopgang/ondergang | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
+| **Luna** | Astronomie maanfase-schijf + dag van het jaar | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
+| **Ember** | Retro-neon synthwave horizonzon + raster | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
 
-Alle vier controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
+Alle 16 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
 ./tools/build-all.sh
 ```
@@ -42,8 +54,8 @@ Of alleen Vesper:
 ```bash
 ./tools/build.sh
 ```
-Je kunt ook een enkele face meegeven: `./tools/build-all.sh solstice` (`vesper`, `solstice`, `meridian`, `atlas`).
-Settings voor de 3 nieuwe faces worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
+Je kunt ook een enkele face meegeven: `./tools/build-all.sh aurora` (elk van de 16 slugs).
+Settings voor de 15 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 
