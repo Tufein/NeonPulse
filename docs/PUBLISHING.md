@@ -33,18 +33,18 @@ Deze repo bevat een collectie van **16 zelfstandige wijzerplaten**, elk met een 
 | **Solstice** | Minimalistisch analoog-digitaal + zonboog | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
 | **Meridian** | Typografisch gestapeld digitaal + balken | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
 | **Atlas** | Modulair 2×2-raster, geen bogen/cirkels | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
-| **Aurora** | Minimal glow-ringen + tijd/datum | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
-| **Helio** | Hybride analoog-digitaal + daglichtboog/weer | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | `bin/Helio.iq` / `.prg` |
-| **Eclipse** | Ultra-contrast big time + corona-sikkel | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | `bin/Eclipse.iq` / `.prg` |
-| **Pulse** | Gezondheidsdashboard: 4 ringen + ECG-kaart | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
-| **Tempo** | Sport/running: 5-zone HR-balk + 2×2 tegels | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
-| **Chrono** | Klassieke 3-subdial chronograaf | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
-| **Duo** | Wereldtijd / dubbele tijdzone + 24h-ring | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
-| **Lumen** | Zeer grote gestapelde cijfers + batterijring | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | `bin/Lumen.iq` / `.prg` |
-| **Vantage** | Field/aviator kompasroos + 2 datacompartimenten | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
-| **Tide** | Weer-/hoogtegolflijn + zonsopgang/ondergang | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
-| **Luna** | Astronomie maanfase-schijf + dag van het jaar | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
-| **Ember** | Retro-neon synthwave horizonzon + raster | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
+| **Aurora** | Organisch noorderlicht + Arctische fjord | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
+| **Helio** | Warm keramisch ivoor horizon-hybride + zon | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | `bin/Helio.iq` / `.prg` |
+| **Eclipse** | Zwitsers 50/50 duotoon + schuivende eclips | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | `bin/Eclipse.iq` / `.prg` |
+| **Pulse** | Klinische ECG-oscilloscoop + 3 balkkolommen | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
+| **Tempo** | Motorsport cursief + F1 RPM-balk + diagonaal | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
+| **Chrono** | Klassieke emaille / panda 3-subdial chronograaf | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
+| **Duo** | Solari split-flap wereldtijd + lineaire 24u-balk | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
+| **Lumen** | Kinetische 148px postertypografie + kleurveld | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | `bin/Lumen.iq` / `.prg` |
+| **Vantage** | Avionics HUD-kompasband + afgeschuinde vakken | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
+| **Tide** | Geïllustreerde kustlucht + 3 parallax zeegolven | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
+| **Luna** | Hemelkaart met kratermaan + gekantelde baan | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
+| **Ember** | Retro jaren-80 quartz LCD / VFD (7-segment) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
 
 Alle 16 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash

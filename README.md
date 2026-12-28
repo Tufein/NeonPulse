@@ -53,18 +53,18 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 16-face table, des
 | **Solstice** | Minimalist analog-digital with solar arc | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
 | **Meridian** | High-contrast typographic stacked digital | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
 | **Atlas** | Modular 2x2 grid with flat meter bars | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
-| **Aurora** | Minimal concentric glow-ring digital | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | [faces/aurora/preview.html](faces/aurora/preview.html) |
-| **Helio** | Hybrid analog-digital + daylight arc & weather | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | [faces/helio/preview.html](faces/helio/preview.html) |
-| **Eclipse** | Ultra-high-contrast big time + corona rim | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | [faces/eclipse/preview.html](faces/eclipse/preview.html) |
-| **Pulse** | Health dashboard: 4 rings + ECG card | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | [faces/pulse/preview.html](faces/pulse/preview.html) |
-| **Tempo** | Sport/running: HR zone bar + 2x2 tiles | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | [faces/tempo/preview.html](faces/tempo/preview.html) |
-| **Chrono** | Classic 3-subdial mechanical chronograph | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
-| **Duo** | World time / dual timezone + 24h bezel | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | [faces/duo/preview.html](faces/duo/preview.html) |
-| **Lumen** | Oversized stacked numerals for readability | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | [faces/lumen/preview.html](faces/lumen/preview.html) |
-| **Vantage** | Field/aviator compass rose + 2 data bays | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | [faces/vantage/preview.html](faces/vantage/preview.html) |
-| **Tide** | Weather/elevation wave curve + sun times | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |
-| **Luna** | Astronomy moon phase disc + day of year | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
-| **Ember** | Retro-neon synthwave horizon sun & grid | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
+| **Aurora** | Organic flowing borealis curtains + Arctic fjord | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | [faces/aurora/preview.html](faces/aurora/preview.html) |
+| **Helio** | Warm ceramic ivory horizon hybrid + rotating sun | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | [faces/helio/preview.html](faces/helio/preview.html) |
+| **Eclipse** | Swiss 50/50 duotone split + kinetic eclipse slider | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | [faces/eclipse/preview.html](faces/eclipse/preview.html) |
+| **Pulse** | Clinical biometric ECG oscilloscope + bar meters | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | [faces/pulse/preview.html](faces/pulse/preview.html) |
+| **Tempo** | Motorsport italic speedometer + 10-block F1 RPM bar | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | [faces/tempo/preview.html](faces/tempo/preview.html) |
+| **Chrono** | Heritage enamel / silver panda 3-subdial chronograph | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
+| **Duo** | Solari split-flap world clock + linear 24h bar | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | [faces/duo/preview.html](faces/duo/preview.html) |
+| **Lumen** | Colossal 148px poster digits + rising 60s color veil | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | [faces/lumen/preview.html](faces/lumen/preview.html) |
+| **Vantage** | Field expedition fighter-HUD tape + chamfered bays | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | [faces/vantage/preview.html](faces/vantage/preview.html) |
+| **Tide** | Illustrated coastal sky + 3 parallax rolling swells | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |
+| **Luna** | Celestial observatory planisphere + brass moon orbit | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
+| **Ember** | Retro 1980s quartz LCD / VFD with 7-segment digits | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
 
 Build all 16 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 
