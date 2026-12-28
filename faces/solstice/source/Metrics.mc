@@ -22,7 +22,7 @@ module Metrics {
         }
         if (ActivityMonitor has :getHeartRateHistory) {
             var it = ActivityMonitor.getHeartRateHistory(1, true);
-            var s = it.next();
+            var s = (it != null) ? it.next() : null;
             if (s != null && s.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
                 return s.heartRate;
             }
@@ -51,7 +51,7 @@ module Metrics {
         var now = Time.now();
         var ct = System.getClockTime();
         var nowSec = (ct.hour * 3600 + ct.min * 60 + ct.sec).toFloat();
-        if ((Toybox has :Weather) && (Weather has :getSunrise) && (Weather has :getSunset)) {
+        if ((Toybox has :Weather) && (Weather has :getCurrentConditions) && (Weather has :getSunrise) && (Weather has :getSunset)) {
             var cc = Weather.getCurrentConditions();
             if (cc != null) {
                 var loc = cc.observationLocationPosition;
@@ -77,7 +77,8 @@ module Metrics {
         var info = ActivityMonitor.getInfo();
         if (id == 1) {
             var st = System.getSystemStats();
-            return [st.battery.toNumber() + "%", st.charging ? "CHG" : "BATT"];
+            var isChg = (st has :charging) && st.charging;
+            return [st.battery.toNumber() + "%", isChg ? "CHG" : "BATT"];
         } else if (id == 2) {
             var v = (info.steps != null) ? info.steps as Number : 0;
             return [v.toString(), "STEPS"];

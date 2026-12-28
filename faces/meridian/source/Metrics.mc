@@ -22,7 +22,7 @@ module Metrics {
         }
         if (ActivityMonitor has :getHeartRateHistory) {
             var it = ActivityMonitor.getHeartRateHistory(1, true);
-            var s = it.next();
+            var s = (it != null) ? it.next() : null;
             if (s != null && s.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
                 return s.heartRate;
             }
@@ -57,13 +57,16 @@ module Metrics {
     function batteryPair() as Array {
         var st = System.getSystemStats();
         var pct = st.battery.toNumber();
-        return [clamp(st.battery / 100.0), pct + "%", st.charging ? "CHG" : "BAT"];
+        var isChg = (st has :charging) && st.charging;
+        return [clamp(st.battery / 100.0), pct + "%", isChg ? "CHG" : "BAT"];
     }
 
-    function hrPair() as Array {
+    function hrPair(hrMax as Number) as Array {
         var hr = heartRate();
         if (hr == null) { return [0.0, "--", "BPM"]; }
-        var mx = Cfg.num("HrMax", 190).toFloat();
+        var mx = hrMax.toFloat();
+        if (mx < 120.0) { mx = 120.0; }
+        if (mx > 220.0) { mx = 220.0; }
         return [clamp((hr - 40.0) / (mx - 40.0)), hr.toString(), "BPM"];
     }
 
@@ -90,7 +93,7 @@ module Metrics {
             return [(cm / 100000.0).format("%.1f"), "KM"];
         } else if (id == 6) {
             var t = "--";
-            if (Toybox has :Weather) {
+            if ((Toybox has :Weather) && (Weather has :getCurrentConditions)) {
                 var c = Weather.getCurrentConditions();
                 if (c != null && c.temperature != null) {
                     var deg = (c.temperature as Numeric).toFloat();
@@ -105,7 +108,7 @@ module Metrics {
             var n = System.getDeviceSettings().notificationCount;
             return [(n != null ? n : 0).toString(), "MSG"];
         } else if (id == 8) {
-            var s = info.stressScore;
+            var s = (info has :stressScore) ? info.stressScore : null;
             return [(s != null) ? s.toString() : "--", "STR"];
         }
         return ["", ""];

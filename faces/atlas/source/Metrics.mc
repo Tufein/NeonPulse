@@ -22,7 +22,7 @@ module Metrics {
         }
         if (ActivityMonitor has :getHeartRateHistory) {
             var it = ActivityMonitor.getHeartRateHistory(1, true);
-            var s = it.next();
+            var s = (it != null) ? it.next() : null;
             if (s != null && s.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
                 return s.heartRate;
             }
@@ -56,7 +56,8 @@ module Metrics {
         } else if (id == 2) {
             var st = System.getSystemStats();
             var pct = st.battery.toNumber();
-            return [st.charging ? "CHARGING" : "BATTERY", pct + "%", clamp(st.battery / 100.0)];
+            var isChg = (st has :charging) && st.charging;
+            return [isChg ? "CHARGING" : "BATTERY", pct + "%", clamp(st.battery / 100.0)];
         } else if (id == 3) {
             var goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
             var v = (info.steps != null) ? (info.steps as Number) : 0;
@@ -85,7 +86,7 @@ module Metrics {
             return ["DIST KM", km.format("%.1f"), clamp(km / 10.0)];
         } else if (id == 9) {
             var t = "--";
-            if (Toybox has :Weather) {
+            if ((Toybox has :Weather) && (Weather has :getCurrentConditions)) {
                 var c = Weather.getCurrentConditions();
                 if (c != null && c.temperature != null) {
                     var deg = (c.temperature as Numeric).toFloat();
@@ -100,7 +101,7 @@ module Metrics {
             var n = System.getDeviceSettings().notificationCount;
             return ["ALERTS", (n != null ? n : 0).toString(), -1.0];
         } else if (id == 11) {
-            var s = info.stressScore;
+            var s = (info has :stressScore) ? info.stressScore : null;
             return ["STRESS", (s != null) ? s.toString() : "--", (s != null) ? clamp(s / 100.0) : 0.0];
         }
         return ["", "", -1.0];
