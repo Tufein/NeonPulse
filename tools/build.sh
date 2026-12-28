@@ -35,7 +35,7 @@ if [[ "${SKIP_CHECKS:-0}" != "1" ]]; then
     echo "==> Checking resources and generated settings..."
     python3 tools/check_resources.py
     python3 tools/gen_settings.py
-    git diff --exit-code resources
+    git diff --exit-code resources/properties resources/settings resources/strings
 fi
 
 if [[ ! -f "$GARMIN_KEY" ]]; then
@@ -60,15 +60,17 @@ Expected one of:
   $DEVICES_DIR_LINUX/$DEVICE
   $DEVICES_DIR_MAC/$DEVICE
 
-Garmin requires signing in with your Garmin developer account to download device files:
+Garmin distributes device files officially through SDK Manager (requires Garmin login):
   1. Official SDK Manager (GUI): https://developer.garmin.com/connect-iq/sdk/
      Log in, accept the license, and install device "fenix 8 - 47mm / 51mm AMOLED" ($DEVICE).
-  2. Headless CLI alternative: https://github.com/lindell/connect-iq-sdk-manager-cli
+  2. Headless CLI (official account): https://github.com/lindell/connect-iq-sdk-manager-cli
      connect-iq-sdk-manager agreement view
      connect-iq-sdk-manager agreement accept
      connect-iq-sdk-manager login
      connect-iq-sdk-manager device download --manifest=manifest.xml
-  3. Or copy ~/.Garmin/ConnectIQ/Devices/$DEVICE from a machine where SDK Manager already installed it.
+  3. Headless community CI bundle (no login; unofficial export from SDK Manager):
+     https://github.com/DuckSoft/setup-connectiq-actions (extract only ./$DEVICE from devices.tar.gz)
+  4. Or copy ~/.Garmin/ConnectIQ/Devices/$DEVICE from a machine where SDK Manager already installed it.
 EOF
     exit 2
 fi

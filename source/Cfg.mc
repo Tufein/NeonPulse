@@ -39,7 +39,7 @@ module Cfg {
         0xC0C6CE, 0xFFFFFF, 0x565C64, 0xFFFFFF  // Mono
     ];
 
-    function value(key as String) as PropertyValueType? {
+    function value(key as String) as Application.Properties.ValueType? {
         try {
             return Application.Properties.getValue(key);
         } catch (e) {
@@ -97,7 +97,13 @@ module Cfg {
         var v = value(key);
         if (!(v instanceof String)) { return def; }
         var t = v as String;
-        if (t.length() > 0 && t.substring(0, 1).equals("#")) { t = t.substring(1, t.length()) as String; }
+        if (t.length() > 0) {
+            var first = t.substring(0, 1);
+            if (first != null && first.equals("#")) {
+                var rest = t.substring(1, t.length());
+                t = (rest != null) ? rest : "";
+            }
+        }
         if (t.length() != 6) { return def; }
         var n = t.toNumberWithBase(16);
         return (n != null) ? n : def;

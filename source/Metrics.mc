@@ -34,8 +34,11 @@ module Metrics {
         if ((Toybox has :SensorHistory) && (Toybox.SensorHistory has :getBodyBatteryHistory)) {
             var it = SensorHistory.getBodyBatteryHistory({ :period => 1 });
             var s = (it != null) ? it.next() : null;
-            if (s != null && s.data != null) {
-                return s.data.toNumber();
+            if (s != null) {
+                var data = s.data;
+                if (data != null) {
+                    return data.toNumber();
+                }
             }
         }
         return null;
@@ -57,11 +60,14 @@ module Metrics {
             var mx = Cfg.num("HrMax", 190).toFloat();
             return [clamp((hr - 40) / (mx - 40)), hr.toString(), "BPM"];
         } else if (id == 3) {
-            var goal = (info.stepGoal != null && info.stepGoal > 0) ? info.stepGoal : 10000;
-            var v = (info.steps != null) ? info.steps : 0;
+            var stepGoal = info.stepGoal;
+            var goal = (stepGoal != null && stepGoal > 0) ? stepGoal : 10000;
+            var steps = info.steps;
+            var v = (steps != null) ? steps : 0;
             return [clamp(v.toFloat() / goal), v.toString(), "STEPS"];
         } else if (id == 4) {
-            var v = (info.calories != null) ? info.calories : 0;
+            var calories = info.calories;
+            var v = (calories != null) ? calories : 0;
             return [clamp(v.toFloat() / Cfg.num("CalorieGoal", 2500)), v.toString(), "KCAL"];
         } else if (id == 5) {
             var am = info.activeMinutesDay;
@@ -72,11 +78,14 @@ module Metrics {
             if (bb == null) { return [0.0, "--", "BODY"]; }
             return [clamp(bb / 100.0), bb.toString(), "BODY"];
         } else if (id == 7) {
-            var goal = (info.floorsClimbedGoal != null && info.floorsClimbedGoal > 0) ? info.floorsClimbedGoal : 10;
-            var v = (info.floorsClimbed != null) ? info.floorsClimbed : 0;
+            var floorsGoal = info.floorsClimbedGoal;
+            var goal = (floorsGoal != null && floorsGoal > 0) ? floorsGoal : 10;
+            var floors = info.floorsClimbed;
+            var v = (floors != null) ? floors : 0;
             return [clamp(v.toFloat() / goal), v.toString(), "FLOORS"];
         } else if (id == 8) {
-            var cm = (info.distance != null) ? info.distance : 0.0;
+            var distance = info.distance;
+            var cm = (distance != null) ? distance.toFloat() : 0.0;
             var goal = Cfg.num("DistGoal", 10).toFloat();
             if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
                 var mi = cm / 160934.4;
@@ -103,12 +112,15 @@ module Metrics {
             var t = "--";
             if (Toybox has :Weather) {
                 var c = Weather.getCurrentConditions();
-                if (c != null && c.temperature != null) {
-                    var deg = c.temperature.toFloat();
-                    if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
-                        deg = deg * 9.0 / 5.0 + 32.0;
+                if (c != null) {
+                    var temp = c.temperature;
+                    if (temp != null) {
+                        var deg = temp.toFloat();
+                        if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                            deg = deg * 9.0 / 5.0 + 32.0;
+                        }
+                        t = deg.toNumber().toString() + "°";
                     }
-                    t = deg.toNumber().toString() + "°";
                 }
             }
             return [t, WIDGET_LABEL[id], -1.0];

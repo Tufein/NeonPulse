@@ -24,7 +24,8 @@ regenerate the resources before you push.
 
 ## Build
 
-Building needs the Connect IQ SDK, the `fenix847mm` device profile, and a Java runtime (not installed
+Building needs the Connect IQ SDK, the `fenix847mm` device profile (officially via SDK Manager, or
+headless from the community CI bundle in `docs/PUBLISHING.md`), and a Java runtime (not installed
 in CI, so CI does not compile):
 
 ```sh

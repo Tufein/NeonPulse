@@ -43,8 +43,10 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
 ## Build
-Install the Connect IQ SDK, the `fenix847mm` device files (via SDK Manager with your Garmin account),
-and a Java runtime (11+, recommended 17/21), then:
+Install the Connect IQ SDK, the `fenix847mm` device files (recommended: via the official SDK
+Manager with your Garmin account; headless alternative without login: extract only `./fenix847mm`
+from the community CI bundle at `https://github.com/DuckSoft/setup-connectiq-actions`), and a Java
+runtime (11+, recommended 17/21), then:
 
     ./tools/build.sh   # runs checks + builds signed bin/IonRing.iq and bin/IonRing.prg
 

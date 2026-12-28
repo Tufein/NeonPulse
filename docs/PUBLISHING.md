@@ -4,16 +4,17 @@
 1. **Java-runtime (11+, aanbevolen 17 of 21) en Connect IQ SDK** installeren (buiten de repo, bijv. in `~/.garmin-sdk/` met wrappers in `~/.local/bin/`).
    - SDK-overzicht: <https://developer.garmin.com/connect-iq/sdk/>
    - SDK-manifest (directe Linux-zips): <https://developer.garmin.com/downloads/connect-iq/sdks/sdks.json>
-2. **Device-bestanden voor `fenix847mm` downloaden** (hiervoor is een **Garmin-login** verplicht):
-   - *GUI (desktop)*: open de officiële **Connect IQ SDK Manager**, log in en installeer **fēnix 8 - 47mm / 51mm AMOLED** (`fenix847mm` dekt zowel 47mm als 51mm AMOLED).
-   - *Headless Linux (CLI)*: gebruik `connect-iq-sdk-manager-cli` (<https://github.com/lindell/connect-iq-sdk-manager-cli>):
+2. **Device-bestanden voor `fenix847mm` installeren** (in `~/.Garmin/ConnectIQ/Devices/fenix847mm`; op macOS: `~/Library/Application Support/Garmin/ConnectIQ/Devices/fenix847mm`; `fenix847mm` dekt zowel 47mm als 51mm AMOLED):
+   - *Officiële bron (aanbevolen, met Garmin-login)*: open de officiële **Connect IQ SDK Manager**, log in en installeer **fēnix 8 - 47mm / 51mm AMOLED**.
+   - *Headless CLI (met eigen Garmin-login)*: gebruik `connect-iq-sdk-manager-cli` (<https://github.com/lindell/connect-iq-sdk-manager-cli>):
      ```bash
      connect-iq-sdk-manager agreement view
      connect-iq-sdk-manager agreement accept
      connect-iq-sdk-manager login
      connect-iq-sdk-manager device download --manifest=manifest.xml
      ```
-   - *Alternatief*: kopieer `~/.Garmin/ConnectIQ/Devices/fenix847mm` vanaf een machine waarop de SDK Manager dit device al heeft gedownload (op macOS staat dit in `~/Library/Application Support/Garmin/ConnectIQ/Devices/fenix847mm`).
+   - *Headless CI-bundle (zonder Garmin-login, community-bron)*: pak alléén `./fenix847mm` uit `devices.tar.gz` van <https://github.com/DuckSoft/setup-connectiq-actions> (door de maintainer uit SDK Manager geëxporteerd) uit naar `~/.Garmin/ConnectIQ/Devices/fenix847mm`. Let op: dit is een onofficiële community-export; de officiële SDK Manager blijft de aanbevolen bron voor toekomstige updates.
+   - *Alternatief*: kopieer `~/.Garmin/ConnectIQ/Devices/fenix847mm` vanaf een andere machine waarop de SDK Manager dit device al heeft gedownload.
 3. **Developer key aanmaken** (eenmalig, lokaal — geen Garmin-account of e-mailadres nodig):
    ```bash
    mkdir -p ~/.garmin-keys && chmod 700 ~/.garmin-keys
@@ -40,8 +41,8 @@ monkeyc -e -r -f monkey.jungle -o bin/IonRing.iq -y ~/.garmin-keys/developer_key
 monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der -w
 ```
 
-> **Let op (geconstateerde obstakels in headless Linux-omgevingen):**
-> - De Connect IQ SDK-zip is publiek te downloaden, maar Garmin levert de **device-profielen** (`~/.Garmin/ConnectIQ/Devices/fenix847mm/`) uitsluitend achter een Garmin-login via SDK Manager of `connect-iq-sdk-manager-cli`. Zonder dat device-profiel stopt `monkeyc` met `ERROR: Invalid device id specified: 'fenix847mm'.`
+> **Let op (headless Linux):**
+> - De Connect IQ SDK-zip is publiek te downloaden. Voor het `fenix847mm`-deviceprofiel is een Garmin-login **niet strikt noodzakelijk** als je het community CI-bundle van `DuckSoft/setup-connectiq-actions` gebruikt; de officiële SDK Manager (met login) blijft wel de aanbevolen bron. Zonder enig `fenix847mm`-profiel stopt `monkeyc` met `ERROR: Invalid device id specified: 'fenix847mm'.`
 > - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`). In een minimale server/container zonder GUI draait alleen de compiler (`monkeyc`); een echte simulator-capture maak je op een desktop.
 
 ## 2. Vandaag uploaden — checklist (privé beta)

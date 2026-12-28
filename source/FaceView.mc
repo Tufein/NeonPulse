@@ -131,11 +131,11 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function px(cx as Number, deg as Float, r as Float) as Float {
-        return cx + Math.cos(Math.toRadians(deg)) * r;
+        return (cx + Math.cos(Math.toRadians(deg)) * r).toFloat();
     }
 
     private function py(cy as Number, deg as Float, r as Float) as Float {
-        return cy - Math.sin(Math.toRadians(deg)) * r;
+        return (cy - Math.sin(Math.toRadians(deg)) * r).toFloat();
     }
 
     private function lowBattery() as Boolean {
@@ -151,7 +151,7 @@ class FaceView extends WatchUi.WatchFace {
 
     // Wide dim underlay that reads as a neon glow on the AMOLED panel.
     private function glowArc(dc as Dc, cx as Number, cy as Number, r as Number, startDeg as Number,
-                             endDeg as Number, attr as Number, pen as Number, col as Number) as Void {
+                             endDeg as Number, attr as Graphics.ArcDirection, pen as Number, col as Number) as Void {
         dc.setPenWidth((pen * 2.6).toNumber());
         dc.setColor(Cfg.dim(col, 0.14), CLEAR);
         dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(endDeg));
@@ -257,10 +257,10 @@ class FaceView extends WatchUi.WatchFace {
         var units = Cfg.flag("ShowUnits", true);
         var vy = units ? 80 : 88;
         dc.setColor(col, CLEAR);
-        dc.drawText(cx, (vy * s).toNumber(), pick(_topValFont, Graphics.FONT_TINY), m[1], JUST);
+        dc.drawText(cx, (vy * s).toNumber(), pick(_topValFont, Graphics.FONT_TINY), m[1] as String, JUST);
         if (units) {
             dc.setColor(Cfg.dim(col, 0.75), CLEAR);
-            dc.drawText(cx, ((80 + 23 * ts) * s).toNumber(), pick(_topLblFont, Graphics.FONT_XTINY), m[2], JUST);
+            dc.drawText(cx, ((80 + 23 * ts) * s).toNumber(), pick(_topLblFont, Graphics.FONT_XTINY), m[2] as String, JUST);
         }
     }
 
@@ -295,7 +295,7 @@ class FaceView extends WatchUi.WatchFace {
         if (id != 0) {
             var m = Metrics.get(id);
             dc.setColor(fieldColor("RightColor", id == 1), CLEAR);
-            radial(dc, cx, cy, units ? m[1] + " " + m[2] : m[1], 0, (170 * s).toNumber(), true);
+            radial(dc, cx, cy, units ? (m[1] as String) + " " + (m[2] as String) : (m[1] as String), 0, (170 * s).toNumber(), true);
         }
         // Left: up to three values in a row along the rim (outer arc lowest), each in its
         // arc color. Spaced by their real widths and centered at 168 deg so they stay clear
@@ -334,7 +334,7 @@ class FaceView extends WatchUi.WatchFace {
         if (bid != 0) {
             var bm = Metrics.get(bid);
             dc.setColor(fieldColor("BottomColor", bid == 1), CLEAR);
-            radial(dc, cx, cy, units ? bm[2] + "  " + bm[1] : bm[1], 270, (170 * s).toNumber(), false);
+            radial(dc, cx, cy, units ? (bm[2] as String) + "  " + (bm[1] as String) : (bm[1] as String), 270, (170 * s).toNumber(), false);
         }
     }
 
@@ -396,10 +396,10 @@ class FaceView extends WatchUi.WatchFace {
         var units = Cfg.flag("ShowUnits", true);
         drawIconColored(dc, id, x, y - (24 * s).toNumber(), 7 * s, col);
         dc.setColor(col, CLEAR);
-        dc.drawText(x, y + ((units ? 0 : 4) * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0], JUST);
+        dc.drawText(x, y + ((units ? 0 : 4) * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
         if (units) {
             dc.setColor(Cfg.dim(col, 0.7), CLEAR);
-            dc.drawText(x, y + (22 * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1], JUST);
+            dc.drawText(x, y + (22 * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
         }
     }
 
