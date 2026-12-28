@@ -68,6 +68,8 @@ Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Appara
 ## Updates
 - Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Met een andere key wordt het een nieuwe app.
 - Verhoog het versienummer in het developer portal en upload een nieuwe `bin/Vesper.iq` bij dezelfde app.
+- **Unieke app-ID (`manifest.xml`):** de app-ID in `<iq:application id="...">` moet uniek zijn per app. Krijg je bij uploaden `"The manifest app ID is already in use by another app"`, genereer dan een nieuwe UUID (bijv. `python3 -c "import uuid; print(uuid.uuid4())"`), vervang het `id`-attribuut in `manifest.xml` en bouw opnieuw.
+- **Van Beta App naar publiek:** Garmin geeft bij **Beta App** aan dat je voor een latere publieke publicatie opnieuw moet uploaden met wéér een andere app-ID in `manifest.xml`; de developer key (`~/.garmin-keys/developer_key.der`) blijft daarbij wél hetzelfde.
 
 ## Nooit committen
 De developer key (`*.der`, `developer_key*`) en de gebouwde `.iq`/`.prg`-bestanden horen niet in git. `.gitignore` sluit ze al uit. Maak een veilige back-up van de key buiten deze repository.
