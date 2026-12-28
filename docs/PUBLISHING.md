@@ -46,13 +46,15 @@ monkeyc -r -d fenix847mm -f monkey.jungle -o bin/Vesper.prg -y ~/.garmin-keys/de
 > - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`). In een minimale server/container zonder GUI draait alleen de compiler (`monkeyc`); een echte simulator-capture maak je op een desktop.
 
 ## 2. Vandaag uploaden — checklist (privé beta)
+Voor alle kant-en-klare invulvelden van Step 2 (titel, beschrijving, categorie, ja/nee-keuzes) en de bijbehorende afbeeldingen: zie [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md) en `docs/assets/`.
+
 - [ ] `bin/Vesper.iq` gebouwd en getekend met `~/.garmin-keys/developer_key.der` (niet leeg).
-- [ ] Screenshot klaar (454×454 PNG/JPG). **Voorkeur:** echte capture uit de Connect IQ simulator (**File > Save Screen Capture**). Heb je nog geen simulator bij de hand? Open `docs/preview.html` in een browser en maak daar voorlopig een uitsnede van het *Vesper — new look*-canvas (vermeld dat dit een preview-render is en vervang later door een simulator-capture).
+- [ ] Hero, cover en screenshots klaar in `docs/assets/` (`vesper-hero-1440x720.png`, `vesper-cover-500x500.png`, `vesper-screen-01.png` t/m `03.png`). **Let op:** dit zijn canvas-renders uit `docs/preview.html`; vervang bij voorkeur voor een publieke release door echte captures uit de Connect IQ simulator (**File > Save Screen Capture**).
 - [ ] Inloggen op <https://apps-developer.garmin.com> (of direct <https://apps-developer.garmin.com/en-US/developer/dashboard>) met je Garmin-account en de developer-voorwaarden accepteren.
 - [ ] Klik **Upload an App** en selecteer `bin/Vesper.iq`.
 - [ ] Kies als type **Watch Face**.
 - [ ] Vink **Beta App** aan (privé, alleen bereikbaar via de beta-link, wordt niet gereviewd).
-- [ ] Vul een korte beschrijving, titel (`Vesper`), versienummer (bijv. `1.0.0` — het versienummer wordt in het portal opgegeven, niet in `manifest.xml`) en screenshot in.
+- [ ] Vul alle velden uit [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md) in (titel `Vesper`, versienummer `1`, beschrijving, categorie `Utility`, afbeeldingen).
 - [ ] Sla op en dien in; kopieer de beta-link.
 
 ## 3. Installeren op het horloge
