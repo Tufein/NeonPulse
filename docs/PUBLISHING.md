@@ -24,14 +24,26 @@
    ```
    Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
 
-## 1. Bouwen en tekenen
-De snelste manier (draait eerst de resource- en settings-checks en maakt beide bestanden):
+## 1. Bouwen en tekenen (alle 4 faces)
+Deze repo bevat een reeks van **4 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`):
+
+| Face | Stijl | App-ID | Bronmap | Artefacten |
+| --- | --- | --- | --- | --- |
+| **Vesper** | Ring-stijl: 6 bogen + 3 ronde widgets | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | `bin/Vesper.iq` / `.prg` |
+| **Solstice** | Minimalistisch analoog-digitaal + zonboog | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
+| **Meridian** | Typografisch gestapeld digitaal + balken | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
+| **Atlas** | Modulair 2×2-raster, geen bogen/cirkels | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
+
+Alle vier controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
+```bash
+./tools/build-all.sh
+```
+Of alleen Vesper:
 ```bash
 ./tools/build.sh
 ```
-Dit levert op:
-- `bin/Vesper.iq` — gesigneerd release-pakket voor het Developer Portal
-- `bin/Vesper.prg` — gesigneerde build voor USB/sideload op de fenix 8 (`fenix847mm`)
+Je kunt ook een enkele face meegeven: `./tools/build-all.sh solstice` (`vesper`, `solstice`, `meridian`, `atlas`).
+Settings voor de 3 nieuwe faces worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 

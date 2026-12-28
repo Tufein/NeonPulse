@@ -116,3 +116,171 @@ Alle afbeeldingen zijn direct gerenderd uit de echte Vesper-wijzerplaat (`docs/p
 - **Android Companion App URL (Optional):** *(leeg laten)*
 
 Daarna: klik **Submit**.
+
+---
+
+## Vaste antwoorden voor de 3 nieuwe faces (Solstice, Meridian, Atlas)
+Gebruik voor alle vier de faces exact dezelfde vaste velden in het formulier:
+- **Version:** `1` (Beta App aangevinkt in Step 1)
+- **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
+- **Privacy Policy** (*collect user data?*): **`No`**
+- **ANT+ Profiles:** **`No`**
+- **Regional Limits:** **`No`**
+- **Add Icons for App Store on Device (Optional):** **`No`**
+- **Preview Video (Optional):** *(leeg)*
+- **Email Address:** `<vul-een-niet-persoonlijk-emailadres-in@voorbeeld.nl>` *(publiek zichtbaar!)*
+- **Source Code URL (Optional):** `https://github.com/Tufein/NeonPulse`
+- **Review Notification:** **`Yes`**
+- **App Migration:** **`No`**
+- **Monetization:** **`No`**
+- **iOS / Android Companion App URL:** *(leeg)*
+
+---
+
+## 2. Solstice — Minimalist Analog-Digital
+- **Bestand:** `bin/Solstice.iq`
+- **Manifest AppID:** `3c7fdaea-5e0d-4162-a90b-3b846d3e9500`
+- **Category:** `Stylish` *(alternatief: `Simple`)* · **Subcategory:** *(leeg)*
+
+**Title** *(8 / 50 tekens)*
+```text
+Solstice
+```
+
+**Description** *(English, geen HTML, geen emoji's)*
+```text
+Solstice is a minimalist analog-digital watch face crafted for the Garmin fenix 8 AMOLED (454x454).
+
+A clean dark dial with tapered hour and minute hands pairs with an upper solar daylight arc featuring a glowing sun marker that tracks sunrise to sunset (falling back to 06:00-20:00 when no location is available). Below the hub sits a crisp digital clock and a slim three-stat footer.
+
+Key features:
+- 3 palettes (Solar, Ice, Mono) plus selectable accent color override
+- Upper daylight progress arc with horizon ticks and sun marker
+- Slender analog hands with optional sweeping seconds hand and counterweight
+- Centered digital time (watch setting, 12h, or 24h) and formatted date
+- Configurable 3-stat footer: battery, steps, heart rate, calories, body battery, floors, or distance (km/mi)
+- Dimmed always-on mode with optional burn-in shift (hands + time, or time only)
+
+Solstice is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New** *(optioneel)*
+```text
+Initial beta release of Solstice for Garmin fenix 8 AMOLED (454x454) with solar daylight arc, analog hands, digital clock, 3 palettes, and always-on mode.
+```
+
+**Description (NL, optionele tweede taal)**
+```text
+Solstice is een minimalistische analoog-digitale wijzerplaat voor de Garmin fenix 8 AMOLED (454x454).
+
+Slanke analoge wijzers rusten op een rustige donkere wijzerplaat met bovenaan een halve zonboog die de daglengte volgt met een lichtende zonstip, en onderaan een heldere digitale tijd plus een smalle voettekst met drie statistieken (standaard batterij, stappen en hartslag). Kies uit drie paletten (Solar, Ice, Mono), een eigen accentkleur en gedimde always-on modus met burn-in shift.
+
+Solstice werkt volledig offline; er worden geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):**
+- **Hero Image:** `docs/assets/solstice-hero-1440x720.png` (1440×720, 550,8 KB)
+- **Cover Image:** `docs/assets/solstice-cover-500x500.png` (500×500, 44,7 KB, achtergrond `#1A1612`, geen tekst)
+- **Screen Image 1:** `docs/assets/solstice-screen-01.png` (454×454, 28,0 KB — Solar palet)
+- **Screen Image 2:** `docs/assets/solstice-screen-02.png` (454×454, 28,1 KB — Ice palet)
+- **Screen Image 3:** `docs/assets/solstice-screen-03.png` (454×454, 7,2 KB — Always-on)
+
+---
+
+## 3. Meridian — Typographic Digital
+- **Bestand:** `bin/Meridian.iq`
+- **Manifest AppID:** `34c945a5-8a60-44fc-8d7e-96f6945b3ca3`
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title** *(8 / 50 tekens)*
+```text
+Meridian
+```
+
+**Description** *(English, geen HTML, geen emoji's)*
+```text
+Meridian is a high-contrast typographic digital watch face built for instant legibility on the Garmin fenix 8 AMOLED (454x454).
+
+Oversized stacked hours and minutes anchor the center of the display, framed by slim vertical edge progress bars for steps, battery, and heart rate, a clean date header above, and three rounded complication chips below.
+
+Key features:
+- Bold stacked digital time with optional accent tint on minutes
+- Vertical progress bars for steps (left), battery (top right), and heart rate (bottom right)
+- 5 high-contrast accent themes (Cyan, Lime, Amber, Coral, Azure) plus pure Monochrome
+- 3 configurable bottom chips: calories, body battery, notifications, heart rate, floors, distance (km/mi), temperature, or stress
+- Low-battery color cue at 20% or below and selectable date/time formats
+- Dimmed always-on mode with optional burn-in shift
+
+Meridian is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New** *(optioneel)*
+```text
+Initial beta release of Meridian for Garmin fenix 8 AMOLED (454x454) with stacked bold time, vertical edge bars, 3 data chips, monochrome option, and always-on mode.
+```
+
+**Description (NL, optionele tweede taal)**
+```text
+Meridian is een contrastrijke typografische digitale wijzerplaat voor directe leesbaarheid op de Garmin fenix 8 AMOLED (454x454).
+
+De grote gestapelde tijd staat centraal, geflankeerd door smalle verticale voortgangsbalken voor stappen, batterij en hartslag, een strakke datum bovenaan en drie compacte chips onderaan. Kies uit vijf accentkleuren of puur monochroom, stel de onderste chips naar wens in en gebruik de gedimde always-on modus met burn-in shift.
+
+Meridian werkt volledig offline; er worden geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):**
+- **Hero Image:** `docs/assets/meridian-hero-1440x720.png` (1440×720, 562,0 KB)
+- **Cover Image:** `docs/assets/meridian-cover-500x500.png` (500×500, 36,8 KB, achtergrond `#0F1824`, geen tekst)
+- **Screen Image 1:** `docs/assets/meridian-screen-01.png` (454×454, 21,7 KB — Signal Cyan)
+- **Screen Image 2:** `docs/assets/meridian-screen-02.png` (454×454, 21,8 KB — Monochrome)
+- **Screen Image 3:** `docs/assets/meridian-screen-03.png` (454×454, 9,8 KB — Always-on)
+
+---
+
+## 4. Atlas — Modular Grid
+- **Bestand:** `bin/Atlas.iq`
+- **Manifest AppID:** `9d5379bb-b059-45fd-b12c-f2eb97d0aed4`
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title** *(5 / 50 tekens)*
+```text
+Atlas
+```
+
+**Description** *(English, geen HTML, geen emoji's)*
+```text
+Atlas is a precision modular grid watch face for the Garmin fenix 8 AMOLED (454x454), designed without arcs or circular widgets.
+
+Crisp horizontal and vertical hairline dividers frame four large-number corner cells around a bold central digital time band with optional seconds and AM/PM indicator. Every progress meter uses a clean flat bar for an instrument-inspired look.
+
+Key features:
+- Clean rectilinear 2x2 modular grid with zero arcs or circles
+- 3 color schemes (Tactical, Amber, Slate) and 3 dark background tones
+- 4 configurable corner cells: date, battery, steps, heart rate, calories, body battery, floors, distance (km/mi), temperature, notifications, or stress
+- Toggleable flat meter bars, seconds readout, and charging / phone-disconnected status tag
+- Low-battery red alert at 20% or below
+- Dimmed always-on mode with optional grid lines, battery line, and burn-in shift
+
+Atlas is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New** *(optioneel)*
+```text
+Initial beta release of Atlas for Garmin fenix 8 AMOLED (454x454) with modular 2x2 grid, flat meter bars, 3 color schemes, and always-on mode.
+```
+
+**Description (NL, optionele tweede taal)**
+```text
+Atlas is een strakke modulaire raster-wijzerplaat zonder bogen of cirkels voor de Garmin fenix 8 AMOLED (454x454).
+
+Fijne horizontale en verticale scheidingslijnen verdelen vier hoekvakken met grote cijfers rondom een centrale digitale tijdbalk, aangevuld met vlakke voortgangsbalkjes. Kies uit drie kleurschema's (Tactical, Amber, Slate), stel alle vier de vakken zelf in en gebruik de gedimde always-on modus met burn-in shift.
+
+Atlas werkt volledig offline; er worden geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):**
+- **Hero Image:** `docs/assets/atlas-hero-1440x720.png` (1440×720, 543,2 KB)
+- **Cover Image:** `docs/assets/atlas-cover-500x500.png` (500×500, 37,7 KB, achtergrond `#101B18`, geen tekst)
+- **Screen Image 1:** `docs/assets/atlas-screen-01.png` (454×454, 22,2 KB — Tactical)
+- **Screen Image 2:** `docs/assets/atlas-screen-02.png` (454×454, 21,6 KB — Amber)
+- **Screen Image 3:** `docs/assets/atlas-screen-03.png` (454×454, 9,3 KB — Always-on)

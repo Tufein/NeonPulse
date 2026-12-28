@@ -42,7 +42,21 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
-## Build
+## Watchface series
+This repository ships 4 distinct, standalone Connect IQ watchfaces for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454). Each has its own app ID, settings, build artifacts, preview and store listing assets, signed with the same developer key.
+
+| Face | Style | App ID | Path | Preview |
+| --- | --- | --- | --- | --- |
+| **Vesper** | Ring-style: 6 gauge arcs + 3 ring widgets | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | [docs/preview.html](docs/preview.html) |
+| **Solstice** | Minimalist analog-digital with solar arc | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
+| **Meridian** | High-contrast typographic stacked digital | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
+| **Atlas** | Modular 2x2 grid with flat meter bars | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
+
+Build all four (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
+
+    ./tools/build-all.sh
+
+## Build (single face)
 Install the Connect IQ SDK, the `fenix847mm` device files (recommended: via the official SDK
 Manager with your Garmin account; headless alternative without login: extract only `./fenix847mm`
 from the community CI bundle at `https://github.com/DuckSoft/setup-connectiq-actions`), and a Java
