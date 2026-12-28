@@ -1,34 +1,72 @@
 # Ion Ring publiceren (privé beta)
 
-## 1. Bouwen
+## 0. Eenmalige voorbereiding
+1. **Java-runtime (11+, aanbevolen 17 of 21) en Connect IQ SDK** installeren (buiten de repo, bijv. in `~/.garmin-sdk/` met wrappers in `~/.local/bin/`).
+   - SDK-overzicht: <https://developer.garmin.com/connect-iq/sdk/>
+   - SDK-manifest (directe Linux-zips): <https://developer.garmin.com/downloads/connect-iq/sdks/sdks.json>
+2. **Device-bestanden voor `fenix847mm` downloaden** (hiervoor is een **Garmin-login** verplicht):
+   - *GUI (desktop)*: open de officiële **Connect IQ SDK Manager**, log in en installeer **fēnix 8 - 47mm / 51mm AMOLED** (`fenix847mm` dekt zowel 47mm als 51mm AMOLED).
+   - *Headless Linux (CLI)*: gebruik `connect-iq-sdk-manager-cli` (<https://github.com/lindell/connect-iq-sdk-manager-cli>):
+     ```bash
+     connect-iq-sdk-manager agreement view
+     connect-iq-sdk-manager agreement accept
+     connect-iq-sdk-manager login
+     connect-iq-sdk-manager device download --manifest=manifest.xml
+     ```
+   - *Alternatief*: kopieer `~/.Garmin/ConnectIQ/Devices/fenix847mm` vanaf een machine waarop de SDK Manager dit device al heeft gedownload (op macOS staat dit in `~/Library/Application Support/Garmin/ConnectIQ/Devices/fenix847mm`).
+3. **Developer key aanmaken** (eenmalig, lokaal — geen Garmin-account of e-mailadres nodig):
+   ```bash
+   mkdir -p ~/.garmin-keys && chmod 700 ~/.garmin-keys
+   openssl genrsa -out /tmp/developer_key.pem 4096
+   openssl pkcs8 -topk8 -inform PEM -outform DER -in /tmp/developer_key.pem -out ~/.garmin-keys/developer_key.der -nocrypt
+   chmod 600 ~/.garmin-keys/developer_key.der && rm -f /tmp/developer_key.pem
+   ```
+   Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
+
+## 1. Bouwen en tekenen
+De snelste manier (draait eerst de resource- en settings-checks en maakt beide bestanden):
 ```bash
-monkeyc -e -f monkey.jungle -o bin/IonRing.iq -y ~/.garmin-keys/developer_key.der
+./tools/build.sh
 ```
-Dit maakt `bin/IonRing.iq`, het bestand dat je uploadt.
+Dit levert op:
+- `bin/IonRing.iq` — gesigneerd release-pakket voor het Developer Portal
+- `bin/IonRing.prg` — gesigneerde build voor USB/sideload op de fenix 8 (`fenix847mm`)
 
-## 2. Developer-account
-Log in op <https://apps-developer.garmin.com> met je Garmin-account en accepteer de developer-voorwaarden. Kom je niet verder? Ga direct naar <https://apps-developer.garmin.com/en-US/developer/dashboard>.
+Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 
-## 3. Uploaden als beta
-1. Klik op **Upload an App** en kies `bin/IonRing.iq`.
-2. Kies als type **Watch Face**.
-3. Vink **Beta App** aan. Een beta-app is privé, alleen te vinden via de link, en wordt niet gereviewd.
-4. Vul een korte beschrijving in en voeg een screenshot toe. Die maak je in de simulator via **File > Save Screen Capture**.
-5. Sla op en dien in.
+Handmatige commando's:
+```bash
+monkeyc -e -r -f monkey.jungle -o bin/IonRing.iq -y ~/.garmin-keys/developer_key.der -w
+monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der -w
+```
 
-## 4. Installeren op het horloge
+> **Let op (geconstateerde obstakels in headless Linux-omgevingen):**
+> - De Connect IQ SDK-zip is publiek te downloaden, maar Garmin levert de **device-profielen** (`~/.Garmin/ConnectIQ/Devices/fenix847mm/`) uitsluitend achter een Garmin-login via SDK Manager of `connect-iq-sdk-manager-cli`. Zonder dat device-profiel stopt `monkeyc` met `ERROR: Invalid device id specified: 'fenix847mm'.`
+> - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`). In een minimale server/container zonder GUI draait alleen de compiler (`monkeyc`); een echte simulator-capture maak je op een desktop.
+
+## 2. Vandaag uploaden — checklist (privé beta)
+- [ ] `bin/IonRing.iq` gebouwd en getekend met `~/.garmin-keys/developer_key.der` (niet leeg).
+- [ ] Screenshot klaar (454×454 PNG/JPG). **Voorkeur:** echte capture uit de Connect IQ simulator (**File > Save Screen Capture**). Heb je nog geen simulator bij de hand? Open `docs/preview.html` in een browser en maak daar voorlopig een uitsnede van het *Ion Ring — new look*-canvas (vermeld dat dit een preview-render is en vervang later door een simulator-capture).
+- [ ] Inloggen op <https://apps-developer.garmin.com> (of direct <https://apps-developer.garmin.com/en-US/developer/dashboard>) met je Garmin-account en de developer-voorwaarden accepteren.
+- [ ] Klik **Upload an App** en selecteer `bin/IonRing.iq`.
+- [ ] Kies als type **Watch Face**.
+- [ ] Vink **Beta App** aan (privé, alleen bereikbaar via de beta-link, wordt niet gereviewd).
+- [ ] Vul een korte beschrijving, titel (`Ion Ring`), versienummer (bijv. `1.0.0` — het versienummer wordt in het portal opgegeven, niet in `manifest.xml`) en screenshot in.
+- [ ] Sla op en dien in; kopieer de beta-link.
+
+## 3. Installeren op het horloge
 1. Open de beta-link op je telefoon.
 2. Installeer de watchface via de **Connect IQ Store**-app.
 3. Synchroniseer het horloge.
 
-> **Let op:** installeren gaat nu via de **Connect IQ Store**-app. Volgens gebruikers op het Garmin-forum is een beta installeren lastiger geworden. Werkt de beta-link niet? Bouw dan `bin/IonRing.prg` (`monkeyc -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der`), sluit het horloge via USB aan en kopieer het bestand naar `GARMIN/APPS/`.
+> **Let op:** installeren gaat via de **Connect IQ Store**-app. Werkt de beta-link niet? Sluit de fenix 8 via USB aan en kopieer `bin/IonRing.prg` naar `GARMIN/APPS/` op het horloge (op macOS via Garmin Express, OpenMTP of Android File Transfer, omdat de fenix 8 MTP gebruikt). Koppel los en kies **Ion Ring** bij de wijzerplaten op het horloge.
 
-## 5. Instellingen
-Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Apparaat > Wijzerplaten > Ion Ring > Instellingen. Je kunt dit ook in de Connect IQ-app doen.
+## 4. Instellingen
+Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Apparaat > Wijzerplaten > Ion Ring > Instellingen (of in de Connect IQ-app).
 
 ## Updates
 - Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Met een andere key wordt het een nieuwe app.
-- Verhoog de versie en upload een nieuwe `.iq` bij dezelfde app.
+- Verhoog het versienummer in het developer portal en upload een nieuwe `bin/IonRing.iq` bij dezelfde app.
 
 ## Nooit committen
-De developer key (`*.der`) en de `.iq`/`.prg`-bestanden horen niet in git. `.gitignore` sluit ze al uit. Maak een back-up van de key op een veilige plek.
+De developer key (`*.der`, `developer_key*`) en de gebouwde `.iq`/`.prg`-bestanden horen niet in git. `.gitignore` sluit ze al uit. Maak een veilige back-up van de key buiten deze repository.

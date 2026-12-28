@@ -43,12 +43,19 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
 ## Build
-Install the Connect IQ SDK (SDK Manager) and a Java runtime, then:
+Install the Connect IQ SDK, the `fenix847mm` device files (via SDK Manager with your Garmin account),
+and a Java runtime (11+, recommended 17/21), then:
 
-    monkeyc -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der
+    ./tools/build.sh   # runs checks + builds signed bin/IonRing.iq and bin/IonRing.prg
+
+Or manually:
+
+    monkeyc -e -r -f monkey.jungle -o bin/IonRing.iq -y ~/.garmin-keys/developer_key.der -w
+    monkeyc -r -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der -w
     connectiq   # start the simulator, then:
     monkeydo bin/IonRing.prg fenix847mm
 
+`tools/build.sh` respects `GARMIN_KEY`, `DEVICE`, `OUT_DIR`, `MONKEYC`, `SKIP_CHECKS=1`, and `DEBUG=1`.
 `fenix847mm` is Garmin's device id for the fenix 8 47mm *and* 51mm AMOLED (454x454);
 there is no separate 51mm id. Keep the developer key outside the repo.
 

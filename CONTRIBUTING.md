@@ -24,13 +24,15 @@ regenerate the resources before you push.
 
 ## Build
 
-Building needs the Connect IQ SDK and a Java runtime (not installed in CI, so CI does not compile):
+Building needs the Connect IQ SDK, the `fenix847mm` device profile, and a Java runtime (not installed
+in CI, so CI does not compile):
 
 ```sh
-monkeyc -d fenix847mm -f monkey.jungle -o bin/IonRing.prg -y ~/.garmin-keys/developer_key.der
+./tools/build.sh   # runs checks + builds signed bin/IonRing.iq and bin/IonRing.prg
 monkeydo bin/IonRing.prg fenix847mm
 ```
 
+Or run `monkeyc` directly (see `README.md` and `docs/PUBLISHING.md`).
 Never commit the developer key or the built `.iq`/`.prg` files; `.gitignore` already excludes them.
 
 ## Conventions
