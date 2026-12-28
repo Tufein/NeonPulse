@@ -55,7 +55,28 @@ monkeyc -r -d fenix847mm -f monkey.jungle -o bin/Vesper.prg -y ~/.garmin-keys/de
 
 > **Let op (headless Linux):**
 > - De Connect IQ SDK-zip is publiek te downloaden. Voor het `fenix847mm`-deviceprofiel is een Garmin-login **niet strikt noodzakelijk** als je het community CI-bundle van `DuckSoft/setup-connectiq-actions` gebruikt; de officiële SDK Manager (met login) blijft wel de aanbevolen bron. Zonder enig `fenix847mm`-profiel stopt `monkeyc` met `ERROR: Invalid device id specified: 'fenix847mm'.`
-> - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`). In een minimale server/container zonder GUI draait alleen de compiler (`monkeyc`); een echte simulator-capture maak je op een desktop.
+> - De Connect IQ `simulator` heeft desktopbibliotheken nodig (o.a. `libgtk-3`, `libX11`, `libfreetype`, `libsecret-1`, `libwebkit2gtk-4.1`). Zonder root kun je die draaien via een userspace-sysroot + `Xvfb` (zie hieronder).
+
+### Headless simulator op Linux (zonder root)
+Op Debian 13 (trixie) zonder root werkt de Connect IQ 9.3.1 `simulator` volledig headless met alle benodigde bestanden **buiten de repo**:
+
+1. **Userspace-sysroot (`~/.garmin-sdk/sysroot/`):** download de ontbrekende `.deb`-pakketten (GTK3, X11, WebKit2GTK 4.1, `libsecret-1-0`, `libusb-1.0-0`, `libjpeg62-turbo`, `xvfb`, `xauth`, `xdotool`, `x11-utils`, `x11-apps`, `x11-xkb-utils`, `fonts-dejavu-core`, `fonts-roboto-unhinted`, `gsettings-desktop-schemas`, `dbus`, enz.) via een eigen `APT_CONFIG` (state/cache/lists in `/tmp/opencode/apt`, met `cp /var/lib/dpkg/status`) en `apt-get download` / `apt-get -d install --no-install-recommends`, en pak ze uit met `dpkg-deb -x <deb> ~/.garmin-sdk/sysroot`.
+2. **Drie SDK 9.3.1 / Debian 13 fixes (binnen `~/.garmin-sdk/sysroot/` en `~/.Garmin/ConnectIQ/Fonts/`):**
+   - `libjpeg.so.8`: symlink naar `libjpeg.so.62.3.0` (Debian trixie levert `libjpeg62-turbo`; `simulator` heeft `DT_NEEDED: libjpeg.so.8`).
+   - **Symboolbotsing (`DF_SYMBOLIC`):** de Linux `simulator`-binary exporteert per ongeluk eigen statisch gelinkte FreeType-, libpng- en libjpeg-symbolen (73/246/113 overlap), wat segfaults veroorzaakt in `TT_New_Context()`. Zet daarom `DT_FLAGS |= 0x2` (`DF_SYMBOLIC`) op `~/.garmin-sdk/sysroot/usr/lib/x86_64-linux-gnu/{libfreetype.so.6,libpng16.so.16,libjpeg.so.62}` (het originele `simulator`-bestand blijft ongewijzigd).
+   - **Systeemfonts (`~/.Garmin/ConnectIQ/Fonts/`):** zonder officiële SDK Manager is deze map leeg en segfaultet de VM bij `getVectorFont()`. Kopieer `RobotoCondensed-{Regular,Bold}.ttf` en `Roboto-{Regular,Medium,Italic,Bold}.ttf` uit Debian's `fonts-roboto-unhinted` daarheen (plus symlinks voor `Roboto-Medium-Outdoor.ttf`, `Bionic_Bold.ttf` en `Bionic_Medium.ttf`).
+   - **Caches & `Xvfb`:** compileer GSettings-schemas (`glib-compile-schemas`), genereer `etc/gdk-pixbuf-2.0/loaders.cache` (`gdk-pixbuf-query-loaders`), configureer `etc/fonts/local.conf` + `fc-cache`, en relocate in een kopie `Xvfb-local` de hardcoded `/usr/bin` → `/tmp/xk` (symlink naar `sysroot/usr/bin/xkbcomp`) en `/var/lib/xkb/` → `/tmp/xk/km/`.
+3. **Wrappers buiten de repo:** `~/.garmin-sdk/sysroot-env.sh` exporteert `LD_LIBRARY_PATH`, `XDG_DATA_DIRS`, `GSETTINGS_SCHEMA_DIR`, `GDK_PIXBUF_MODULE*`, `GIO_MODULE_DIR`, `FONTCONFIG_*`, `XKB_CONFIG_ROOT`, `XDG_RUNTIME_DIR`, `LIBGL_ALWAYS_SOFTWARE=1`, `GIO_USE_PROXY_RESOLVER=dummy`, `GDK_BACKEND=x11`, `NO_AT_BRIDGE=1`, `WEBKIT_DISABLE_COMPOSITING_MODE=1` en `DISPLAY=:99`. `~/.local/bin/connectiq` en `~/.local/bin/monkeydo` sourcen dat bestand.
+4. **Starten en testen:**
+   ```bash
+   . "$HOME/.garmin-sdk/sysroot-env.sh"
+   mkdir -p /tmp/opencode/xvfb-fb
+   "$CIQ_SYSROOT/usr/bin/Xvfb-local" :99 -screen 0 1280x1024x24 -nolisten tcp -noreset -extension GLX -ac -xkbdir "$CIQ_SYSROOT/usr/share/X11/xkb" -fbdir /tmp/opencode/xvfb-fb &
+   "$HOME/.local/bin/connectiq" &
+   sleep 3
+   "$HOME/.local/bin/monkeydo" bin/Solstice.prg fenix847mm   # idem voor Meridian.prg, Atlas.prg
+   ```
+   Frames kun je headless vastleggen met `xwd -id <WID> -silent` (of `-root`) en Always-On omschakelen via **Settings → Display Mode → Always-On** in het simulator-venster.
 
 ## 2. Vandaag uploaden — checklist (privé beta)
 Voor alle kant-en-klare invulvelden van Step 2 (titel, beschrijving, categorie, ja/nee-keuzes) en de bijbehorende afbeeldingen: zie [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md) en `docs/assets/`.
