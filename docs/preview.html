@@ -39,8 +39,7 @@
 <body>
 <header>
   <h1>Vesper <span>— face preview</span></h1>
-  <p class="sub">Rendered to scale at 454 × 454 from the layout in <code>source/FaceView.mc</code>, so the
-    proportions match the fenix 8 AMOLED. Values are illustrative; the watch fills them from sensors.</p>
+  <p class="sub">Rendered to scale at 454 × 454 from the layout in <code>source/FaceView.mc</code> (Analog v2 default + Digital preserved). Values are illustrative; the watch fills them from sensors.</p>
 </header>
 
 <div class="grid" id="grid"></div>
@@ -253,8 +252,84 @@ function drawWidget(ctx, x, y, r, o, w) {
   ctx.fillText(w.value, x, y);
   ctx.fillStyle = dim(color, 0.7); ctx.font = labelFont(10.5, 500);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0.8px";
-  ctx.fillText(w.label, x, y + 22);
+  ctx.fillText(w.label, x, y + (r < 40 ? 16 : 22));
   ctx.restore();
+}
+
+function drawSkeletonHand(ctx, cx, cy, ang, len, tail, hwBase, hwTip, col, innerCol, glow) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail, tx = cx + ca * len, ty = cy + sa * len;
+  if (glow) {
+    ctx.save();
+    ctx.strokeStyle = dim(col, 0.16); ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(bx + px * hwBase, by + py * hwBase);
+  ctx.lineTo(tx + px * hwTip, ty + py * hwTip);
+  ctx.lineTo(tx - px * hwTip, ty - py * hwTip);
+  ctx.lineTo(bx - px * hwBase, by - py * hwBase);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = innerCol; ctx.lineWidth = Math.max(2, hwBase * 0.65); ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * len * 0.22, cy + sa * len * 0.22);
+  ctx.lineTo(cx + ca * len * 0.78, cy + sa * len * 0.78);
+  ctx.stroke();
+}
+
+function drawAnalogRing(ctx, cx, cy, o) {
+  ctx.strokeStyle = dim(o.tick, 0.28); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, 148, 0, Math.PI * 2); ctx.stroke();
+  for (let h = 0; h < 12; h++) {
+    if (h === 0) continue;
+    const ha = (h / 12) * Math.PI * 2 - Math.PI / 2;
+    const hIn = h % 3 === 0 ? 128 : 137;
+    ctx.strokeStyle = h % 3 === 0 ? dim(o.time, 0.75) : dim(o.tick, 0.45);
+    ctx.lineWidth = h % 3 === 0 ? 3 : 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ha) * hIn, cy + Math.sin(ha) * hIn);
+    ctx.lineTo(cx + Math.cos(ha) * 148, cy + Math.sin(ha) * 148);
+    ctx.stroke();
+  }
+}
+
+function drawAnalogHands(ctx, cx, cy, o, aod) {
+  const bgCol = "#000";
+  const timeCol = aod ? 0x888888 : o.time;
+  const topCol = aod ? 0x006648 : o.accent;
+  const secCol = o.secColor;
+  if (aod) {
+    ctx.strokeStyle = dim(o.tick, 0.35); ctx.lineWidth = 2;
+    for (let q = 0; q < 4; q++) {
+      const qa = q * Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(qa) * 138, cy + Math.sin(qa) * 138);
+      ctx.lineTo(cx + Math.cos(qa) * 150, cy + Math.sin(qa) * 150);
+      ctx.stroke();
+    }
+  }
+  const sec = aod ? 0 : 18, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawSkeletonHand(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, 88, 18, 7, 2.5, timeCol, bgCol, o.glow && !aod);
+  drawSkeletonHand(ctx, cx, cy, minF * Math.PI * 2 - Math.PI / 2, 128, 22, 5.2, 1.8, aod ? timeCol : topCol, bgCol, o.glow && !aod);
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    const sc = Math.cos(sAng), ss = Math.sin(sAng);
+    const sx0 = cx - sc * 28, sy0 = cy - ss * 28, sx1 = cx + sc * 140, sy1 = cy + ss * 140;
+    if (o.glow) {
+      ctx.strokeStyle = dim(secCol, 0.20); ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
+    }
+    ctx.strokeStyle = hex(secCol); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
+    if (o.sec === "dot") {
+      if (o.glow) { ctx.fillStyle = dim(secCol, 0.28); ctx.beginPath(); ctx.arc(sx1, sy1, 8, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = hex(secCol); ctx.beginPath(); ctx.arc(sx1, sy1, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.fillStyle = hex(topCol); ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = bgCol; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawFace(ctx, o) {
@@ -264,17 +339,28 @@ function drawFace(ctx, o) {
 
   if (o.aod) {
     ctx.globalAlpha = 1;
-    ctx.fillStyle = dim(o.time, 0.6);
-    ctx.font = labelFont(66, 300);
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillText("10:09", CX + 4, 203 - 8);
-    ctx.fillStyle = dim(o.tick, 0.45);
-    ctx.font = labelFont(14, 500);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
-    ctx.fillText("SUN 22 NOV", CX + 4, 134 - 8);
-    ctx.fillStyle = dim(o.accent, 0.45);
-    ctx.font = labelFont(18, 500);
-    ctx.fillText("86%", CX + 4, 307 - 8);
+    if (o.analog) {
+      ctx.fillStyle = dim(o.tick, 0.4);
+      ctx.font = labelFont(14, 500);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("SUN 22 NOV", CX + 4, CY - 8 - 68);
+      ctx.fillStyle = dim(o.accent, 0.42);
+      ctx.font = labelFont(18, 500);
+      ctx.fillText("86%", CX + 4, CY - 8 + 72);
+      drawAnalogHands(ctx, CX + 4, CY - 8, o, true);
+    } else {
+      ctx.fillStyle = dim(o.time, 0.6);
+      ctx.font = labelFont(66, 300);
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("10:09", CX + 4, 203 - 8);
+      ctx.fillStyle = dim(o.tick, 0.45);
+      ctx.font = labelFont(14, 500);
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
+      ctx.fillText("SUN 22 NOV", CX + 4, 134 - 8);
+      ctx.fillStyle = dim(o.accent, 0.45);
+      ctx.font = labelFont(18, 500);
+      ctx.fillText("86%", CX + 4, 307 - 8);
+    }
     ctx.restore();
     return;
   }
@@ -309,6 +395,35 @@ function drawFace(ctx, o) {
 
   // Bottom rim: unit + value reading left to right.
   radial(ctx, "BODY BATTERY  76", 270, 170, false, labelFont(15, 500), hex(o.accent));
+
+  if (o.analog) {
+    ctx.fillStyle = hex(o.tick);
+    ctx.font = labelFont(14, 500);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
+    ctx.fillText("SUN 22 NOV", CX, 148);
+    ctx.fillStyle = hex(o.warnTop ? WARN : o.accent);
+    ctx.font = labelFont(24, 600);
+    ctx.textBaseline = "top";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    ctx.fillText(o.battery + "%", CX, 80);
+    ctx.fillStyle = dim(o.warnTop ? WARN : o.accent, 0.75);
+    ctx.font = labelFont(11.5, 600);
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "1.2px";
+    ctx.fillText("BATTERY", CX, 103);
+    drawAnalogRing(ctx, CX, CY, o);
+    drawWidget(ctx, CX - 92, CY + 82, 39, o,
+      { icon: "steps", value: "7842", label: "STEPS", color: o.w1, frac: 0.78 });
+    drawWidget(ctx, CX, CY + 82, 39, o,
+      { icon: "battery", value: o.battery + "%", label: "BATTERY", color: o.w2, frac: o.battery / 100,
+        warn: o.warnTop });
+    drawWidget(ctx, CX + 92, CY + 82, 39, o,
+      { icon: "bell", value: "3", label: "NOTIF", color: o.w3, frac: -1 });
+    drawAnalogHands(ctx, CX, CY, o, false);
+    if (o.phone) badge(ctx, CX, 50, o.accent, "phone", o);
+    ctx.restore();
+    return;
+  }
 
   // Time, date and the top arc's value.
   ctx.fillStyle = hex(o.time);
@@ -345,29 +460,19 @@ function drawFace(ctx, o) {
 
 const PANELS = [
   {
-    title: "Before — Vivid Orbit", tag: "old",
-    desc: "Line seconds marker, no glow, no phone badge.",
-    o: { glow: false, sec: "line" }
+    title: "Vesper v2 — Analog (default)", tag: "new",
+    desc: "6 gauge arcs, 3 compact ring widgets, luminous skeletonized hands & sweeping pulse-dot seconds.",
+    o: { analog: true, glow: true, sec: "dot" }
   },
   {
-    title: "Vesper — new look", tag: "new",
-    desc: "Neon glow under the arcs and widget rings, pulse-dot seconds, slashed-phone badge.",
-    o: { glow: true, sec: "dot", phone: true }
+    title: "Vesper v2 — Digital", tag: "new",
+    desc: "Original digital ring layout preserved via Settings > Dial style.",
+    o: { analog: false, glow: true, sec: "dot", theme: "neon" }
   },
   {
-    title: "Color theme: Neon", tag: "new",
-    desc: "One setting recolors the arcs, widgets and text together; Custom keeps the per-element colors.",
-    o: { glow: true, sec: "dot", theme: "neon" }
-  },
-  {
-    title: "Alerts", tag: "new",
-    desc: "Battery at 18%: battery arc, top value and battery widget turn red. Phone still out of range.",
-    o: { glow: true, sec: "dot", battery: 18, warnTop: true, phone: true }
-  },
-  {
-    title: "Always-on", tag: "new",
-    desc: "Dimmed time, date and battery, shifted each minute against AMOLED burn-in (configurable).",
-    o: { aod: true }
+    title: "Vesper v2 — Always-on Analog", tag: "new",
+    desc: "Dimmed skeletonized hands (no seconds), date & battery shifted for AMOLED burn-in safety.",
+    o: { analog: true, aod: true }
   }
 ];
 

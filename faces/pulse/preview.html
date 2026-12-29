@@ -81,8 +81,13 @@ function drawFace(ctx, o) {
   ctx.textBaseline = "middle";
   if (o.aod) {
     ctx.textAlign = "center";
-    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "500 74px " + ROB_M; ctx.fillText("10:09", CX + 3, CY - 15);
-    ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "500 20px " + ROB_M; ctx.fillText("62 BPM  Z1", CX + 3, CY + 45);
+    if (o.digital) {
+      ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "500 74px " + ROB_M; ctx.fillText("10:09", CX + 3, CY - 15);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "500 20px " + ROB_M; ctx.fillText("62 BPM  Z1", CX + 3, CY + 45);
+    } else {
+      drawAnalogPulse(ctx, CX + 3, CY - 3, P, true);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "500 20px " + ROB_M; ctx.fillText("62 BPM  Z1", CX + 3, CY + 75);
+    }
     ctx.restore(); return;
   }
 
@@ -90,6 +95,11 @@ function drawFace(ctx, o) {
   for (let g = 28; g < SIZE; g += 28) {
     ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, SIZE); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(SIZE, g); ctx.stroke();
+  }
+
+  if (!o.digital) {
+    drawAnalogPulse(ctx, CX, 192, P, false);
+    ctx.restore(); return;
   }
 
   ctx.fillStyle = hex(P.warn); ctx.beginPath(); ctx.arc(148, 58, 4, 0, Math.PI * 2); ctx.fill();
@@ -149,10 +159,83 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawSyringeHand(ctx, cx, cy, ang, bodyLen, tipLen, tail, hw, col, accCol) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail, mx = cx + ca * bodyLen, my = cy + sa * bodyLen;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(bx + px * hw, by + py * hw);
+  ctx.lineTo(mx + px * hw, my + py * hw);
+  ctx.lineTo(mx - px * hw, my - py * hw);
+  ctx.lineTo(bx - px * hw, by - py * hw);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = accCol; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(cx + ca * tipLen, cy + sa * tipLen); ctx.stroke();
+}
+
+function drawAnalogPulse(ctx, cx, acy, P, aod) {
+  const rDial = aod ? 138 : 136;
+  const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
+  const accCol = aod ? dim(P.acc, 0.42) : hex(P.acc);
+  for (let i = 0; i < 60; i++) {
+    const isHr = i % 5 === 0, isCard = i % 15 === 0;
+    if (aod && !isCard) continue;
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const tIn = rDial - (isCard ? 16 : (isHr ? 10 : 5));
+    ctx.strokeStyle = !isCard && !isHr && !aod ? hex(P.border) : (i === 0 ? accCol : (isCard ? hrCol : hex(P.muted)));
+    ctx.lineWidth = isCard ? 3 : (isHr ? 2 : 1);
+    ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(cx + ca * rDial, acy + sa * rDial); ctx.stroke();
+  }
+  if (!aod) {
+    ctx.strokeStyle = hex(P.border); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx - 112, acy); ctx.lineTo(cx + 112, acy); ctx.moveTo(cx, acy - 112); ctx.lineTo(cx, acy + 112); ctx.stroke();
+    ctx.fillStyle = hex(P.warn); ctx.beginPath(); ctx.arc(cx - 54, 112, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R; ctx.fillText("SUN 22 NOV", cx + 6, 112);
+
+    const ex = 78, ey = 262, ew = 298, eh = 54;
+    ctx.fillStyle = hex(P.panel); ctx.strokeStyle = hex(P.border); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(ex, ey, ew, eh, 6); ctx.fill(); ctx.stroke();
+    const traceX = ex + 10, traceW = 196, baseY = ey + 31, nPts = 36, headIdx = 24, dxStep = traceW / (nPts - 1);
+    let px0 = traceX, py0 = baseY, hx = traceX, hy = baseY;
+    ctx.lineWidth = 2;
+    for (let p = 0; p < nPts; p++) {
+      const px = traceX + p * dxStep, py = baseY - ECG[Math.floor((p * 24) / nPts)] * 18;
+      let age = headIdx - p; if (age < 0) age += nPts;
+      if (p === headIdx) { hx = px; hy = py; }
+      if (p > 0 && age < nPts - 4) {
+        const f = 1 - age / (nPts - 4);
+        ctx.strokeStyle = lerp(P.panel, P.acc, 0.16 + 0.84 * f * f);
+        ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px, py); ctx.stroke();
+      }
+      px0 = px; py0 = py;
+    }
+    ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(hx, hy, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.acc); ctx.font = "500 20px " + ROB_M; ctx.fillText("62", ex + ew - 44, ey + 20);
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R; ctx.fillText("BPM Z1", ex + ew - 44, ey + 40);
+
+    const colW = 84, colH = 58, colY = 324, gap = 8, startX = cx - (colW * 3 + gap * 2) / 2;
+    drawVertMeter(ctx, P, startX, colY, colW, colH, 0.78, P.acc, "7.8K", "STP");
+    drawVertMeter(ctx, P, startX + colW + gap, colY, colW, colH, 0.76, P.acc2, "76", "BB");
+    drawVertMeter(ctx, P, startX + (colW + gap) * 2, colY, colW, colH, 0.58, P.warn, "1390", "KCL");
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R; ctx.fillText("BAT 86%", cx, 400);
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawSyringeHand(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.44, rDial * 0.58, 12, 4.6, hrCol, accCol);
+  drawSyringeHand(ctx, cx, acy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.66, rDial * 0.84, 15, 3.2, hrCol, accCol);
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - Math.cos(sAng) * 22, acy - Math.sin(sAng) * 22);
+    ctx.lineTo(cx + Math.cos(sAng) * (rDial - 8), acy + Math.sin(sAng) * (rDial - 8)); ctx.stroke();
+  }
+  ctx.fillStyle = aod ? dim(P.acc, 0.42) : hex(P.acc); ctx.beginPath(); ctx.arc(cx, acy, aod ? 5 : 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = aod ? "#000" : hex(P.bg); ctx.beginPath(); ctx.arc(cx, acy, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Pulse — Biometric Green", desc: "Clinical oscilloscope grid, live sweeping phosphor ECG strip, 3 vertical segmented bar columns.", o: { pal: 0 } },
-  { title: "Pulse — Cardiac Coral", desc: "High-visibility coral cardiac monitor with amber body battery telemetry.", o: { pal: 1 } },
-  { title: "Pulse — Always-on", desc: "Dimmed digital time and live heart rate zone on pure black.", o: { pal: 0, aod: true } },
+  { title: "Pulse v2 — Analog", desc: "Clinical syringe hands, etched crosshair grid, live ECG strip & 3 bar meters.", o: { pal: 0 } },
+  { title: "Pulse v2 — Digital", desc: "Original full-width ECG oscilloscope monitor preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Pulse v2 — Always-on", desc: "Dimmed clinical hands and heart-rate zone readout on pure black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

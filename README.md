@@ -18,6 +18,7 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 
 | Setting | Options |
 | --- | --- |
+| Dial style | **Analog** (v2 default, skeletonized glowing hands + sweeping seconds) or **Digital** (classic ring clock) |
 | Arc / widget data fields | Battery, heart rate, steps, calories, active minutes, body battery, floors, distance, stress, temperature, notifications |
 | Colors (every element) | White, Mint, Red, Amber, Blue, Pink, Purple, Orange, Yellow, Grey, Custom color 1, Custom color 2 |
 | Color theme | Custom (element colors), Neon, Sunset, Arctic, Mono — a preset overrides the per-element colors |
@@ -42,31 +43,30 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
-## Watchface collection (16 faces)
-This repository ships **16 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**) plus the **12 new Vesper Collection** faces (**Aurora**, **Helio**, **Eclipse**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Lumen**, **Vantage**, **Tide**, **Luna**, **Ember**). Each has its own app ID, settings, build artifacts, preview and store listing assets, signed with the same developer key.
+## Watchface collection (13 faces)
+This repository ships **13 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**) plus **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**). **Lumen**, **Helio**, and **Eclipse** have been removed.
 
-See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 16-face table, design DNA, and Connect IQ demand rationale.
+**Version 2 (Analog Update):** The 11 previously digital/non-analog faces now ship **version 2** with a bespoke analog dial as the default (`Settings > Dial style`: **Analog** / **Digital**). The original digital layout remains fully available under **Digital**. **Solstice** and **Chrono** were already analog and remain unchanged (v1).
 
-| Face | Style | App ID | Path | Preview |
-| --- | --- | --- | --- | --- |
-| **Vesper** | Ring-style: 6 gauge arcs + 3 ring widgets | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | [docs/preview.html](docs/preview.html) |
-| **Solstice** | Minimalist analog-digital with solar arc | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
-| **Meridian** | High-contrast typographic stacked digital | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
-| **Atlas** | Modular 2x2 grid with flat meter bars | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
-| **Aurora** | Organic flowing borealis curtains + Arctic fjord | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | [faces/aurora/preview.html](faces/aurora/preview.html) |
-| **Helio** | Warm ceramic ivory horizon hybrid + rotating sun | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | [faces/helio/preview.html](faces/helio/preview.html) |
-| **Eclipse** | Swiss 50/50 duotone split + kinetic eclipse slider | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | [faces/eclipse/preview.html](faces/eclipse/preview.html) |
-| **Pulse** | Clinical biometric ECG oscilloscope + bar meters | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | [faces/pulse/preview.html](faces/pulse/preview.html) |
-| **Tempo** | Motorsport italic speedometer + 10-block F1 RPM bar | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | [faces/tempo/preview.html](faces/tempo/preview.html) |
-| **Chrono** | Heritage enamel / silver panda 3-subdial chronograph | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
-| **Duo** | Solari split-flap world clock + linear 24h bar | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | [faces/duo/preview.html](faces/duo/preview.html) |
-| **Lumen** | Colossal 148px poster digits + rising 60s color veil | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | [faces/lumen/preview.html](faces/lumen/preview.html) |
-| **Vantage** | Field expedition fighter-HUD tape + chamfered bays | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | [faces/vantage/preview.html](faces/vantage/preview.html) |
-| **Tide** | Illustrated coastal sky + 3 parallax rolling swells | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |
-| **Luna** | Celestial observatory planisphere + brass moon orbit | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
-| **Ember** | Retro 1980s quartz LCD / VFD with 7-segment digits | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
+See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 13-face table, design DNA, and Connect IQ demand rationale.
 
-Build all 16 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
+| Face | Version | Style | App ID | Path | Preview |
+| --- | --- | --- | --- | --- | --- |
+| **Vesper** | v2 | Ring-style: 6 gauge arcs + 3 widgets, analog default + digital | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | [docs/preview.html](docs/preview.html) |
+| **Solstice** | v1 | Minimalist analog-digital with solar arc (already analog) | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
+| **Meridian** | v2 | Typographic 12/3/6/9 analog + vertical bars (digital kept) | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
+| **Atlas** | v2 | Square tactical analog inside 2x2 flat-bar grid (digital kept) | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
+| **Aurora** | v2 | Flowing borealis curtains + Nordic spear analog (digital kept) | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | [faces/aurora/preview.html](faces/aurora/preview.html) |
+| **Pulse** | v2 | Clinical syringe analog + live ECG & bar meters (digital kept) | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | [faces/pulse/preview.html](faces/pulse/preview.html) |
+| **Tempo** | v2 | Motorsport tachometer analog + F1 RPM bar (digital kept) | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | [faces/tempo/preview.html](faces/tempo/preview.html) |
+| **Chrono** | v1 | Heritage enamel / silver panda 3-subdial chronograph (already analog) | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
+| **Duo** | v2 | Bi-color 24h day/night GMT analog + Solari plaque (digital kept) | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | [faces/duo/preview.html](faces/duo/preview.html) |
+| **Vantage** | v2 | Broad-arrow tactical analog + HUD compass tape (digital kept) | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | [faces/vantage/preview.html](faces/vantage/preview.html) |
+| **Tide** | v2 | Coastal swells + nautical leaf analog hands (digital kept) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |
+| **Luna** | v2 | Celestial moon orrery + Breguet-ring analog (digital kept) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
+| **Ember** | v2 | Retro quartz ana-digi + 7-seg LCD sub-window (digital kept) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
+
+Build all 13 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 
     ./tools/build-all.sh
 

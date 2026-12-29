@@ -80,8 +80,19 @@ function drawFace(ctx, o) {
   ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (o.aod) {
-    drawMoon(ctx, P, CX + 3, CY - 77, 26, 0.36, dim(P.br, 0.42), dim(P.br, 0.42), "#0A0A0A");
-    ctx.fillStyle = dim(0xF7F1E4, 0.44); ctx.font = "400 70px " + ROB_R; ctx.fillText("10:09", CX + 3, CY + 15);
+    if (o.digital) {
+      drawMoon(ctx, P, CX + 3, CY - 77, 26, 0.36, dim(P.br, 0.42), dim(P.br, 0.42), "#0A0A0A");
+      ctx.fillStyle = dim(0xF7F1E4, 0.44); ctx.font = "400 70px " + ROB_R; ctx.fillText("10:09", CX + 3, CY + 15);
+    } else {
+      drawMoon(ctx, P, CX + 3, CY - 89, 22, 0.36, dim(P.br, 0.42), dim(P.br, 0.42), "#0A0A0A");
+      ctx.strokeStyle = dim(P.br, 0.42); ctx.lineWidth = 2;
+      for (let q = 0; q < 4; q++) {
+        const qa = q * Math.PI / 2;
+        ctx.beginPath(); ctx.moveTo(CX + 3 + Math.cos(qa) * 144, CY - 3 + Math.sin(qa) * 144);
+        ctx.lineTo(CX + 3 + Math.cos(qa) * 156, CY - 3 + Math.sin(qa) * 156); ctx.stroke();
+      }
+      drawAnalogLunaHands(ctx, CX + 3, CY - 3, P, true);
+    }
     ctx.restore(); return;
   }
 
@@ -122,6 +133,24 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.br); ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
 
+  if (!o.digital) {
+    ctx.strokeStyle = lerp(P.sky, P.br, 0.35); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, 186, 0, Math.PI * 2); ctx.stroke();
+    for (let hi = 0; hi < 12; hi++) {
+      const ha = (hi / 12) * Math.PI * 2 - Math.PI / 2, hc = Math.cos(ha), hs = Math.sin(ha);
+      const hIn = hi % 3 === 0 ? 170 : 178;
+      ctx.strokeStyle = hi % 3 === 0 ? hex(P.br) : hex(P.muted);
+      ctx.lineWidth = hi % 3 === 0 ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(CX + hc * hIn, CY + hs * hIn); ctx.lineTo(CX + hc * 186, CY + hs * 186); ctx.stroke();
+    }
+    ctx.fillStyle = hex(P.br); ctx.font = "400 13px " + ROB_R; ctx.fillText("WAX GIBB · 82%", CX, 286);
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("22 NOV · DAY 326", CX, 310);
+    ctx.fillStyle = hex(P.ink); ctx.font = "500 22px " + ROB_M; ctx.fillText("76", 148, 344); ctx.fillText("58", 306, 344);
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("BODY", 148, 366); ctx.fillText("BPM", 306, 366);
+    drawAnalogLunaHands(ctx, CX, CY, P, false);
+    ctx.restore(); return;
+  }
+
   ctx.strokeStyle = lerp(P.sky, P.br, 0.45); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(68, 198); ctx.lineTo(124, 198); ctx.moveTo(330, 198); ctx.lineTo(386, 198); ctx.stroke();
   ctx.fillStyle = hex(P.br); ctx.font = "400 13px " + ROB_R; ctx.fillText("WAX GIBB  ·  82%", CX, 198);
@@ -135,10 +164,42 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawBreguet(ctx, cx, cy, ang, len, tail, col, bgCol, hw) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * tail + px * hw * 0.6, cy - sa * tail + py * hw * 0.6);
+  ctx.lineTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx - ca * tail - px * hw * 0.6, cy - sa * tail - py * hw * 0.6);
+  ctx.closePath(); ctx.fill();
+  const rx = cx + ca * len * 0.72, ry = cy + sa * len * 0.72;
+  ctx.beginPath(); ctx.arc(rx, ry, hw * 1.15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = bgCol; ctx.beginPath(); ctx.arc(rx, ry, hw * 0.55, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawAnalogLunaHands(ctx, cx, cy, P, aod) {
+  const hrCol = aod ? dim(0xF7F1E4, 0.44) : hex(P.ink);
+  const brCol = aod ? dim(P.br, 0.42) : hex(P.br);
+  const bgCol = aod ? "#000" : hex(P.sky);
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawBreguet(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, aod ? 88 : 96, 16, hrCol, bgCol, 6.2);
+  drawBreguet(ctx, cx, cy, minF * Math.PI * 2 - Math.PI / 2, aod ? 128 : 146, 20, brCol, bgCol, 5.0);
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2, sc = Math.cos(sAng), ss = Math.sin(sAng);
+    const sx1 = cx + sc * 162, sy1 = cy + ss * 162;
+    ctx.strokeStyle = hex(P.br); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - sc * 26, cy - ss * 26); ctx.lineTo(sx1, sy1); ctx.stroke();
+    ctx.fillStyle = hex(P.br); ctx.beginPath(); ctx.arc(sx1, sy1, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(sx1, sy1, 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = brCol; ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = bgCol; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Luna — Royal Brass", desc: "Observatory indigo planisphere, cratered synodic moon, inclined brass orbit, constellations.", o: { pal: 0 } },
-  { title: "Luna — Rose Nebula", desc: "Deep plum nebula dome with rose-gold celestial rings and twinkling diamond stars.", o: { pal: 1 } },
-  { title: "Luna — Always-on", desc: "Dimmed moon silhouette and airy time on pure OLED black.", o: { pal: 0, aod: true } },
+  { title: "Luna v2 — Analog Orrery", desc: "Cratered moon, inclined brass orbit, chapter ring & antique Breguet-ring hands.", o: { pal: 0 } },
+  { title: "Luna v2 — Digital", desc: "Original celestial planisphere digital layout preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Luna v2 — Always-on", desc: "Dimmed moon silhouette and antique spade hands on OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

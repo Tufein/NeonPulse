@@ -87,19 +87,25 @@ function drawFace(ctx, o) {
   ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textBaseline = "middle";
   if (o.aod) {
-    const dw = 48, dh = 88, st = 8, gap = 12, cGap = 24, tot = dw * 4 + gap * 2 + cGap;
-    const x0 = CX + 3 - tot / 2, y0 = CY - 3 - dh / 2 - 10;
-    const onC = dim(P.aod, 0.44);
-    drawDigit(ctx, x0, y0, dw, dh, st, 1, onC, "", false);
-    drawDigit(ctx, x0 + dw + gap, y0, dw, dh, st, 0, onC, "", false);
-    ctx.fillStyle = onC;
-    const colX = x0 + dw * 2 + gap + cGap * 0.5 - 3.5;
-    ctx.fillRect(colX, y0 + 24, 7, 7); ctx.fillRect(colX, y0 + 56, 7, 7);
-    const mx0 = x0 + dw * 2 + gap + cGap;
-    drawDigit(ctx, mx0, y0, dw, dh, st, 0, onC, "", false);
-    drawDigit(ctx, mx0 + dw + gap, y0, dw, dh, st, 9, onC, "", false);
-    ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
-    ctx.fillText("SUN 22 NOV", CX + 3, CY + 63);
+    if (o.digital) {
+      const dw = 48, dh = 88, st = 8, gap = 12, cGap = 24, tot = dw * 4 + gap * 2 + cGap;
+      const x0 = CX + 3 - tot / 2, y0 = CY - 3 - dh / 2 - 10;
+      const onC = dim(P.aod, 0.44);
+      drawDigit(ctx, x0, y0, dw, dh, st, 1, onC, "", false);
+      drawDigit(ctx, x0 + dw + gap, y0, dw, dh, st, 0, onC, "", false);
+      ctx.fillStyle = onC;
+      const colX = x0 + dw * 2 + gap + cGap * 0.5 - 3.5;
+      ctx.fillRect(colX, y0 + 24, 7, 7); ctx.fillRect(colX, y0 + 56, 7, 7);
+      const mx0 = x0 + dw * 2 + gap + cGap;
+      drawDigit(ctx, mx0, y0, dw, dh, st, 0, onC, "", false);
+      drawDigit(ctx, mx0 + dw + gap, y0, dw, dh, st, 9, onC, "", false);
+      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
+      ctx.fillText("SUN 22 NOV", CX + 3, CY + 63);
+    } else {
+      drawAnalogEmber(ctx, CX + 3, CY - 3, 0, 326, P, true);
+      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
+      ctx.fillText("SUN 22 NOV", CX + 3, CY + 69);
+    }
     ctx.restore(); return;
   }
 
@@ -133,6 +139,11 @@ function drawFace(ctx, o) {
   ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(lx + 10, ly + 50); ctx.lineTo(lx + lw - 10, ly + 50); ctx.stroke();
 
+  if (!o.digital) {
+    drawAnalogEmber(ctx, CX, ly + 114, ly, lw, P, false);
+    ctx.restore(); return;
+  }
+
   const dw = 46, dh = 86, st = 8.2, digY = ly + 64, xS = lx + 16, dG = 10, cG = 18;
   drawDigit(ctx, xS, digY, dw, dh, st, 1, hex(P.on), hex(P.gh), true);
   drawDigit(ctx, xS + dw + dG, digY, dw, dh, st, 0, hex(P.on), hex(P.gh), true);
@@ -164,10 +175,74 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawBlockHand(ctx, cx, cy, ang, len, tail, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail, tx = cx + ca * len, ty = cy + sa * len;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(bx + px * hw, by + py * hw);
+  ctx.lineTo(tx + px * hw, ty + py * hw);
+  ctx.lineTo(tx - px * hw, ty - py * hw);
+  ctx.lineTo(bx - px * hw, by - py * hw);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawAnalogEmber(ctx, cx, acy, ly, lw, P, aod) {
+  const rDial = aod ? 122 : 56;
+  const lx = cx - lw / 2;
+  const handCol = aod ? dim(P.aod, 0.44) : hex(P.on);
+  if (!aod) {
+    const dialCx = lx + 92, dialCy = ly + 120;
+    ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(dialCx - 66, dialCy - 64, 132, 128, 6); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      const bx = dialCx + Math.cos(a) * rDial, by = dialCy + Math.sin(a) * rDial;
+      const sz = i % 3 === 0 ? 5 : 3;
+      ctx.fillStyle = i % 3 === 0 ? hex(P.on) : hex(P.gh);
+      ctx.fillRect(bx - sz / 2, by - sz / 2, sz, sz);
+    }
+    const subX = cx + 10;
+    drawDigit(ctx, subX, ly + 66, 26, 46, 4.8, 2, hex(P.on), hex(P.gh), true);
+    drawDigit(ctx, subX + 32, ly + 66, 26, 46, 4.8, 4, hex(P.on), hex(P.gh), true);
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR; ctx.fillText("SEC", subX + 30, ly + 126);
+    ctx.textAlign = "left";
+    ctx.fillStyle = hex(P.mut); ctx.fillText("STEPS", subX + 4, ly + 148);
+    ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB; ctx.fillText("7.8K", subX + 4, ly + 170);
+    ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR; ctx.fillText("BPM", lx + 18, ly + 208);
+    ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB; ctx.fillText("62", lx + 18, ly + 234);
+    for (let k = 0; k < 8; k++) {
+      ctx.fillStyle = hex(k <= 5 ? P.on : P.gh);
+      ctx.fillRect(cx + 12 + k * 18, ly + 226, 14, 7);
+    }
+    ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx + 10, ly + 188); ctx.lineTo(lx + lw - 10, ly + 188); ctx.stroke();
+
+    const sec = 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+    drawBlockHand(ctx, dialCx, dialCy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 8, 4.2, handCol);
+    drawBlockHand(ctx, dialCx, dialCy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.80, 10, 3.0, hex(P.ink));
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = hex(P.on); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(dialCx - Math.cos(sAng) * 12, dialCy - Math.sin(sAng) * 12);
+    ctx.lineTo(dialCx + Math.cos(sAng) * (rDial - 4), dialCy + Math.sin(sAng) * (rDial - 4)); ctx.stroke();
+    ctx.fillStyle = hex(P.on); ctx.fillRect(dialCx - 4, dialCy - 4, 8, 8);
+    return;
+  }
+  for (let q = 0; q < 4; q++) {
+    const qa = q * Math.PI / 2;
+    ctx.fillStyle = dim(P.aod, 0.28);
+    ctx.fillRect(cx + Math.cos(qa) * rDial - 4, acy + Math.sin(qa) * rDial - 4, 8, 8);
+  }
+  const minF = 9 / 60, hrF = (10 + minF) / 12;
+  drawBlockHand(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 12, 5.5, handCol);
+  drawBlockHand(ctx, cx, acy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.82, 16, 3.8, handCol);
+  ctx.fillStyle = handCol; ctx.fillRect(cx - 5, acy - 5, 10, 10);
+}
+
 const PANELS = [
-  { title: "Ember — Ember VFD", desc: "Warm amber vacuum-fluorescent 7-segment display with ghost segments and cadence bar.", o: { pal: 0 } },
-  { title: "Ember — Classic Sage LCD", desc: "Authentic 1980s reflective sage-grey digital LCD with charcoal beveled segments.", o: { pal: 1 } },
-  { title: "Ember — Always-on", desc: "Dimmed custom 7-segment vector numerals on pure OLED black.", o: { pal: 0, aod: true } },
+  { title: "Ember v2 — Ana-Digi LCD", desc: "Retro quartz analog chamber paired with 7-segment seconds sub-window & ghost bars.", o: { pal: 0 } },
+  { title: "Ember v2 — Digital", desc: "Original 1980s quartz LCD / VFD 7-segment layout preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Ember v2 — Always-on", desc: "Dimmed beveled quartz hands and date on pure OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

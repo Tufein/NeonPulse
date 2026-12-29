@@ -72,8 +72,13 @@ function drawFace(ctx, o) {
   ctx.textBaseline = "middle";
   if (o.aod) {
     ctx.textAlign = "center";
-    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "italic 400 78px " + ROB_I; ctx.fillText("10:09", CX + 3, CY - 13);
-    ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 15px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 45);
+    if (o.digital) {
+      ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "italic 400 78px " + ROB_I; ctx.fillText("10:09", CX + 3, CY - 13);
+      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 15px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 45);
+    } else {
+      drawAnalogTempo(ctx, CX + 3, CY - 3, P, true);
+      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 15px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 71);
+    }
     ctx.restore(); return;
   }
 
@@ -87,6 +92,11 @@ function drawFace(ctx, o) {
     const bh = 11 + i * 0.9;
     const col = i < 6 ? (i === 5 ? lerp(zCol, P.ink, 0.45) : hex(zCol)) : lerp(P.bg, zCol, 0.20);
     fillSkew(ctx, rpmX0 + i * (rpmW + rpmGap), 76 - bh, rpmW, bh, 6, col);
+  }
+
+  if (!o.digital) {
+    drawAnalogTempo(ctx, CX, 198, P, false);
+    ctx.restore(); return;
   }
 
   ctx.font = "italic 400 15px " + ROB_I;
@@ -129,10 +139,60 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawTachHand(ctx, cx, cy, ang, len, tail, hwB, hwT, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail, tx = cx + ca * len, ty = cy + sa * len;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(bx + px * hwB, by + py * hwB);
+  ctx.lineTo(tx + px * hwT, ty + py * hwT);
+  ctx.lineTo(tx - px * hwT, ty - py * hwT);
+  ctx.lineTo(bx - px * hwB, by - py * hwB);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawAnalogTempo(ctx, cx, acy, P, aod) {
+  const rDial = aod ? 138 : 108;
+  const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
+  const accCol = aod ? dim(P.acc, 0.40) : hex(P.acc);
+  for (let i = 0; i < 60; i++) {
+    const isHr = i % 5 === 0;
+    if (aod && !isHr) continue;
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const isRed = !aod && i >= 0 && i <= 15;
+    const tIn = rDial - (isHr ? 14 : 6);
+    ctx.strokeStyle = isRed ? (isHr ? "#FF3B4E" : lerp(P.bg, 0xFF3B4E, 0.55)) : (isHr ? hrCol : hex(P.border));
+    ctx.lineWidth = isHr ? 4 : 2;
+    ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(cx + ca * rDial, acy + sa * rDial); ctx.stroke();
+  }
+  if (!aod) {
+    ctx.strokeStyle = hex(P.border); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, acy, rDial - 22, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = "700 13px " + ROB_CB;
+    ctx.textAlign = "right"; ctx.fillStyle = hex(P.muted); ctx.fillText("SUN 22 NOV", 104, 198);
+    ctx.textAlign = "left"; ctx.fillStyle = hex(P.acc2); ctx.fillText("142 Z3", 350, 198);
+    fillSkew(ctx, 76, 308, 290, 64, 12, hex(P.card));
+    ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(232, 308); ctx.lineTo(220, 372); ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("KM", 98, 325); ctx.fillText("ACT", 246, 325);
+    ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 30px " + ROB_I; ctx.fillText("8.4", 94, 350); ctx.fillText("42", 242, 350);
+    fillSkew(ctx, 152, 386, 146, 6, 4, hex(P.border));
+    fillSkew(ctx, 152, 386, 146 * 0.86, 6, 4, hex(P.acc));
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("BAT 86%", cx, 406);
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawTachHand(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 16, 6.5, 1.5, hrCol);
+  drawTachHand(ctx, cx, acy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.84, 18, 4.8, 1.2, aod ? accCol : hex(P.acc2));
+  if (!aod) drawTachHand(ctx, cx, acy, (sec / 60) * Math.PI * 2 - Math.PI / 2, rDial * 0.92, 26, 2.2, 0.8, hex(P.acc));
+  ctx.fillStyle = accCol; ctx.beginPath(); ctx.arc(cx, acy, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = aod ? "#000" : hex(P.bg); ctx.beginPath(); ctx.arc(cx, acy, 3.5, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Tempo — Volt Yellow", desc: "Forward-leaning italic telemetry, 10-block F1 RPM bar, diagonal split metrics.", o: { pal: 0 } },
-  { title: "Tempo — Track Orange", desc: "High-visibility track orange racing chevrons on dark carbon tarmac.", o: { pal: 1 } },
-  { title: "Tempo — Always-on", desc: "Dimmed italic time, heart rate, and battery on OLED black.", o: { pal: 0, aod: true } },
+  { title: "Tempo v2 — Analog", desc: "Motorsport redline tachometer, 10-block F1 RPM bar, diagonal split telemetry.", o: { pal: 0 } },
+  { title: "Tempo v2 — Digital", desc: "Original italic speedometer telemetry preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Tempo v2 — Always-on", desc: "Dimmed tachometer hands, heart rate, and battery on OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

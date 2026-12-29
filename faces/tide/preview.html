@@ -83,10 +83,15 @@ function drawFace(ctx, o) {
   ctx.textBaseline = "middle";
   if (o.aod) {
     ctx.textAlign = "center";
-    ctx.fillStyle = dim(0xF2FAFC, 0.46); ctx.font = "400 76px " + ROB_R; ctx.fillText("10:09", CX + 3, CY - 19);
-    ctx.strokeStyle = dim(P.aod, 0.42); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(CX - 81, CY + 31); ctx.lineTo(CX + 87, CY + 31); ctx.stroke();
-    ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 59);
+    if (o.digital) {
+      ctx.fillStyle = dim(0xF2FAFC, 0.46); ctx.font = "400 76px " + ROB_R; ctx.fillText("10:09", CX + 3, CY - 19);
+      ctx.strokeStyle = dim(P.aod, 0.42); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(CX - 81, CY + 31); ctx.lineTo(CX + 87, CY + 31); ctx.stroke();
+      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 59);
+    } else {
+      drawAnalogTide(ctx, CX + 3, CY - 3, P, true);
+      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 73);
+    }
     ctx.restore(); return;
   }
 
@@ -99,7 +104,9 @@ function drawFace(ctx, o) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = hex(P.sMut); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV  ·  14°", CX, 68);
-  ctx.fillStyle = hex(P.sInk); ctx.font = "400 86px " + ROB_R; ctx.fillText("10:09", CX, 150);
+  if (o.digital) {
+    ctx.fillStyle = hex(P.sInk); ctx.font = "400 86px " + ROB_R; ctx.fillText("10:09", CX, 150);
+  }
 
   const t = 2.1;
   drawWave(ctx, P, 234, 26, 9, 5.2, -t * 0.85, P.w1, true);
@@ -120,13 +127,62 @@ function drawFace(ctx, o) {
   ctx.fillText("7.8K", 146, 368); ctx.fillText("86%", 308, 368);
   ctx.fillStyle = hex(P.oMut); ctx.font = "400 12px " + ROB_R;
   ctx.fillText("STEPS", 146, 390); ctx.fillText("BAT", 308, 390);
+  if (!o.digital) drawAnalogTide(ctx, CX, 214, P, false);
   ctx.restore();
 }
 
+function drawLeafHand(ctx, cx, cy, ang, len, tail, hw, col, outlineCol) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca, mid = len * 0.48;
+  const pts = [
+    [cx - ca * tail, cy - sa * tail],
+    [cx + ca * mid + px * hw, cy + sa * mid + py * hw],
+    [cx + ca * len, cy + sa * len],
+    [cx + ca * mid - px * hw, cy + sa * mid - py * hw]
+  ];
+  ctx.strokeStyle = outlineCol; ctx.lineWidth = 4;
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = col; ctx.fill();
+}
+
+function drawAnalogTide(ctx, cx, acy, P, aod) {
+  const rDial = aod ? 142 : 168;
+  const hrCol = aod ? dim(0xF2FAFC, 0.46) : "#FFFFFF";
+  const edgeCol = aod ? "#000" : hex(P.w3);
+  const secCol = aod ? dim(P.aod, 0.42) : hex(P.buoy);
+  for (let i = 0; i < 12; i++) {
+    const isCard = i % 3 === 0;
+    if (aod && !isCard) continue;
+    if (!aod && (i === 5 || i === 7)) continue;
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const ix = cx + ca * rDial, iy = acy + sa * rDial;
+    if (isCard) {
+      const tIn = rDial - (i === 0 && !aod ? 8 : 14);
+      if (!aod) { ctx.strokeStyle = hex(P.w3); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(ix, iy); ctx.stroke(); }
+      ctx.strokeStyle = i === 0 ? secCol : hrCol; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(ix, iy); ctx.stroke();
+    } else {
+      ctx.fillStyle = hex(P.w3); ctx.beginPath(); ctx.arc(ix, iy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hex(P.cr); ctx.beginPath(); ctx.arc(ix, iy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawLeafHand(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, aod ? 84 : 92, 14, 8.2, hrCol, edgeCol);
+  drawLeafHand(ctx, cx, acy, minF * Math.PI * 2 - Math.PI / 2, aod ? 124 : 138, 18, 5.8, hrCol, edgeCol);
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2, sc = Math.cos(sAng), ss = Math.sin(sAng);
+    ctx.strokeStyle = hex(P.buoy); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - sc * 22, acy - ss * 22); ctx.lineTo(cx + sc * 150, acy + ss * 150); ctx.stroke();
+    ctx.fillStyle = hex(P.buoy); ctx.beginPath(); ctx.arc(cx - sc * 26, acy - ss * 26, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hex(P.w3); ctx.beginPath(); ctx.arc(cx - sc * 26, acy - ss * 26, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = secCol; ctx.beginPath(); ctx.arc(cx, acy, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = edgeCol; ctx.beginPath(); ctx.arc(cx, acy, 3, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Tide — Nordic Sea", desc: "Layered coastal swells rolling beneath serene open-sky typography and bobbing buoy.", o: { pal: 0 } },
-  { title: "Tide — Pacific Daylight", desc: "Crisp daylight coastal sky over deep Prussian ocean swells and coral buoy.", o: { pal: 1 } },
-  { title: "Tide — Always-on", desc: "Dimmed wide time, wave horizon, and temperature on black.", o: { pal: 0, aod: true } },
+  { title: "Tide v2 — Analog", desc: "Layered coastal swells beneath nautical leaf hands and buoy-amber seconds needle.", o: { pal: 0 } },
+  { title: "Tide v2 — Digital", desc: "Original serene open-sky coastal digital layout preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Tide v2 — Always-on", desc: "Dimmed maritime hands and temperature readout on OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

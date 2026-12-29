@@ -63,13 +63,18 @@ function drawFace(ctx, o) {
   ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if (o.aod) {
-    const bx0 = CX - 113, bx1 = CX + 119, by0 = CY - 59, by1 = CY + 41, br = 14;
-    ctx.strokeStyle = dim(P.acc, 0.42); ctx.lineWidth = 2;
-    [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,dx,dy]) => {
-      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
-    });
-    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "700 74px " + ROB_CB; ctx.fillText("10:09", CX + 3, CY - 9);
-    ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 63);
+    if (o.digital) {
+      const bx0 = CX - 113, bx1 = CX + 119, by0 = CY - 59, by1 = CY + 41, br = 14;
+      ctx.strokeStyle = dim(P.acc, 0.42); ctx.lineWidth = 2;
+      [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,dx,dy]) => {
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
+      });
+      ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "700 74px " + ROB_CB; ctx.fillText("10:09", CX + 3, CY - 9);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 63);
+    } else {
+      drawAnalogVantage(ctx, CX + 3, CY - 3, P, true);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 75);
+    }
     ctx.restore(); return;
   }
 
@@ -97,6 +102,11 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.acc);
   ctx.beginPath(); ctx.moveTo(CX, tapeY + 2); ctx.lineTo(CX - 6, tapeY + 10); ctx.lineTo(CX + 6, tapeY + 10); ctx.closePath(); ctx.fill();
   ctx.fillStyle = hex(P.acc2); ctx.fillText("[HDG 032°]", CX, 44);
+
+  if (!o.digital) {
+    drawAnalogVantage(ctx, CX, 220, P, false);
+    ctx.restore(); return;
+  }
 
   const fx0 = 44, fx1 = 410, fy0 = 114, fy1 = 232, br = 16;
   ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 2;
@@ -134,10 +144,75 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawBroadArrow(ctx, cx, cy, ang, len, tail, hw, col, innerCol) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca, sh = len * 0.72;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * tail + px * hw * 0.65, cy - sa * tail + py * hw * 0.65);
+  ctx.lineTo(cx + ca * sh + px * hw, cy + sa * sh + py * hw);
+  ctx.lineTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx + ca * sh - px * hw, cy + sa * sh - py * hw);
+  ctx.lineTo(cx - ca * tail - px * hw * 0.65, cy - sa * tail - py * hw * 0.65);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = innerCol; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * len * 0.22, cy + sa * len * 0.22);
+  ctx.lineTo(cx + ca * len * 0.68, cy + sa * len * 0.68);
+  ctx.stroke();
+}
+
+function drawAnalogVantage(ctx, cx, acy, P, aod) {
+  const rDial = aod ? 142 : 126;
+  const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
+  const accCol = aod ? dim(P.acc, 0.42) : hex(P.acc);
+  for (let i = 0; i < 60; i++) {
+    const isHr = i % 5 === 0, isCard = i % 15 === 0;
+    if (aod && !isCard) continue;
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    const tIn = rDial - (isCard ? 14 : (isHr ? 9 : 5));
+    ctx.strokeStyle = i === 0 ? hex(P.acc2) : (isCard ? accCol : (isHr ? hrCol : hex(P.bdr)));
+    ctx.lineWidth = isCard ? 3 : (isHr ? 2 : 1);
+    ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(cx + ca * rDial, acy + sa * rDial); ctx.stroke();
+  }
+  if (!aod) {
+    ctx.strokeStyle = hex(P.acc2); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 102, acy); ctx.lineTo(cx - 78, acy); ctx.moveTo(cx + 78, acy); ctx.lineTo(cx + 102, acy); ctx.stroke();
+    const bx0 = cx - 136, bx1 = cx + 136, by0 = acy - 118, by1 = acy + 94, br = 14;
+    ctx.strokeStyle = hex(P.acc);
+    [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,dx,dy]) => {
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
+    });
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR; ctx.fillText("SUN 22 NOV", cx, 162);
+    const bayW = 118, bayH = 44, bayY = 322;
+    drawChamfer(ctx, cx - bayW - 10, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
+    drawChamfer(ctx, cx + 10, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
+    ctx.font = "700 14px " + ROB_CB;
+    ctx.fillStyle = hex(P.acc); ctx.fillText("42m", cx - bayW / 2 - 10, bayY + 16);
+    ctx.fillStyle = hex(P.ink); ctx.fillText("14°", cx + bayW / 2 + 10, bayY + 16);
+    ctx.font = "400 12px " + ROB_CR; ctx.fillStyle = hex(P.muted);
+    ctx.fillText("[ALT]", cx - bayW / 2 - 10, bayY + 33); ctx.fillText("[TEMP]", cx + bayW / 2 + 10, bayY + 33);
+    const bN = 10, bW = 11, bG = 3, bX0 = cx - (bN * bW + (bN - 1) * bG) / 2;
+    for (let k = 0; k < bN; k++) { ctx.fillStyle = hex(k < 9 ? P.acc : P.bdr); ctx.fillRect(bX0 + k * (bW + bG), 376, bW, 7); }
+    ctx.fillStyle = hex(P.muted); ctx.fillText("PWR 86%", cx, 398);
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawBroadArrow(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 14, 7.6, hrCol, aod ? "#000" : hex(P.bg));
+  drawBroadArrow(ctx, cx, acy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.84, 16, 5.4, accCol, aod ? "#000" : hex(P.bg));
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2, sc = Math.cos(sAng), ss = Math.sin(sAng);
+    const sx1 = cx + sc * (rDial - 8), sy1 = acy + ss * (rDial - 8);
+    ctx.strokeStyle = hex(P.acc2); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - sc * 24, acy - ss * 24); ctx.lineTo(sx1, sy1); ctx.stroke();
+    ctx.fillStyle = hex(P.acc2); ctx.fillRect(sx1 - 3, sy1 - 3, 6, 6);
+  }
+  ctx.fillStyle = accCol; ctx.beginPath(); ctx.arc(cx, acy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = aod ? "#000" : hex(P.bg); ctx.beginPath(); ctx.arc(cx, acy, 3, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Vantage — Olive Field", desc: "Military olive drab HUD with sliding compass tape, artificial horizon, and chamfered bays.", o: { pal: 0 } },
-  { title: "Vantage — Coyote Sand", desc: "Desert expedition coyote palette with amber avionics markers.", o: { pal: 1 } },
-  { title: "Vantage — Always-on", desc: "Dimmed reticle corners, stencil time, and battery readout on black.", o: { pal: 0, aod: true } },
+  { title: "Vantage v2 — Analog HUD", desc: "Broad-arrow field hands, sliding compass tape, reticle brackets & chamfered bays.", o: { pal: 0 } },
+  { title: "Vantage v2 — Digital", desc: "Original fighter-HUD stencil digital layout preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Vantage v2 — Always-on", desc: "Dimmed broad-arrow hands and PWR % readout on OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

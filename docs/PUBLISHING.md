@@ -24,29 +24,28 @@
    ```
    Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
 
-## 1. Bouwen en tekenen (alle 16 faces)
-Deze repo bevat een collectie van **16 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Zie [COLLECTION.md](COLLECTION.md) voor het volledige overzicht en ontwerp-DNA.
+## 1. Bouwen en tekenen (alle 13 faces)
+Deze repo bevat een collectie van **13 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) voor het volledige overzicht en ontwerp-DNA.
 
-| Face | Stijl | App-ID | Bronmap | Artefacten |
-| --- | --- | --- | --- | --- |
-| **Vesper** | Ring-stijl: 6 bogen + 3 ronde widgets | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | `bin/Vesper.iq` / `.prg` |
-| **Solstice** | Minimalistisch analoog-digitaal + zonboog | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
-| **Meridian** | Typografisch gestapeld digitaal + balken | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
-| **Atlas** | Modulair 2×2-raster, geen bogen/cirkels | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
-| **Aurora** | Organisch noorderlicht + Arctische fjord | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
-| **Helio** | Warm keramisch ivoor horizon-hybride + zon | `dcb95000-8491-4b45-b4bb-038401535ae8` | `faces/helio/` | `bin/Helio.iq` / `.prg` |
-| **Eclipse** | Zwitsers 50/50 duotoon + schuivende eclips | `aaf72787-d3e8-4aa3-90d7-223390a7695a` | `faces/eclipse/` | `bin/Eclipse.iq` / `.prg` |
-| **Pulse** | Klinische ECG-oscilloscoop + 3 balkkolommen | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
-| **Tempo** | Motorsport cursief + F1 RPM-balk + diagonaal | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
-| **Chrono** | Klassieke emaille / panda 3-subdial chronograaf | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
-| **Duo** | Solari split-flap wereldtijd + lineaire 24u-balk | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
-| **Lumen** | Kinetische 148px postertypografie + kleurveld | `8c9d47e6-d8bf-4ec6-adcf-d9f7a1341913` | `faces/lumen/` | `bin/Lumen.iq` / `.prg` |
-| **Vantage** | Avionics HUD-kompasband + afgeschuinde vakken | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
-| **Tide** | Geïllustreerde kustlucht + 3 parallax zeegolven | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
-| **Luna** | Hemelkaart met kratermaan + gekantelde baan | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
-| **Ember** | Retro jaren-80 quartz LCD / VFD (7-segment) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
+> **Tweede versie (v2 — analoge update):** De 11 eerder niet-analoge faces (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) voegen in **versie 2** een eigen analoge wijzerplaat toe als nieuwe standaard (`Settings > Dial style`: **Analog** / **Digital**). De oorspronkelijke digitale stijl blijft volledig behouden onder **Digital**. **Solstice** en **Chrono** waren al analoog en blijven ongewijzigd (v1).
 
-Alle 16 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
+| Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
+| --- | --- | --- | --- | --- | --- |
+| **Vesper** | v2 | Ring-stijl: 6 bogen + 3 widgets, analoog standaard + digitaal | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | `bin/Vesper.iq` / `.prg` |
+| **Solstice** | v1 | Minimalistisch analoog-digitaal + zonboog (al analoog) | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
+| **Meridian** | v2 | Typografisch 12/3/6/9 analoog + balken (digitaal behouden) | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
+| **Atlas** | v2 | Vierkant tactisch analoog in 2×2-raster (digitaal behouden) | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
+| **Aurora** | v2 | Noorderlicht + Arctische fjord + speerwijzers (digitaal behouden) | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
+| **Pulse** | v2 | Klinische spuitwijzers + ECG + 3 balkkolommen (digitaal behouden) | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
+| **Tempo** | v2 | Motorsport toerenteller analoog + F1 RPM-balk (digitaal behouden) | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
+| **Chrono** | v1 | Klassieke emaille / panda 3-subdial chronograaf (al analoog) | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
+| **Duo** | v2 | Tweekleurige 24u dag/nacht GMT analoog + Solari (digitaal behouden) | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
+| **Vantage** | v2 | Broad-arrow tactisch analoog + HUD-kompasband (digitaal behouden) | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
+| **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
+| **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
+| **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
+
+Alle 13 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
 ./tools/build-all.sh
 ```
@@ -54,8 +53,8 @@ Of alleen Vesper:
 ```bash
 ./tools/build.sh
 ```
-Je kunt ook een enkele face meegeven: `./tools/build-all.sh aurora` (elk van de 16 slugs).
-Settings voor de 15 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
+Je kunt ook een enkele face meegeven: `./tools/build-all.sh aurora` (elk van de 13 slugs).
+Settings voor de 12 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 
@@ -120,10 +119,10 @@ Voor alle kant-en-klare invulvelden van Step 2 (titel, beschrijving, categorie, 
 ## 4. Instellingen
 Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Apparaat > Wijzerplaten > Vesper > Instellingen (of in de Connect IQ-app).
 
-## Updates
-- Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). Met een andere key wordt het een nieuwe app.
-- Verhoog het versienummer in het developer portal en upload een nieuwe `bin/Vesper.iq` bij dezelfde app.
-- **Unieke app-ID (`manifest.xml`):** de app-ID in `<iq:application id="...">` moet uniek zijn per app. Krijg je bij uploaden `"The manifest app ID is already in use by another app"`, genereer dan een nieuwe UUID (bijv. `python3 -c "import uuid; print(uuid.uuid4())"`), vervang het `id`-attribuut in `manifest.xml` en bouw opnieuw.
+## Updates (v2-updateflow)
+- Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`) en behoud exact **dezelfde app-ID** uit `manifest.xml`. Met een andere key wordt het een nieuwe app.
+- Open in het Garmin Connect IQ Developer Portal de bestaande app, klik **Upload New Version**, selecteer de nieuwe `<Naam>.iq` uit `upload/` (of `upload/Vesper-Collection-v2-Upload.zip`), zet **App Version** op **`2`** (voor de 11 analoog geüpdatete faces), houd **Beta App** aangevinkt, en plak de v2-velden (*Description*, *What's New*, afbeeldingen) uit [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md).
+- **Solstice** en **Chrono** zijn al analoog (code/resources ongewijzigd); laat deze op v1 staan of upload alleen als je de bestaande v1 opnieuw wilt aanleveren.
 - **Van Beta App naar publiek:** Garmin geeft bij **Beta App** aan dat je voor een latere publieke publicatie opnieuw moet uploaden met wéér een andere app-ID in `manifest.xml`; de developer key (`~/.garmin-keys/developer_key.der`) blijft daarbij wél hetzelfde.
 
 ## Nooit committen

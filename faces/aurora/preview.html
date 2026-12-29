@@ -80,10 +80,16 @@ function drawFace(ctx, o) {
   ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.textBaseline = "middle";
   if (o.aod) {
-    ctx.strokeStyle = dim(P.rib1, 0.36); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(CX - 110 + 3, CY + 48 - 3); ctx.lineTo(CX + 110 + 3, CY + 48 - 3); ctx.stroke();
-    ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "400 84px " + ROB_R; ctx.textAlign = "center";
-    ctx.fillText("10:09", CX + 3, CY - 4 - 3);
+    if (o.digital) {
+      ctx.strokeStyle = dim(P.rib1, 0.36); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(CX - 110 + 3, CY + 48 - 3); ctx.lineTo(CX + 110 + 3, CY + 48 - 3); ctx.stroke();
+      ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "400 84px " + ROB_R; ctx.textAlign = "center";
+      ctx.fillText("10:09", CX + 3, CY - 4 - 3);
+    } else {
+      ctx.strokeStyle = dim(P.rib1, 0.36); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(CX - 90 + 3, CY + 113); ctx.lineTo(CX + 90 + 3, CY + 113); ctx.stroke();
+      drawAnalogAurora(ctx, CX + 3, CY - 3, P, true);
+    }
     ctx.restore(); return;
   }
   const tSec = 3.2;
@@ -123,24 +129,28 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.fjord);
   ctx.beginPath(); near.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
 
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R;
-  ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 68, 260);
-  ctx.textAlign = "right"; ctx.fillText("86%", 386, 260);
+  if (!o.digital) {
+    drawAnalogAurora(ctx, CX, CY, P, false);
+  } else {
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R;
+    ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 68, 260);
+    ctx.textAlign = "right"; ctx.fillText("86%", 386, 260);
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = hex(P.ink); ctx.font = "500 82px " + ROB_M;
-  ctx.fillText("10", 64, 310);
-  const hrW = ctx.measureText("10").width;
-  const colX = 64 + hrW + 6;
-  ctx.fillStyle = hex(P.rib1);
-  ctx.beginPath(); ctx.arc(colX, 298, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(colX, 322, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = lerp(P.ink, P.rib1, 0.24); ctx.font = "400 82px " + ROB_R;
-  ctx.fillText("09", colX + 8, 310);
+    ctx.textAlign = "left";
+    ctx.fillStyle = hex(P.ink); ctx.font = "500 82px " + ROB_M;
+    ctx.fillText("10", 64, 310);
+    const hrW = ctx.measureText("10").width;
+    const colX = 64 + hrW + 6;
+    ctx.fillStyle = hex(P.rib1);
+    ctx.beginPath(); ctx.arc(colX, 298, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(colX, 322, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = lerp(P.ink, P.rib1, 0.24); ctx.font = "400 82px " + ROB_R;
+    ctx.fillText("09", colX + 8, 310);
 
-  ctx.textAlign = "right";
-  ctx.fillStyle = hex(P.rib1); ctx.font = "500 26px " + ROB_M; ctx.fillText("58", 388, 298);
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("BPM", 388, 322);
+    ctx.textAlign = "right";
+    ctx.fillStyle = hex(P.rib1); ctx.font = "500 26px " + ROB_M; ctx.fillText("58", 388, 298);
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("BPM", 388, 322);
+  }
 
   ctx.fillStyle = lerp(P.fjord, P.rib2, 0.22);
   ctx.beginPath(); ctx.roundRect(88, 364, 278, 7, 3.5); ctx.fill();
@@ -154,10 +164,62 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawSpearHand(ctx, cx, cy, ang, len, tail, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * tail + px * hw * 0.45, cy - sa * tail + py * hw * 0.45);
+  ctx.lineTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx - ca * tail - px * hw * 0.45, cy - sa * tail - py * hw * 0.45);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawAnalogAurora(ctx, cx, cy, P, aod) {
+  const rIdx = aod ? 162 : 176;
+  const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
+  const minCol = aod ? dim(P.rib1, 0.36) : lerp(P.ink, P.rib1, 0.35);
+  for (let i = 0; i < 12; i++) {
+    const isCard = i % 3 === 0;
+    if (aod && !isCard) continue;
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    const ix = cx + Math.cos(a) * rIdx, iy = cy + Math.sin(a) * rIdx;
+    if (isCard) {
+      ctx.fillStyle = aod ? dim(P.rib1, 0.36) : hex(P.ink);
+      ctx.beginPath(); ctx.arc(ix, iy, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = aod ? dim(P.rib1, 0.36) : hex(P.ink); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ix - 6, iy); ctx.lineTo(ix + 6, iy); ctx.moveTo(ix, iy - 6); ctx.lineTo(ix, iy + 6); ctx.stroke();
+    } else {
+      ctx.fillStyle = lerp(P.rib2, P.ink, 0.45);
+      ctx.beginPath(); ctx.arc(ix, iy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (!aod) {
+    ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R; ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 90, 318);
+    ctx.fillStyle = hex(P.rib1); ctx.font = "400 13px " + ROB_R; ctx.textAlign = "right"; ctx.fillText("58 BPM · 86%", 364, 318);
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  if (!aod) {
+    drawSpearHand(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, 96, 18, 11.5, hex(P.fjord));
+    drawSpearHand(ctx, cx, cy, minF * Math.PI * 2 - Math.PI / 2, 144, 22, 8.8, hex(P.fjord));
+  }
+  drawSpearHand(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, 94, 16, 9, hrCol);
+  drawSpearHand(ctx, cx, cy, minF * Math.PI * 2 - Math.PI / 2, 142, 20, 6.2, minCol);
+  if (!aod) {
+    const sAng = (sec / 60) * Math.PI * 2 - Math.PI / 2, sc = Math.cos(sAng), ss = Math.sin(sAng);
+    const sx1 = cx + sc * 158, sy1 = cy + ss * 158;
+    ctx.strokeStyle = hex(P.rib1); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - sc * 24, cy - ss * 24); ctx.lineTo(sx1, sy1); ctx.stroke();
+    ctx.fillStyle = lerp(P.rib2, P.ink, 0.4); ctx.beginPath(); ctx.arc(sx1, sy1, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(sx1, sy1, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = aod ? dim(P.rib1, 0.36) : hex(P.rib1); ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = aod ? "#000" : hex(P.fjord); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+}
+
 const PANELS = [
-  { title: "Aurora — Boreal Emerald", desc: "Layered flowing northern lights curtains over an Arctic fjord, asymmetric wide typography.", o: { pal: 0 } },
-  { title: "Aurora — Polar Violet", desc: "Violet and polar magenta ribbons with shimmering vertical light columns.", o: { pal: 1 } },
-  { title: "Aurora — Always-on", desc: "Dimmed airy time and horizon rule on pure OLED black.", o: { pal: 0, aod: true } },
+  { title: "Aurora v2 — Analog", desc: "Undulating borealis curtains with floating star-diamond dial and Nordic spear hands.", o: { pal: 0 } },
+  { title: "Aurora v2 — Digital", desc: "Original asymmetric wide digital style preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
+  { title: "Aurora v2 — Always-on", desc: "Dimmed Nordic spear hands, cardinal stars, and horizon rule on OLED black.", o: { pal: 0, aod: true } },
 ];
 
 const grid = document.getElementById("grid");

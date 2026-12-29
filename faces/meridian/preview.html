@@ -25,7 +25,7 @@
 <body>
 <header>
   <h1>Meridian <span>— face preview</span></h1>
-  <p class="sub">High-contrast typographic digital watch face rendered at 454 × 454 from <code>faces/meridian/source/FaceView.mc</code>.</p>
+  <p class="sub">High-contrast typographic watch face (Analog v2 default + Digital) rendered at 454 × 454 from <code>faces/meridian/source/FaceView.mc</code>.</p>
 </header>
 <div class="grid" id="grid"></div>
 <script>
@@ -68,11 +68,17 @@ function drawFace(ctx, o) {
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SIZE, SIZE);
 
   if (o.aod) {
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `700 118px ${SANS}`;
-    ctx.fillStyle = dim(white, 0.5); ctx.fillText("10", CX + 3, CY - 56 - 3);
-    ctx.fillStyle = dim(acc, 0.45); ctx.fillText("09", CX + 3, CY + 48 - 3);
-    ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 126 - 3);
+    if (o.digital) {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `700 118px ${SANS}`;
+      ctx.fillStyle = dim(white, 0.5); ctx.fillText("10", CX + 3, CY - 56 - 3);
+      ctx.fillStyle = dim(acc, 0.45); ctx.fillText("09", CX + 3, CY + 48 - 3);
+      ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 126 - 3);
+    } else {
+      drawAnalogMeridian(ctx, CX + 3, CY - 3, 116, acc, white, muted, true, mono);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 133);
+    }
     ctx.restore();
     return;
   }
@@ -86,10 +92,14 @@ function drawFace(ctx, o) {
   ctx.strokeStyle = hex(acc);
   ctx.beginPath(); ctx.moveTo(CX - 26, 82); ctx.lineTo(CX + 26, 82); ctx.stroke();
 
-  // Giant stacked time
-  ctx.font = `700 118px ${SANS}`;
-  ctx.fillStyle = hex(white); ctx.fillText("10", CX, 162);
-  ctx.fillStyle = mono ? hex(white) : hex(acc); ctx.fillText("09", CX, 268);
+  if (o.digital) {
+    // Giant stacked time
+    ctx.font = `700 118px ${SANS}`;
+    ctx.fillStyle = hex(white); ctx.fillText("10", CX, 162);
+    ctx.fillStyle = mono ? hex(white) : hex(acc); ctx.fillText("09", CX, 268);
+  } else {
+    drawAnalogMeridian(ctx, CX, 210, 104, acc, white, muted, false, mono);
+  }
 
   // Vertical progress bars
   drawVerticalBar(ctx, 54, 122, 182, 8, 0.78, white, acc, "7.8K", "STP", true);
@@ -108,10 +118,57 @@ function drawFace(ctx, o) {
   ctx.restore();
 }
 
+function drawRectHand(ctx, cx, cy, ang, len, tail, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail, tx = cx + ca * len, ty = cy + sa * len;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(bx + px * hw, by + py * hw);
+  ctx.lineTo(tx + px * hw, ty + py * hw);
+  ctx.lineTo(tx - px * hw, ty - py * hw);
+  ctx.lineTo(bx - px * hw, by - py * hw);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawAnalogMeridian(ctx, cx, cy, rDial, acc, white, muted, aod, mono) {
+  const hrCol = aod ? dim(white, 0.5) : hex(white);
+  const minCol = aod ? dim(acc, 0.45) : (mono ? hex(white) : hex(acc));
+  const tickCol = aod ? dim(muted, 0.3) : dim(muted, 0.65);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `700 26px ${SANS}`;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
+    if (i % 3 === 0) {
+      if (!aod) {
+        const lbl = i === 0 ? "12" : (i === 3 ? "3" : (i === 6 ? "6" : "9"));
+        ctx.fillStyle = i === 0 ? hex(acc) : hex(white);
+        ctx.fillText(lbl, cx + ca * (rDial - 14), cy + sa * (rDial - 14));
+      } else {
+        ctx.strokeStyle = tickCol; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx + ca * (rDial - 12), cy + sa * (rDial - 12)); ctx.lineTo(cx + ca * rDial, cy + sa * rDial); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = tickCol; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + ca * (rDial - 8), cy + sa * (rDial - 8)); ctx.lineTo(cx + ca * rDial, cy + sa * rDial); ctx.stroke();
+    }
+  }
+  const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
+  drawRectHand(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 10, 4.8, hrCol);
+  drawRectHand(ctx, cx, cy, minF * Math.PI * 2 - Math.PI / 2, rDial * 0.84, 14, 3.2, minCol);
+  if (!aod) {
+    const sa = (sec / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = hex(acc); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - Math.cos(sa) * 18, cy - Math.sin(sa) * 18);
+    ctx.lineTo(cx + Math.cos(sa) * (rDial - 4), cy + Math.sin(sa) * (rDial - 4)); ctx.stroke();
+  }
+  ctx.fillStyle = minCol; ctx.fillRect(cx - 6, cy - 6, 12, 12);
+  ctx.fillStyle = "#000"; ctx.fillRect(cx - 3, cy - 3, 6, 6);
+}
+
 const PANELS = [
-  { title: "Meridian — Signal Cyan", desc: "Oversized stacked time, vertical edge bars, 3 complication chips.", o: { acc: 0x00E5FF } },
-  { title: "Meridian — Monochrome", desc: "Pure high-contrast black & white typography.", o: { acc: 0xFFFFFF, mono: true } },
-  { title: "Meridian — Always-on", desc: "Dimmed stacked numerals and battery percentage.", o: { acc: 0x00E5FF, aod: true } },
+  { title: "Meridian v2 — Analog", desc: "Editorial 12/3/6/9 dial, architectural rectangular hands, vertical edge bars & 3 chips.", o: { acc: 0x00E5FF } },
+  { title: "Meridian v2 — Digital", desc: "Original oversized stacked digital style preserved via Settings > Dial style.", o: { acc: 0x00E5FF, digital: true } },
+  { title: "Meridian v2 — Always-on", desc: "Dimmed architectural analog hands and battery percentage on pure black.", o: { acc: 0x00E5FF, aod: true } },
 ];
 
 const grid = document.getElementById("grid");
