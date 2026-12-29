@@ -46,7 +46,7 @@ The settings XML is generated: edit `tools/gen_settings.py` and run `python3 too
 ## Watchface collection (14 faces)
 This repository ships **14 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**), **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**), plus the flagship **Mosaic** watchface with native fēnix 8 on-watch editor (`WatchFaceConfig`, API 5.1.0) and Hold-to-Launch complications (`Complications.exitTo`). **Lumen**, **Helio**, and **Eclipse** have been removed.
 
-**Flagship Mosaic (v1):** Four distinct on-watch styles (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**), six tap-to-configure complication tiles (crown slot accepts any native or Connect IQ complication; 5 metric slots ship with distinct defaults across 26 Garmin complications), 10 on-watch accent colors, 6 data colors, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
+**Flagship Mosaic (v1):** Seven distinct on-watch styles—four rich architectural designs (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**) with radial guilloché, beveled glass-ceramic tiles, and micro-icons, plus three dedicated **Full AMOLED Black (`#000000`)** editions (**AMOLED Black Studio**, **AMOLED Black Grid**, **AMOLED Black Chrono**)—six tap-to-configure complication tiles (crown slot accepts any native or Connect IQ complication; 5 metric slots ship with distinct defaults across 26 Garmin complications), 18 harmonic on-watch accent palettes, 12 on-watch data colors, companion palette presets, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
 
 **Version 2 (Analog Update):** The 11 previously digital/non-analog faces ship **version 2** with a bespoke analog dial as the default (`Settings > Dial style`: **Analog** / **Digital**). The original digital layout remains fully available under **Digital**. **Solstice** and **Chrono** were already analog and remain unchanged (v1).
 
@@ -67,7 +67,7 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 14-face table, des
 | **Tide** | v2 | Coastal swells + nautical leaf analog hands (digital kept) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |
 | **Luna** | v2 | Celestial moon orrery + Breguet-ring analog (digital kept) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
 | **Ember** | v2 | Retro quartz ana-digi + 7-seg LCD sub-window (digital kept) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
-| **Mosaic** | v1 | Flagship: 4 on-watch styles, 6 customizable Hold-to-Launch tiles | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | [faces/mosaic/preview.html](faces/mosaic/preview.html) |
+| **Mosaic** | v1 | Flagship: 7 on-watch styles (incl. 3 Full AMOLED Black `#000000`), 18+12 colors, 6 Hold-to-Launch tiles | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | [faces/mosaic/preview.html](faces/mosaic/preview.html) |
 
 Build all 14 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 

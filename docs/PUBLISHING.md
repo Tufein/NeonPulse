@@ -27,7 +27,7 @@
 ## 1. Bouwen en tekenen (alle 14 faces)
 Deze repo bevat een collectie van **14 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) en [MOSAIC.md](MOSAIC.md) voor het volledige overzicht en ontwerp-DNA.
 
-> **Nieuwe flagship (v1 — Mosaic):** **Mosaic** (`minApiLevel="5.1.0"`) ondersteunt de native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`: 4 stijlen, 6 vrij toewijsbare complicatie-vlakken, 10 accentkleuren en 6 datakleuren) én officiële Garmin **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`). Houd een vlak ingedrukt op het horloge om de bijbehorende app/widget te openen; tik op een vlak in de watchface-editor om de complicatie aan te passen.
+> **Nieuwe flagship (v1 — Mosaic):** **Mosaic** (`minApiLevel="5.1.0"`) ondersteunt de native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`: 7 stijlen—4 rijke architecturale stijlen en 3 Full AMOLED Black `#000000` varianten—6 vrij toewijsbare complicatie-vlakken met micro-iconen, 18 harmonische accentkleuren en 12 datakleuren) én officiële Garmin **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`). Houd een vlak ingedrukt op het horloge om de bijbehorende app/widget te openen; tik op een vlak in de watchface-editor om de complicatie aan te passen.
 >
 > **Tweede versie (v2 — analoge update):** De 11 eerder niet-analoge faces (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) voegen in **versie 2** een eigen analoge wijzerplaat toe als nieuwe standaard (`Settings > Dial style`: **Analog** / **Digital**). De oorspronkelijke digitale stijl blijft volledig behouden onder **Digital**. **Solstice** en **Chrono** waren al analoog en blijven ongewijzigd (v1).
 
@@ -46,7 +46,7 @@ Deze repo bevat een collectie van **14 zelfstandige wijzerplaten**, elk met een 
 | **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
 | **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
 | **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
-| **Mosaic** | v1 | Flagship: 4 on-watch stijlen, 6 aanpasbare Hold-to-Launch vlakken | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
+| **Mosaic** | v1 | Flagship: 7 on-watch stijlen (incl. 3 Full AMOLED Black), 18+12 kleuren, 6 Hold-to-Launch vlakken | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
 
 Alle 14 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
