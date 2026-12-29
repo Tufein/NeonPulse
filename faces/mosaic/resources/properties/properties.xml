@@ -1,4 +1,6 @@
 <properties>
+<property id="ColorTheme" type="number">0</property>
+<property id="DialDetail" type="number">0</property>
 <property id="TimeFormat" type="number">0</property>
 <property id="ShowSeconds" type="boolean">true</property>
 <property id="ShowDate" type="boolean">true</property>

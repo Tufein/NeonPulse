@@ -9,13 +9,15 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 
 // Mosaic: flagship customizable modular watch face for Garmin fenix 8 AMOLED (454x454).
-// Features 4 distinct on-watch styles (Studio Hybrid, Grid Digital, Chrono Analog, Minimal Editorial),
+// Features 7 native on-watch styles (4 rich architectural styles + 3 Full AMOLED Black #000000 styles),
 // 6 native on-watch configurable complication tiles (WatchFaceConfig API 5.1.0),
+// 18 harmonic on-watch accent palettes + 12 high-contrast data colors,
 // official Hold-to-Launch navigation via WatchFaceDelegate.onPress + Complications.exitTo,
 // smooth ~15 fps High-Power motion, and burn-in-safe 0-px-diff Always-On Display.
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67;      // ~15 fps (above Garmin's 50 ms minimum)
     private const BREATH_PERIOD_MS = 3200;
+    private const SHEEN_PERIOD_MS = 5400;
     private const BAR_ANIM_MS = 650;
     private const SEC_PULSE_MS = 600;
     private const TWO_PI = 6.283185307179586;
@@ -48,20 +50,49 @@ class FaceView extends WatchUi.WatchFace {
     private var _dataCol as Number = Cfg.DEFAULT_DATA;
     private var _slotCompIds as Array<Complications.Id?>;
 
-    // Pre-dimmed palette cache (zero per-frame recomputation)
-    private var _accDim65 as Number = 0;
-    private var _accDim42 as Number = 0;
-    private var _accDim25 as Number = 0;
-    private var _accDim14 as Number = 0;
-    private var _dataDim50 as Number = 0;
-    private var _dataDim32 as Number = 0;
-    private var _mutedDim60 as Number = 0;
-    private var _mutedDim40 as Number = 0;
-    private var _mutedDim22 as Number = 0;
-    private var _tileBorder as Number = 0;
+    // Effective resolved palette (honors companion ColorTheme override when non-zero)
+    private var _effAcc as Number = Cfg.DEFAULT_ACCENT;
+    private var _effSec as Number = 0x38B6FF;
+    private var _effData as Number = Cfg.DEFAULT_DATA;
+    private var _pureBlack as Boolean = false;
+
+    // Pre-computed palette cache (zero per-frame recomputation)
+    private var _accBright as Number = 0;
+    private var _accDim48 as Number = 0;
+    private var _accDim28 as Number = 0;
+    private var _secDim65 as Number = 0;
+    private var _secDim40 as Number = 0;
+    private var _secDim22 as Number = 0;
+    private var _dataDim55 as Number = 0;
+    private var _dataDim34 as Number = 0;
+    private var _lblCol as Number = 0;
+    private var _mutedDim65 as Number = 0;
+    private var _mutedDim42 as Number = 0;
+    private var _mutedDim24 as Number = 0;
     private var _lowDim25 as Number = 0;
 
+    // Rich architectural surface cache (only used when !_pureBlack)
+    private var _bgRing1 as Number = 0;
+    private var _bgRing2 as Number = 0;
+    private var _bgRing3 as Number = 0;
+    private var _bgRing4 as Number = 0;
+    private var _bgRing5 as Number = 0;
+    private var _dialPlate as Number = 0;
+    private var _dialPlateInner as Number = 0;
+    private var _dialSunburst as Number = 0;
+    private var _tileFillBottom as Number = 0;
+    private var _tileFillTop as Number = 0;
+    private var _tileBorderOuter as Number = 0;
+    private var _tileBorderInner as Number = 0;
+    private var _tileSpec as Number = 0;
+    private var _bezelRingFill as Number = 0;
+    private var _bezelRimBright as Number = 0;
+    private var _blackTileBorder as Number = 0;
+    private var _blackTileSpec as Number = 0;
+
     // Phone-side Connect IQ settings cache
+    private var _colorTheme as Number = Cfg.THEME_ON_WATCH;
+    private var _dialDetail as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showSeconds as Boolean = true;
     private var _showDate as Boolean = true;
@@ -80,6 +111,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _slotLbls as Array<String>;
     private var _slotFracs as Array<Float>;
     private var _slotLowBatt as Array<Boolean>;
+    private var _slotIcons as Array<Number>;
 
     // Smooth bar easing state (cubic ease-out)
     private var _barAnimStartMs as Number = -1;
@@ -115,6 +147,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _facetA as Array<Array<Numeric>>;
     private var _facetB as Array<Array<Numeric>>;
     private var _batonPts as Array<Array<Numeric>>;
+    private var _triPts as Array<Array<Numeric>>;
+    private var _diamondPts as Array<Array<Numeric>>;
     private var _highlightDrawable as TileHighlightDrawable;
 
     function initialize(editMode as Boolean, configId as WatchFaceConfig.Id?) {
@@ -137,12 +171,15 @@ class FaceView extends WatchUi.WatchFace {
         _slotLbls = ["BAT", "STEPS", "HR", "TEMP", "BODY", "KCAL"];
         _slotFracs = [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0];
         _slotLowBatt = [false, false, false, false, false, false];
+        _slotIcons = [Cfg.ICON_BATT, Cfg.ICON_STEPS, Cfg.ICON_HR, Cfg.ICON_TEMP, Cfg.ICON_BODY, Cfg.ICON_CAL];
         _dispFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         _startFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
 
         _facetA = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _facetB = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _batonPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _triPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _diamondPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _highlightDrawable = new TileHighlightDrawable();
 
         initDefaultComplications();
@@ -156,24 +193,68 @@ class FaceView extends WatchUi.WatchFace {
             var defType = Cfg.DEFAULT_COMP_TYPES[i] as Complications.Type;
             _slotCompIds[i] = new Complications.Id(defType);
             _slotLbls[i] = ComplicationStore.defaultLabelForType(defType);
+            _slotIcons[i] = ComplicationStore.iconForType(defType);
         }
     }
 
     private function rebuildPaletteCache() as Void {
-        _accDim65 = Cfg.dim(_acc, 0.65);
-        _accDim42 = Cfg.dim(_acc, 0.42);
-        _accDim25 = Cfg.dim(_acc, 0.25);
-        _accDim14 = Cfg.dim(_acc, 0.14);
-        _dataDim50 = Cfg.dim(_dataCol, 0.50);
-        _dataDim32 = Cfg.dim(_dataCol, 0.32);
-        _mutedDim60 = Cfg.dim(Cfg.MUTED_LABEL, 0.60);
-        _mutedDim40 = Cfg.dim(Cfg.MUTED_LABEL, 0.40);
-        _mutedDim22 = Cfg.dim(Cfg.MUTED_LABEL, 0.22);
-        _tileBorder = Cfg.lerp(0x222E40, _acc, 0.24);
+        _pureBlack = Cfg.isPureBlackStyle(_style) || (_colorTheme == Cfg.THEME_PURE_BLACK);
+
+        var preset = Cfg.themeColors(_colorTheme);
+        if (preset != null) {
+            _effAcc = preset[0];
+            _effSec = preset[1];
+            _effData = preset[2];
+        } else {
+            _effAcc = _acc;
+            _effSec = Cfg.harmonicSecondary(_acc);
+            _effData = _dataCol;
+        }
+
+        _accBright = Cfg.lerp(_effAcc, WHITE, 0.42);
+        _accDim48 = Cfg.dim(_effAcc, 0.48);
+        _accDim28 = Cfg.dim(_effAcc, 0.28);
+
+        _secDim65 = Cfg.dim(_effSec, 0.65);
+        _secDim40 = Cfg.dim(_effSec, 0.40);
+        _secDim22 = Cfg.dim(_effSec, 0.22);
+
+        _dataDim55 = Cfg.dim(_effData, 0.55);
+        _dataDim34 = Cfg.dim(_effData, 0.34);
+
+        _lblCol = Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.22);
+        _mutedDim65 = Cfg.dim(_lblCol, 0.72);
+        _mutedDim42 = Cfg.dim(_lblCol, 0.44);
+        _mutedDim24 = Cfg.dim(_lblCol, 0.24);
         _lowDim25 = Cfg.dim(Cfg.LOW_BATT_RED, 0.25);
+
+        // Rich architectural tonal surfaces (5-step silky radial depth, never used when _pureBlack is true)
+        _bgRing1 = Cfg.lerp(0x04070B, _effSec, 0.04);
+        _bgRing2 = Cfg.lerp(0x070B12, _effSec, 0.05);
+        _bgRing3 = Cfg.lerp(0x0A1019, _effSec, 0.06);
+        _bgRing4 = Cfg.lerp(0x0D1420, _effAcc, 0.06);
+        _bgRing5 = Cfg.lerp(0x0F1827, _effAcc, 0.07);
+        _dialPlate = Cfg.lerp(0x0E1624, _effAcc, 0.07);
+        _dialPlateInner = Cfg.lerp(0x131F31, _effSec, 0.08);
+        _dialSunburst = Cfg.lerp(0x1D2D44, _effAcc, 0.12);
+
+        _tileFillBottom = Cfg.lerp(Cfg.TILE_BG, _effSec, 0.07);
+        _tileFillTop = Cfg.lerp(0x172131, _effAcc, 0.08);
+        _tileBorderOuter = Cfg.lerp(0x2D3F57, _effAcc, 0.36);
+        _tileBorderInner = Cfg.lerp(0x070B12, _effSec, 0.04);
+        _tileSpec = Cfg.lerp(_effSec, WHITE, 0.42);
+
+        _bezelRingFill = Cfg.lerp(0x0F1725, _effAcc, 0.07);
+        _bezelRimBright = Cfg.lerp(0x31455E, _effSec, 0.34);
+
+        // Crisp high-contrast hairlines for Full AMOLED Black styles (exact #000000 interior)
+        _blackTileBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.62), _effSec, 0.28);
+        _blackTileSpec = Cfg.lerp(_effAcc, WHITE, 0.48);
     }
 
     public function refreshAppSettings() as Void {
+        _colorTheme = Cfg.num("ColorTheme", Cfg.THEME_ON_WATCH);
+        _dialDetail = Cfg.num("DialDetail", 0);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showSeconds = Cfg.flag("ShowSeconds", true);
         _showDate = Cfg.flag("ShowDate", true);
@@ -187,6 +268,7 @@ class FaceView extends WatchUi.WatchFace {
         _lastTimeKey = -1;
         _lastDateKey = -1;
         _lastMetricSec = -1;
+        rebuildPaletteCache();
         refreshAllComplications(false);
     }
 
@@ -389,9 +471,9 @@ class FaceView extends WatchUi.WatchFace {
             ? pick(_tileValCompactFont, Graphics.FONT_XTINY)
             : pick(_tileValFont, Graphics.FONT_SMALL);
         var lf = pick(_tileLblFont, Graphics.FONT_XTINY);
-        var valCol = _slotLowBatt[slotIdx] ? Cfg.LOW_BATT_RED : _dataCol;
+        var valCol = _slotLowBatt[slotIdx] ? Cfg.LOW_BATT_RED : _effData;
 
-        _highlightDrawable.configure(rect, val, lbl, frac, _acc, valCol, vf, lf);
+        _highlightDrawable.configure(rect, val, lbl, frac, _effAcc, _effSec, valCol, _pureBlack, vf, lf);
         WatchUi.requestUpdate();
 
         return new WatchUi.ComplicationDrawableRef({
@@ -419,11 +501,19 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function getAccentColor() as Number {
-        return _acc;
+        return _effAcc;
+    }
+
+    public function getSecondaryColor() as Number {
+        return _effSec;
     }
 
     public function getDataColor() as Number {
-        return _dataCol;
+        return _effData;
+    }
+
+    public function isPureBlackMode() as Boolean {
+        return _pureBlack;
     }
 
     private function subscribeAllComplications() as Void {
@@ -434,7 +524,6 @@ class FaceView extends WatchUi.WatchFace {
             for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
                 var cid = _slotCompIds[i];
                 if (cid == null) { continue; }
-                // Deduplicate subscriptions when two slots share the same complication
                 var dup = false;
                 for (var j = 0; j < i; j++) {
                     var other = _slotCompIds[j];
@@ -501,6 +590,7 @@ class FaceView extends WatchUi.WatchFace {
         var prevFrac = _slotFracs[slotIdx];
         _slotFracs[slotIdx] = newFrac;
         _slotLowBatt[slotIdx] = res[3] as Boolean;
+        _slotIcons[slotIdx] = res[4] as Number;
 
         if (!animateBars || _editMode || _lowPower) {
             _dispFracs[slotIdx] = (newFrac >= 0.0) ? newFrac : 0.0;
@@ -547,14 +637,14 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _heroTimeFont = vfont(true, 92.0, w);
-        _minTimeFont = vfont(true, 100.0, w);
+        _heroTimeFont = vfont(true, 96.0, w);
+        _minTimeFont = vfont(true, 104.0, w);
         _insetTimeFont = vfont(true, 28.0, w);
         _secFont = vfont(true, 20.0, w);
         _dateFont = vfont(true, 16.0, w);
-        _tileValFont = vfont(true, 22.0, w);
+        _tileValFont = vfont(true, 23.0, w);
         _tileValCompactFont = vfont(true, 18.0, w);
-        _tileLblFont = vfont(false, 11.0, w);
+        _tileLblFont = vfont(false, 12.0, w);
         _aodTimeFont = vfont(true, 86.0, w);
     }
 
@@ -621,8 +711,6 @@ class FaceView extends WatchUi.WatchFace {
         var nowMs = System.getTimer();
         if (ct.sec != _lastMetricSec) {
             _lastMetricSec = ct.sec;
-            // Lightweight periodic sync (covers devices/simulators where some native
-            // complications update passively without firing change callbacks)
             refreshAllComplications(!_editMode);
         }
         stepBarEasing(nowMs);
@@ -651,323 +739,605 @@ class FaceView extends WatchUi.WatchFace {
             animMs = 0;
         }
         var breath = _editMode ? 0.5 : (0.5 - 0.5 * Math.cos(((animMs % BREATH_PERIOD_MS).toFloat() / BREATH_PERIOD_MS.toFloat()) * TWO_PI)).toFloat();
+        var sheen = _editMode ? 0.35 : ((animMs % SHEEN_PERIOD_MS).toFloat() / SHEEN_PERIOD_MS.toFloat());
 
+        // Always start from pure OLED black (#000000)
         dc.setColor(WHITE, BLACK);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        if (_style == Cfg.STYLE_GRID) {
-            drawStyleGrid(dc, cx, cy, s, smoothSec, breath, secPulse);
-        } else if (_style == Cfg.STYLE_CHRONO) {
-            drawStyleChrono(dc, cx, cy, s, ct, smoothSec, breath);
-        } else if (_style == Cfg.STYLE_MINIMAL) {
+        var baseStyle = Cfg.baseLayoutStyle(_style);
+        if (baseStyle == Cfg.STYLE_GRID) {
+            drawStyleGrid(dc, cx, cy, s, smoothSec, breath, secPulse, sheen);
+        } else if (baseStyle == Cfg.STYLE_CHRONO) {
+            drawStyleChrono(dc, cx, cy, s, ct, smoothSec, breath, sheen);
+        } else if (baseStyle == Cfg.STYLE_MINIMAL) {
             drawStyleMinimal(dc, cx, cy, s, smoothSec, breath, secPulse);
         } else {
-            drawStyleStudio(dc, cx, cy, s, ct, smoothSec, breath, secPulse);
+            drawStyleStudio(dc, cx, cy, s, ct, smoothSec, breath, secPulse, sheen);
         }
     }
 
-    // ==================== STYLE 1: STUDIO (Flagship Hybrid) ====================
+    // ==================== ARCHITECTURAL BACKDROP (skipped completely in Full AMOLED Black) ====================
+    private function drawArchitecturalBackdrop(dc as Dc, cx as Number, cy as Number, s as Float,
+                                               drawGrooves as Boolean) as Void {
+        if (_pureBlack) {
+            return;
+        }
+        // Smooth 5-step radial tonal vignette stepping seamlessly into the physical fenix 8 bezel
+        dc.setColor(_bgRing1, CLEAR);
+        dc.fillCircle(cx, cy, (223 * s).toNumber());
+        dc.setColor(_bgRing2, CLEAR);
+        dc.fillCircle(cx, cy, (200 * s).toNumber());
+        dc.setColor(_bgRing3, CLEAR);
+        dc.fillCircle(cx, cy, (174 * s).toNumber());
+        dc.setColor(_bgRing4, CLEAR);
+        dc.fillCircle(cx, cy, (144 * s).toNumber());
+        dc.setColor(_bgRing5, CLEAR);
+        dc.fillCircle(cx, cy, (108 * s).toNumber());
+
+        if (drawGrooves && _dialDetail == 0) {
+            dc.setPenWidth(1);
+            dc.setColor(Cfg.lerp(_bgRing3, _effSec, 0.10), CLEAR);
+            dc.drawCircle(cx, cy, (198 * s).toNumber());
+            dc.drawCircle(cx, cy, (164 * s).toNumber());
+            dc.drawCircle(cx, cy, (124 * s).toNumber());
+        }
+    }
+
+    // ==================== STYLE 1 & 5: STUDIO HYBRID (+ AMOLED BLACK STUDIO) ====================
     private function drawStyleStudio(dc as Dc, cx as Number, cy as Number, s as Float,
                                      ct as System.ClockTime, smoothSec as Float,
-                                     breath as Float, secPulse as Float) as Void {
+                                     breath as Float, secPulse as Float, sheen as Float) as Void {
+        drawArchitecturalBackdrop(dc, cx, cy, s, true);
         drawOrbitalBezel(dc, cx, cy, s, smoothSec, breath, true);
 
-        // Date header tucked under Top Crown capsule (Slot 1)
+        // Date header tucked under Top Crown capsule (Slot 1) with delicate accent flanks
         if (_showDate) {
-            dc.setColor(_mutedDim60, CLEAR);
-            dc.drawText(cx, (92 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+            drawDateEyebrow(dc, cx, (92 * s).toNumber(), s);
         }
 
-        // All 6 modular mosaic tiles
+        // All 6 sculpted mosaic complication tiles
         drawAllTiles(dc, s);
 
         // Central architectural hybrid dial (cx, 198*s, r=86*s)
         var dcy = (198 * s).toNumber();
         var rDial = 86.0 * s;
 
-        // Recessed dial plate + hairline rim
-        dc.setColor(0x090E16, CLEAR);
-        dc.fillCircle(cx, dcy, rDial.toNumber());
-        if (_ambientGlow) {
-            dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
-            dc.setColor(_accDim14, CLEAR);
-            dc.drawCircle(cx, dcy, (rDial + 2.0 * s).toNumber());
-        }
-        dc.setPenWidth(1);
-        dc.setColor(_tileBorder, CLEAR);
-        dc.drawCircle(cx, dcy, rDial.toNumber());
-
-        // 12 precision baton indices
-        for (var i = 0; i < 12; i++) {
-            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
-            var ca = Math.cos(a).toFloat();
-            var sa = Math.sin(a).toFloat();
-            var isCard = (i % 3 == 0);
-            var inner = isCard ? (rDial - 12.0 * s) : (rDial - 7.0 * s);
-            var outer = rDial - 3.0 * s;
-            dc.setPenWidth(isCard ? ((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber()) : 1);
-            dc.setColor(i == 0 ? Cfg.lerp(_acc, WHITE, 0.30 * breath) : (isCard ? _dataCol : _mutedDim60), CLEAR);
-            dc.drawLine((cx + ca * inner).toNumber(), (dcy + sa * inner).toNumber(),
-                        (cx + ca * outer).toNumber(), (dcy + sa * outer).toNumber());
-        }
-
-        // Crisp digital time inset in lower half of hybrid dial
-        var insetY = dcy + (36 * s).toNumber();
-        dc.setColor(_dataCol, CLEAR);
-        dc.drawText(cx, insetY, pick(_insetTimeFont, Graphics.FONT_SMALL), _timeStr, JUST);
-        if (_showSeconds) {
-            dc.setColor(_acc, CLEAR);
-            dc.drawText(cx, insetY + (22 * s).toNumber(), pick(_tileLblFont, Graphics.FONT_XTINY), _secStr, JUST);
-        }
-
-        // Faceted two-tone lance hands + sweeping seconds
-        var secFrac = smoothSec / 60.0;
-        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
-        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
-
-        drawFacetedHand(dc, cx, dcy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 12.0 * s, 5.2 * s, _dataCol, Cfg.dim(_dataCol, 0.55));
-        drawFacetedHand(dc, cx, dcy, minFrac * TWO_PI - HALF_PI, rDial * 0.82, 14.0 * s, 3.8 * s, WHITE, Cfg.lerp(_acc, WHITE, 0.35));
-
-        if (_showSeconds) {
-            drawSweepSecondHand(dc, cx, dcy, secFrac * TWO_PI - HALF_PI, rDial * 0.88, 18.0 * s, s);
-        }
-
-        // Sculpted center cap
-        var capR = (6 * s).toNumber();
-        if (capR < 4) { capR = 4; }
-        dc.setColor(_acc, CLEAR);
-        dc.fillCircle(cx, dcy, capR);
-        dc.setColor(BLACK, CLEAR);
-        dc.fillCircle(cx, dcy, capR / 2);
-    }
-
-    // ==================== STYLE 2: GRID (Modular Digital Dashboard) ====================
-    private function drawStyleGrid(dc as Dc, cx as Number, cy as Number, s as Float,
-                                   smoothSec as Float, breath as Float, secPulse as Float) as Void {
-        drawOrbitalBezel(dc, cx, cy, s, smoothSec, breath, false);
-
-        // Date eyebrow
-        if (_showDate) {
-            dc.setColor(_mutedDim60, CLEAR);
-            dc.drawText(cx, (44 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
-        }
-
-        // Oversized two-tone digital clock (y=164*s)
-        var ty = (162 * s).toNumber();
-        var hf = pick(_heroTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var colonW = dc.getTextWidthInPixels(":", hf);
-        var hhW = dc.getTextWidthInPixels(_hhStr, hf);
-        var mmW = dc.getTextWidthInPixels(_mmStr, hf);
-        var totalW = hhW + colonW + mmW;
-        var startX = cx - totalW / 2;
-
-        if (_ambientGlow) {
-            dc.setColor(_accDim14, CLEAR);
-            dc.drawText(startX + hhW + colonW + mmW / 2, ty + (2 * s).toNumber(), hf, _mmStr, JUST);
-        }
-        dc.setColor(_dataCol, CLEAR);
-        dc.drawText(startX + hhW / 2, ty, hf, _hhStr, JUST);
-        dc.setColor(Cfg.dim(_acc, 0.55 + 0.45 * breath), CLEAR);
-        dc.drawText(startX + hhW + colonW / 2, ty - (4 * s).toNumber(), hf, ":", JUST);
-        dc.setColor(_acc, CLEAR);
-        dc.drawText(startX + hhW + colonW + mmW / 2, ty, hf, _mmStr, JUST);
-
-        // Optional compact seconds badge to the right of time
-        if (_showSeconds) {
-            var sx = startX + totalW + (22 * s).toNumber();
-            var maxSx = (394 * s).toNumber();
-            if (sx > maxSx) { sx = maxSx; }
-            dc.setColor(Cfg.TILE_BG, CLEAR);
-            var bw = (38 * s).toNumber();
-            var bh = (28 * s).toNumber();
-            dc.fillRoundedRectangle(sx - bw / 2, ty + (14 * s).toNumber() - bh / 2, bw, bh, (8 * s).toNumber());
+        if (_pureBlack) {
+            // Full AMOLED Black: exact #000000 dial chamber with floating double luminous hairlines
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_blackTileBorder, CLEAR);
+            dc.drawCircle(cx, dcy, rDial.toNumber());
             dc.setPenWidth(1);
-            dc.setColor(_accDim42, CLEAR);
-            dc.drawRoundedRectangle(sx - bw / 2, ty + (14 * s).toNumber() - bh / 2, bw, bh, (8 * s).toNumber());
-            dc.setColor(_acc, CLEAR);
-            dc.drawText(sx, ty + (14 * s).toNumber(), pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
+            dc.setColor(_accDim28, CLEAR);
+            dc.drawCircle(cx, dcy, (rDial - 5.0 * s).toNumber());
+        } else {
+            // Rich Architectural: stepped metallic bezel + recessed ceramic chamber + radial guilloche
+            dc.setColor(0x04070C, CLEAR);
+            dc.fillCircle(cx, dcy, (rDial + 5.0 * s).toNumber());
+            if (_ambientGlow) {
+                dc.setPenWidth((4 * s).toNumber() < 2 ? 2 : (4 * s).toNumber());
+                dc.setColor(_accDim28, CLEAR);
+                dc.drawCircle(cx, dcy, (rDial + 3.0 * s).toNumber());
+            }
+            dc.setColor(_dialPlate, CLEAR);
+            dc.fillCircle(cx, dcy, rDial.toNumber());
+            dc.setColor(_dialPlateInner, CLEAR);
+            dc.fillCircle(cx, dcy, (rDial * 0.72).toNumber());
+
+            // Subtle 24-ray horological radial sunburst guilloche
+            if (_dialDetail == 0) {
+                dc.setPenWidth(1);
+                dc.setColor(_dialSunburst, CLEAR);
+                for (var g = 0; g < 24; g++) {
+                    var ga = (g.toFloat() / 24.0) * TWO_PI;
+                    var gca = Math.cos(ga).toFloat();
+                    var gsa = Math.sin(ga).toFloat();
+                    dc.drawLine((cx + gca * 14.0 * s).toNumber(), (dcy + gsa * 14.0 * s).toNumber(),
+                                (cx + gca * (rDial - 8.0 * s)).toNumber(), (dcy + gsa * (rDial - 8.0 * s)).toNumber());
+                }
+                // Fine inner concentric guilloche track
+                dc.setColor(Cfg.lerp(_dialPlate, _effSec, 0.16), CLEAR);
+                dc.drawCircle(cx, dcy, (rDial * 0.78).toNumber());
+                dc.drawCircle(cx, dcy, (rDial * 0.50).toNumber());
+            }
+
+            // Double metallic bezel rim + subtle living rim sheen arc
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_tileBorderOuter, CLEAR);
+            dc.drawCircle(cx, dcy, rDial.toNumber());
+            dc.setPenWidth(1);
+            dc.setColor(_tileBorderInner, CLEAR);
+            dc.drawCircle(cx, dcy, (rDial - 2.0 * s).toNumber());
+
+            // Subtle gliding specular sheen along upper dial bezel
+            var sheenDeg = (128.0 - sheen * 76.0).toNumber();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_tileSpec, CLEAR);
+            dc.drawArc(cx, dcy, rDial.toNumber(), Graphics.ARC_CLOCKWISE, sheenDeg + 18, sheenDeg - 18);
         }
 
-        // Luminous horizon rule separating clock & 3+2 mosaic deck
-        var ruleY = (216 * s).toNumber();
-        dc.setPenWidth(1);
-        dc.setColor(_mutedDim22, CLEAR);
-        dc.drawLine(cx - (156 * s).toNumber(), ruleY, cx + (156 * s).toNumber(), ruleY);
-        var pHalf = ((26.0 + 22.0 * breath + 18.0 * secPulse) * s).toNumber();
-        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(Cfg.lerp(_accDim65, WHITE, 0.25 * secPulse), CLEAR);
-        dc.drawLine(cx - pHalf, ruleY, cx + pHalf, ruleY);
-
-        // 1 (header capsule) + 3 + 2 tiles
-        drawAllTiles(dc, s);
-    }
-
-    // ==================== STYLE 3: CHRONO (Full-Dial Architectural Analog) ====================
-    private function drawStyleChrono(dc as Dc, cx as Number, cy as Number, s as Float,
-                                     ct as System.ClockTime, smoothSec as Float, breath as Float) as Void {
-        // Brushed obsidian outer chapter ring
-        var rOut = (214 * s).toNumber();
-        var rIn = (192 * s).toNumber();
-        dc.setColor(0x0A1019, CLEAR);
-        dc.fillCircle(cx, cy, rOut);
-        dc.setColor(BLACK, CLEAR);
-        dc.fillCircle(cx, cy, rIn);
-        dc.setPenWidth(1);
-        dc.setColor(_mutedDim22, CLEAR);
-        dc.drawCircle(cx, cy, rOut);
-        dc.drawCircle(cx, cy, rIn);
-
-        // 60 engraved minute ticks + 12 faceted hour batons
+        // 60 micro-minute ticks + 12 applied luminous hour markers
         for (var i = 0; i < 60; i++) {
             var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
             var ca = Math.cos(a).toFloat();
             var sa = Math.sin(a).toFloat();
             if (i % 5 == 0) {
                 var isCard = (i % 15 == 0);
-                var len = isCard ? 18.0 * s : 13.0 * s;
-                var hw = isCard ? 2.6 * s : 1.8 * s;
-                var col = (i == 0) ? Cfg.lerp(_acc, WHITE, 0.25 * breath) : (isCard ? _acc : _dataCol);
-                drawRadialBaton(dc, cx, cy, a, rOut - len, rOut - 2.0 * s, hw, col);
-            } else {
+                if (i == 0) {
+                    // Sculpted luminous chevron/double-marker at 12 o'clock
+                    var c12 = Cfg.lerp(_effAcc, WHITE, 0.30 * breath);
+                    drawRadialBaton(dc, cx, dcy, a - 0.032, rDial - 14.0 * s, rDial - 3.0 * s, 1.5 * s, c12);
+                    drawRadialBaton(dc, cx, dcy, a + 0.032, rDial - 14.0 * s, rDial - 3.0 * s, 1.5 * s, c12);
+                } else {
+                    var inner = isCard ? (rDial - 13.0 * s) : (rDial - 8.5 * s);
+                    var outer = rDial - 3.0 * s;
+                    var hw = isCard ? 2.1 * s : 1.3 * s;
+                    var col = isCard ? _effData : _secDim65;
+                    drawRadialBaton(dc, cx, dcy, a, inner, outer, hw, col);
+                }
+            } else if (!_pureBlack || (i % 2 == 0)) {
                 dc.setPenWidth(1);
-                dc.setColor(_mutedDim40, CLEAR);
-                dc.drawLine((cx + ca * (rOut - 6.0 * s)).toNumber(), (cy + sa * (rOut - 6.0 * s)).toNumber(),
-                            (cx + ca * (rOut - 2.0 * s)).toNumber(), (cy + sa * (rOut - 2.0 * s)).toNumber());
+                dc.setColor(_mutedDim24, CLEAR);
+                dc.drawLine((cx + ca * (rDial - 5.0 * s)).toNumber(), (dcy + sa * (rDial - 5.0 * s)).toNumber(),
+                            (cx + ca * (rDial - 2.0 * s)).toNumber(), (dcy + sa * (rDial - 2.0 * s)).toNumber());
             }
         }
 
-        // Subtle recessed date window between 12 o'clock subdial and center hub
-        if (_showDate) {
-            var dw = (108 * s).toNumber();
-            var dh = (22 * s).toNumber();
-            var dy = (130 * s).toNumber();
-            dc.setColor(Cfg.TILE_BG, CLEAR);
-            dc.fillRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, (7 * s).toNumber());
+        // Crisp digital time inset in lower half of hybrid dial
+        var insetY = dcy + (34 * s).toNumber();
+        var pillW = (92 * s).toNumber();
+        var pillH = (28 * s).toNumber();
+        if (!_pureBlack) {
+            dc.setColor(0x070C14, CLEAR);
+            dc.fillRoundedRectangle(cx - pillW / 2, insetY - pillH / 2, pillW, pillH, (9 * s).toNumber());
             dc.setPenWidth(1);
-            dc.setColor(_mutedDim40, CLEAR);
-            dc.drawRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, (7 * s).toNumber());
-            dc.setColor(_dataCol, CLEAR);
-            dc.drawText(cx, dy, pick(_tileLblFont, Graphics.FONT_XTINY), _dateText, JUST);
+            dc.setColor(Cfg.lerp(_tileBorderOuter, _effSec, 0.25), CLEAR);
+            dc.drawRoundedRectangle(cx - pillW / 2, insetY - pillH / 2, pillW, pillH, (9 * s).toNumber());
+        } else {
+            // Pure AMOLED black: razor-thin accent rule framing digital inset on exact #000000
+            dc.setPenWidth(1);
+            dc.setColor(_accDim48, CLEAR);
+            dc.drawLine(cx - (30 * s).toNumber(), insetY - (16 * s).toNumber(), cx + (30 * s).toNumber(), insetY - (16 * s).toNumber());
+        }
+        dc.setColor(_effData, CLEAR);
+        dc.drawText(cx, insetY, pick(_insetTimeFont, Graphics.FONT_SMALL), _timeStr, JUST);
+
+        if (_showSeconds) {
+            var secY = dcy + (58 * s).toNumber();
+            dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
+            dc.drawText(cx, secY, pick(_tileLblFont, Graphics.FONT_XTINY), _secStr, JUST);
         }
 
-        // 6 symmetrical orbital subdial complication modules (drawn beneath hands)
-        drawAllTiles(dc, s);
-
-        // Full-diameter architectural hands with dark backing halo for universal legibility
+        // Sculpted twin-facet Dauphine hands with luminous spine inlay + sweeping counterweight seconds
         var secFrac = smoothSec / 60.0;
         var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
         var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
         var hrAng = hrFrac * TWO_PI - HALF_PI;
         var minAng = minFrac * TWO_PI - HALF_PI;
 
-        // Subtle obsidian contrast outline behind hands so they never clash with subdial digits
-        drawFacetedHand(dc, cx, cy, hrAng, 108.0 * s, 20.0 * s, 8.2 * s, BLACK, BLACK);
-        drawFacetedHand(dc, cx, cy, hrAng, 106.0 * s, 18.0 * s, 6.2 * s, _dataCol, Cfg.dim(_dataCol, 0.58));
-
-        drawFacetedHand(dc, cx, cy, minAng, 162.0 * s, 24.0 * s, 6.4 * s, BLACK, BLACK);
-        drawFacetedHand(dc, cx, cy, minAng, 160.0 * s, 22.0 * s, 4.6 * s, WHITE, Cfg.lerp(_acc, WHITE, 0.35));
+        drawLumedFacetedHand(dc, cx, dcy, hrAng, rDial * 0.56, 13.0 * s, 5.6 * s, _effData, Cfg.dim(_effData, 0.52), _effSec, s, false);
+        drawLumedFacetedHand(dc, cx, dcy, minAng, rDial * 0.82, 15.0 * s, 4.2 * s, WHITE, Cfg.lerp(_effSec, WHITE, 0.30), _effAcc, s, false);
 
         if (_showSeconds) {
-            drawSweepSecondHand(dc, cx, cy, secFrac * TWO_PI - HALF_PI, 186.0 * s, 30.0 * s, s);
+            drawSweepSecondHand(dc, cx, dcy, secFrac * TWO_PI - HALF_PI, rDial * 0.88, 20.0 * s, s);
         }
 
-        var capR = (8 * s).toNumber();
-        if (capR < 5) { capR = 5; }
-        dc.setColor(_acc, CLEAR);
-        dc.fillCircle(cx, cy, capR);
-        dc.setColor(BLACK, CLEAR);
-        dc.fillCircle(cx, cy, capR / 2);
+        drawCenterPinion(dc, cx, dcy, (6 * s).toNumber(), s);
     }
 
-    // ==================== STYLE 4: MINIMAL (Editorial Focus) ====================
+    // ==================== STYLE 2 & 6: GRID DIGITAL (+ AMOLED BLACK GRID) ====================
+    private function drawStyleGrid(dc as Dc, cx as Number, cy as Number, s as Float,
+                                   smoothSec as Float, breath as Float, secPulse as Float,
+                                   sheen as Float) as Void {
+        drawArchitecturalBackdrop(dc, cx, cy, s, false);
+        drawOrbitalBezel(dc, cx, cy, s, smoothSec, breath, false);
+
+        // Date eyebrow with flanking accent ticks
+        if (_showDate) {
+            drawDateEyebrow(dc, cx, (43 * s).toNumber(), s);
+        }
+
+        // Oversized dual-tone hero digital clock (y=160*s)
+        var ty = (160 * s).toNumber();
+        var hf = pick(_heroTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
+        var hhW = dc.getTextWidthInPixels(_hhStr, hf);
+        var mmW = dc.getTextWidthInPixels(_mmStr, hf);
+        var colonGap = (22 * s).toNumber();
+        var totalW = hhW + colonGap + mmW;
+        var startX = cx - totalW / 2;
+        var mmCx = startX + hhW + colonGap + mmW / 2;
+
+        // Subtle luminous halo strictly behind digits in rich mode (never lighting up open canvas in pure black)
+        if (_ambientGlow && !_pureBlack) {
+            dc.setColor(_accDim28, CLEAR);
+            dc.drawText(mmCx, ty + (2 * s).toNumber(), hf, _mmStr, JUST);
+            dc.setColor(_secDim22, CLEAR);
+            dc.drawText(startX + hhW / 2, ty + (2 * s).toNumber(), hf, _hhStr, JUST);
+        }
+        dc.setColor(_effData, CLEAR);
+        dc.drawText(startX + hhW / 2, ty, hf, _hhStr, JUST);
+        dc.setColor(_effAcc, CLEAR);
+        dc.drawText(mmCx, ty, hf, _mmStr, JUST);
+
+        // Sculpted twin-diamond colon pips pulsing in harmonic accent
+        var colX = startX + hhW + colonGap / 2;
+        var pipCol = Cfg.lerp(_effSec, _accBright, 0.35 + 0.65 * breath);
+        var pipR = 4.2 * s;
+        drawDiamond(dc, colX, ty - (16 * s).toNumber(), pipR, pipCol);
+        drawDiamond(dc, colX, ty + (14 * s).toNumber(), pipR, pipCol);
+
+        // Compact beveled seconds capsule with live 60s micro-progress bar
+        if (_showSeconds) {
+            var sx = startX + totalW + (24 * s).toNumber();
+            var maxSx = (394 * s).toNumber();
+            if (sx > maxSx) { sx = maxSx; }
+            var bw = (42 * s).toNumber();
+            var bh = (34 * s).toNumber();
+            var bx = sx - bw / 2;
+            var by = ty + (12 * s).toNumber() - bh / 2;
+            var brad = (9 * s).toNumber();
+
+            if (_pureBlack) {
+                dc.setColor(BLACK, CLEAR);
+                dc.fillRoundedRectangle(bx, by, bw, bh, brad);
+                dc.setPenWidth(1);
+                dc.setColor(_blackTileBorder, CLEAR);
+                dc.drawRoundedRectangle(bx, by, bw, bh, brad);
+            } else {
+                dc.setColor(_tileFillBottom, CLEAR);
+                dc.fillRoundedRectangle(bx, by, bw, bh, brad);
+                dc.setColor(_tileFillTop, CLEAR);
+                dc.fillRoundedRectangle(bx + 1, by + 1, bw - 2, bh / 2, brad - 1);
+                dc.setPenWidth(1);
+                dc.setColor(_tileBorderOuter, CLEAR);
+                dc.drawRoundedRectangle(bx, by, bw, bh, brad);
+            }
+            dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
+            dc.drawText(sx, by + (bh * 44) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
+
+            // Live 60-second micro-bar inside bottom of seconds pill
+            var sBarW = bw - (12 * s).toNumber();
+            var sBarX = bx + (6 * s).toNumber();
+            var sBarY = by + bh - (5 * s).toNumber();
+            dc.setColor(_accDim28, CLEAR);
+            dc.fillRoundedRectangle(sBarX, sBarY, sBarW, 2, 1);
+            var sFill = (sBarW.toFloat() * Cfg.clamp01(smoothSec / 60.0)).toNumber();
+            if (sFill > 2) {
+                dc.setColor(_effSec, CLEAR);
+                dc.fillRoundedRectangle(sBarX, sBarY, sFill, 2, 1);
+            }
+        }
+
+        // Architectural horizon bridge with dual-tone pulse and gliding shimmer bead
+        var ruleY = (216 * s).toNumber();
+        var span = (158 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(_mutedDim24, CLEAR);
+        dc.drawLine(cx - span, ruleY, cx + span, ruleY);
+        // End-cap vertical hairlines
+        dc.setColor(_secDim40, CLEAR);
+        dc.drawLine(cx - span, ruleY - (3 * s).toNumber(), cx - span, ruleY + (3 * s).toNumber());
+        dc.drawLine(cx + span, ruleY - (3 * s).toNumber(), cx + span, ruleY + (3 * s).toNumber());
+
+        var pHalf = ((34.0 + 24.0 * breath + 16.0 * secPulse) * s).toNumber();
+        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+        dc.setColor(_effSec, CLEAR);
+        dc.drawLine(cx - pHalf, ruleY, cx + pHalf, ruleY);
+        dc.setColor(_effAcc, CLEAR);
+        dc.drawLine(cx - (pHalf * 60) / 100, ruleY, cx + (pHalf * 60) / 100, ruleY);
+
+        // Subtle living shimmer jewel gliding across active horizon bridge
+        var shPos = (cx - pHalf) + ((2 * pHalf).toFloat() * sheen).toNumber();
+        dc.setColor(WHITE, CLEAR);
+        dc.fillCircle(shPos, ruleY, (2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+
+        // 1 (header capsule) + 3 + 2 sculpted mosaic tiles
+        drawAllTiles(dc, s);
+    }
+
+    // ==================== STYLE 3 & 7: CHRONO ANALOG (+ AMOLED BLACK CHRONO) ====================
+    private function drawStyleChrono(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float,
+                                     breath as Float, sheen as Float) as Void {
+        var rOut = (218 * s).toNumber();
+        var rIn = (190 * s).toNumber();
+
+        if (!_pureBlack) {
+            // Layered horological dial backdrop + stepped brushed chapter ring
+            dc.setColor(_bezelRingFill, CLEAR);
+            dc.fillCircle(cx, cy, rOut);
+            dc.setColor(_bgRing2, CLEAR);
+            dc.fillCircle(cx, cy, rIn);
+            dc.setColor(_bgRing3, CLEAR);
+            dc.fillCircle(cx, cy, (160 * s).toNumber());
+            dc.setColor(_bgRing4, CLEAR);
+            dc.fillCircle(cx, cy, (124 * s).toNumber());
+            dc.setColor(_bgRing5, CLEAR);
+            dc.fillCircle(cx, cy, (84 * s).toNumber());
+
+            if (_dialDetail == 0) {
+                // Fine engraved concentric guilloche tracks + subtle 12-spoke dial crosshair
+                dc.setPenWidth(1);
+                dc.setColor(_dialSunburst, CLEAR);
+                for (var sp = 0; sp < 12; sp++) {
+                    var spa = (sp.toFloat() / 12.0) * TWO_PI;
+                    dc.drawLine((cx + Math.cos(spa).toFloat() * 20.0 * s).toNumber(),
+                                (cy + Math.sin(spa).toFloat() * 20.0 * s).toNumber(),
+                                (cx + Math.cos(spa).toFloat() * (rIn - 6.0 * s)).toNumber(),
+                                (cy + Math.sin(spa).toFloat() * (rIn - 6.0 * s)).toNumber());
+                }
+                dc.setColor(Cfg.lerp(_bgRing3, _effSec, 0.14), CLEAR);
+                dc.drawCircle(cx, cy, (148 * s).toNumber());
+                dc.drawCircle(cx, cy, (104 * s).toNumber());
+                dc.drawCircle(cx, cy, (48 * s).toNumber());
+            }
+
+            // Stepped metallic outer and inner chapter ring bevels + subtle gliding sheen
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_bezelRimBright, CLEAR);
+            dc.drawCircle(cx, cy, rOut);
+            dc.setPenWidth(1);
+            dc.setColor(_tileBorderOuter, CLEAR);
+            dc.drawCircle(cx, cy, rIn);
+
+            var sheenDeg = (135.0 - sheen * 90.0).toNumber();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_tileSpec, CLEAR);
+            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, sheenDeg + 14, sheenDeg - 14);
+        } else {
+            // Full AMOLED Black Chrono: exact #000000 canvas + crisp floating double hairline chapter rings
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_blackTileBorder, CLEAR);
+            dc.drawCircle(cx, cy, rOut);
+            dc.setPenWidth(1);
+            dc.setColor(_accDim28, CLEAR);
+            dc.drawCircle(cx, cy, rIn);
+        }
+
+        // 60 engraved railway ticks + 12 faceted luminous hour batons
+        for (var i = 0; i < 60; i++) {
+            var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            if (i % 5 == 0) {
+                var isCard = (i % 15 == 0);
+                if (i == 0) {
+                    // Sculpted twin-baton 12 o'clock crown index with glowing core
+                    var c12 = Cfg.lerp(_effAcc, WHITE, 0.28 * breath);
+                    drawRadialBaton(dc, cx, cy, a - 0.022, rOut - 21.0 * s, rOut - 3.0 * s, 2.0 * s, c12);
+                    drawRadialBaton(dc, cx, cy, a + 0.022, rOut - 21.0 * s, rOut - 3.0 * s, 2.0 * s, c12);
+                } else {
+                    var len = isCard ? 20.0 * s : 14.0 * s;
+                    var hw = isCard ? 2.8 * s : 2.0 * s;
+                    var col = isCard ? _effAcc : _effData;
+                    drawRadialBaton(dc, cx, cy, a, rOut - len, rOut - 3.0 * s, hw, col);
+                    // Luminous harmonic tip accent on cardinal batons
+                    if (isCard) {
+                        drawRadialBaton(dc, cx, cy, a, rOut - len - 2.0 * s, rOut - len + 3.0 * s, 1.3 * s, WHITE);
+                    } else {
+                        drawRadialBaton(dc, cx, cy, a, rOut - len, rOut - len + 3.0 * s, 1.2 * s, _effSec);
+                    }
+                }
+            } else {
+                dc.setPenWidth(1);
+                dc.setColor(_mutedDim42, CLEAR);
+                dc.drawLine((cx + ca * (rOut - 7.0 * s)).toNumber(), (cy + sa * (rOut - 7.0 * s)).toNumber(),
+                            (cx + ca * (rOut - 2.0 * s)).toNumber(), (cy + sa * (rOut - 2.0 * s)).toNumber());
+            }
+        }
+
+        // Framed calendar aperture between 12 o'clock subdial and center pinion
+        if (_showDate) {
+            var dw = (114 * s).toNumber();
+            var dh = (24 * s).toNumber();
+            var dy = (128 * s).toNumber();
+            var drad = (7 * s).toNumber();
+            if (_pureBlack) {
+                dc.setColor(BLACK, CLEAR);
+                dc.fillRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, drad);
+                dc.setPenWidth(1);
+                dc.setColor(_blackTileBorder, CLEAR);
+                dc.drawRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, drad);
+            } else {
+                dc.setColor(_tileFillBottom, CLEAR);
+                dc.fillRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, drad);
+                dc.setPenWidth(1);
+                dc.setColor(_tileBorderOuter, CLEAR);
+                dc.drawRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, drad);
+                dc.setColor(_tileSpec, CLEAR);
+                dc.drawLine(cx - dw / 2 + drad, dy - dh / 2 + 1, cx + dw / 2 - drad, dy - dh / 2 + 1);
+            }
+            dc.setColor(_effData, CLEAR);
+            dc.drawText(cx, dy, pick(_tileLblFont, Graphics.FONT_XTINY), _dateText, JUST);
+        }
+
+        // 6 symmetrical orbital subdial complication modules (drawn beneath hands)
+        drawAllTiles(dc, s);
+
+        // Full-diameter architectural lumed hands with dark backing silhouette for instant readability
+        var secFrac = smoothSec / 60.0;
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+        var hrAng = hrFrac * TWO_PI - HALF_PI;
+        var minAng = minFrac * TWO_PI - HALF_PI;
+
+        drawLumedFacetedHand(dc, cx, cy, hrAng, 110.0 * s, 20.0 * s, 6.8 * s, _effData, Cfg.dim(_effData, 0.54), _effSec, s, true);
+        drawLumedFacetedHand(dc, cx, cy, minAng, 164.0 * s, 24.0 * s, 5.0 * s, WHITE, Cfg.lerp(_effSec, WHITE, 0.28), _effAcc, s, true);
+
+        if (_showSeconds) {
+            drawSweepSecondHand(dc, cx, cy, secFrac * TWO_PI - HALF_PI, 188.0 * s, 32.0 * s, s);
+        }
+
+        drawCenterPinion(dc, cx, cy, (8 * s).toNumber(), s);
+    }
+
+    // ==================== STYLE 4: MINIMAL EDITORIAL ====================
     private function drawStyleMinimal(dc as Dc, cx as Number, cy as Number, s as Float,
                                       smoothSec as Float, breath as Float, secPulse as Float) as Void {
-        // Ultra-clean perimeter track + gliding luminous seconds arc
-        var rRing = (217 * s).toNumber();
+        drawArchitecturalBackdrop(dc, cx, cy, s, false);
+
+        // Precision double perimeter track + 12 jewel hour pips + gliding tapered comet arc
+        var rOut = (219 * s).toNumber();
+        var rIn = (211 * s).toNumber();
         dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_mutedDim22, CLEAR);
-        dc.drawCircle(cx, cy, rRing);
+        dc.setColor(_pureBlack ? _accDim28 : _mutedDim24, CLEAR);
+        dc.drawCircle(cx, cy, rOut);
+        dc.setPenWidth(1);
+        dc.setColor(_mutedDim24, CLEAR);
+        dc.drawCircle(cx, cy, rIn);
+
+        for (var i = 0; i < 12; i++) {
+            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var px = (cx + Math.cos(a).toFloat() * rIn).toNumber();
+            var py = (cy + Math.sin(a).toFloat() * rIn).toNumber();
+            var isCard = (i % 3 == 0);
+            dc.setColor(isCard ? _effAcc : _mutedDim65, CLEAR);
+            dc.fillCircle(px, py, isCard ? ((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber()) : 1);
+        }
 
         if (_showSeconds) {
             var degHead = 90.0 - (smoothSec / 60.0) * 360.0;
-            var degTail = degHead + 28.0;
-            if (_ambientGlow) {
-                dc.setPenWidth((6 * s).toNumber() < 3 ? 3 : (6 * s).toNumber());
-                dc.setColor(_accDim25, CLEAR);
-                dc.drawArc(cx, cy, rRing, Graphics.ARC_CLOCKWISE, degTail.toNumber(), degHead.toNumber());
+            var degTail = degHead + 36.0;
+            var degMid = degHead + 18.0;
+            if (_ambientGlow && !_pureBlack) {
+                dc.setPenWidth((7 * s).toNumber() < 3 ? 3 : (7 * s).toNumber());
+                dc.setColor(_accDim28, CLEAR);
+                dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, degTail.toNumber(), degHead.toNumber());
             }
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_secDim65, CLEAR);
+            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, degTail.toNumber(), degMid.toNumber());
             dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
-            dc.setColor(_acc, CLEAR);
-            dc.drawArc(cx, cy, rRing, Graphics.ARC_CLOCKWISE, degTail.toNumber(), degHead.toNumber());
+            dc.setColor(_effAcc, CLEAR);
+            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, degMid.toNumber(), degHead.toNumber());
+
+            // Leading luminous pearl
+            var headRad = (smoothSec / 60.0) * TWO_PI - HALF_PI;
+            var hx = (cx + Math.cos(headRad).toFloat() * rOut).toNumber();
+            var hy = (cy + Math.sin(headRad).toFloat() * rOut).toNumber();
+            dc.setColor(WHITE, CLEAR);
+            dc.fillCircle(hx, hy, (3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
         }
 
-        // Date eyebrow
+        // Date eyebrow with flanking delicate accent hairlines
         if (_showDate) {
-            dc.setColor(_mutedDim60, CLEAR);
-            dc.drawText(cx, (132 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+            drawDateEyebrow(dc, cx, (132 * s).toNumber(), s);
         }
 
         // Giant editorial digital time centered between left/right edge pills
-        var ty = (212 * s).toNumber();
+        var ty = (210 * s).toNumber();
         var mf = pick(_minTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var colonW = dc.getTextWidthInPixels(":", mf);
         var hhW = dc.getTextWidthInPixels(_hhStr, mf);
         var mmW = dc.getTextWidthInPixels(_mmStr, mf);
-        var totalW = hhW + colonW + mmW;
+        var colonGap = (22 * s).toNumber();
+        var totalW = hhW + colonGap + mmW;
         var startX = cx - totalW / 2;
 
-        dc.setColor(_dataCol, CLEAR);
+        dc.setColor(_effData, CLEAR);
         dc.drawText(startX + hhW / 2, ty, mf, _hhStr, JUST);
-        dc.setColor(Cfg.dim(_acc, 0.50 + 0.50 * breath), CLEAR);
-        dc.drawText(startX + hhW + colonW / 2, ty - (5 * s).toNumber(), mf, ":", JUST);
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(startX + hhW + colonW + mmW / 2, ty, mf, _mmStr, JUST);
 
-        // Breathing minimal horizon rule + optional seconds numeral
-        var lineY = (274 * s).toNumber();
-        var halfLine = ((36.0 + 16.0 * breath + 10.0 * secPulse) * s).toNumber();
+        var colX = startX + hhW + colonGap / 2;
+        var pipCol = Cfg.lerp(_effSec, _accBright, 0.30 + 0.70 * breath);
+        drawDiamond(dc, colX, ty - (18 * s).toNumber(), 4.5 * s, pipCol);
+        drawDiamond(dc, colX, ty + (16 * s).toNumber(), 4.5 * s, pipCol);
+
+        dc.setColor(WHITE, CLEAR);
+        dc.drawText(startX + hhW + colonGap + mmW / 2, ty, mf, _mmStr, JUST);
+
+        // Breathing harmonic horizon accent rule with center diamond jewel
+        var lineY = (273 * s).toNumber();
+        var halfLine = ((44.0 + 18.0 * breath + 10.0 * secPulse) * s).toNumber();
         dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_acc, CLEAR);
+        dc.setColor(_effSec, CLEAR);
         dc.drawLine(cx - halfLine, lineY, cx + halfLine, lineY);
+        dc.setColor(_effAcc, CLEAR);
+        dc.drawLine(cx - (halfLine * 58) / 100, lineY, cx + (halfLine * 58) / 100, lineY);
+        drawDiamond(dc, cx, lineY, 3.6 * s, _accBright);
 
         if (_showSeconds) {
-            dc.setColor(_mutedDim60, CLEAR);
+            dc.setColor(_lblCol, CLEAR);
             dc.drawText(cx, (295 * s).toNumber(), pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
         }
 
-        // 6 slim perimeter tiles (2 top, 2 side wings, 2 bottom)
+        // 6 slim editorial glass perimeter tiles
         drawAllTiles(dc, s);
     }
 
     // ==================== SHARED RENDERING PRIMITIVES ====================
+    private function drawDateEyebrow(dc as Dc, cx as Number, y as Number, s as Float) as Void {
+        var df = pick(_dateFont, Graphics.FONT_XTINY);
+        dc.setColor(_pureBlack ? _effData : _lblCol, CLEAR);
+        dc.drawText(cx, y, df, _dateText, JUST);
+        var tw = dc.getTextWidthInPixels(_dateText, df);
+        var gap = (10 * s).toNumber();
+        var dash = (14 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(_accDim48, CLEAR);
+        dc.drawLine(cx - tw / 2 - gap - dash, y, cx - tw / 2 - gap, y);
+        dc.drawLine(cx + tw / 2 + gap, y, cx + tw / 2 + gap + dash, y);
+    }
+
     private function drawOrbitalBezel(dc as Dc, cx as Number, cy as Number, s as Float,
                                       smoothSec as Float, breath as Float, accentHours as Boolean) as Void {
-        var rOut = 223.0 * s;
+        var rOut = 224.0 * s;
+        var rInner = 214.0 * s;
+
+        if (!_pureBlack) {
+            // Subtle architectural perimeter bezel tracks
+            dc.setPenWidth(1);
+            dc.setColor(_bezelRimBright, CLEAR);
+            dc.drawCircle(cx, cy, rOut.toNumber());
+            dc.setColor(_mutedDim24, CLEAR);
+            dc.drawCircle(cx, cy, rInner.toNumber());
+        } else {
+            // Full AMOLED Black: single crisp floating perimeter hairline
+            dc.setPenWidth(1);
+            dc.setColor(_accDim28, CLEAR);
+            dc.drawCircle(cx, cy, (222 * s).toNumber());
+        }
+
         for (var i = 0; i < 60; i++) {
             var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
             var ca = Math.cos(a).toFloat();
             var sa = Math.sin(a).toFloat();
             var isHr = (i % 5 == 0);
-            var len = isHr ? 8.0 * s : 4.0 * s;
-            dc.setPenWidth(isHr ? ((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber()) : 1);
-            var col = isHr ? (accentHours ? _accDim65 : _mutedDim60) : _mutedDim22;
-            dc.setColor(col, CLEAR);
-            dc.drawLine((cx + ca * (rOut - len)).toNumber(), (cy + sa * (rOut - len)).toNumber(),
-                        (cx + ca * rOut).toNumber(), (cy + sa * rOut).toNumber());
+            var isCard = (i % 15 == 0);
+            if (isCard) {
+                var col = (i == 0) ? Cfg.lerp(_effAcc, WHITE, 0.35 * breath) : _effAcc;
+                drawRadialBaton(dc, cx, cy, a, rOut - 10.5 * s, rOut - 1.5 * s, 1.9 * s, col);
+            } else if (isHr) {
+                var colH = accentHours ? _secDim65 : _mutedDim65;
+                drawRadialBaton(dc, cx, cy, a, rOut - 8.5 * s, rOut - 1.5 * s, 1.2 * s, colH);
+            } else {
+                dc.setPenWidth(1);
+                dc.setColor(_mutedDim24, CLEAR);
+                dc.drawLine((cx + ca * (rOut - 4.5 * s)).toNumber(), (cy + sa * (rOut - 4.5 * s)).toNumber(),
+                            (cx + ca * (rOut - 1.0 * s)).toNumber(), (cy + sa * (rOut - 1.0 * s)).toNumber());
+            }
         }
 
         if (_showSeconds) {
-            var secAng = (smoothSec / 60.0) * TWO_PI - HALF_PI;
             var rDot = 219.0 * s;
+            var degHead = 90.0 - (smoothSec / 60.0) * 360.0;
+            var degTail = degHead + 18.0;
+            // Graceful luminous comet tail strictly on the orbital track
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_secDim65, CLEAR);
+            dc.drawArc(cx, cy, rDot.toNumber(), Graphics.ARC_CLOCKWISE, degTail.toNumber(), degHead.toNumber());
+
+            var secAng = (smoothSec / 60.0) * TWO_PI - HALF_PI;
             var dx = (cx + Math.cos(secAng).toFloat() * rDot).toNumber();
             var dy = (cy + Math.sin(secAng).toFloat() * rDot).toNumber();
-            if (_ambientGlow) {
-                dc.setColor(_accDim25, CLEAR);
+            if (_ambientGlow && !_pureBlack) {
+                dc.setColor(_accDim28, CLEAR);
                 dc.fillCircle(dx, dy, (7 * s).toNumber() < 4 ? 4 : (7 * s).toNumber());
             }
-            dc.setColor(Cfg.lerp(_acc, WHITE, 0.35 * breath), CLEAR);
-            dc.fillCircle(dx, dy, (3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+            dc.setColor(_effAcc, CLEAR);
+            dc.fillCircle(dx, dy, (4 * s).toNumber() < 3 ? 3 : (4 * s).toNumber());
+            dc.setColor(WHITE, CLEAR);
+            dc.fillCircle(dx, dy, (2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
         }
     }
 
@@ -992,59 +1362,141 @@ class FaceView extends WatchUi.WatchFace {
 
         var val = _slotVals[idx];
         var lbl = _slotLbls[idx];
+        var icon = _slotIcons[idx];
         var hasBar = (_slotFracs[idx] >= 0.0);
         var dispFrac = _dispFracs[idx];
         var isLow = _slotLowBatt[idx];
-        var barCol = isLow ? Cfg.LOW_BATT_RED : _acc;
-        var trackCol = isLow ? _lowDim25 : _accDim25;
-        var valCol = isLow ? Cfg.LOW_BATT_RED : _dataCol;
+        var barCol = isLow ? Cfg.LOW_BATT_RED : _effAcc;
+        var barTailCol = isLow ? Cfg.dim(Cfg.LOW_BATT_RED, 0.70) : _effSec;
+        var trackCol = isLow ? _lowDim25 : _accDim28;
+        var valCol = isLow ? Cfg.LOW_BATT_RED : _effData;
+        var iconCol = isLow ? Cfg.LOW_BATT_RED : ((idx % 2 == 0) ? _effAcc : _effSec);
 
         if (_tileFrames) {
-            var bgCol = (variant == 4) ? 0x0A0F17 : Cfg.TILE_BG;
-            dc.setColor(bgCol, CLEAR);
-            dc.fillRoundedRectangle(x, y, w, h, rad);
-            dc.setPenWidth(1);
-            var bCol = isLow ? Cfg.dim(Cfg.LOW_BATT_RED, 0.55)
-                             : ((variant == 4) ? _mutedDim22 : _tileBorder);
-            dc.setColor(bCol, CLEAR);
-            dc.drawRoundedRectangle(x, y, w, h, rad);
+            if (_pureBlack) {
+                // Full AMOLED Black: exact #000000 tile interior framed by crisp luminous hairlines
+                dc.setColor(BLACK, CLEAR);
+                dc.fillRoundedRectangle(x, y, w, h, rad);
+                dc.setPenWidth(1);
+                var bCol = isLow ? Cfg.dim(Cfg.LOW_BATT_RED, 0.75) : _blackTileBorder;
+                dc.setColor(bCol, CLEAR);
+                dc.drawRoundedRectangle(x, y, w, h, rad);
+
+                // Crisp top-edge specular accent glint directly on top border
+                var spPad = (rad > 6) ? rad : 6;
+                if (w > spPad * 2 + 8) {
+                    dc.setColor(isLow ? Cfg.LOW_BATT_RED : _blackTileSpec, CLEAR);
+                    dc.drawLine(x + spPad, y, x + w - spPad, y);
+                }
+            } else {
+                // Rich Architectural: recessed shadow + two-tone glass-ceramic bevel + double border + specular rim
+                dc.setColor(0x04070C, CLEAR);
+                dc.fillRoundedRectangle(x - 1, y - 1, w + 2, h + 2, rad + 1);
+
+                var botFill = (variant == 4) ? Cfg.lerp(0x0B111B, _effSec, 0.05) : _tileFillBottom;
+                var topFill = (variant == 4) ? Cfg.lerp(0x131D2D, _effAcc, 0.07) : _tileFillTop;
+                dc.setColor(botFill, CLEAR);
+                dc.fillRoundedRectangle(x, y, w, h, rad);
+
+                // Upper glass sheen band cleanly inset inside tile curvature (zero corner bleed)
+                if (variant == 1) {
+                    var capInset = (rad * 45) / 100;
+                    var topH1 = (h * 38) / 100;
+                    if (w > capInset * 2 + 12 && topH1 > 6) {
+                        dc.setColor(topFill, CLEAR);
+                        dc.fillRoundedRectangle(x + capInset, y + 2, w - capInset * 2, topH1, topH1 / 2);
+                    }
+                } else {
+                    var topH = (h * 42) / 100;
+                    var shRad = (rad > 2) ? (rad - 2) : rad;
+                    if (shRad > topH / 2) { shRad = topH / 2; }
+                    if (topH > 8 && w > 8) {
+                        dc.setColor(topFill, CLEAR);
+                        dc.fillRoundedRectangle(x + 2, y + 2, w - 4, topH, shRad);
+                    }
+                }
+
+                // Recessed inner shadow rim + crisp metallic-accent outer border
+                dc.setPenWidth(1);
+                dc.setColor(_tileBorderInner, CLEAR);
+                dc.drawRoundedRectangle(x + 1, y + 1, w - 2, h - 2, (rad > 1) ? (rad - 1) : rad);
+
+                var outerCol = isLow ? Cfg.dim(Cfg.LOW_BATT_RED, 0.72)
+                                     : ((variant == 4) ? Cfg.lerp(_tileBorderOuter, _effSec, 0.25) : _tileBorderOuter);
+                dc.setColor(outerCol, CLEAR);
+                dc.drawRoundedRectangle(x, y, w, h, rad);
+
+                // Top-edge specular glass highlight
+                var spPad2 = (rad > 6) ? rad : 6;
+                if (w > spPad2 * 2 + 8) {
+                    dc.setColor(isLow ? Cfg.LOW_BATT_RED : Cfg.dim(_tileSpec, 0.68), CLEAR);
+                    dc.drawLine(x + spPad2, y + 1, x + w - spPad2, y + 1);
+                }
+
+                // Chrono subdial subtle inner architectural ring
+                if (variant == 3 && w > 20 && h > 20) {
+                    dc.setColor(Cfg.dim(_effSec, 0.16), CLEAR);
+                    dc.drawRoundedRectangle(x + 3, y + 3, w - 6, h - 6, (rad > 3) ? (rad - 3) : rad);
+                }
+            }
         }
 
         var isNarrow = (w <= (94 * s).toNumber());
-        var vf = (val.length() >= 5 && isNarrow)
+        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6)
             ? pick(_tileValCompactFont, Graphics.FONT_XTINY)
             : pick(_tileValFont, Graphics.FONT_SMALL);
         var lf = pick(_tileLblFont, Graphics.FONT_XTINY);
         var mcx = x + w / 2;
 
         if (variant == 1) {
-            // Horizontal crown capsule: label left, value right, micro track along bottom
-            var midY = hasBar ? (y + (h * 45) / 100) : (y + h / 2);
-            dc.setColor(Cfg.MUTED_LABEL, CLEAR);
-            dc.drawText(x + (w * 28) / 100, midY, lf, lbl, JUST);
+            // Horizontal crown capsule: [icon] [LABEL] ... [VALUE] + bottom luminous bar
+            var midY = hasBar ? (y + (h * 43) / 100) : (y + h / 2);
+            if (icon != Cfg.ICON_NONE) {
+                drawMicroIcon(dc, icon, x + (w * 15) / 100, midY, s, iconCol);
+            }
+            dc.setColor(_lblCol, CLEAR);
+            dc.drawText(x + (w * 35) / 100, midY, lf, lbl, JUST);
             dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 68) / 100, midY, vf, val, JUST);
-        } else if (variant == 4) {
-            // Slim editorial perimeter pill
-            var valY = hasBar ? (y + (h * 34) / 100) : (y + (h * 40) / 100);
-            var lblY = hasBar ? (y + (h * 66) / 100) : (y + (h * 74) / 100);
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(mcx, valY, (val.length() >= 5) ? pick(_tileValCompactFont, Graphics.FONT_XTINY) : vf, val, JUST);
-            dc.setColor(Cfg.MUTED_LABEL, CLEAR);
-            dc.drawText(mcx, lblY, lf, lbl, JUST);
-        } else {
-            // Standard vertical mosaic card / side wing / Chrono subdial
-            var valY = hasBar ? (y + (h * 36) / 100) : (y + (h * 40) / 100);
-            var lblY = hasBar ? (y + (h * 68) / 100) : (y + (h * 74) / 100);
+            dc.drawText(x + (w * 71) / 100, midY, vf, val, JUST);
+        } else if (variant == 2) {
+            // Tall side wing card: [icon] top, bold [VALUE] center, [LABEL] below, luminous bar bottom
+            var icY = y + (h * 18) / 100;
+            var valY = hasBar ? (y + (h * 46) / 100) : (y + (h * 48) / 100);
+            var lblY = hasBar ? (y + (h * 73) / 100) : (y + (h * 76) / 100);
+            if (icon != Cfg.ICON_NONE) {
+                drawMicroIcon(dc, icon, mcx, icY, s, iconCol);
+            }
             dc.setColor(valCol, CLEAR);
             dc.drawText(mcx, valY, vf, val, JUST);
-            dc.setColor(Cfg.MUTED_LABEL, CLEAR);
+            dc.setColor(_lblCol, CLEAR);
             dc.drawText(mcx, lblY, lf, lbl, JUST);
+        } else {
+            // Standard vertical mosaic card (0), Chrono subdial (3), or Minimal slim pill (4)
+            var isSlim = (variant == 4);
+            var valY = hasBar ? (y + (h * (isSlim ? 31 : 34)) / 100) : (y + (h * 39) / 100);
+            var lblY = hasBar ? (y + (h * (isSlim ? 66 : 67)) / 100) : (y + (h * 72) / 100);
+            var useVf = isSlim ? pick(_tileValCompactFont, Graphics.FONT_XTINY) : vf;
+            dc.setColor(valCol, CLEAR);
+            dc.drawText(mcx, valY, useVf, val, JUST);
+
+            // Optically centered [micro-icon + label] pair
+            var lw = dc.getTextWidthInPixels(lbl, lf);
+            var iconSpan = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber()) ? (11 * s).toNumber() : 0;
+            if (iconSpan > 0) {
+                var icX = mcx - (lw / 2) - (5 * s).toNumber();
+                var tx = mcx + (5 * s).toNumber();
+                drawMicroIcon(dc, icon, icX, lblY, s * 0.88, iconCol);
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(tx, lblY, lf, lbl, JUST);
+            } else {
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(mcx, lblY, lf, lbl, JUST);
+            }
         }
 
-        // Micro progress bar tucked cleanly inside lower tile margin
+        // Dual-tone luminous progress bar with glowing leading tip
         if (hasBar && _tileFrames) {
-            var pad = (variant == 1) ? (w * 16) / 100 : (w * 18) / 100;
+            var pad = (variant == 1) ? (w * 15) / 100 : (w * 17) / 100;
             var barW = w - pad * 2;
             var barH = (3 * s).toNumber();
             if (barH < 2) { barH = 2; }
@@ -1052,13 +1504,100 @@ class FaceView extends WatchUi.WatchFace {
             if (barW > 8) {
                 dc.setColor(trackCol, CLEAR);
                 dc.fillRoundedRectangle(x + pad, barY, barW, barH, 1);
-                var fillW = (barW * Cfg.clamp01(dispFrac)).toNumber();
+                var fillW = (barW.toFloat() * Cfg.clamp01(dispFrac)).toNumber();
                 if (fillW > 2) {
-                    dc.setColor(barCol, CLEAR);
+                    dc.setColor(barTailCol, CLEAR);
                     dc.fillRoundedRectangle(x + pad, barY, fillW, barH, 1);
+                    var headW = (fillW > 6) ? (fillW * 56) / 100 : fillW;
+                    dc.setColor(barCol, CLEAR);
+                    dc.fillRoundedRectangle(x + pad + (fillW - headW), barY, headW, barH, 1);
+                    // Bright luminous spark tip
+                    if (fillW >= 4) {
+                        dc.setColor(WHITE, CLEAR);
+                        dc.fillRectangle(x + pad + fillW - 2, barY, 2, barH);
+                    }
                 }
             }
         }
+    }
+
+    // Crisp vector micro-icons (zero bitmaps, zero heap allocations)
+    private function drawMicroIcon(dc as Dc, kind as Number, cx as Number, cy as Number, s as Float, col as Number) as Void {
+        var r = (4.0 * s);
+        dc.setColor(col, CLEAR);
+        dc.setPenWidth(1);
+
+        if (kind == Cfg.ICON_BATT) {
+            var bw = (9 * s).toNumber();
+            var bh = (5 * s).toNumber();
+            if (bw < 6) { bw = 6; }
+            if (bh < 4) { bh = 4; }
+            dc.drawRoundedRectangle(cx - bw / 2, cy - bh / 2, bw, bh, 1);
+            dc.fillRectangle(cx + bw / 2, cy - 1, 2, 3);
+            dc.fillRectangle(cx - bw / 2 + 2, cy - bh / 2 + 1, (bw * 55) / 100, bh - 2);
+        } else if (kind == Cfg.ICON_STEPS) {
+            var dr = (2 * s).toNumber();
+            if (dr < 1) { dr = 1; }
+            dc.fillCircle(cx - (2 * s).toNumber(), cy - (1 * s).toNumber(), dr);
+            dc.fillCircle(cx + (2 * s).toNumber(), cy + (2 * s).toNumber(), dr);
+            dc.drawLine(cx - (3 * s).toNumber(), cy - (4 * s).toNumber(), cx - (1 * s).toNumber(), cy - (4 * s).toNumber());
+            dc.drawLine(cx + (1 * s).toNumber(), cy - (1 * s).toNumber(), cx + (3 * s).toNumber(), cy - (1 * s).toNumber());
+        } else if (kind == Cfg.ICON_HR) {
+            var hr = (2.2 * s).toNumber();
+            if (hr < 2) { hr = 2; }
+            dc.fillCircle(cx - hr + 1, cy - 1, hr);
+            dc.fillCircle(cx + hr - 1, cy - 1, hr);
+            var t0 = _triPts[0]; t0[0] = (cx - 2 * hr + 1).toFloat(); t0[1] = cy.toFloat();
+            var t1 = _triPts[1]; t1[0] = (cx + 2 * hr - 1).toFloat(); t1[1] = cy.toFloat();
+            var t2 = _triPts[2]; t2[0] = cx.toFloat(); t2[1] = (cy + (4.5 * s)).toFloat();
+            dc.fillPolygon(_triPts as Array<Point2D>);
+        } else if (kind == Cfg.ICON_TEMP) {
+            var br = (2.3 * s).toNumber();
+            if (br < 2) { br = 2; }
+            dc.fillCircle(cx, cy + (2 * s).toNumber(), br);
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.drawLine(cx, cy - (4 * s).toNumber(), cx, cy + (2 * s).toNumber());
+        } else if (kind == Cfg.ICON_BODY) {
+            // Crisp energy bolt
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.drawLine(cx + (1 * s).toNumber(), cy - (4 * s).toNumber(), cx - (2 * s).toNumber(), cy);
+            dc.drawLine(cx - (2 * s).toNumber(), cy, cx + (2 * s).toNumber(), cy);
+            dc.drawLine(cx + (2 * s).toNumber(), cy, cx - (1 * s).toNumber(), cy + (4 * s).toNumber());
+        } else if (kind == Cfg.ICON_CAL) {
+            // Sculpted flame diamond with luminous center
+            drawDiamond(dc, cx, cy, r, col);
+            dc.setColor(WHITE, CLEAR);
+            dc.fillCircle(cx, cy + 1, 1);
+        } else if (kind == Cfg.ICON_WEATHER) {
+            var sr = (2 * s).toNumber();
+            if (sr < 2) { sr = 2; }
+            dc.fillCircle(cx, cy, sr);
+            var d = (4.5 * s).toNumber();
+            dc.drawLine(cx - d, cy, cx - sr - 1, cy);
+            dc.drawLine(cx + sr + 1, cy, cx + d, cy);
+            dc.drawLine(cx, cy - d, cx, cy - sr - 1);
+            dc.drawLine(cx, cy + sr + 1, cx, cy + d);
+        } else if (kind == Cfg.ICON_TIME) {
+            dc.drawLine(cx - (4 * s).toNumber(), cy + (2 * s).toNumber(), cx + (4 * s).toNumber(), cy + (2 * s).toNumber());
+            dc.drawArc(cx, cy + (2 * s).toNumber(), (3 * s).toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+        } else if (kind == Cfg.ICON_MSG) {
+            dc.drawRoundedRectangle(cx - (4 * s).toNumber(), cy - (3 * s).toNumber(), (8 * s).toNumber(), (6 * s).toNumber(), 1);
+            dc.fillCircle(cx, cy, 1);
+        } else if (kind == Cfg.ICON_TREND) {
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.drawLine(cx - (3 * s).toNumber(), cy + (3 * s).toNumber(), cx - (3 * s).toNumber(), cy + (1 * s).toNumber());
+            dc.drawLine(cx, cy + (3 * s).toNumber(), cx, cy - (1 * s).toNumber());
+            dc.drawLine(cx + (3 * s).toNumber(), cy + (3 * s).toNumber(), cx + (3 * s).toNumber(), cy - (3 * s).toNumber());
+        }
+    }
+
+    private function drawDiamond(dc as Dc, cx as Number, cy as Number, r as Float, col as Number) as Void {
+        var d0 = _diamondPts[0]; d0[0] = cx.toFloat(); d0[1] = cy.toFloat() - r;
+        var d1 = _diamondPts[1]; d1[0] = cx.toFloat() + r; d1[1] = cy.toFloat();
+        var d2 = _diamondPts[2]; d2[0] = cx.toFloat(); d2[1] = cy.toFloat() + r;
+        var d3 = _diamondPts[3]; d3[0] = cx.toFloat() - r; d3[1] = cy.toFloat();
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_diamondPts as Array<Point2D>);
     }
 
     private function drawRadialBaton(dc as Dc, cx as Number, cy as Number, ang as Float,
@@ -1111,6 +1650,29 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillPolygon(_facetB as Array<Point2D>);
     }
 
+    // Elevated horological faceted hand with drop shadow / backing halo + glowing central lume inlay
+    private function drawLumedFacetedHand(dc as Dc, cx as Number, cy as Number, ang as Float,
+                                          len as Float, tail as Float, hw as Float,
+                                          colLight as Number, colDark as Number, lumeCol as Number,
+                                          s as Float, heavyHalo as Boolean) as Void {
+        if (heavyHalo) {
+            drawFacetedHand(dc, cx, cy, ang, len + 2.0 * s, tail + 2.0 * s, hw + 2.0 * s, BLACK, BLACK);
+        } else if (!_pureBlack) {
+            drawFacetedHand(dc, cx + (1 * s).toNumber(), cy + (2 * s).toNumber(), ang, len, tail, hw + 0.5 * s, 0x04070C, 0x04070C);
+        }
+        drawFacetedHand(dc, cx, cy, ang, len, tail, hw, colLight, colDark);
+
+        // Luminous central spine inlay
+        var ca = Math.cos(ang).toFloat();
+        var sa = Math.sin(ang).toFloat();
+        var lStart = len * 0.16;
+        var lEnd = len * 0.72;
+        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+        dc.setColor(lumeCol, CLEAR);
+        dc.drawLine((cx + ca * lStart).toNumber(), (cy + sa * lStart).toNumber(),
+                    (cx + ca * lEnd).toNumber(), (cy + sa * lEnd).toNumber());
+    }
+
     private function drawSweepSecondHand(dc as Dc, cx as Number, cy as Number, ang as Float,
                                          len as Float, tail as Float, s as Float) as Void {
         var ca = Math.cos(ang).toFloat();
@@ -1119,21 +1681,44 @@ class FaceView extends WatchUi.WatchFace {
         var ty = (cy + sa * len).toNumber();
         var bx = (cx - ca * tail).toNumber();
         var by = (cy - sa * tail).toNumber();
-        if (_ambientGlow) {
+        var ringX = (cx - ca * (tail * 0.72)).toNumber();
+        var ringY = (cy - sa * (tail * 0.72)).toNumber();
+
+        if (_ambientGlow && !_pureBlack) {
             dc.setPenWidth((5 * s).toNumber() < 3 ? 3 : (5 * s).toNumber());
-            dc.setColor(_accDim25, CLEAR);
+            dc.setColor(_accDim28, CLEAR);
             dc.drawLine(bx, by, tx, ty);
         }
         dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_acc, CLEAR);
+        dc.setColor(_effAcc, CLEAR);
         dc.drawLine(bx, by, tx, ty);
 
-        // Luminous needle tip dot
+        // Sculpted hollow counterweight ring on tail
+        var cwR = (3.5 * s).toNumber();
+        if (cwR < 3) { cwR = 3; }
+        dc.setColor(_effAcc, CLEAR);
+        dc.fillCircle(ringX, ringY, cwR);
+        dc.setColor(BLACK, CLEAR);
+        dc.fillCircle(ringX, ringY, (cwR > 2) ? (cwR - 2) : 1);
+
+        // Luminous needle tip pearl
         dc.setColor(WHITE, CLEAR);
-        dc.fillCircle(tx, ty, (2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+        dc.fillCircle(tx, ty, (2.5 * s).toNumber() < 2 ? 2 : (2.5 * s).toNumber());
     }
 
-    // ==================== ALWAYS-ON DISPLAY (Pure Black, 0 px diff) ====================
+    private function drawCenterPinion(dc as Dc, cx as Number, cy as Number, capR as Number, s as Float) as Void {
+        if (capR < 5) { capR = 5; }
+        dc.setColor(_pureBlack ? _effSec : _bezelRimBright, CLEAR);
+        dc.fillCircle(cx, cy, capR + 1);
+        dc.setColor(_effAcc, CLEAR);
+        dc.fillCircle(cx, cy, capR - 1);
+        dc.setColor(BLACK, CLEAR);
+        dc.fillCircle(cx, cy, (capR / 2) < 2 ? 2 : (capR / 2));
+        dc.setColor(WHITE, CLEAR);
+        dc.fillCircle(cx - (1 * s).toNumber(), cy - (1 * s).toNumber(), 1);
+    }
+
+    // ==================== ALWAYS-ON DISPLAY (Pure Black #000000, 0 px diff) ====================
     private function drawAlwaysOn(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         var m = ct.min;
         var dx = 0;
@@ -1145,8 +1730,7 @@ class FaceView extends WatchUi.WatchFace {
         var ax = cx + dx;
         var ay = cy + dy;
 
-        var isAnalogAod = (_style == Cfg.STYLE_STUDIO || _style == Cfg.STYLE_CHRONO);
-        if (isAnalogAod) {
+        if (Cfg.isAnalogStyle(_style)) {
             var rDial = 136.0 * s;
             for (var i = 0; i < 12; i++) {
                 var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
@@ -1154,15 +1738,15 @@ class FaceView extends WatchUi.WatchFace {
                 var sa = Math.sin(a).toFloat();
                 var len = (i % 3 == 0) ? 12.0 * s : 6.0 * s;
                 dc.setPenWidth((i % 3 == 0) ? 2 : 1);
-                dc.setColor((i == 0) ? _accDim42 : _mutedDim40, CLEAR);
+                dc.setColor((i == 0) ? _accDim48 : _mutedDim42, CLEAR);
                 dc.drawLine((ax + ca * (rDial - len)).toNumber(), (ay + sa * (rDial - len)).toNumber(),
                             (ax + ca * rDial).toNumber(), (ay + sa * rDial).toNumber());
             }
             var minFrac = ct.min.toFloat() / 60.0;
             var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
-            drawFacetedHand(dc, ax, ay, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 12.0 * s, 5.2 * s, _dataDim50, _dataDim32);
-            drawFacetedHand(dc, ax, ay, minFrac * TWO_PI - HALF_PI, rDial * 0.84, 14.0 * s, 3.8 * s, _accDim42, Cfg.dim(_acc, 0.28));
-            dc.setColor(_accDim42, CLEAR);
+            drawFacetedHand(dc, ax, ay, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 12.0 * s, 5.2 * s, _dataDim55, _dataDim34);
+            drawFacetedHand(dc, ax, ay, minFrac * TWO_PI - HALF_PI, rDial * 0.84, 14.0 * s, 3.8 * s, _accDim48, _secDim22);
+            dc.setColor(_accDim48, CLEAR);
             dc.fillCircle(ax, ay, (5 * s).toNumber() < 3 ? 3 : (5 * s).toNumber());
             dc.setColor(BLACK, CLEAR);
             dc.fillCircle(ax, ay, (2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
@@ -1170,22 +1754,22 @@ class FaceView extends WatchUi.WatchFace {
             if (_aodContent == 0) {
                 var batt = System.getSystemStats().battery.toNumber();
                 var sub = _showDate ? (_dateText + "  ·  " + batt + "%") : (batt + "%");
-                dc.setColor(_mutedDim40, CLEAR);
+                dc.setColor(_mutedDim42, CLEAR);
                 dc.drawText(ax, ay + (164 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), sub, JUST);
             }
         } else {
             var tf = pick(_aodTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-            dc.setColor(_dataDim50, CLEAR);
+            dc.setColor(_dataDim55, CLEAR);
             dc.drawText(ax, ay - (12 * s).toNumber(), tf, _timeStr, JUST);
 
             dc.setPenWidth(1);
-            dc.setColor(_accDim42, CLEAR);
+            dc.setColor(_accDim48, CLEAR);
             dc.drawLine(ax - (48 * s).toNumber(), ay + (46 * s).toNumber(), ax + (48 * s).toNumber(), ay + (46 * s).toNumber());
 
             if (_aodContent == 0) {
                 var batt = System.getSystemStats().battery.toNumber();
                 var sub = _showDate ? (_dateText + "  ·  " + batt + "%") : (batt + "%");
-                dc.setColor(_mutedDim40, CLEAR);
+                dc.setColor(_mutedDim42, CLEAR);
                 dc.drawText(ax, ay + (74 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), sub, JUST);
             }
         }

@@ -5,6 +5,9 @@
             <style id="2" label="@Strings.StyleGrid"/>
             <style id="3" label="@Strings.StyleChrono"/>
             <style id="4" label="@Strings.StyleMinimal"/>
+            <style id="5" label="@Strings.StyleBlackStudio"/>
+            <style id="6" label="@Strings.StyleBlackGrid"/>
+            <style id="7" label="@Strings.StyleBlackChrono"/>
         </styles>
         <data>
             <!-- Slot 1 (Top Crown): accepts any native Garmin or Connect IQ complication (defaults to Battery) -->
@@ -162,23 +165,37 @@
         </data>
         <accentColors>
             <color label="@Strings.ColTeal" default="true">0x00E5D4</color>
-            <color label="@Strings.ColGlacier">0x38A8FF</color>
-            <color label="@Strings.ColGold">0xF5B731</color>
-            <color label="@Strings.ColEmerald">0x2BE58B</color>
-            <color label="@Strings.ColCoral">0xFF5A6E</color>
-            <color label="@Strings.ColViolet">0xA77BFF</color>
-            <color label="@Strings.ColAmber">0xFF8A2B</color>
+            <color label="@Strings.ColAqua">0x00F0FF</color>
+            <color label="@Strings.ColSky">0x38B6FF</color>
+            <color label="@Strings.ColCobalt">0x4D7CFF</color>
+            <color label="@Strings.ColViolet">0x9B6BFF</color>
+            <color label="@Strings.ColAmethyst">0xC75CFF</color>
+            <color label="@Strings.ColMagenta">0xFF3FA4</color>
+            <color label="@Strings.ColRose">0xFF6B9D</color>
+            <color label="@Strings.ColCoral">0xFF5757</color>
+            <color label="@Strings.ColEmber">0xFF7A2F</color>
+            <color label="@Strings.ColAmber">0xFFAA2B</color>
+            <color label="@Strings.ColGold">0xF5C842</color>
             <color label="@Strings.ColLime">0xC8F53B</color>
-            <color label="@Strings.ColRose">0xFF66B2</color>
-            <color label="@Strings.ColWhite">0xFFFFFF</color>
+            <color label="@Strings.ColEmerald">0x22E58A</color>
+            <color label="@Strings.ColJade">0x63F5B8</color>
+            <color label="@Strings.ColIce">0x7CE8FF</color>
+            <color label="@Strings.ColBronze">0xD4AF7A</color>
+            <color label="@Strings.ColMono">0xF0F4FA</color>
         </accentColors>
         <dataColors>
-            <color label="@Strings.DataFrost" default="true">0xF2F6FA</color>
+            <color label="@Strings.DataFrost" default="true">0xF4F7FC</color>
             <color label="@Strings.DataWhite">0xFFFFFF</color>
-            <color label="@Strings.DataSilver">0xC4CEDB</color>
-            <color label="@Strings.DataIvory">0xF5E6CC</color>
-            <color label="@Strings.DataIce">0x9BEBFF</color>
-            <color label="@Strings.DataMint">0x9CF5C8</color>
+            <color label="@Strings.DataMint">0xB8F5E4</color>
+            <color label="@Strings.DataIce">0xA6E9FF</color>
+            <color label="@Strings.DataSand">0xF5E4C3</color>
+            <color label="@Strings.DataAmber">0xFFD080</color>
+            <color label="@Strings.DataCoral">0xFFA3A8</color>
+            <color label="@Strings.DataLilac">0xD9C2FF</color>
+            <color label="@Strings.DataSilver">0xC9D3E0</color>
+            <color label="@Strings.DataGrey">0x9AA7B8</color>
+            <color label="@Strings.DataVolt">0xE8F7B2</color>
+            <color label="@Strings.DataMono">0xE0E4EA</color>
         </dataColors>
     </watchface-config>
 </resources>

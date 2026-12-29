@@ -108,6 +108,49 @@ module ComplicationStore {
         return "WTHR";
     }
 
+    function iconForType(compType as Complications.Type?) as Number {
+        if (compType == null) { return Cfg.ICON_NONE; }
+        var t = compType as Number;
+        if (t == Complications.COMPLICATION_TYPE_BATTERY || t == Complications.COMPLICATION_TYPE_SOLAR_INPUT) {
+            return Cfg.ICON_BATT;
+        }
+        if (t == Complications.COMPLICATION_TYPE_STEPS || t == Complications.COMPLICATION_TYPE_WHEELCHAIR_PUSHES) {
+            return Cfg.ICON_STEPS;
+        }
+        if (t == Complications.COMPLICATION_TYPE_HEART_RATE || t == Complications.COMPLICATION_TYPE_PULSE_OX || t == Complications.COMPLICATION_TYPE_RESPIRATION_RATE) {
+            return Cfg.ICON_HR;
+        }
+        if (t == Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE || t == Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE) {
+            return Cfg.ICON_TEMP;
+        }
+        if (t == Complications.COMPLICATION_TYPE_BODY_BATTERY || t == Complications.COMPLICATION_TYPE_STRESS || t == Complications.COMPLICATION_TYPE_RECOVERY_TIME || t == 42) {
+            return Cfg.ICON_BODY;
+        }
+        if (t == Complications.COMPLICATION_TYPE_CALORIES || t == Complications.COMPLICATION_TYPE_INTENSITY_MINUTES) {
+            return Cfg.ICON_CAL;
+        }
+        if (t == Complications.COMPLICATION_TYPE_CURRENT_WEATHER ||
+            t == Complications.COMPLICATION_TYPE_FORECAST_WEATHER_1DAY ||
+            t == Complications.COMPLICATION_TYPE_FORECAST_WEATHER_2DAY ||
+            t == Complications.COMPLICATION_TYPE_FORECAST_WEATHER_3DAY) {
+            return Cfg.ICON_WEATHER;
+        }
+        if (t == Complications.COMPLICATION_TYPE_SUNRISE ||
+            t == Complications.COMPLICATION_TYPE_SUNSET ||
+            t == Complications.COMPLICATION_TYPE_DATE ||
+            t == Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY ||
+            t == Complications.COMPLICATION_TYPE_CALENDAR_EVENTS) {
+            return Cfg.ICON_TIME;
+        }
+        if (t == Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT) {
+            return Cfg.ICON_MSG;
+        }
+        if (t == Complications.COMPLICATION_TYPE_INVALID) {
+            return Cfg.ICON_TREND;
+        }
+        return Cfg.ICON_TREND;
+    }
+
     function defaultLabelForType(compType as Complications.Type?) as String {
         if (compType == null) { return "DATA"; }
         var t = compType as Number;
@@ -220,8 +263,9 @@ module ComplicationStore {
             }
         }
 
+        var icon = iconForType(compType);
         if (val == null) {
-            return ["--", lbl, -1.0, false];
+            return ["--", lbl, -1.0, false, icon];
         }
 
         var frac = -1.0;
@@ -345,14 +389,14 @@ module ComplicationStore {
             }
         }
 
-        return [txt, lbl, frac, lowAlert];
+        return [txt, lbl, frac, lowAlert, icon];
     }
 
     // Safely fetches and formats a live Complication by its Complications.Id.
     // Never throws: catches ComplicationNotFoundException and null values gracefully.
     function readLive(compId as Complications.Id?, is24 as Boolean, calGoal as Number, hrMax as Number) as Array<Object> {
         if (compId == null) {
-            return ["--", "EMPTY", -1.0, false];
+            return ["--", "EMPTY", -1.0, false, Cfg.ICON_NONE];
         }
         var ds = System.getDeviceSettings();
         var isStatDist = (ds.distanceUnits == System.UNIT_STATUTE);
@@ -374,9 +418,11 @@ module ComplicationStore {
                 calGoal, hrMax, stepGoal, floorsGoal, isCharging
             );
         } catch (e instanceof Complications.ComplicationNotFoundException) {
-            return ["--", defaultLabelForType(compId.getType()), -1.0, false];
+            var ct = compId.getType();
+            return ["--", defaultLabelForType(ct), -1.0, false, iconForType(ct)];
         } catch (e) {
-            return ["--", defaultLabelForType(compId.getType()), -1.0, false];
+            var ct2 = compId.getType();
+            return ["--", defaultLabelForType(ct2), -1.0, false, iconForType(ct2)];
         }
     }
 

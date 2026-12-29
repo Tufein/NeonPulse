@@ -50,9 +50,10 @@ module TileLayout {
     ];
 
     function rawTable(styleId as Number) as Array<Array<Number>> {
-        if (styleId == Cfg.STYLE_GRID) { return RECTS_GRID; }
-        if (styleId == Cfg.STYLE_CHRONO) { return RECTS_CHRONO; }
-        if (styleId == Cfg.STYLE_MINIMAL) { return RECTS_MINIMAL; }
+        var base = Cfg.baseLayoutStyle(styleId);
+        if (base == Cfg.STYLE_GRID) { return RECTS_GRID; }
+        if (base == Cfg.STYLE_CHRONO) { return RECTS_CHRONO; }
+        if (base == Cfg.STYLE_MINIMAL) { return RECTS_MINIMAL; }
         return RECTS_STUDIO;
     }
 
