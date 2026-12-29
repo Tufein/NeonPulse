@@ -2,8 +2,8 @@
 """Generates resources/properties, settings and strings XML for all faces in faces/.
 
 Usage:
-    python3 tools/gen_face_settings.py              # all 12 faces in faces/
-    python3 tools/gen_face_settings.py aurora       # one face
+    python3 tools/gen_face_settings.py              # all 13 faces in faces/
+    python3 tools/gen_face_settings.py mosaic       # one face
 """
 import os
 import sys
@@ -229,6 +229,43 @@ FACES = {
             ("BurnInShift", "Shift always-on screen", "boolean", True, None),
         ],
     },
+    "mosaic": {
+        "app_name": "Mosaic",
+        "extra_strings": {
+            "StyleStudio": "Studio Hybrid",
+            "StyleGrid": "Grid Digital",
+            "StyleChrono": "Chrono Analog",
+            "StyleMinimal": "Minimal Editorial",
+            "ColTeal": "Luminous Teal",
+            "ColGlacier": "Glacier Blue",
+            "ColGold": "Solar Gold",
+            "ColEmerald": "Emerald Mint",
+            "ColCoral": "Coral Pulse",
+            "ColViolet": "Violet Iris",
+            "ColAmber": "Ember Orange",
+            "ColLime": "Volt Lime",
+            "ColRose": "Rose Quartz",
+            "ColWhite": "Pure White",
+            "DataFrost": "Frost White",
+            "DataWhite": "Pure White",
+            "DataSilver": "Cool Silver",
+            "DataIvory": "Warm Ivory",
+            "DataIce": "Ice Cyan",
+            "DataMint": "Soft Mint",
+        },
+        "settings": [
+            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
+            ("ShowSeconds", "Show seconds", "boolean", True, None),
+            ("ShowDate", "Show date", "boolean", True, None),
+            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
+            ("TileFrames", "Show tile frames & bars", "boolean", True, None),
+            ("AmbientGlow", "AMOLED ambient glow", "boolean", True, None),
+            ("CalGoal", "Daily calorie goal", "number", 2400, (1000, 8000)),
+            ("HrMax", "Max heart rate", "number", 190, (120, 220)),
+            ("AodContent", "Always-on content", "list", 0, ["Style match + battery", "Minimal time only"]),
+            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+        ],
+    },
 }
 
 
@@ -236,6 +273,8 @@ def generate(name):
     spec = FACES[name]
     res_root = os.path.join(REPO, "faces", name, "resources")
     strings = {"AppName": spec["app_name"]}
+    for k, v in spec.get("extra_strings", {}).items():
+        strings[k] = v
     option_ids = {}
     props, sets = [], []
 

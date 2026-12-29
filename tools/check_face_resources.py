@@ -53,8 +53,17 @@ def check_face(root):
         "Drawables": ids(roots[drawables], "bitmap"),
     }
 
+    check_xmls = [manifest, settings]
+    watchface_cfg = os.path.join(res, "configs", "watchface.xml")
+    if os.path.isfile(watchface_cfg):
+        cfg_root = parse(root, watchface_cfg)
+        if cfg_root is None:
+            return 1
+        roots[watchface_cfg] = cfg_root
+        check_xmls.append(watchface_cfg)
+
     failed = False
-    for p in (manifest, settings):
+    for p in check_xmls:
         for elem in roots[p].iter():
             for kind, ident in refs_in(elem):
                 if ident not in pools[kind]:
