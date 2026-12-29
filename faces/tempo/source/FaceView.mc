@@ -53,7 +53,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _acc as Number = 0xDBFF00;
     private var _acc2 as Number = 0x2CE8FF;
     private var _ink as Number = 0xF7F9FA;
-    private var _muted as Number = 0x8994A2;
+    private var _muted as Number = 0xACB6C4;
     private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
@@ -190,8 +190,8 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold", "RobotoRegular"], :size => (86.0 * w / 454.0).toNumber() });
         _secFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold"], :size => (30.0 * w / 454.0).toNumber() });
         _valFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoCondensedBold"], :size => (34.0 * w / 454.0).toNumber() });
-        _dateFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (13.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoMedium", "RobotoRegular"], :size => (17.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoItalic", "RobotoRegular"], :size => (78.0 * w / 454.0).toNumber() });
     }
 
@@ -347,12 +347,13 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // Date (left) & live HR zone readout (right)
+        var hiMuted = Cfg.lerp(_muted, _ink, 0.34);
         if (_showDate) {
-            dc.setColor(_muted, CLEAR);
+            dc.setColor(hiMuted, CLEAR);
             dc.drawText((78 * s).toNumber(), (104 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
         }
         var zStr = (_hrZone > 0) ? ("Z" + _hrZone.toString()) : "HR";
-        dc.setColor(_acc2, CLEAR);
+        dc.setColor(Cfg.lerp(_acc2, _ink, 0.22), CLEAR);
         dc.drawText((376 * s).toNumber(), (104 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _hrStr + " " + zStr, RIGHT_VC);
 
         // HERO: Giant forward-leaning Italic Time + Skewed Neon Seconds Badge
@@ -385,41 +386,41 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // LOWER DECK: Asymmetric Diagonal Split Telemetry Bay (skewed card divided by '/')
-        fillSkewRect(dc, 50.0 * s, 242.0 * s, 342.0 * s, 108.0 * s, 14.0 * s, _card);
+        fillSkewRect(dc, 50.0 * s, 240.0 * s, 342.0 * s, 112.0 * s, 14.0 * s, _card);
 
         // Diagonal racing slash dividing left and right fields
         dc.setPenWidth((3 * s).toNumber());
         dc.setColor(_acc, CLEAR);
-        dc.drawLine((238 * s).toNumber(), (242 * s).toNumber(), (222 * s).toNumber(), (350 * s).toNumber());
+        dc.drawLine((238 * s).toNumber(), (240 * s).toNumber(), (221 * s).toNumber(), (352 * s).toNumber());
 
         // Left Telemetry Metric + angled bar
         if (_field1 > 0) {
-            dc.setColor(_muted, CLEAR);
-            dc.drawText((82 * s).toNumber(), (266 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
+            dc.setColor(hiMuted, CLEAR);
+            dc.drawText((82 * s).toNumber(), (262 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
             dc.setColor(_ink, CLEAR);
-            dc.drawText((80 * s).toNumber(), (302 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f1Val, LEFT_VC);
-            fillSkewRect(dc, 74.0 * s, 332.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
+            dc.drawText((80 * s).toNumber(), (300 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f1Val, LEFT_VC);
+            fillSkewRect(dc, 74.0 * s, 334.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
             var fw0 = 126.0 * s * _disp0;
-            if (fw0 > 2.0) { fillSkewRect(dc, 74.0 * s, 332.0 * s, fw0, 7.0 * s, 4.0 * s, _acc); }
+            if (fw0 > 2.0) { fillSkewRect(dc, 74.0 * s, 334.0 * s, fw0, 7.0 * s, 4.0 * s, _acc); }
         }
 
         // Right Telemetry Metric + angled bar
         if (_field2 > 0) {
-            dc.setColor(_muted, CLEAR);
-            dc.drawText((256 * s).toNumber(), (266 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
+            dc.setColor(hiMuted, CLEAR);
+            dc.drawText((256 * s).toNumber(), (262 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
             dc.setColor(_ink, CLEAR);
-            dc.drawText((254 * s).toNumber(), (302 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f2Val, LEFT_VC);
-            fillSkewRect(dc, 248.0 * s, 332.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
+            dc.drawText((254 * s).toNumber(), (300 * s).toNumber(), pick(_valFont, Graphics.FONT_MEDIUM), _f2Val, LEFT_VC);
+            fillSkewRect(dc, 248.0 * s, 334.0 * s, 126.0 * s, 7.0 * s, 4.0 * s, _border);
             var fw1 = 126.0 * s * _disp1;
-            if (fw1 > 2.0) { fillSkewRect(dc, 248.0 * s, 332.0 * s, fw1, 7.0 * s, 4.0 * s, _acc2); }
+            if (fw1 > 2.0) { fillSkewRect(dc, 248.0 * s, 334.0 * s, fw1, 7.0 * s, 4.0 * s, _acc2); }
         }
 
         // Bottom slanted battery gauge
         var batCol = _lowBat ? 0xFF3B4E : _acc;
         fillSkewRect(dc, 152.0 * s, 372.0 * s, 146.0 * s, 7.0 * s, 4.0 * s, _border);
         fillSkewRect(dc, 152.0 * s, 372.0 * s, 146.0 * s * Metrics.clamp(_batPct / 100.0), 7.0 * s, 4.0 * s, batCol);
-        dc.setColor(_lowBat ? 0xFF3B4E : _muted, CLEAR);
-        dc.drawText(cx, (396 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+        dc.setColor(_lowBat ? 0xFF3B4E : hiMuted, CLEAR);
+        dc.drawText(cx, (398 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
     private function drawTachHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
@@ -442,8 +443,8 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawAnalogTempo(dc as Dc, cx as Number, cy as Number, s as Float,
                                      ct as System.ClockTime, smoothSec as Float, pulse as Float, aod as Boolean) as Void {
-        var acy = aod ? cy : (198 * s).toNumber();
-        var rDial = aod ? (138.0 * s) : (108.0 * s);
+        var acy = aod ? cy : (192 * s).toNumber();
+        var rDial = aod ? (138.0 * s) : (98.0 * s);
         var hrCol = aod ? _inkAod : _ink;
         var accCol = aod ? _accAod : _acc;
 
@@ -470,37 +471,38 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawCircle(cx, acy, (rDial - 22.0 * s).toNumber());
 
             // Date & HR-zone italic tags flanking tach dial cleanly outside ticks
+            var hiMutedA = Cfg.lerp(_muted, _ink, 0.34);
             if (_showDate) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((104 * s).toNumber(), (198 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, RIGHT_VC);
+                dc.setColor(hiMutedA, CLEAR);
+                dc.drawText((115 * s).toNumber(), (192 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, RIGHT_VC);
             }
             var zStr = (_hrZone > 0) ? ("Z" + _hrZone.toString()) : "HR";
-            dc.setColor(_acc2, CLEAR);
-            dc.drawText((350 * s).toNumber(), (198 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _hrStr + " " + zStr, LEFT_VC);
+            dc.setColor(Cfg.lerp(_acc2, _ink, 0.22), CLEAR);
+            dc.drawText((339 * s).toNumber(), (192 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _hrStr + " " + zStr, LEFT_VC);
 
-            // Diagonal Split Telemetry Bay below tach dial
-            fillSkewRect(dc, 76.0 * s, 308.0 * s, 290.0 * s, 64.0 * s, 12.0 * s, _card);
+            // Diagonal Split Telemetry Bay below tach dial (extra breathing room between label & value)
+            fillSkewRect(dc, 76.0 * s, 306.0 * s, 290.0 * s, 72.0 * s, 12.0 * s, _card);
             dc.setPenWidth((3 * s).toNumber());
             dc.setColor(_acc, CLEAR);
-            dc.drawLine((232 * s).toNumber(), (308 * s).toNumber(), (220 * s).toNumber(), (372 * s).toNumber());
+            dc.drawLine((232 * s).toNumber(), (306 * s).toNumber(), (220 * s).toNumber(), (378 * s).toNumber());
             if (_field1 > 0) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((98 * s).toNumber(), (325 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
+                dc.setColor(hiMutedA, CLEAR);
+                dc.drawText((98 * s).toNumber(), (324 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
                 dc.setColor(_ink, CLEAR);
-                dc.drawText((94 * s).toNumber(), (350 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f1Val, LEFT_VC);
+                dc.drawText((94 * s).toNumber(), (356 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f1Val, LEFT_VC);
             }
             if (_field2 > 0) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((246 * s).toNumber(), (325 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
+                dc.setColor(hiMutedA, CLEAR);
+                dc.drawText((246 * s).toNumber(), (324 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
                 dc.setColor(_ink, CLEAR);
-                dc.drawText((242 * s).toNumber(), (350 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f2Val, LEFT_VC);
+                dc.drawText((242 * s).toNumber(), (356 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f2Val, LEFT_VC);
             }
             // Slanted battery gauge at bottom
             var batCol = _lowBat ? 0xFF3B4E : _acc;
-            fillSkewRect(dc, 152.0 * s, 386.0 * s, 146.0 * s, 6.0 * s, 4.0 * s, _border);
-            fillSkewRect(dc, 152.0 * s, 386.0 * s, 146.0 * s * Metrics.clamp(_batPct / 100.0), 6.0 * s, 4.0 * s, batCol);
-            dc.setColor(_lowBat ? 0xFF3B4E : _muted, CLEAR);
-            dc.drawText(cx, (406 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+            fillSkewRect(dc, 152.0 * s, 388.0 * s, 146.0 * s, 6.0 * s, 4.0 * s, _border);
+            fillSkewRect(dc, 152.0 * s, 388.0 * s, 146.0 * s * Metrics.clamp(_batPct / 100.0), 6.0 * s, 4.0 * s, batCol);
+            dc.setColor(_lowBat ? 0xFF3B4E : hiMutedA, CLEAR);
+            dc.drawText(cx, (409 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
         }
 
         // Aggressive tapered racing-needle hands

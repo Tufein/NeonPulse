@@ -48,13 +48,13 @@ class FaceView extends WatchUi.WatchFace {
     // Cached settings & theme colors (zero property lookups per frame)
     private var _cfgReady as Boolean = false;
     private var _acc as Number = 0x2CE59B;
-    private var _grid as Number = 0x2A3A36;
+    private var _grid as Number = 0x3D544E;
     private var _pri as Number = 0xF5F8FA;
-    private var _lbl as Number = 0x7E9690;
+    private var _lbl as Number = 0xA2BCB5;
     private var _bg as Number = 0x000000;
     private var _accDim70 as Number = 0;
-    private var _accDim22 as Number = 0;
-    private var _lowDim22 as Number = 0;
+    private var _accDim28 as Number = 0;
+    private var _lowDim28 as Number = 0;
     private var _gridDim70 as Number = 0;
     private var _priDim50 as Number = 0;
     private var _accDim50 as Number = 0;
@@ -84,7 +84,7 @@ class FaceView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _secAnchorMs = System.getTimer();
-        _lowDim22 = Cfg.dim(0xFF4F5E, 0.22);
+        _lowDim28 = Cfg.dim(0xFF4F5E, 0.28);
         refreshSettings();
     }
 
@@ -182,7 +182,7 @@ class FaceView extends WatchUi.WatchFace {
         _lbl = Cfg.label();
         _bg = Cfg.background();
         _accDim70 = Cfg.dim(_acc, 0.7);
-        _accDim22 = Cfg.dim(_acc, 0.22);
+        _accDim28 = Cfg.dim(_acc, 0.28);
         _gridDim70 = Cfg.dim(_grid, 0.7);
         _priDim50 = Cfg.dim(_pri, 0.5);
         _accDim50 = Cfg.dim(_acc, 0.5);
@@ -311,8 +311,8 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = vfont(true, 92.0, w);
         _secFont = vfont(true, 26.0, w);
         _valFont = vfont(true, 36.0, w);
-        _lblFont = vfont(false, 12.5, w);
-        _statusFont = vfont(true, 11.0, w);
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
+        _statusFont = vfont(true, 14.0, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
@@ -395,17 +395,17 @@ class FaceView extends WatchUi.WatchFace {
             // Top rectangular micro-status tag
             var tagBarColA = (pulse > 0.01) ? Cfg.dim(_tagCol, 0.72 + 0.28 * pulse) : _tagCol;
             dc.setColor(tagBarColA, CLEAR);
-            dc.fillRectangle(cx - (18 * s).toNumber(), (30 * s).toNumber(), (36 * s).toNumber(), (3 * s).toNumber());
+            dc.fillRectangle(cx - (18 * s).toNumber(), (26 * s).toNumber(), (36 * s).toNumber(), (3 * s).toNumber());
             dc.setColor(_lbl, CLEAR);
-            dc.drawText(cx, (44 * s).toNumber(), pick(_statusFont, Graphics.FONT_XTINY), _tagText, JUST);
+            dc.drawText(cx, (41 * s).toNumber(), pick(_statusFont, Graphics.FONT_XTINY), _tagText, JUST);
 
             // Four corner cells pushed slightly outward to give center analog instrument full breathing room
             var activeCellA = ct.sec % 4;
             var dxCellA = (74 * s).toNumber();
-            drawCell(dc, cx - dxCellA, (100 * s).toNumber(), s, 0, activeCellA == 0 ? pulse : 0.0);
-            drawCell(dc, cx + dxCellA, (100 * s).toNumber(), s, 1, activeCellA == 1 ? pulse : 0.0);
-            drawCell(dc, cx - dxCellA, (356 * s).toNumber(), s, 2, activeCellA == 2 ? pulse : 0.0);
-            drawCell(dc, cx + dxCellA, (356 * s).toNumber(), s, 3, activeCellA == 3 ? pulse : 0.0);
+            drawCell(dc, cx - dxCellA, (96 * s).toNumber(), s, 0, activeCellA == 0 ? pulse : 0.0);
+            drawCell(dc, cx + dxCellA, (96 * s).toNumber(), s, 1, activeCellA == 1 ? pulse : 0.0);
+            drawCell(dc, cx - dxCellA, (359 * s).toNumber(), s, 2, activeCellA == 2 ? pulse : 0.0);
+            drawCell(dc, cx + dxCellA, (359 * s).toNumber(), s, 3, activeCellA == 3 ? pulse : 0.0);
 
             // Central rectilinear analog instrument inside 2x2 grid
             var smoothSec = ct.sec.toFloat() + ((subMs >= 0 && subMs <= 1200) ? (subMs.toFloat() / 1000.0) : 0.0);
@@ -444,9 +444,9 @@ class FaceView extends WatchUi.WatchFace {
         // Top rectangular micro-status tag
         var tagBarCol = (pulse > 0.01) ? Cfg.dim(_tagCol, 0.72 + 0.28 * pulse) : _tagCol;
         dc.setColor(tagBarCol, CLEAR);
-        dc.fillRectangle(cx - (18 * s).toNumber(), (36 * s).toNumber(), (36 * s).toNumber(), (3 * s).toNumber());
+        dc.fillRectangle(cx - (18 * s).toNumber(), (31 * s).toNumber(), (36 * s).toNumber(), (3 * s).toNumber());
         dc.setColor(_lbl, CLEAR);
-        dc.drawText(cx, (50 * s).toNumber(), pick(_statusFont, Graphics.FONT_XTINY), _tagText, JUST);
+        dc.drawText(cx, (47 * s).toNumber(), pick(_statusFont, Graphics.FONT_XTINY), _tagText, JUST);
 
         // Central digital time band
         var timeX = (_showSeconds || !_is24) ? cx - (22 * s).toNumber() : cx;
@@ -467,8 +467,8 @@ class FaceView extends WatchUi.WatchFace {
         // Four corner cells (strictly rectangular flat progress bars, active-cell tick highlight)
         var activeCell = ct.sec % 4;
         var dxCell = (82 * s).toNumber();
-        var yUpper = (120 * s).toNumber();
-        var yLower = (336 * s).toNumber();
+        var yUpper = (118 * s).toNumber();
+        var yLower = (338 * s).toNumber();
         drawCell(dc, cx - dxCell, yUpper, s, 0, activeCell == 0 ? pulse : 0.0);
         drawCell(dc, cx + dxCell, yUpper, s, 1, activeCell == 1 ? pulse : 0.0);
         drawCell(dc, cx - dxCell, yLower, s, 2, activeCell == 2 ? pulse : 0.0);
@@ -498,7 +498,7 @@ class FaceView extends WatchUi.WatchFace {
         var baseVCol = isLowBatt ? 0xFF4F5E : (id == 2 ? _acc : _pri);
         var vCol = (cellPulse > 0.01) ? Cfg.lerp(baseVCol, _pri, 0.22 * cellPulse) : baseVCol;
         var barCol = isLowBatt ? 0xFF4F5E : _acc;
-        var trackCol = isLowBatt ? _lowDim22 : _accDim22;
+        var trackCol = isLowBatt ? _lowDim28 : _accDim28;
 
         // Subtle rectilinear pip over the active cell label during the second pulse
         if (cellPulse > 0.01) {
@@ -506,21 +506,21 @@ class FaceView extends WatchUi.WatchFace {
             var pipH = (2 * s).toNumber();
             if (pipH < 1) { pipH = 1; }
             dc.setColor(Cfg.dim(_acc, 0.70 * cellPulse), CLEAR);
-            dc.fillRectangle(x - pipW / 2, y - (36 * s).toNumber(), pipW, pipH);
+            dc.fillRectangle(x - pipW / 2, y - (38 * s).toNumber(), pipW, pipH);
         }
 
         dc.setColor(_lbl, CLEAR);
-        dc.drawText(x, y - (24 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _cellLbls[idx], JUST);
+        dc.drawText(x, y - (25 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _cellLbls[idx], JUST);
         dc.setColor(vCol, CLEAR);
-        dc.drawText(x, y + (4 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _cellVals[idx], JUST);
+        dc.drawText(x, y + (3 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _cellVals[idx], JUST);
 
         var frac = _dispFrac[idx];
         if (_showBars && frac >= 0.0) {
             var bw = (88 * s).toNumber();
-            var bh = (4 * s).toNumber();
+            var bh = (5 * s).toNumber();
             if (bh < 2) { bh = 2; }
             var bx = x - bw / 2;
-            var by = y + (28 * s).toNumber();
+            var by = y + (27 * s).toNumber();
             dc.setColor(trackCol, CLEAR);
             dc.fillRectangle(bx, by, bw, bh);
             var clamped = Metrics.clamp(frac);
@@ -587,8 +587,10 @@ class FaceView extends WatchUi.WatchFace {
             var ac = (ca < 0.0) ? -ca : ca;
             var as2 = (sa < 0.0) ? -sa : sa;
             var edge = boxHalf.toFloat() / ((ac > as2) ? ac : as2);
-            var tIn = edge - ((i % 3 == 0) ? 14.0 : 9.0) * s;
-            dc.setPenWidth(((i % 3 == 0 ? 4 : 2) * s).toNumber() < 1 ? 1 : ((i % 3 == 0 ? 4 : 2) * s).toNumber());
+            var tIn = edge - ((i % 3 == 0) ? 15.0 : 10.0) * s;
+            var tPen = ((i % 3 == 0 ? 5 : 3) * s).toNumber();
+            if (tPen < 1) { tPen = 1; }
+            dc.setPenWidth(tPen);
             dc.setColor(i == 0 ? accCol : (i % 3 == 0 ? priCol : _lbl), CLEAR);
             dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (cy.toFloat() + sa * tIn).toNumber(),
                         (cx.toFloat() + ca * (edge - 2.0 * s)).toNumber(), (cy.toFloat() + sa * (edge - 2.0 * s)).toNumber());

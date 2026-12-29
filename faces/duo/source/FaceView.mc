@@ -45,7 +45,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _dayCol as Number = 0xF0BE4C;
     private var _nightCol as Number = 0x2B3D6B;
     private var _ink as Number = 0xF5F2EA;
-    private var _muted as Number = 0x8D95A2;
+    private var _muted as Number = 0xB0B9C7;
     private var _aodWhite as Number = 0;
     private var _aodAcc as Number = 0;
     private var _timeFormat as Number = 0;
@@ -171,8 +171,8 @@ class FaceView extends WatchUi.WatchFace {
         _tileFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (74.0 * w / 454.0).toNumber() });
         _secFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (30.0 * w / 454.0).toNumber() });
         _dualFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (32.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
-        _tinyFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _tinyFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (72.0 * w / 454.0).toNumber() });
     }
 
@@ -318,9 +318,9 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(dx2, barY - (7 * s).toNumber(), (3 * s).toNumber());
 
         dc.setColor(_muted, CLEAR);
-        dc.drawText(barX, (105 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "00", JUST);
-        dc.drawText(cx, (105 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "12", JUST);
-        dc.drawText(barX + barW, (105 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "24", JUST);
+        dc.drawText(barX, (107 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "00", JUST);
+        dc.drawText(cx, (107 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "12", JUST);
+        dc.drawText(barX + barW, (107 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "24", JUST);
 
         // CENTER HERO: 4 Mechanical Solari Split-Flap Digit Tiles
         var tw = (76 * s).toNumber();
@@ -365,10 +365,10 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawRoundedRectangle(leftX, cardY, leftW, cardH, (10 * s).toNumber());
 
         // IATA code badge + day/night icon + offset
-        var tagW = (54 * s).toNumber();
-        var tagH = (24 * s).toNumber();
+        var tagW = (64 * s).toNumber();
+        var tagH = (26 * s).toNumber();
         dc.setColor(_acc, CLEAR);
-        dc.fillRoundedRectangle(leftX + (12 * s).toNumber(), cardY + (14 * s).toNumber(), tagW, tagH, (4 * s).toNumber());
+        dc.fillRoundedRectangle(leftX + (12 * s).toNumber(), cardY + (13 * s).toNumber(), tagW, tagH, (4 * s).toNumber());
         dc.setColor(_bg, CLEAR);
         dc.drawText(leftX + (12 * s).toNumber() + tagW / 2, cardY + (26 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualName, JUST);
 
@@ -389,7 +389,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Secondary city time
         dc.setColor(_ink, CLEAR);
-        dc.drawText(leftX + (166 * s).toNumber(), cardY + cardH / 2, pick(_dualFont, Graphics.FONT_MEDIUM), _dualTime, JUST);
+        dc.drawText(leftX + (176 * s).toNumber(), cardY + cardH / 2, pick(_dualFont, Graphics.FONT_MEDIUM), _dualTime, JUST);
 
         // Right: Animated Mechanical Split-Flap Seconds Mini-Card (with true 220ms hinge-flip shutter!)
         var sx = leftX + leftW + (12 * s).toNumber();
@@ -439,27 +439,30 @@ class FaceView extends WatchUi.WatchFace {
         var accCol = aod ? _aodAcc : _acc;
 
         if (!aod) {
-            // Bi-color 24-hour GMT bezel ring (day gold 06..18 top/right/bot? No, 12=noon at top, 00=midnight at bottom!)
-            dc.setPenWidth((18 * s).toNumber());
+            // Bi-color 24-hour GMT bezel ring (12=noon at top in day color, 00=midnight at bottom in navy)
+            dc.setPenWidth((22 * s).toNumber());
             dc.setColor(_nightCol, CLEAR);
             dc.drawArc(cx, cy, rBezel.toNumber(), Graphics.ARC_CLOCKWISE, 0, 180);
             dc.setColor(_dayCol, CLEAR);
             dc.drawArc(cx, cy, rBezel.toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
 
-            // 24-hour GMT numerals around outer bezel (24=bottom, 12=top, 06=left, 18=right)
+            // 24-hour GMT numerals around outer bezel (00=bottom, 12=top, 06=left, 18=right)
             var fTiny = pick(_tinyFont, Graphics.FONT_XTINY);
             var hMarks = [0, 6, 12, 18];
             for (var m = 0; m < hMarks.size(); m++) {
                 var hv = hMarks[m] as Number;
-                // 00 at bottom (6 o'clock), 12 at top (12 o'clock)
                 var ha = ((hv.toFloat() + 12.0) / 24.0) * TWO_PI - HALF_PI;
                 var hx = (cx.toFloat() + Math.cos(ha).toFloat() * rBezel).toNumber();
                 var hy = (cy.toFloat() + Math.sin(ha).toFloat() * rBezel).toNumber();
                 if (hv == 6 || hv == 18) {
                     dc.setColor(_tileBot, CLEAR);
-                    dc.fillCircle(hx, hy, (12 * s).toNumber());
+                    dc.fillCircle(hx, hy, (14 * s).toNumber());
+                    dc.setColor(_ink, CLEAR);
+                } else if (hv == 12) {
+                    dc.setColor(0x0D1117, CLEAR);
+                } else {
+                    dc.setColor(0xF5F7FA, CLEAR);
                 }
-                dc.setColor((hv == 12) ? _hinge : _ink, CLEAR);
                 dc.drawText(hx, hy, fTiny, hv.format("%02d"), JUST);
             }
 
@@ -482,25 +485,25 @@ class FaceView extends WatchUi.WatchFace {
             }
 
             // Lower hinged Solari boarding plaque with IATA badge + second-city time + metric
-            var pw = (164 * s).toNumber();
-            var ph = (52 * s).toNumber();
+            var pw = (192 * s).toNumber();
+            var ph = (64 * s).toNumber();
             var px = cx - pw / 2;
-            var py = (292 * s).toNumber();
+            var py = (286 * s).toNumber();
             dc.setColor(_tileBot, CLEAR);
             dc.fillRoundedRectangle(px, py, pw, ph, (8 * s).toNumber());
-            dc.setPenWidth(1);
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
             dc.setColor(_hinge, CLEAR);
             dc.drawRoundedRectangle(px, py, pw, ph, (8 * s).toNumber());
             // Hinge line
             dc.fillRectangle(px, py + ph / 2, pw, 2);
 
             dc.setColor(_acc, CLEAR);
-            dc.drawText(px + (40 * s).toNumber(), py + (15 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualName, JUST);
+            dc.drawText(px + (46 * s).toNumber(), py + (16 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualName, JUST);
             dc.setColor(_ink, CLEAR);
-            dc.drawText(px + (116 * s).toNumber(), py + (15 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualTime, JUST);
+            dc.drawText(px + (132 * s).toNumber(), py + (16 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualTime, JUST);
             if (_bottomField > 0) {
                 dc.setColor(_muted, CLEAR);
-                dc.drawText(cx, py + (39 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), _botLbl + "  " + _botVal, JUST);
+                dc.drawText(cx, py + (48 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), _botLbl + "  " + _botVal, JUST);
             }
         } else {
             // Minimalist AOD cardinal ticks

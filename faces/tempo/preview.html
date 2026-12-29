@@ -50,9 +50,10 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { bg: 0x0E1013, card: 0x181C22, border: 0x2B323D, acc: 0xDBFF00, acc2: 0x2CE8FF, ink: 0xF7F9FA, muted: 0x8994A2 },
-  { bg: 0x120D0C, card: 0x1F1714, border: 0x3A2A24, acc: 0xFF5B1F, acc2: 0xFFD038, ink: 0xFAF5F0, muted: 0xA69085 },
-  { bg: 0x0A1016, card: 0x131D28, border: 0x24364A, acc: 0x00E0FF, acc2: 0x70FF5C, ink: 0xF2FAFF, muted: 0x7E9AB2 },
+  { bg: 0x0E1013, card: 0x181C22, border: 0x2B323D, acc: 0xDBFF00, acc2: 0x2CE8FF, ink: 0xF7F9FA, muted: 0xACB6C4 },
+  { bg: 0x120D0C, card: 0x1F1714, border: 0x3A2A24, acc: 0xFF5B1F, acc2: 0xFFD038, ink: 0xFAF5F0, muted: 0xC7B2A6 },
+  { bg: 0x0A1016, card: 0x131D28, border: 0x24364A, acc: 0x00E0FF, acc2: 0x70FF5C, ink: 0xF2FAFF, muted: 0xA3BFD6 },
+  { bg: 0x140A0B, card: 0x221215, border: 0x3D2025, acc: 0xFF263B, acc2: 0xFFC83D, ink: 0xFCF4F4, muted: 0xC9A6AA },
 ];
 const ZONES = [0x4B5563, 0x38BDF8, 0x34D399, 0xFBBF24, 0xF43F5E];
 
@@ -74,10 +75,10 @@ function drawFace(ctx, o) {
     ctx.textAlign = "center";
     if (o.digital) {
       ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "italic 400 78px " + ROB_I; ctx.fillText("10:09", CX + 3, CY - 13);
-      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 15px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 45);
+      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 17px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 45);
     } else {
       drawAnalogTempo(ctx, CX + 3, CY - 3, P, true);
-      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 15px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 71);
+      ctx.fillStyle = dim(P.acc, 0.40); ctx.font = "italic 400 17px " + ROB_I; ctx.fillText("142 BPM  /  86%", CX + 3, CY + 71);
     }
     ctx.restore(); return;
   }
@@ -95,13 +96,14 @@ function drawFace(ctx, o) {
   }
 
   if (!o.digital) {
-    drawAnalogTempo(ctx, CX, 198, P, false);
+    drawAnalogTempo(ctx, CX, 192, P, false);
     ctx.restore(); return;
   }
 
-  ctx.font = "italic 400 15px " + ROB_I;
-  ctx.textAlign = "left"; ctx.fillStyle = hex(P.muted); ctx.fillText("SUN 22 NOV", 78, 104);
-  ctx.textAlign = "right"; ctx.fillStyle = hex(P.acc2); ctx.fillText("142 Z3", 376, 104);
+  const hiMuted = lerp(P.muted, P.ink, 0.34);
+  ctx.font = "italic 400 17px " + ROB_I;
+  ctx.textAlign = "left"; ctx.fillStyle = hiMuted; ctx.fillText("SUN 22 NOV", 78, 104);
+  ctx.textAlign = "right"; ctx.fillStyle = lerp(P.acc2, P.ink, 0.22); ctx.fillText("142 Z3", 376, 104);
 
   ctx.textAlign = "center";
   ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 86px " + ROB_I; ctx.fillText("10:09", 194, 162);
@@ -118,24 +120,24 @@ function drawFace(ctx, o) {
     fillSkew(ctx, revX0 + r * (revW + revGap), 212, revW, 12, 6, col);
   }
 
-  fillSkew(ctx, 50, 242, 342, 108, 14, hex(P.card));
+  fillSkew(ctx, 50, 240, 342, 112, 14, hex(P.card));
   ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(238, 242); ctx.lineTo(222, 350); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(238, 240); ctx.lineTo(221, 352); ctx.stroke();
 
   ctx.textAlign = "left";
-  ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("KM", 82, 266);
-  ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 34px " + ROB_I; ctx.fillText("8.4", 80, 302);
-  fillSkew(ctx, 74, 332, 126, 7, 4, hex(P.border));
-  fillSkew(ctx, 74, 332, 126 * 0.84, 7, 4, hex(P.acc));
+  ctx.fillStyle = hiMuted; ctx.font = "700 15px " + ROB_CB; ctx.fillText("KM", 82, 262);
+  ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 34px " + ROB_I; ctx.fillText("8.4", 80, 300);
+  fillSkew(ctx, 74, 334, 126, 7, 4, hex(P.border));
+  fillSkew(ctx, 74, 334, 126 * 0.84, 7, 4, hex(P.acc));
 
-  ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("ACT", 256, 266);
-  ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 34px " + ROB_I; ctx.fillText("42", 254, 302);
-  fillSkew(ctx, 248, 332, 126, 7, 4, hex(P.border));
-  fillSkew(ctx, 248, 332, 126 * 0.70, 7, 4, hex(P.acc2));
+  ctx.fillStyle = hiMuted; ctx.font = "700 15px " + ROB_CB; ctx.fillText("ACT", 256, 262);
+  ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 34px " + ROB_I; ctx.fillText("42", 254, 300);
+  fillSkew(ctx, 248, 334, 126, 7, 4, hex(P.border));
+  fillSkew(ctx, 248, 334, 126 * 0.70, 7, 4, hex(P.acc2));
 
   fillSkew(ctx, 152, 372, 146, 7, 4, hex(P.border));
   fillSkew(ctx, 152, 372, 146 * 0.86, 7, 4, hex(P.acc));
-  ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("BAT 86%", CX, 396);
+  ctx.textAlign = "center"; ctx.fillStyle = hiMuted; ctx.font = "700 15px " + ROB_CB; ctx.fillText("BAT 86%", CX, 398);
   ctx.restore();
 }
 
@@ -152,7 +154,7 @@ function drawTachHand(ctx, cx, cy, ang, len, tail, hwB, hwT, col) {
 }
 
 function drawAnalogTempo(ctx, cx, acy, P, aod) {
-  const rDial = aod ? 138 : 108;
+  const rDial = aod ? 138 : 98;
   const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
   const accCol = aod ? dim(P.acc, 0.40) : hex(P.acc);
   for (let i = 0; i < 60; i++) {
@@ -166,20 +168,21 @@ function drawAnalogTempo(ctx, cx, acy, P, aod) {
     ctx.beginPath(); ctx.moveTo(cx + ca * tIn, acy + sa * tIn); ctx.lineTo(cx + ca * rDial, acy + sa * rDial); ctx.stroke();
   }
   if (!aod) {
+    const hiMutedA = lerp(P.muted, P.ink, 0.34);
     ctx.strokeStyle = hex(P.border); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(cx, acy, rDial - 22, 0, Math.PI * 2); ctx.stroke();
-    ctx.font = "700 13px " + ROB_CB;
-    ctx.textAlign = "right"; ctx.fillStyle = hex(P.muted); ctx.fillText("SUN 22 NOV", 104, 198);
-    ctx.textAlign = "left"; ctx.fillStyle = hex(P.acc2); ctx.fillText("142 Z3", 350, 198);
-    fillSkew(ctx, 76, 308, 290, 64, 12, hex(P.card));
+    ctx.font = "italic 400 17px " + ROB_I;
+    ctx.textAlign = "right"; ctx.fillStyle = hiMutedA; ctx.fillText("SUN 22 NOV", 115, 192);
+    ctx.textAlign = "left"; ctx.fillStyle = lerp(P.acc2, P.ink, 0.22); ctx.fillText("142 Z3", 339, 192);
+    fillSkew(ctx, 76, 306, 290, 72, 12, hex(P.card));
     ctx.strokeStyle = hex(P.acc); ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(232, 308); ctx.lineTo(220, 372); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(232, 306); ctx.lineTo(220, 378); ctx.stroke();
     ctx.textAlign = "left";
-    ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("KM", 98, 325); ctx.fillText("ACT", 246, 325);
-    ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 30px " + ROB_I; ctx.fillText("8.4", 94, 350); ctx.fillText("42", 242, 350);
-    fillSkew(ctx, 152, 386, 146, 6, 4, hex(P.border));
-    fillSkew(ctx, 152, 386, 146 * 0.86, 6, 4, hex(P.acc));
-    ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "700 13px " + ROB_CB; ctx.fillText("BAT 86%", cx, 406);
+    ctx.fillStyle = hiMutedA; ctx.font = "700 15px " + ROB_CB; ctx.fillText("KM", 98, 324); ctx.fillText("ACT", 246, 324);
+    ctx.fillStyle = hex(P.ink); ctx.font = "italic 400 30px " + ROB_I; ctx.fillText("8.4", 94, 356); ctx.fillText("42", 242, 356);
+    fillSkew(ctx, 152, 388, 146, 6, 4, hex(P.border));
+    fillSkew(ctx, 152, 388, 146 * 0.86, 6, 4, hex(P.acc));
+    ctx.textAlign = "center"; ctx.fillStyle = hiMutedA; ctx.font = "700 15px " + ROB_CB; ctx.fillText("BAT 86%", cx, 409);
   }
   const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
   drawTachHand(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 16, 6.5, 1.5, hrCol);
@@ -193,6 +196,9 @@ const PANELS = [
   { title: "Tempo v2 — Analog", desc: "Motorsport redline tachometer, 10-block F1 RPM bar, diagonal split telemetry.", o: { pal: 0 } },
   { title: "Tempo v2 — Digital", desc: "Original italic speedometer telemetry preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
   { title: "Tempo v2 — Always-on", desc: "Dimmed tachometer hands, heart rate, and battery on OLED black.", o: { pal: 0, aod: true } },
+  { title: "Palette — Track Orange", desc: "Warm orange accent and gold minute hand on charcoal track.", o: { pal: 1 } },
+  { title: "Palette — Racing Cyan", desc: "Electric cyan tachometer with lime accents on midnight blue.", o: { pal: 2 } },
+  { title: "Palette — Scuderia Red", desc: "Classic motorsport crimson with yellow telemetry accents.", o: { pal: 3 } },
 ];
 
 const grid = document.getElementById("grid");

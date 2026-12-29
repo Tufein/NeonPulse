@@ -32,22 +32,23 @@
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
 const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
+const MED = '"Roboto Medium", "Roboto Condensed", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
 
 const THEMES = {
-  tactical: { acc: 0x2CE59B, grid: 0x2A3A36, pri: 0xF5F8FA, lbl: 0x7E9690 },
-  amber:    { acc: 0xFFB000, grid: 0x3D321C, pri: 0xFFF6E6, lbl: 0x9C8968 },
-  slate:    { acc: 0x6CC4FF, grid: 0x253545, pri: 0xF0F6FC, lbl: 0x7B91A8 },
+  tactical: { acc: 0x2CE59B, grid: 0x3D544E, pri: 0xF5F8FA, lbl: 0xA2BCB5 },
+  amber:    { acc: 0xFFB000, grid: 0x584829, pri: 0xFFF6E6, lbl: 0xC2AD88 },
+  slate:    { acc: 0x6CC4FF, grid: 0x364D64, pri: 0xF0F6FC, lbl: 0x9FB7D0 },
 };
 
 function drawCell(ctx, x, y, lblTxt, valTxt, frac, vCol, lblCol, acc) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(lblCol); ctx.font = `400 12.5px ${SANS}`; ctx.fillText(lblTxt, x, y - 24);
-  ctx.fillStyle = hex(vCol); ctx.font = `700 36px ${SANS}`; ctx.fillText(valTxt, x, y + 4);
+  ctx.fillStyle = hex(lblCol); ctx.font = `500 15px ${MED}`; ctx.fillText(lblTxt, x, y - 25);
+  ctx.fillStyle = hex(vCol); ctx.font = `700 36px ${SANS}`; ctx.fillText(valTxt, x, y + 3);
   if (frac >= 0) {
-    const bw = 88, bh = 4, bx = x - bw / 2, by = y + 28;
-    ctx.fillStyle = dim(acc, 0.22); ctx.fillRect(bx, by, bw, bh);
+    const bw = 88, bh = 5, bx = x - bw / 2, by = y + 27;
+    ctx.fillStyle = dim(acc, 0.28); ctx.fillRect(bx, by, bw, bh);
     ctx.fillStyle = hex(acc); ctx.fillRect(bx, by, Math.round(bw * frac), bh);
   }
 }
@@ -67,11 +68,11 @@ function drawFace(ctx, o) {
       ctx.beginPath(); ctx.moveTo(CX + dx - 140, CY + dy + 58); ctx.lineTo(CX + dx + 140, CY + dy + 58); ctx.stroke();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = dim(pri, 0.5); ctx.font = `700 92px ${SANS}`; ctx.fillText("10:09", CX + dx, CY + dy);
-      ctx.fillStyle = dim(acc, 0.5); ctx.font = `400 12.5px ${SANS}`; ctx.fillText("BAT 86%", CX + dx, CY + dy + 82);
+      ctx.fillStyle = dim(acc, 0.5); ctx.font = `500 15px ${MED}`; ctx.fillText("BAT 86%", CX + dx, CY + dy + 82);
     } else {
       drawAnalogAtlas(ctx, CX + dx, CY + dy, 108, th, true);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = dim(acc, 0.5); ctx.font = `400 12.5px ${SANS}`; ctx.fillText("BAT 86%", CX + dx, CY + dy + 132);
+      ctx.fillStyle = dim(acc, 0.5); ctx.font = `500 15px ${MED}`; ctx.fillText("BAT 86%", CX + dx, CY + dy + 132);
     }
     ctx.restore();
     return;
@@ -84,13 +85,13 @@ function drawFace(ctx, o) {
     ctx.beginPath(); ctx.moveTo(CX - hHalfA, yBotA); ctx.lineTo(CX + hHalfA, yBotA); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(CX, 56); ctx.lineTo(CX, yTopA); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(CX, yBotA); ctx.lineTo(CX, 398); ctx.stroke();
-    ctx.fillStyle = hex(acc); ctx.fillRect(CX - 18, 30, 36, 3);
+    ctx.fillStyle = hex(acc); ctx.fillRect(CX - 18, 26, 36, 3);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = hex(lbl); ctx.font = `700 11px ${SANS}`; ctx.fillText("ATLAS", CX, 44);
-    drawCell(ctx, CX - 74, 100, "SUN",     "22 NOV", -1,   pri, lbl, acc);
-    drawCell(ctx, CX + 74, 100, "BATTERY", "86%",    0.86, acc, lbl, acc);
-    drawCell(ctx, CX - 74, 356, "STEPS",   "7842",   0.78, pri, lbl, acc);
-    drawCell(ctx, CX + 74, 356, "HR BPM",  "58",     0.22, pri, lbl, acc);
+    ctx.fillStyle = hex(lbl); ctx.font = `700 14px ${SANS}`; ctx.fillText("ATLAS", CX, 41);
+    drawCell(ctx, CX - 74, 96,  "SUN",     "22 NOV", -1,   pri, lbl, acc);
+    drawCell(ctx, CX + 74, 96,  "BATTERY", "86%",    0.86, acc, lbl, acc);
+    drawCell(ctx, CX - 74, 359, "STEPS",   "7842",   0.78, pri, lbl, acc);
+    drawCell(ctx, CX + 74, 359, "HR BPM",  "58",     0.22, pri, lbl, acc);
     drawAnalogAtlas(ctx, CX, CY, 76, th, false);
     ctx.restore();
     return;
@@ -108,19 +109,19 @@ function drawFace(ctx, o) {
   ctx.beginPath(); ctx.moveTo(CX - 14, yBot); ctx.lineTo(CX + 14, yBot); ctx.stroke();
 
   // Top flat micro-status tag
-  ctx.fillStyle = hex(acc); ctx.fillRect(CX - 18, 36, 36, 3);
+  ctx.fillStyle = hex(acc); ctx.fillRect(CX - 18, 31, 36, 3);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(lbl); ctx.font = `700 11px ${SANS}`; ctx.fillText("ATLAS", CX, 50);
+  ctx.fillStyle = hex(lbl); ctx.font = `700 14px ${SANS}`; ctx.fillText("ATLAS", CX, 47);
 
   // Central time band
   ctx.fillStyle = hex(pri); ctx.font = `700 92px ${SANS}`; ctx.fillText("10:09", CX - 22, CY);
   ctx.fillStyle = hex(acc); ctx.font = `700 26px ${SANS}`; ctx.fillText("38", CX + 132, CY + 10);
 
   // Four corner cells (strictly rectangular flat bars, zero circles/arcs)
-  drawCell(ctx, CX - 82, 120, "SUN",     "22 NOV", -1,   pri, lbl, acc);
-  drawCell(ctx, CX + 82, 120, "BATTERY", "86%",    0.86, acc, lbl, acc);
-  drawCell(ctx, CX - 82, 336, "STEPS",   "7842",   0.78, pri, lbl, acc);
-  drawCell(ctx, CX + 82, 336, "HR BPM",  "58",     0.22, pri, lbl, acc);
+  drawCell(ctx, CX - 82, 118, "SUN",     "22 NOV", -1,   pri, lbl, acc);
+  drawCell(ctx, CX + 82, 118, "BATTERY", "86%",    0.86, acc, lbl, acc);
+  drawCell(ctx, CX - 82, 338, "STEPS",   "7842",   0.78, pri, lbl, acc);
+  drawCell(ctx, CX + 82, 338, "HR BPM",  "58",     0.22, pri, lbl, acc);
 
   // Flat bottom accent rule
   ctx.fillStyle = dim(acc, 0.7); ctx.fillRect(CX - 26, 412, 52, 3);
@@ -156,9 +157,9 @@ function drawAnalogAtlas(ctx, cx, cy, boxHalf, th, aod) {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
     const edge = boxHalf / Math.max(Math.abs(ca), Math.abs(sa));
-    const tIn = edge - (i % 3 === 0 ? 14 : 9);
+    const tIn = edge - (i % 3 === 0 ? 15 : 10);
     ctx.strokeStyle = i === 0 ? accCol : (i % 3 === 0 ? priCol : hex(th.lbl));
-    ctx.lineWidth = i % 3 === 0 ? 4 : 2;
+    ctx.lineWidth = i % 3 === 0 ? 5 : 3;
     ctx.beginPath(); ctx.moveTo(cx + ca * tIn, cy + sa * tIn); ctx.lineTo(cx + ca * (edge - 2), cy + sa * (edge - 2)); ctx.stroke();
   }
   if (!aod) {

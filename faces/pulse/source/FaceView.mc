@@ -47,20 +47,21 @@ class FaceView extends WatchUi.WatchFace {
     private var _timeFont as VectorFont? = null;
     private var _bpmFont as VectorFont? = null;
     private var _valFont as VectorFont? = null;
+    private var _dateFont as VectorFont? = null;
     private var _lblFont as VectorFont? = null;
     private var _aodFont as VectorFont? = null;
 
     // Palette & settings
     private var _cfgReady as Boolean = false;
     private var _bg as Number = 0x080D0B;
-    private var _grid as Number = 0x13221C;
+    private var _grid as Number = 0x172922;
     private var _panel as Number = 0x0E1713;
-    private var _border as Number = 0x223E31;
+    private var _border as Number = 0x284739;
     private var _acc as Number = 0x00E676;
     private var _acc2 as Number = 0x38D9FF;
     private var _warn as Number = 0xFF4B5C;
     private var _ink as Number = 0xEEF7F2;
-    private var _muted as Number = 0x7A9889;
+    private var _muted as Number = 0x9FC0AE;
     private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
@@ -189,8 +190,9 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (58.0 * w / 454.0).toNumber() });
         _bpmFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (42.0 * w / 454.0).toNumber() });
-        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (20.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (23.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (15.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (14.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (74.0 * w / 454.0).toNumber() });
     }
 
@@ -251,26 +253,27 @@ class FaceView extends WatchUi.WatchFace {
 
         // 7-segment vertical equalizer bar on left inside column
         var segs = 7;
-        var segX = x + (10 * s).toNumber();
-        var segW = (14 * s).toNumber();
-        var segGap = (3 * s).toNumber();
-        var totalH = bh - (24 * s).toNumber();
+        var segX = x + (8 * s).toNumber();
+        var segW = (11 * s).toNumber();
+        var segGap = (bh < (72 * s)) ? (2 * s).toNumber() : (3 * s).toNumber();
+        var padV = (bh < (72 * s)) ? (8 * s).toNumber() : (12 * s).toNumber();
+        var totalH = bh - padV * 2;
         var segH = (totalH - segGap * (segs - 1)) / segs;
         if (segH < 3) { segH = 3; }
         var lit = (frac * segs.toFloat() + 0.45).toNumber();
         if (lit > segs) { lit = segs; }
-        var baseY = y + bh - (12 * s).toNumber();
+        var baseY = y + bh - padV;
         for (var k = 0; k < segs; k++) {
             var sy = baseY - (k + 1) * segH - k * segGap;
-            dc.setColor((k < lit) ? col : Cfg.lerp(_panel, col, 0.16), CLEAR);
+            dc.setColor((k < lit) ? col : Cfg.lerp(_panel, col, 0.20), CLEAR);
             dc.fillRectangle(segX, sy, segW, segH);
         }
 
         // Right-aligned value & label
-        var rx = x + bw - (9 * s).toNumber();
+        var rx = x + bw - (8 * s).toNumber();
         dc.setColor(_ink, CLEAR);
-        dc.drawText(rx, y + (bh * 0.36).toNumber(), pick(_valFont, Graphics.FONT_SMALL), val, RIGHT_VC);
-        dc.setColor(_muted, CLEAR);
+        dc.drawText(rx, y + (bh * 0.34).toNumber(), pick(_valFont, Graphics.FONT_SMALL), val, RIGHT_VC);
+        dc.setColor(Cfg.lerp(_muted, _ink, 0.22), CLEAR);
         dc.drawText(rx, y + (bh * 0.72).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), lbl, RIGHT_VC);
     }
 
@@ -341,11 +344,12 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // Top clinical header: live indicator + date + time
+        var hiMuted = Cfg.lerp(_muted, _ink, 0.40);
         dc.setColor(Cfg.lerp(_bg, _warn, recPulse), CLEAR);
         dc.fillCircle((148 * s).toNumber(), (58 * s).toNumber(), (4 * s).toNumber());
         if (_showDate) {
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (8 * s).toNumber(), (58 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.setColor(hiMuted, CLEAR);
+            dc.drawText(cx + (8 * s).toNumber(), (58 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
         dc.setColor(_ink, CLEAR);
         dc.drawText(cx, (106 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
@@ -394,7 +398,7 @@ class FaceView extends WatchUi.WatchFace {
         var headX = traceX;
         var headY = baseY;
 
-        dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
+        dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
         for (var i = 0; i < nPts; i++) {
             var px = traceX + (i.toFloat() * dxStep).toNumber();
             var wv = ECG_WAVE[i % 24] as Float;
@@ -410,14 +414,14 @@ class FaceView extends WatchUi.WatchFace {
             if (i > 0 && age < nPts - 5) {
                 var fade = 1.0 - (age.toFloat() / (nPts - 5).toFloat());
                 fade = fade * fade;
-                dc.setColor(Cfg.lerp(_panel, _acc, 0.14 + 0.86 * fade), CLEAR);
+                dc.setColor(Cfg.lerp(_panel, _acc, 0.22 + 0.78 * fade), CLEAR);
                 dc.drawLine(prevX, prevY, px, py);
             }
             prevX = px;
             prevY = py;
         }
         // Bright phosphor sweep head dot
-        dc.setColor(Cfg.lerp(_panel, _acc, 0.35), CLEAR);
+        dc.setColor(Cfg.lerp(_panel, _acc, 0.42), CLEAR);
         dc.fillCircle(headX, headY, (7 * s).toNumber());
         dc.setColor(_ink, CLEAR);
         dc.fillCircle(headX, headY, (3 * s).toNumber());
@@ -430,14 +434,14 @@ class FaceView extends WatchUi.WatchFace {
         var bpmCx = divX + ((ex + ew - divX) / 2);
         dc.setColor(_acc, CLEAR);
         dc.drawText(bpmCx, ey + (38 * s).toNumber(), pick(_bpmFont, Graphics.FONT_MEDIUM), _hrStr, JUST);
-        dc.setColor(_muted, CLEAR);
+        dc.setColor(Cfg.lerp(_muted, _ink, 0.36), CLEAR);
         dc.drawText(bpmCx, ey + (76 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BPM " + _zoneStr, JUST);
 
-        // Bottom 3-column vertical equalizer telemetry deck (safely inside r=212)
-        var colW = (102 * s).toNumber();
+        // Bottom 3-column vertical equalizer telemetry deck (safely inside r=219)
+        var colW = (108 * s).toNumber();
         var colH = (92 * s).toNumber();
         var colY = (268 * s).toNumber();
-        var gap = (10 * s).toNumber();
+        var gap = (8 * s).toNumber();
         var startX = cx - (colW * 3 + gap * 2) / 2;
         drawVertMeter(dc, startX, colY, colW, colH, s, _disp[0], _acc, _stpStr, "STEPS");
         drawVertMeter(dc, startX + colW + gap, colY, colW, colH, s, _disp[1], _acc2, _bbStr, "BODY");
@@ -452,8 +456,8 @@ class FaceView extends WatchUi.WatchFace {
         var batCol = _lowBat ? _warn : _acc;
         dc.setColor(batCol, CLEAR);
         dc.fillRectangle(barX, barY, (barW.toFloat() * Metrics.clamp(_batPct / 100.0)).toNumber(), (5 * s).toNumber());
-        dc.setColor(_lowBat ? _warn : _muted, CLEAR);
-        dc.drawText(cx, (402 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+        dc.setColor(_lowBat ? _warn : hiMuted, CLEAR);
+        dc.drawText(cx, (402 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
     private function drawSyringeHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
@@ -516,18 +520,19 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(cx, acy - (112 * s).toNumber(), cx, acy + (112 * s).toNumber());
 
             // Live REC dot + date at 12 o'clock, BPM/Zone pill inside lower upper deck
+            var hiMutedA = Cfg.lerp(_muted, _ink, 0.40);
             dc.setColor(Cfg.lerp(_bg, _warn, recPulse), CLEAR);
-            dc.fillCircle(cx - (54 * s).toNumber(), (112 * s).toNumber(), (3.5 * s).toNumber());
+            dc.fillCircle(cx - (58 * s).toNumber(), (112 * s).toNumber(), (3.5 * s).toNumber());
             if (_showDate) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText(cx + (6 * s).toNumber(), (112 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+                dc.setColor(hiMutedA, CLEAR);
+                dc.drawText(cx + (8 * s).toNumber(), (112 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
             }
 
             // Compact live ECG oscilloscope monitor strip tucked cleanly below hub
             var ex = (78 * s).toNumber();
-            var ey = (262 * s).toNumber();
+            var ey = (261 * s).toNumber();
             var ew = (298 * s).toNumber();
-            var eh = (54 * s).toNumber();
+            var eh = (56 * s).toNumber();
             dc.setColor(_panel, CLEAR);
             dc.fillRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
             dc.setPenWidth(1);
@@ -535,8 +540,10 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
 
             var traceX = ex + (10 * s).toNumber();
-            var traceW = (196 * s).toNumber();
-            var baseY = ey + (31 * s).toNumber();
+            var traceW = (192 * s).toNumber();
+            var baseY = ey + (32 * s).toNumber();
+            dc.setColor(Cfg.lerp(_panel, _border, 0.7), CLEAR);
+            dc.drawLine(traceX, baseY, traceX + traceW, baseY);
             var bpm = (_hrVal != null && (_hrVal as Number) >= 40 && (_hrVal as Number) <= 200) ? (_hrVal as Number).toFloat() : 66.0;
             var sweepPeriod = 2.6 * (66.0 / bpm);
             if (sweepPeriod < 1.1) { sweepPeriod = 1.1; }
@@ -558,7 +565,7 @@ class FaceView extends WatchUi.WatchFace {
                 if (p == headIdx) { headX = px; headY = py; }
                 if (p > 0 && age < nPts - 4) {
                     var fade = 1.0 - (age.toFloat() / (nPts - 4).toFloat());
-                    dc.setColor(Cfg.lerp(_panel, _acc, 0.16 + 0.84 * fade * fade), CLEAR);
+                    dc.setColor(Cfg.lerp(_panel, _acc, 0.22 + 0.78 * fade * fade), CLEAR);
                     dc.drawLine(prevX, prevY, px, py);
                 }
                 prevX = px; prevY = py;
@@ -566,25 +573,29 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(_ink, CLEAR);
             dc.fillCircle(headX, headY, (2.5 * s).toNumber());
 
-            // Live BPM & zone right inside ECG strip
-            var bpmCx = ex + ew - (44 * s).toNumber();
+            // Vertical divider + live BPM & zone right inside ECG strip
+            var divXa = traceX + traceW + (6 * s).toNumber();
+            dc.setPenWidth(1);
+            dc.setColor(_border, CLEAR);
+            dc.drawLine(divXa, ey + (8 * s).toNumber(), divXa, ey + eh - (8 * s).toNumber());
+            var bpmCx = divXa + ((ex + ew - divXa) / 2);
             dc.setColor(_acc, CLEAR);
             dc.drawText(bpmCx, ey + (20 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _hrStr, JUST);
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(bpmCx, ey + (40 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BPM " + _zoneStr, JUST);
+            dc.setColor(Cfg.lerp(_muted, _ink, 0.36), CLEAR);
+            dc.drawText(bpmCx, ey + (42 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BPM " + _zoneStr, JUST);
 
-            // Compact 3-column vertical equalizer meters at bottom inside circle
-            var colW = (84 * s).toNumber();
-            var colH = (58 * s).toNumber();
+            // Compact 3-column vertical equalizer meters at bottom inside circle (safely inside r=219)
+            var colW = (96 * s).toNumber();
+            var colH = (60 * s).toNumber();
             var colY = (324 * s).toNumber();
-            var gap = (8 * s).toNumber();
+            var gap = (7 * s).toNumber();
             var startX = cx - (colW * 3 + gap * 2) / 2;
-            drawVertMeter(dc, startX, colY, colW, colH, s, _disp[0], _acc, _stpStr, "STP");
-            drawVertMeter(dc, startX + colW + gap, colY, colW, colH, s, _disp[1], _acc2, _bbStr, "BB");
-            drawVertMeter(dc, startX + (colW + gap) * 2, colY, colW, colH, s, _disp[2], _warn, _calStr, "KCL");
+            drawVertMeter(dc, startX, colY, colW, colH, s, _disp[0], _acc, _stpStr, "STEPS");
+            drawVertMeter(dc, startX + colW + gap, colY, colW, colH, s, _disp[1], _acc2, _bbStr, "BODY");
+            drawVertMeter(dc, startX + (colW + gap) * 2, colY, colW, colH, s, _disp[2], _warn, _calStr, "KCAL");
 
-            dc.setColor(_lowBat ? _warn : _muted, CLEAR);
-            dc.drawText(cx, (400 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+            dc.setColor(_lowBat ? _warn : hiMutedA, CLEAR);
+            dc.drawText(cx, (402 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
         }
 
         // Clinical syringe hands

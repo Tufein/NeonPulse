@@ -52,9 +52,9 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { dial: 0xF1E8D5, sub: 0xE2D5BC, rim: 0xB8A482, ink: 0x1A1714, muted: 0x6E6252, sInk: 0x1A1714, sMut: 0x6E6252, bat: 0xB58834, hL: 0x24467A, hD: 0x102546, tip: 0xC82E26, aod: 0xE5C17B },
-  { dial: 0x0D261A, sub: 0x081B12, rim: 0x3D6852, ink: 0xF3EBDC, muted: 0x90AF9E, sInk: 0xF3EBDC, sMut: 0x90AF9E, bat: 0xDFB968, hL: 0xF5EFE0, hD: 0xC8BA9D, tip: 0xE54B3C, aod: 0xDFB968 },
-  { dial: 0xE8ECEF, sub: 0x171B21, rim: 0x8C95A2, ink: 0x15181C, muted: 0x5B6472, sInk: 0xF2F5F8, sMut: 0x94A0B0, bat: 0x2B323C, hL: 0x353C45, hD: 0x13171C, tip: 0xD92B2B, aod: 0xDCE3EC },
+  { dial: 0xF1E8D5, sub: 0xE2D5BC, rim: 0x9A8460, ink: 0x1A1714, muted: 0x4A3F32, sInk: 0x1A1714, sMut: 0x4A3F32, bat: 0xB58834, hL: 0x24467A, hD: 0x102546, tip: 0xC82E26, aod: 0xE5C17B },
+  { dial: 0x0D261A, sub: 0x081B12, rim: 0x568C70, ink: 0xF3EBDC, muted: 0xB4D1C1, sInk: 0xF3EBDC, sMut: 0xB4D1C1, bat: 0xDFB968, hL: 0xF5EFE0, hD: 0xC8BA9D, tip: 0xE54B3C, aod: 0xDFB968 },
+  { dial: 0xE8ECEF, sub: 0x171B21, rim: 0x6E7886, ink: 0x15181C, muted: 0x38414E, sInk: 0xF2F5F8, sMut: 0xBCC7D6, bat: 0x2B323C, hL: 0x353C45, hD: 0x13171C, tip: 0xD92B2B, aod: 0xDCE3EC },
 ];
 
 function drawDauphine(ctx, cx, cy, ang, len, tail, hw, colL, colD) {
@@ -77,10 +77,11 @@ function drawBaton(ctx, cx, cy, ang, rIn, rOut, hw, col) {
 
 function drawSubdial(ctx, P, sx, sy, sr, frac, txt, lbl) {
   ctx.fillStyle = hex(P.sub); ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.beginPath(); ctx.arc(sx, sy, sr - 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx, sy, sr - 4, 0, Math.PI * 2); ctx.stroke();
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 - Math.PI / 2, maj = (i % 3 === 0);
+    ctx.lineWidth = maj ? 2 : 1;
     ctx.strokeStyle = hex(maj ? P.sInk : P.sMut);
     ctx.beginPath();
     ctx.moveTo(sx + (maj ? sr - 9 : sr - 6) * Math.cos(a), sy + (maj ? sr - 9 : sr - 6) * Math.sin(a));
@@ -92,22 +93,22 @@ function drawSubdial(ctx, P, sx, sy, sr, frac, txt, lbl) {
   ctx.beginPath(); ctx.moveTo(sx - 6 * Math.cos(ha), sy - 6 * Math.sin(ha)); ctx.lineTo(sx + (sr - 11) * Math.cos(ha), sy + (sr - 11) * Math.sin(ha)); ctx.stroke();
   ctx.fillStyle = hex(P.sInk); ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.sMut); ctx.font = "400 10px " + ROB_R; ctx.fillText(lbl, sx, sy - 14);
-  ctx.fillStyle = hex(P.sInk); ctx.font = "500 15px " + ROB_M; ctx.fillText(txt, sx, sy + 15);
+  ctx.fillStyle = hex(P.sMut); ctx.font = "500 13.5px " + ROB_M; ctx.fillText(lbl, sx, sy - 19);
+  ctx.fillStyle = hex(P.sInk); ctx.font = "700 20px " + ROB_CB; ctx.fillText(txt, sx, sy + 19);
 }
 
 function drawTelemetryCard(ctx, P, x, y, cw, ch, frac, txt, lbl, barCol, cornerCol) {
   const cx = x + cw / 2;
   ctx.fillStyle = hex(P.sub); ctx.fillRect(x, y, cw, ch);
-  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1; ctx.strokeRect(x, y, cw, ch);
-  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
+  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2; ctx.strokeRect(x, y, cw, ch);
+  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.lineWidth = 1; ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
   ctx.fillStyle = hex(cornerCol || P.bat);
   ctx.fillRect(x, y, 8, 2); ctx.fillRect(x + cw - 8, y, 8, 2);
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.sMut); ctx.font = "400 10px " + ROB_R; ctx.fillText(lbl, cx, y + 18);
-  ctx.fillStyle = hex(P.sInk); ctx.font = "700 28px " + ROB_CB; ctx.fillText(txt, cx, y + 46);
-  const bx0 = x + 16, bw = cw - 32, by = y + ch - 14;
-  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.lineWidth = 3;
+  ctx.fillStyle = hex(P.sMut); ctx.font = "500 13.5px " + ROB_M; ctx.fillText(lbl, cx, y + 19);
+  ctx.fillStyle = hex(P.sInk); ctx.font = "700 28px " + ROB_CB; ctx.fillText(txt, cx, y + 47);
+  const bx0 = x + 16, bw = cw - 32, by = y + ch - 13;
+  ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(bx0, by); ctx.lineTo(bx0 + bw, by); ctx.stroke();
   ctx.strokeStyle = hex(barCol);
   ctx.beginPath(); ctx.moveTo(bx0, by); ctx.lineTo(bx0 + bw * Math.max(0, Math.min(1, frac)), by); ctx.stroke();
@@ -139,7 +140,7 @@ function drawFace(ctx, o) {
       ctx.fillStyle = dim(0xF5EFE3, 0.46); ctx.font = "400 78px " + ROB_CR; ctx.fillText(timeStr, hcx, hcy - 4);
       ctx.strokeStyle = dim(0xF5EFE3, 0.25); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(hcx - 42, hcy + 36); ctx.lineTo(hcx + 42, hcy + 36); ctx.stroke();
-      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV", hcx, hcy + 56);
+      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", hcx, hcy + 56);
     } else {
       drawDauphine(ctx, hcx, hcy, hrAng, 102, 16, 7.5, dim(0xF5EFE3, 0.46), dim(0xF5EFE3, 0.46));
       drawDauphine(ctx, hcx, hcy, minAng, 156, 20, 6.0, dim(P.aod, 0.44), dim(P.aod, 0.44));
@@ -150,14 +151,14 @@ function drawFace(ctx, o) {
 
   if (digital) {
     // Outer radial guilloche band
-    ctx.strokeStyle = lerp(P.dial, P.rim, 0.16); ctx.lineWidth = 1;
+    ctx.strokeStyle = lerp(P.dial, P.rim, 0.13); ctx.lineWidth = 1;
     for (let g = 0; g < 48; g++) {
       const ga = (g / 48) * Math.PI * 2;
       ctx.beginPath(); ctx.moveTo(CX + 170 * Math.cos(ga), CY + 170 * Math.sin(ga));
       ctx.lineTo(CX + 196 * Math.cos(ga), CY + 196 * Math.sin(ga)); ctx.stroke();
     }
     // Railway minute track + sweeping chronograph marker
-    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1;
+    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(CX, CY, 211, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(CX, CY, 198, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 60; i++) {
@@ -177,27 +178,27 @@ function drawFace(ctx, o) {
     // Signature + framed date aperture
     const cardAcc = ((((P.sub >> 16) & 255) < 80) && (((P.bat >> 16) & 255) < 80)) ? P.sInk : P.bat;
     ctx.textAlign = "center";
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("CHRONOGRAPH", CX, 80);
-    ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 1;
-    ctx.fillRect(CX - 42, 100, 84, 24); ctx.strokeRect(CX - 42, 100, 84, 24);
-    ctx.fillStyle = hex(P.sInk); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV", CX, 112);
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 13.5px " + ROB_M; ctx.fillText("CHRONOGRAPH", CX, 80);
+    ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 2;
+    ctx.fillRect(CX - 50, 102, 100, 28); ctx.strokeRect(CX - 50, 102, 100, 28);
+    ctx.fillStyle = hex(P.sInk); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", CX, 116);
 
     // Central beveled Chronoscope Aperture
     const aw = 304, ah = 90, ax = CX - aw / 2, ay = 152;
     ctx.fillStyle = hex(P.sub); ctx.fillRect(ax, ay, aw, ah);
-    ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 1; ctx.strokeRect(ax, ay, aw, ah);
-    ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.strokeRect(ax + 4, ay + 4, aw - 8, ah - 8);
+    ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 2; ctx.strokeRect(ax, ay, aw, ah);
+    ctx.strokeStyle = lerp(P.sub, P.rim, 0.35); ctx.lineWidth = 1; ctx.strokeRect(ax + 4, ay + 4, aw - 8, ah - 8);
     ctx.fillStyle = hex(cardAcc);
     for (const [sx, sy] of [[ax+9,ay+9],[ax+aw-9,ay+9],[ax+9,ay+ah-9],[ax+aw-9,ay+ah-9]]) {
       ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
     }
     const divX = CX + 80;
-    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1;
+    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(divX, ay + 12); ctx.lineTo(divX, ay + ah - 12); ctx.stroke();
 
     ctx.fillStyle = hex(P.sInk); ctx.font = "700 78px " + ROB_CB; ctx.fillText(timeStr, CX - 36, ay + 39);
     const regCx = divX + (ax + aw - divX) / 2;
-    ctx.fillStyle = hex(P.sMut); ctx.font = "500 12px " + ROB_M; ctx.fillText(modeStr, regCx, ay + 24);
+    ctx.fillStyle = hex(P.sMut); ctx.font = "500 15px " + ROB_M; ctx.fillText(modeStr, regCx, ay + 24);
     ctx.fillStyle = hex(P.tip); ctx.font = "700 32px " + ROB_CB; ctx.fillText(String(secVal).padStart(2, "0"), regCx, ay + 57);
 
     // Sweeping chronoscope bar
@@ -215,7 +216,7 @@ function drawFace(ctx, o) {
 
     // 24H horizontal progress scale
     const h24 = 10.15 / 24, sx0 = CX - 68, sx1 = CX + 68, sy = 372;
-    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1;
+    ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(sx0, sy); ctx.lineTo(sx1, sy); ctx.stroke();
     for (const tx of [sx0, CX, sx1]) {
       ctx.beginPath(); ctx.moveTo(tx, sy - 5); ctx.lineTo(tx, sy + 5); ctx.stroke();
@@ -223,18 +224,18 @@ function drawFace(ctx, o) {
     const mx24 = sx0 + (sx1 - sx0) * h24;
     ctx.fillStyle = hex(P.bat); ctx.beginPath(); ctx.arc(mx24, sy, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = hex(P.dial); ctx.beginPath(); ctx.arc(mx24, sy, 1.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 10px " + ROB_R;
-    ctx.fillText("00", sx0 - 18, sy); ctx.fillText("24", sx1 + 18, sy);
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 13.5px " + ROB_M;
+    ctx.fillText("00", sx0 - 20, sy); ctx.fillText("24", sx1 + 20, sy);
     ctx.restore(); return;
   }
 
-  ctx.strokeStyle = lerp(P.dial, P.rim, 0.16); ctx.lineWidth = 1;
+  ctx.strokeStyle = lerp(P.dial, P.rim, 0.13); ctx.lineWidth = 1;
   for (let g = 0; g < 36; g++) {
     const ga = (g / 36) * Math.PI * 2;
     ctx.beginPath(); ctx.moveTo(CX + 22 * Math.cos(ga), CY + 22 * Math.sin(ga));
     ctx.lineTo(CX + 196 * Math.cos(ga), CY + 196 * Math.sin(ga)); ctx.stroke();
   }
-  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 1;
+  ctx.strokeStyle = hex(P.rim); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(CX, CY, 211, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(CX, CY, 198, 0, Math.PI * 2); ctx.stroke();
   for (let i = 0; i < 60; i++) {
@@ -255,14 +256,14 @@ function drawFace(ctx, o) {
   }
 
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("CHRONOGRAPH", CX, 92);
-  ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 1;
-  ctx.fillRect(CX - 38, 110, 76, 24); ctx.strokeRect(CX - 38, 110, 76, 24);
-  ctx.fillStyle = hex(P.ink); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV", CX, 122);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 13.5px " + ROB_M; ctx.fillText("CHRONOGRAPH", CX, 88);
+  ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 2;
+  ctx.fillRect(CX - 48, 111, 96, 28); ctx.strokeRect(CX - 48, 111, 96, 28);
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", CX, 125);
 
-  drawSubdial(ctx, P, CX - 84, CY, 48, 24 / 60, "24", "SEC");
-  drawSubdial(ctx, P, CX + 84, CY, 48, 10.15 / 24, "10H", "24H");
-  drawSubdial(ctx, P, CX, CY + 84, 48, 0, "SUN", "DAY");
+  drawSubdial(ctx, P, CX - 84, CY, 52, 24 / 60, "24", "SEC");
+  drawSubdial(ctx, P, CX + 84, CY, 52, 10.15 / 24, "10H", "24H");
+  drawSubdial(ctx, P, CX, CY + 84, 52, 0, "SUN", "DAY");
 
   drawDauphine(ctx, CX, CY, hrAng, 108, 20, 9.5, hex(P.hL), hex(P.hD));
   drawDauphine(ctx, CX, CY, minAng, 166, 24, 7.5, hex(P.hL), hex(P.hD));
@@ -280,7 +281,7 @@ function drawFace(ctx, o) {
 
 const PANELS = [
   { title: "Chrono — Analog (Champagne Enamel)", desc: "Default v2 Dial style: warm enamel dial, blued-steel Dauphine hands, railway track, and Tri-Compax subdials.", o: { pal: 0, digital: false } },
-  { title: "Chrono — Digital (Silver Panda)", desc: "New Digital Dial style: contrasting black Panda chronoscope aperture, railway track sweep, twin telemetry cards.", o: { pal: 2, digital: true, sec: 24, lFrac: 0.72, lTxt: "58", lLbl: "BPM", lBar: PALETTES[2].sInk, rFrac: 0.78, rTxt: "7.8K", rLbl: "STP" } },
+  { title: "Chrono — Digital (Silver Panda)", desc: "New Digital Dial style: contrasting black Panda chronoscope aperture, railway track sweep, twin telemetry cards.", o: { pal: 2, digital: true, sec: 24, lFrac: 0.72, lTxt: "58", lLbl: "BPM", lBar: PALETTES[2].sInk, rFrac: 0.78, rTxt: "7.8K", rLbl: "STEPS" } },
   { title: "Chrono — Always-on (Analog)", desc: "Dimmed classic hands and baton indices on pure OLED black.", o: { pal: 0, aod: true, digital: false } },
   { title: "Chrono — Digital (Champagne Enamel)", desc: "Warm enamel chronoscope window with crimson seconds register and 24H scale.", o: { pal: 0, digital: true, sec: 42 } },
   { title: "Chrono — Digital (Racing Green)", desc: "British racing green with gold accents and live seconds sweep.", o: { pal: 1, digital: true, time: "10:09", mode: "AM", sec: 18 } },

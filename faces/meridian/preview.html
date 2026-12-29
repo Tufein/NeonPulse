@@ -43,26 +43,26 @@ function drawVerticalBar(ctx, x, yTop, height, bw, frac, textCol, barCol, val, l
   ctx.fillStyle = hex(barCol);
   ctx.beginPath(); ctx.roundRect(x - r, yTop + height - fillH, bw, fillH, r); ctx.fill();
 
-  const tx = leftSide ? x + 34 : x - 34;
+  const tx = leftSide ? x + 38 : x - 38;
   const midY = yTop + height / 2;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(textCol); ctx.font = `700 16px ${SANS}`; ctx.fillText(val, tx, midY - 8);
-  ctx.fillStyle = "#8B94A3"; ctx.font = `400 11px ${SANS}`; ctx.fillText(lbl, tx, midY + 11);
+  ctx.fillStyle = hex(textCol); ctx.font = `700 20px ${SANS}`; ctx.fillText(val, tx, midY - 11);
+  ctx.fillStyle = "#B4BCC9"; ctx.font = `700 14px ${SANS}`; ctx.fillText(lbl, tx, midY + 12);
 }
 
 function drawChip(ctx, x, y, w, h, val, lbl, valCol, lblCol) {
   ctx.fillStyle = "#11161F";
-  ctx.strokeStyle = dim(valCol, 0.38);
+  ctx.strokeStyle = dim(valCol, 0.45);
   ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(valCol); ctx.font = `700 20px ${SANS}`; ctx.fillText(val, x + w / 2, y + 19);
-  ctx.fillStyle = hex(lblCol); ctx.font = `400 10.5px ${SANS}`; ctx.fillText(lbl, x + w / 2, y + 38);
+  ctx.fillStyle = hex(valCol); ctx.font = `700 24px ${SANS}`; ctx.fillText(val, x + w / 2, y + 19);
+  ctx.fillStyle = hex(lblCol); ctx.font = `700 14px ${SANS}`; ctx.fillText(lbl, x + w / 2, y + 40);
 }
 
 function drawFace(ctx, o) {
   const acc = o.acc !== undefined ? o.acc : 0x00E5FF;
-  const white = 0xFFFFFF, muted = 0x8B94A3;
+  const white = 0xFFFFFF, muted = 0x8B94A3, labelCol = 0xB4BCC9;
   const mono = !!o.mono;
   ctx.save();
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, SIZE, SIZE);
@@ -73,11 +73,11 @@ function drawFace(ctx, o) {
       ctx.font = `700 118px ${SANS}`;
       ctx.fillStyle = dim(white, 0.5); ctx.fillText("10", CX + 3, CY - 56 - 3);
       ctx.fillStyle = dim(acc, 0.45); ctx.fillText("09", CX + 3, CY + 48 - 3);
-      ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 126 - 3);
+      ctx.fillStyle = dim(labelCol, 0.72); ctx.font = `700 20px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 126 - 3);
     } else {
       drawAnalogMeridian(ctx, CX + 3, CY - 3, 116, acc, white, muted, true, mono);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = dim(muted, 0.65); ctx.font = `700 16px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 133);
+      ctx.fillStyle = dim(labelCol, 0.72); ctx.font = `700 20px ${SANS}`; ctx.fillText("86%", CX + 3, CY + 136 - 3);
     }
     ctx.restore();
     return;
@@ -102,19 +102,19 @@ function drawFace(ctx, o) {
   }
 
   // Vertical progress bars
-  drawVerticalBar(ctx, 54, 122, 182, 8, 0.78, white, acc, "7.8K", "STP", true);
-  drawVerticalBar(ctx, 400, 122, 80, 8, 0.86, mono ? white : acc, mono ? white : acc, "86%", "BAT", false);
-  drawVerticalBar(ctx, 400, 224, 80, 8, 0.34, white, mono ? 0xCCCCCC : 0xFF5A6E, "58", "BPM", false);
+  drawVerticalBar(ctx, 50, 122, 182, 8, 0.78, white, acc, "7.8K", "STEPS", true);
+  drawVerticalBar(ctx, 404, 122, 80, 8, 0.86, mono ? white : acc, mono ? white : acc, "86%", "BAT", false);
+  drawVerticalBar(ctx, 404, 224, 80, 8, 0.34, white, mono ? 0xCCCCCC : 0xFF5A6E, "58", "BPM", false);
 
   // Divider above chips
   ctx.strokeStyle = dim(muted, 0.3); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(CX - 128, 336); ctx.lineTo(CX + 128, 336); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX - 128, 332); ctx.lineTo(CX + 128, 332); ctx.stroke();
 
   // 3 chips
-  const cw = 86, ch = 52, gap = 10, x0 = CX - (3 * cw + 2 * gap) / 2, y = 376 - ch / 2;
-  drawChip(ctx, x0, y, cw, ch, "512", "KCAL", white, muted);
-  drawChip(ctx, x0 + cw + gap, y, cw, ch, "76", "BODY", acc, muted);
-  drawChip(ctx, x0 + 2 * (cw + gap), y, cw, ch, "3", "MSG", white, muted);
+  const cw = 88, ch = 56, gap = 8, x0 = CX - (3 * cw + 2 * gap) / 2, y = 371 - ch / 2;
+  drawChip(ctx, x0, y, cw, ch, "512", "KCAL", white, labelCol);
+  drawChip(ctx, x0 + cw + gap, y, cw, ch, "76", "BODY", acc, labelCol);
+  drawChip(ctx, x0 + 2 * (cw + gap), y, cw, ch, "3", "NOTIF", white, labelCol);
   ctx.restore();
 }
 

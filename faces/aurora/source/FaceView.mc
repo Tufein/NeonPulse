@@ -58,7 +58,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _rib3 as Number = 0x7A6BFF;
     private var _fjord as Number = 0x050C12;
     private var _ink as Number = 0xF2FAF7;
-    private var _muted as Number = 0x84B3A4;
+    private var _muted as Number = 0xA3CEBF;
     private var _inkAod as Number = 0;
     private var _ribAod as Number = 0;
     private var _timeFormat as Number = 0;
@@ -200,9 +200,9 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _hrFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (82.0 * w / 454.0).toNumber() });
         _minFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (82.0 * w / 454.0).toNumber() });
-        _dateFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (18.0 * w / 454.0).toNumber() });
         _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (26.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (13.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (15.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (84.0 * w / 454.0).toNumber() });
     }
 
@@ -334,16 +334,16 @@ class FaceView extends WatchUi.WatchFace {
                     11.0, 7.2, tSec * 0.38,
                     Cfg.lerp(_skyLow, _rib3, 0.34));
 
-        // Soft luminous vertical aurora shimmer rays (bright upward curtains, never dark bars)
-        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        for (var colIdx = 0; colIdx < 16; colIdx++) {
-            var nx = (colIdx.toFloat() + 0.5) / 16.0;
-            var shimmer = 0.5 + 0.5 * Math.sin(nx * 10.0 - tSec * 1.8).toFloat();
-            if (shimmer < 0.40) { continue; }
+        // Soft luminous vertical aurora shimmer rays (broad organic curtains, no harsh streaks)
+        dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+        for (var colIdx = 0; colIdx < 12; colIdx++) {
+            var nx = (colIdx.toFloat() + 0.5) / 12.0;
+            var shimmer = 0.5 + 0.5 * Math.sin(nx * 9.0 - tSec * 1.6).toFloat();
+            if (shimmer < 0.44) { continue; }
             var sx = (nx * w.toFloat()).toNumber();
-            var rayTop = ((64.0 + 26.0 * Math.sin(nx * 5.0 + tSec * 0.9).toFloat()) * s).toNumber();
-            var rayBot = ((168.0 + 18.0 * Math.cos(nx * 4.0 - tSec * 0.7).toFloat()) * s).toNumber();
-            dc.setColor(Cfg.lerp(_rib2, _ink, (shimmer - 0.40) * 0.65), CLEAR);
+            var rayTop = ((66.0 + 24.0 * Math.sin(nx * 5.0 + tSec * 0.9).toFloat()) * s).toNumber();
+            var rayBot = ((154.0 + 16.0 * Math.cos(nx * 4.0 - tSec * 0.7).toFloat()) * s).toNumber();
+            dc.setColor(Cfg.lerp(_skyLow, _rib2, 0.38 + (shimmer - 0.44) * 0.46), CLEAR);
             dc.drawLine(sx, rayTop, sx, rayBot);
         }
 
@@ -365,17 +365,18 @@ class FaceView extends WatchUi.WatchFace {
                     8.0, 9.8, tSec * 0.72,
                     Cfg.lerp(_rib1, _ink, 0.25));
 
-        // Optional drifting polar shimmer particles
+        // Optional drifting polar shimmer particles (softly tinted so none look like dead pixels)
         if (_showParticles) {
             for (var p = 0; p < PARTICLE_X.size(); p++) {
                 var ph = (PARTICLE_P[p] as Float) + tSec * 1.4;
                 var tw = 0.5 + 0.5 * Math.sin(ph).toFloat();
+                if (tw < 0.25) { continue; }
                 var px = ((PARTICLE_X[p] as Number) * s).toNumber();
                 var drift = ((tSec * 9.0 + (p * 17).toFloat()).toNumber()) % 42;
                 var py = (((PARTICLE_Y[p] as Number) - drift) * s).toNumber();
                 if (py < (34 * s).toNumber()) { py += (170 * s).toNumber(); }
-                dc.setColor(Cfg.lerp(_skyTop, _ink, 0.28 + 0.65 * tw), CLEAR);
-                dc.fillCircle(px, py, (tw > 0.75) ? (2 * s).toNumber() : 1);
+                dc.setColor(Cfg.lerp(_rib2, _ink, 0.25 + 0.55 * tw), CLEAR);
+                dc.fillCircle(px, py, (tw > 0.68) ? (2 * s).toNumber() : 1);
             }
         }
 
@@ -414,16 +415,17 @@ class FaceView extends WatchUi.WatchFace {
             drawAnalogAurora(dc, cx, cy, s, ct, smoothSec, false);
         } else {
             // Asymmetric editorial date (left) & battery (right) floating just below ridge
+            var hiMuted = Cfg.lerp(_muted, _ink, 0.34);
             if (_showDate) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((68 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
+                dc.setColor(hiMuted, CLEAR);
+                dc.drawText((68 * s).toNumber(), (258 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
             }
-            dc.setColor(_lowBat ? 0xFF5A6E : _muted, CLEAR);
-            dc.drawText((386 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _batStr, RIGHT_VC);
+            dc.setColor(_lowBat ? 0xFF5A6E : hiMuted, CLEAR);
+            dc.drawText((386 * s).toNumber(), (258 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _batStr, RIGHT_VC);
 
             // Asymmetric wide Roboto time left-aligned (dual weight: Medium hours + Regular minutes)
             var tx = (64 * s).toNumber();
-            var ty = (310 * s).toNumber();
+            var ty = (306 * s).toNumber();
             var fHr = pick(_hrFont, Graphics.FONT_NUMBER_THAI_HOT);
             var fMin = pick(_minFont, Graphics.FONT_NUMBER_THAI_HOT);
             dc.setColor(_ink, CLEAR);
@@ -438,26 +440,26 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawText(colX + (8 * s).toNumber(), ty, fMin, _minStr, LEFT_VC);
             if (_ampmStr.length() > 0) {
                 var minW = dc.getTextWidthInPixels(_minStr, fMin);
-                dc.setColor(_muted, CLEAR);
+                dc.setColor(hiMuted, CLEAR);
                 dc.drawText(colX + (12 * s).toNumber() + minW, ty - (18 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, LEFT_VC);
             }
 
             // Right-aligned quiet secondary metric
             if (_bottomField > 0) {
-                dc.setColor(_rib1, CLEAR);
-                dc.drawText((388 * s).toNumber(), (298 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botVal, RIGHT_VC);
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((388 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, RIGHT_VC);
+                dc.setColor(Cfg.lerp(_rib1, _ink, 0.14), CLEAR);
+                dc.drawText((388 * s).toNumber(), (296 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botVal, RIGHT_VC);
+                dc.setColor(hiMuted, CLEAR);
+                dc.drawText((388 * s).toNumber(), (324 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, RIGHT_VC);
             }
         }
 
         // Sleek horizontal aurora horizon goal bar (no circular rings!)
         var bx = (88 * s).toNumber();
         var bw = (278 * s).toNumber();
-        var by = (364 * s).toNumber();
-        var bhBar = (7 * s).toNumber();
-        if (bhBar < 3) { bhBar = 3; }
-        dc.setColor(Cfg.lerp(_fjord, _rib2, 0.22), CLEAR);
+        var by = (356 * s).toNumber();
+        var bhBar = (8 * s).toNumber();
+        if (bhBar < 4) { bhBar = 4; }
+        dc.setColor(Cfg.lerp(_fjord, _rib2, 0.30), CLEAR);
         dc.fillRoundedRectangle(bx, by, bw, bhBar, bhBar / 2);
         var fw = (bw.toFloat() * _dispGoal).toNumber();
         if (fw > 2) {
@@ -472,8 +474,8 @@ class FaceView extends WatchUi.WatchFace {
                 dc.fillRoundedRectangle(gx, by, gw, bhBar, bhBar / 2);
             }
         }
-        dc.setColor(_muted, CLEAR);
-        dc.drawText(cx, (388 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _goalLbl + "  " + _goalPctStr, CENTER_VC);
+        dc.setColor(Cfg.lerp(_muted, _ink, 0.34), CLEAR);
+        dc.drawText(cx, (382 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _goalLbl + "  " + _goalPctStr, CENTER_VC);
     }
 
     private function drawSpearHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
@@ -491,7 +493,7 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawAnalogAurora(dc as Dc, cx as Number, cy as Number, s as Float,
                                       ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
-        var rIdx = aod ? (162.0 * s) : (176.0 * s);
+        var rIdx = aod ? (162.0 * s) : (180.0 * s);
         var hrCol = aod ? _inkAod : _ink;
         var minCol = aod ? _ribAod : Cfg.lerp(_ink, _rib1, 0.35);
 
@@ -518,12 +520,12 @@ class FaceView extends WatchUi.WatchFace {
         // Clean metadata tucked neatly in calm fjord lower deck (non-overlapping with bar)
         if (!aod) {
             if (_showDate) {
-                dc.setColor(_muted, CLEAR);
-                dc.drawText((90 * s).toNumber(), (318 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
+                dc.setColor(Cfg.lerp(_muted, _ink, 0.34), CLEAR);
+                dc.drawText((90 * s).toNumber(), (322 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
             }
             var batLabel = (_bottomField > 0) ? (_botVal + " " + _botLbl + " · " + _batStr) : _batStr;
-            dc.setColor(_lowBat ? 0xFF5A6E : _rib1, CLEAR);
-            dc.drawText((364 * s).toNumber(), (318 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), batLabel, RIGHT_VC);
+            dc.setColor(_lowBat ? 0xFF5A6E : Cfg.lerp(_rib1, _ink, 0.18), CLEAR);
+            dc.drawText((364 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), batLabel, RIGHT_VC);
         }
 
         var secFrac = aod ? 0.0 : (smoothSec / 60.0);

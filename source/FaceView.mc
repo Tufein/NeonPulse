@@ -122,11 +122,11 @@ class FaceView extends WatchUi.WatchFace {
         var ls = Cfg.scale("LabelSize");
         var ts = Cfg.scale("TopTextSize");
         _arcFont = vfont(true, 18 * ls, w);
-        _widValFont = vfont(true, 24 * ls, w);
-        _widLblFont = vfont(false, 14 * ls, w);
+        _widValFont = vfont(true, 23 * ls, w);
+        _widLblFont = vfont(true, 15.5 * ls, w);
         _dateFont = vfont(true, 24 * ls, w);
         _topValFont = vfont(true, 34 * ts, w);
-        _topLblFont = vfont(false, 16 * ts, w);
+        _topLblFont = vfont(true, 16 * ts, w);
     }
 
     // Roboto Condensed vector font; size is in pixels on the 454px screen.
@@ -201,13 +201,13 @@ class FaceView extends WatchUi.WatchFace {
         if (_dialStyle == 0) {
             // Draw inner analog ring & ticks BEFORE lower widgets so widgets sit cleanly on top
             if (Cfg.flag("ShowDate", true)) {
-                dc.setColor(Cfg.color("DateColor"), CLEAR);
+                dc.setColor(Cfg.dateTint(Cfg.color("DateColor")), CLEAR);
                 dc.drawText(cx, (148 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
             }
             drawAnalogRing(dc, cx, cy, s);
             var wyA = cy + (82 * s).toNumber();
-            var wrA = (39 * s).toNumber();
-            var wdxA = (92 * s).toNumber();
+            var wrA = (41 * s).toNumber();
+            var wdxA = (94 * s).toNumber();
             drawWidget(dc, cx - wdxA, wyA, wrA, s, "W1");
             drawWidget(dc, cx, wyA, wrA, s, "W2");
             drawWidget(dc, cx + wdxA, wyA, wrA, s, "W3");
@@ -215,14 +215,14 @@ class FaceView extends WatchUi.WatchFace {
             drawAnalogHands(dc, cx, cy, s, ct, smoothSec, false);
         } else {
             if (Cfg.flag("ShowDate", true)) {
-                dc.setColor(Cfg.color("DateColor"), CLEAR);
-                dc.drawText(cx, (134 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
+                dc.setColor(Cfg.dateTint(Cfg.color("DateColor")), CLEAR);
+                dc.drawText(cx, (138 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
             }
             var large = Cfg.num("TimeSize", 0) == 1;
             drawTime(dc, cx, cy, s, Cfg.color("TimeColor"),
                 large ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, 0, 0);
 
-            var wy = cy + (90 * s).toNumber();
+            var wy = cy + (88 * s).toNumber();
             var wr = (46 * s).toNumber();
             var wdx = (104 * s).toNumber();
             drawWidget(dc, cx - wdx, wy, wr, s, "W1");
@@ -266,7 +266,7 @@ class FaceView extends WatchUi.WatchFace {
     private function drawAnalogRing(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
         var timeCol = Cfg.color("TimeColor");
         dc.setPenWidth(1);
-        dc.setColor(Cfg.dim(Cfg.color("TickColor"), 0.28), CLEAR);
+        dc.setColor(Cfg.dim(Cfg.color("TickColor"), 0.40), CLEAR);
         dc.drawCircle(cx, cy, (148 * s).toNumber());
         for (var h = 0; h < 12; h++) {
             if (h == 0 && Cfg.num("TopStyle", 0) != 2) { continue; } // keep top battery readout clear
@@ -274,7 +274,7 @@ class FaceView extends WatchUi.WatchFace {
             var hIn = (h % 3 == 0 ? 128.0 : 137.0) * s;
             var hOut = 148.0 * s;
             dc.setPenWidth(((h % 3 == 0 ? 3 : 2) * s).toNumber() < 1 ? 1 : ((h % 3 == 0 ? 3 : 2) * s).toNumber());
-            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.75) : Cfg.dim(Cfg.color("TickColor"), 0.45), CLEAR);
+            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.85) : Cfg.dim(Cfg.color("TickColor"), 0.62), CLEAR);
             dc.drawLine(
                 (cx.toFloat() + Math.cos(ha).toFloat() * hIn).toNumber(),
                 (cy.toFloat() + Math.sin(ha).toFloat() * hIn).toNumber(),
@@ -409,7 +409,7 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawTicks(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
         var style = Cfg.num("TickStyle", 0); // 0 all minutes, 1 hours only, 2 none
-        var tick = Cfg.dim(Cfg.color("TickColor"), 0.6);
+        var tick = Cfg.dim(Cfg.lerp(Cfg.color("TickColor"), 0xFFFFFF, 0.25), 0.72);
         var showSec = Cfg.flag("ShowSeconds", true);
         var sec = System.getClockTime().sec;
         var outer = 226 * s;
@@ -419,7 +419,7 @@ class FaceView extends WatchUi.WatchFace {
             if (showSec && i == sec) { continue; } // the seconds marker replaces this tick
             var deg = (90 - i * 6).toFloat();
             var inner = (hour ? 212 : 219) * s;
-            dc.setColor(hour ? tick : Cfg.dim(tick, 0.6), CLEAR);
+            dc.setColor(hour ? tick : Cfg.dim(tick, 0.62), CLEAR);
             dc.setPenWidth(((hour ? 4 : 2) * s).toNumber());
             dc.drawLine(px(cx, deg, inner), py(cy, deg, inner), px(cx, deg, outer), py(cy, deg, outer));
         }
@@ -463,12 +463,12 @@ class FaceView extends WatchUi.WatchFace {
         var col = fieldColor("TopColor", id == 1);
         var ts = Cfg.scale("TopTextSize");
         var units = Cfg.flag("ShowUnits", true);
-        var vy = units ? 80 : 88;
+        var vy = units ? 82 : 88;
         dc.setColor(col, CLEAR);
         dc.drawText(cx, (vy * s).toNumber(), pick(_topValFont, Graphics.FONT_TINY), m[1] as String, JUST);
         if (units) {
-            dc.setColor(Cfg.dim(col, 0.75), CLEAR);
-            dc.drawText(cx, ((80 + 23 * ts) * s).toNumber(), pick(_topLblFont, Graphics.FONT_XTINY), m[2] as String, JUST);
+            dc.setColor(Cfg.labelTint(col), CLEAR);
+            dc.drawText(cx, ((82 + 24 * ts) * s).toNumber(), pick(_topLblFont, Graphics.FONT_XTINY), m[2] as String, JUST);
         }
     }
 
@@ -518,9 +518,9 @@ class FaceView extends WatchUi.WatchFace {
             cols.add(fieldColor(slots[i] + "Color", lid == 1));
         }
         if (texts.size() > 0) {
-            var lr = (150 * s).toNumber();
+            var lr = (157 * s).toNumber();
             var wf = pick(_arcFont, Graphics.FONT_XTINY);
-            var gap = 10 * s;
+            var gap = 12 * s;
             var widths = [] as Array<Float>;
             var total = gap * (texts.size() - 1);
             for (var i = 0; i < texts.size(); i++) {
@@ -602,13 +602,18 @@ class FaceView extends WatchUi.WatchFace {
             }
         }
         var units = Cfg.flag("ShowUnits", true);
-        var tiny = (r < 40 * s);
-        drawIconColored(dc, id, x, y - ((tiny ? 18 : 24) * s).toNumber(), (tiny ? 5.5 : 7.0) * s, col);
+        var ls = Cfg.scale("LabelSize");
+        var tiny = (r < 43 * s);
+        var iconY = tiny ? (16 + 5 * ls) : (18 + 6 * ls);
+        var iconH = tiny ? ((ls > 1.1 ? 5.0 : 5.5) * s) : ((ls > 1.1 ? 6.0 : 6.8) * s);
+        var valY = units ? (tiny ? -1 : -2) : 5;
+        var lblY = tiny ? (5 + 12 * ls) : (7 + 12 * ls);
+        drawIconColored(dc, id, x, y - (iconY * s).toNumber(), iconH, col);
         dc.setColor(col, CLEAR);
-        dc.drawText(x, y + ((units ? (tiny ? 1 : 0) : 4) * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
+        dc.drawText(x, y + (valY * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
         if (units) {
-            dc.setColor(Cfg.dim(col, 0.7), CLEAR);
-            dc.drawText(x, y + ((tiny ? 16 : 22) * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
+            dc.setColor(Cfg.labelTint(col), CLEAR);
+            dc.drawText(x, y + (lblY * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
         }
     }
 
@@ -691,7 +696,7 @@ class FaceView extends WatchUi.WatchFace {
                             (acx + qc * 150 * s).toNumber(), (acy + qs * 150 * s).toNumber());
             }
             if (aod == 0 && Cfg.flag("ShowDate", true)) {
-                dc.setColor(Cfg.dim(Cfg.color("DateColor"), 0.4), CLEAR);
+                dc.setColor(Cfg.dim(Cfg.dateTint(Cfg.color("DateColor")), 0.55), CLEAR);
                 dc.drawText(acx, acy - (68 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
             }
             if (aod != 2) {
@@ -706,8 +711,8 @@ class FaceView extends WatchUi.WatchFace {
         drawTime(dc, cx, cy, s, Cfg.dim(Cfg.color("TimeColor"), 0.6),
             large ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, dx, dy);
         if (aod == 0 && Cfg.flag("ShowDate", true)) {
-            dc.setColor(Cfg.dim(Cfg.color("DateColor"), 0.45), CLEAR);
-            dc.drawText(cx + dx, (134 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
+            dc.setColor(Cfg.dim(Cfg.dateTint(Cfg.color("DateColor")), 0.55), CLEAR);
+            dc.drawText(cx + dx, (138 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
         }
         if (aod != 2) {
             var batt = System.getSystemStats().battery.toNumber();

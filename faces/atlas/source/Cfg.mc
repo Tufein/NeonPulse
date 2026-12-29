@@ -6,9 +6,9 @@ module Cfg {
     // Theme rows: [accent, gridLine, primary, label]
     const THEME_COLS = 4;
     const THEMES = [
-        0x2CE59B, 0x2A3A36, 0xF5F8FA, 0x7E9690, // Tactical
-        0xFFB000, 0x3D321C, 0xFFF6E6, 0x9C8968, // Amber
-        0x6CC4FF, 0x253545, 0xF0F6FC, 0x7B91A8  // Slate
+        0x2CE59B, 0x3D544E, 0xF5F8FA, 0xA2BCB5, // Tactical
+        0xFFB000, 0x584829, 0xFFF6E6, 0xC2AD88, // Amber
+        0x6CC4FF, 0x364D64, 0xF0F6FC, 0x9FB7D0  // Slate
     ];
     const BACKGROUNDS = [0x000000, 0x0B0F14, 0x0E0D0A];
 

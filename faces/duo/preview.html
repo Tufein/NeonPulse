@@ -50,8 +50,8 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { bg: 0x121417, tBot: 0x1E2229, tTop: 0x282E37, hng: 0x0B0D10, acc: 0xFFB020, day: 0xF0BE4C, night: 0x2B3D6B, ink: 0xF5F2EA, muted: 0x8D95A2, aod: 0xFFB020 },
-  { bg: 0xE6E8EC, tBot: 0xFFFFFF, tTop: 0xF3F5F8, hng: 0xCBD0DA, acc: 0xD94826, day: 0xF0B542, night: 0x2E4478, ink: 0x16191F, muted: 0x626A78, aod: 0xF07856 },
+  { bg: 0x121417, tBot: 0x1E2229, tTop: 0x282E37, hng: 0x0B0D10, acc: 0xFFB020, day: 0xF0BE4C, night: 0x2B3D6B, ink: 0xF5F2EA, muted: 0xB0B9C7, aod: 0xFFB020 },
+  { bg: 0xE6E8EC, tBot: 0xFFFFFF, tTop: 0xF3F5F8, hng: 0xCBD0DA, acc: 0xD94826, day: 0xF0B542, night: 0x2E4478, ink: 0x16191F, muted: 0x434B57, aod: 0xF07856 },
 ];
 
 function drawFlap(ctx, P, x, y, tw, th, digit, font, inkCol) {
@@ -75,10 +75,10 @@ function drawFace(ctx, o) {
     ctx.textAlign = "center";
     if (o.digital) {
       ctx.fillStyle = dim(0xF5F2EA, 0.48); ctx.font = "500 72px " + ROB_M; ctx.fillText("10:09", CX + 3, CY - 17);
-      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 14px " + ROB_M; ctx.fillText("TYO  18:09", CX + 3, CY + 43);
+      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 16px " + ROB_M; ctx.fillText("TYO  18:09", CX + 3, CY + 43);
     } else {
       drawAnalogDuo(ctx, CX + 3, CY - 3, P, true);
-      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 14px " + ROB_M; ctx.fillText("UTC  09:09", CX + 3, CY + 73);
+      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 16px " + ROB_M; ctx.fillText("UTC  09:09", CX + 3, CY + 73);
     }
     ctx.restore(); return;
   }
@@ -89,7 +89,7 @@ function drawFace(ctx, o) {
   }
 
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 50);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 16px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 50);
 
   const barX = 92, barY = 76, barW = 270, barH = 16, qW = barW / 4;
   ctx.fillStyle = hex(P.night); ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 4); ctx.fill();
@@ -102,8 +102,8 @@ function drawFace(ctx, o) {
   ctx.strokeStyle = hex(P.acc); ctx.beginPath(); ctx.moveTo(dx2, barY - 5); ctx.lineTo(dx2, barY + barH + 5); ctx.stroke();
   ctx.fillStyle = hex(P.acc); ctx.beginPath(); ctx.arc(dx2, barY - 7, 3, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R;
-  ctx.fillText("00", barX, 105); ctx.fillText("12", CX, 105); ctx.fillText("24", barX + barW, 105);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M;
+  ctx.fillText("00", barX, 107); ctx.fillText("12", CX, 107); ctx.fillText("24", barX + barW, 107);
 
   const tw = 76, th = 104, ty = 128, gS = 8, gM = 22, x0 = CX - (tw * 4 + gS * 2 + gM) / 2;
   const fT = "500 74px " + ROB_M;
@@ -127,21 +127,21 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.tBot); ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.roundRect(leftX, cardY, leftW, cardH, 10); ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = hex(P.acc); ctx.beginPath(); ctx.roundRect(leftX + 12, cardY + 14, 54, 24, 4); ctx.fill();
-  ctx.textAlign = "center"; ctx.fillStyle = hex(P.bg); ctx.font = "500 14px " + ROB_M;
-  ctx.fillText(o.pal ? "TYO" : "UTC", leftX + 39, cardY + 26);
+  ctx.fillStyle = hex(P.acc); ctx.beginPath(); ctx.roundRect(leftX + 12, cardY + 13, 64, 26, 4); ctx.fill();
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.bg); ctx.font = "500 16px " + ROB_M;
+  ctx.fillText(o.pal ? "TYO" : "UTC", leftX + 44, cardY + 26);
 
   ctx.fillStyle = hex(P.day); ctx.beginPath(); ctx.arc(leftX + 26, cardY + 56, 6, 0, Math.PI * 2); ctx.fill();
   if (o.pal) { ctx.fillStyle = hex(P.tBot); ctx.beginPath(); ctx.arc(leftX + 29, cardY + 54, 5, 0, Math.PI * 2); ctx.fill(); }
-  ctx.textAlign = "left"; ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R;
+  ctx.textAlign = "left"; ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M;
   ctx.fillText(o.pal ? "UTC+9" : "UTC+0", leftX + 40, cardY + 56);
 
   ctx.textAlign = "center"; ctx.fillStyle = hex(P.ink); ctx.font = "500 32px " + ROB_M;
-  ctx.fillText(o.pal ? "18:09" : "09:09", leftX + 166, cardY + cardH / 2);
+  ctx.fillText(o.pal ? "18:09" : "09:09", leftX + 176, cardY + cardH / 2);
 
   drawFlap(ctx, P, leftX + leftW + 12, cardY, 72, cardH, "24", "500 30px " + ROB_M, P.acc);
 
-  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M;
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 16px " + ROB_M;
   ctx.fillText("BAT  86%", CX, 384);
   ctx.restore();
 }
@@ -162,15 +162,21 @@ function drawAnalogDuo(ctx, cx, cy, P, aod) {
   const hrCol = aod ? dim(0xF5F2EA, 0.48) : hex(P.ink);
   const accCol = aod ? dim(P.aod, 0.44) : hex(P.acc);
   if (!aod) {
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.strokeStyle = hex(P.night); ctx.beginPath(); ctx.arc(cx, cy, rBezel, 0, Math.PI, false); ctx.stroke();
     ctx.strokeStyle = hex(P.day); ctx.beginPath(); ctx.arc(cx, cy, rBezel, 0, Math.PI, true); ctx.stroke();
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "400 12px " + ROB_R;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "500 14px " + ROB_M;
     [0, 6, 12, 18].forEach(hv => {
       const ha = ((hv + 12) / 24) * Math.PI * 2 - Math.PI / 2;
       const hx = cx + Math.cos(ha) * rBezel, hy = cy + Math.sin(ha) * rBezel;
-      if (hv === 6 || hv === 18) { ctx.fillStyle = hex(P.tBot); ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = hv === 12 ? hex(P.hng) : hex(P.ink);
+      if (hv === 6 || hv === 18) {
+        ctx.fillStyle = hex(P.tBot); ctx.beginPath(); ctx.arc(hx, hy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = hex(P.ink);
+      } else if (hv === 12) {
+        ctx.fillStyle = "#0D1117";
+      } else {
+        ctx.fillStyle = "#F5F7FA";
+      }
       ctx.fillText(String(hv).padStart(2, "0"), hx, hy);
     });
     for (let i = 0; i < 12; i++) {
@@ -180,14 +186,14 @@ function drawAnalogDuo(ctx, cx, cy, P, aod) {
       ctx.lineWidth = i % 3 === 0 ? 4 : 2;
       ctx.beginPath(); ctx.moveTo(cx + ca * tIn, cy + sa * tIn); ctx.lineTo(cx + ca * rInner, cy + sa * rInner); ctx.stroke();
     }
-    ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("SUN 22 NOV", cx, 124);
-    const pw = 164, ph = 52, px = cx - pw / 2, py = 292;
-    ctx.fillStyle = hex(P.tBot); ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 1;
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 16px " + ROB_M; ctx.fillText("SUN 22 NOV", cx, 124);
+    const pw = 192, ph = 64, px = cx - pw / 2, py = 286;
+    ctx.fillStyle = hex(P.tBot); ctx.strokeStyle = hex(P.hng); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = hex(P.hng); ctx.fillRect(px, py + ph / 2, pw, 2);
-    ctx.fillStyle = hex(P.acc); ctx.font = "500 14px " + ROB_M; ctx.fillText("UTC", px + 40, py + 15);
-    ctx.fillStyle = hex(P.ink); ctx.fillText("09:09", px + 116, py + 15);
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_R; ctx.fillText("BAT  86%", cx, py + 39);
+    ctx.fillStyle = hex(P.acc); ctx.font = "500 16px " + ROB_M; ctx.fillText("UTC", px + 46, py + 16);
+    ctx.fillStyle = hex(P.ink); ctx.fillText("09:09", px + 132, py + 16);
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("BAT  86%", cx, py + 48);
   } else {
     ctx.strokeStyle = hrCol; ctx.lineWidth = 2;
     for (let q = 0; q < 4; q++) {

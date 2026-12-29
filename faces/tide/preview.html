@@ -50,9 +50,9 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { sT: 0x133042, sB: 0x397B90, sun: 0xF5D28C, cr: 0x9BEBEE, w1: 0x1D596E, w2: 0x10384A, w3: 0x071C29, sInk: 0xF2FAFC, sMut: 0xAED4E0, oInk: 0xECF8FA, oMut: 0x86B4C4, buoy: 0xFFB84D, aod: 0x6CE0EA },
-  { sT: 0xB5DFF0, sB: 0xE6F6FA, sun: 0xFFF3B8, cr: 0xFFFFFF, w1: 0x3D94B8, w2: 0x1C6588, w3: 0x0D3852, sInk: 0x0D2A3D, sMut: 0x3A657A, oInk: 0xF2FAFC, oMut: 0x9AC8DC, buoy: 0xF05A3A, aod: 0x69C8E8 },
-  { sT: 0x3B253A, sB: 0xE68858, sun: 0xFFE3A8, cr: 0xFFE0A8, w1: 0x295268, w2: 0x163345, w3: 0x0A1A26, sInk: 0xFFF7EE, sMut: 0xF2CBB4, oInk: 0xFAF4EC, oMut: 0x99B4C2, buoy: 0xFFE07D, aod: 0xF5A46B },
+  { sT: 0x133042, sB: 0x397B90, sun: 0xF5D28C, cr: 0x9BEBEE, w1: 0x1D596E, w2: 0x10384A, w3: 0x071C29, sInk: 0xF2FAFC, sMut: 0xCEEBF4, oInk: 0xECF8FA, oMut: 0xA9D2DF, buoy: 0xFFB84D, aod: 0x6CE0EA },
+  { sT: 0xB5DFF0, sB: 0xE6F6FA, sun: 0xFFF3B8, cr: 0xFFFFFF, w1: 0x3D94B8, w2: 0x1C6588, w3: 0x0D3852, sInk: 0x0D2A3D, sMut: 0x20475B, oInk: 0xF2FAFC, oMut: 0xBBE0EE, buoy: 0xF05A3A, aod: 0x69C8E8 },
+  { sT: 0x3B253A, sB: 0xE68858, sun: 0xFFE3A8, cr: 0xFFE0A8, w1: 0x295268, w2: 0x163345, w3: 0x0A1A26, sInk: 0xFFF7EE, sMut: 0xFFE2D0, oInk: 0xFAF4EC, oMut: 0xB8D2DF, buoy: 0xFFE07D, aod: 0xF5A46B },
 ];
 
 function drawWave(ctx, P, yBase, curveAmp, swellAmp, freq, phase, col, crest) {
@@ -87,10 +87,10 @@ function drawFace(ctx, o) {
       ctx.fillStyle = dim(0xF2FAFC, 0.46); ctx.font = "400 76px " + ROB_R; ctx.fillText("10:09", CX + 3, CY - 19);
       ctx.strokeStyle = dim(P.aod, 0.42); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(CX - 81, CY + 31); ctx.lineTo(CX + 87, CY + 31); ctx.stroke();
-      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 59);
+      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 26px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 59);
     } else {
       drawAnalogTide(ctx, CX + 3, CY - 3, P, true);
-      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 22px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 73);
+      ctx.fillStyle = dim(P.aod, 0.42); ctx.font = "500 26px " + ROB_M; ctx.fillText("14°", CX + 3, CY + 73);
     }
     ctx.restore(); return;
   }
@@ -103,7 +103,7 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.sun); ctx.beginPath(); ctx.arc(348, 92, 13, 0, Math.PI * 2); ctx.fill();
 
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.sMut); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV  ·  14°", CX, 68);
+  ctx.fillStyle = hex(P.sMut); ctx.font = "500 19px " + ROB_M; ctx.fillText("SUN 22 NOV  ·  14°", CX, 68);
   if (o.digital) {
     ctx.fillStyle = hex(P.sInk); ctx.font = "400 86px " + ROB_R; ctx.fillText("10:09", CX, 150);
   }
@@ -117,15 +117,15 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.buoy); ctx.beginPath(); ctx.arc(bx, by - 4, 7, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = hex(P.cr); ctx.beginPath(); ctx.arc(bx, by - 4, 3, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = hex(P.oMut); ctx.font = "400 12px " + ROB_R;
-  ctx.textAlign = "left"; ctx.fillText("UP 07:14", 56, 326);
-  ctx.textAlign = "center"; ctx.fillText("TEMP SWELL", CX, 326);
-  ctx.textAlign = "right"; ctx.fillText("DN 16:48", 398, 326);
+  ctx.fillStyle = hex(P.oMut); ctx.font = "500 15px " + ROB_M;
+  ctx.textAlign = "left"; ctx.fillText("UP 07:14", 56, 332);
+  ctx.textAlign = "center"; ctx.fillText("TEMP SWELL", CX, 332);
+  ctx.textAlign = "right"; ctx.fillText("DN 16:48", 398, 332);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = hex(P.oInk); ctx.font = "500 22px " + ROB_M;
-  ctx.fillText("7.8K", 146, 368); ctx.fillText("86%", 308, 368);
-  ctx.fillStyle = hex(P.oMut); ctx.font = "400 12px " + ROB_R;
+  ctx.fillStyle = hex(P.oInk); ctx.font = "500 26px " + ROB_M;
+  ctx.fillText("7.8K", 146, 364); ctx.fillText("86%", 308, 364);
+  ctx.fillStyle = hex(P.oMut); ctx.font = "500 15px " + ROB_M;
   ctx.fillText("STEPS", 146, 390); ctx.fillText("BAT", 308, 390);
   if (!o.digital) drawAnalogTide(ctx, CX, 214, P, false);
   ctx.restore();
@@ -152,7 +152,7 @@ function drawAnalogTide(ctx, cx, acy, P, aod) {
   for (let i = 0; i < 12; i++) {
     const isCard = i % 3 === 0;
     if (aod && !isCard) continue;
-    if (!aod && (i === 5 || i === 7)) continue;
+    if (!aod && (i === 1 || i === 5 || i === 7 || i === 11)) continue;
     const a = (i / 12) * Math.PI * 2 - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
     const ix = cx + ca * rDial, iy = acy + sa * rDial;
     if (isCard) {

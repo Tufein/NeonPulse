@@ -31,9 +31,18 @@
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const ROB_CR = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
 const ROB_CB = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
+const lerp = (c1, c2, t) => {
+  const tt = Math.max(0, Math.min(1, t));
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.round(r1 + (((c2 >> 16) & 255) - r1) * tt);
+  const g = Math.round(g1 + (((c2 >> 8) & 255) - g1) * tt);
+  const b = Math.round(b1 + ((c2 & 255) - b1) * tt);
+  return "rgb(" + r + "," + g + "," + b + ")";
+};
 const dim = (n, f) => {
   const r = Math.round(((n >> 16) & 255) * f);
   const g = Math.round(((n >> 8) & 255) * f);
@@ -42,13 +51,13 @@ const dim = (n, f) => {
 };
 
 const PALETTES = [
-  { bg: 0x111710, topo: 0x1D291A, bay: 0x172115, bdr: 0x395233, acc: 0x8CE864, acc2: 0xE8A838, ink: 0xEBF5E6, muted: 0x7A9674 },
-  { bg: 0x1C1711, topo: 0x2D251B, bay: 0x261F16, bdr: 0x544431, acc: 0xF0A840, acc2: 0x76D4B6, ink: 0xF6F0E6, muted: 0xA0907A },
-  { bg: 0x141008, topo: 0x241C0E, bay: 0x1D160B, bdr: 0x4F3B18, acc: 0xFFB000, acc2: 0xFFE07D, ink: 0xFFF4D9, muted: 0xA68D5B },
+  { bg: 0x111710, topo: 0x243320, bay: 0x172115, bdr: 0x4A6A42, acc: 0x8CE864, acc2: 0xE8A838, ink: 0xEBF5E6, muted: 0xA0BD9A },
+  { bg: 0x1C1711, topo: 0x352B1F, bay: 0x261F16, bdr: 0x6A563E, acc: 0xF0A840, acc2: 0x76D4B6, ink: 0xF6F0E6, muted: 0xC2B19B },
+  { bg: 0x141008, topo: 0x2D2312, bay: 0x1D160B, bdr: 0x664C20, acc: 0xFFB000, acc2: 0xFFE07D, ink: 0xFFF4D9, muted: 0xCCA96E },
 ];
 
 function drawChamfer(ctx, x, y, w, h, ch, fill, stroke) {
-  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1;
+  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(x + ch, y); ctx.lineTo(x + w - ch, y); ctx.lineTo(x + w, y + ch);
   ctx.lineTo(x + w, y + h - ch); ctx.lineTo(x + w - ch, y + h); ctx.lineTo(x + ch, y + h);
@@ -70,23 +79,23 @@ function drawFace(ctx, o) {
         ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
       });
       ctx.fillStyle = dim(P.ink, 0.46); ctx.font = "700 74px " + ROB_CB; ctx.fillText("10:09", CX + 3, CY - 9);
-      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 63);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "500 15px " + ROB_M; ctx.fillText("PWR 86%", CX + 3, CY + 63);
     } else {
       drawAnalogVantage(ctx, CX + 3, CY - 3, P, true);
-      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "400 12px " + ROB_CR; ctx.fillText("PWR 86%", CX + 3, CY + 75);
+      ctx.fillStyle = dim(P.acc, 0.42); ctx.font = "500 15px " + ROB_M; ctx.fillText("PWR 86%", CX + 3, CY + 75);
     }
     ctx.restore(); return;
   }
 
-  ctx.strokeStyle = hex(P.topo); ctx.lineWidth = 1;
+  ctx.strokeStyle = hex(P.topo); ctx.lineWidth = 2;
   [[96,310,110,74],[96,310,165,112],[370,140,95,64],[370,140,148,98]].forEach(([x,y,rx,ry]) => {
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
   });
 
   const curHdg = 32, tapeL = 92, tapeR = 362, tapeY = 84;
-  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 1;
+  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(tapeL, tapeY); ctx.lineTo(tapeR, tapeY); ctx.stroke();
-  ctx.font = "700 14px " + ROB_CB;
+  ctx.font = "700 16px " + ROB_CB;
   for (let off = -4; off <= 4; off++) {
     const degVal = 30 + off * 15, tx = CX + (degVal - curHdg) * 2.6;
     if (tx < tapeL + 8 || tx > tapeR - 8) continue;
@@ -96,15 +105,15 @@ function drawFace(ctx, o) {
     ctx.beginPath(); ctx.moveTo(tx, tapeY - (maj ? 10 : 6)); ctx.lineTo(tx, tapeY); ctx.stroke();
     if (maj) {
       ctx.fillStyle = hex(isN ? P.acc2 : P.acc);
-      ctx.fillText(n === 0 ? "N" : n === 90 ? "E" : String(n / 10).padStart(2, "0"), tx, tapeY - 20);
+      ctx.fillText(n === 0 ? "N" : n === 90 ? "E" : String(n / 10).padStart(2, "0"), tx, tapeY - 22);
     }
   }
   ctx.fillStyle = hex(P.acc);
   ctx.beginPath(); ctx.moveTo(CX, tapeY + 2); ctx.lineTo(CX - 6, tapeY + 10); ctx.lineTo(CX + 6, tapeY + 10); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = hex(P.acc2); ctx.fillText("[HDG 032°]", CX, 44);
+  ctx.fillStyle = hex(P.acc2); ctx.fillText("HDG 032°", CX, 38);
 
   if (!o.digital) {
-    drawAnalogVantage(ctx, CX, 220, P, false);
+    drawAnalogVantage(ctx, CX, 216, P, false);
     ctx.restore(); return;
   }
 
@@ -118,29 +127,30 @@ function drawFace(ctx, o) {
   ctx.beginPath(); ctx.moveTo(fx0 + 8, 172); ctx.lineTo(fx0 + 32, 172); ctx.lineTo(fx0 + 32, 179); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(fx1 - 32, 172); ctx.lineTo(fx1 - 8, 172); ctx.moveTo(fx1 - 32, 172); ctx.lineTo(fx1 - 32, 179); ctx.stroke();
 
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR; ctx.fillText("SUN 22 NOV", CX, 124);
-  ctx.fillStyle = hex(P.acc2); ctx.font = "700 14px " + ROB_CB; ctx.fillText("24S", fx1 - 36, 124);
-  ctx.fillStyle = hex(P.ink); ctx.font = "700 86px " + ROB_CB; ctx.fillText("10:09", CX, 174);
+  const dateCol = lerp(P.muted, P.ink, 0.25);
+  ctx.fillStyle = dateCol; ctx.font = "500 15px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 126);
+  ctx.fillStyle = hex(P.acc2); ctx.font = "700 16px " + ROB_CB; ctx.fillText("24S", fx1 - 40, 126);
+  ctx.fillStyle = hex(P.ink); ctx.font = "700 86px " + ROB_CB; ctx.fillText("10:09", CX, 176);
 
-  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 1;
+  ctx.strokeStyle = hex(P.bdr); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(CX - 90, fy1 - 10); ctx.lineTo(CX + 90, fy1 - 10); ctx.stroke();
   ctx.fillStyle = hex(P.acc); ctx.fillRect(CX + 18, fy1 - 12, 24, 4);
 
-  const bayW = 156, bayH = 86, bayY = 252;
+  const bayW = 156, bayH = 88, bayY = 252;
   drawChamfer(ctx, CX - bayW - 8, bayY, bayW, bayH, 12, hex(P.bay), hex(P.bdr));
   drawChamfer(ctx, CX + 8, bayY, bayW, bayH, 12, hex(P.bay), hex(P.bdr));
 
-  ctx.fillStyle = hex(P.acc); ctx.font = "700 27px " + ROB_CB; ctx.fillText("42m", CX - bayW / 2 - 8, bayY + 34);
-  ctx.fillStyle = hex(P.ink); ctx.fillText("14°", CX + bayW / 2 + 8, bayY + 34);
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR;
-  ctx.fillText("[ALT]", CX - bayW / 2 - 8, bayY + 64); ctx.fillText("[TEMP]", CX + bayW / 2 + 8, bayY + 64);
+  ctx.fillStyle = hex(P.acc); ctx.font = "700 27px " + ROB_CB; ctx.fillText("42m", CX - bayW / 2 - 8, bayY + 32);
+  ctx.fillStyle = hex(P.ink); ctx.fillText("14°", CX + bayW / 2 + 8, bayY + 32);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 15px " + ROB_M;
+  ctx.fillText("ALT", CX - bayW / 2 - 8, bayY + 64); ctx.fillText("TEMP", CX + bayW / 2 + 8, bayY + 64);
 
   const bN = 10, bW = 13, bG = 4, bX0 = CX - (bN * bW + (bN - 1) * bG) / 2;
   for (let k = 0; k < bN; k++) {
     ctx.fillStyle = hex(k < 9 ? P.acc : P.bdr);
-    ctx.fillRect(bX0 + k * (bW + bG), 362, bW, 9);
+    ctx.fillRect(bX0 + k * (bW + bG), 362, bW, 10);
   }
-  ctx.fillStyle = hex(P.muted); ctx.fillText("PWR 86%", CX, 390);
+  ctx.fillStyle = dateCol; ctx.fillText("PWR 86%", CX, 394);
   ctx.restore();
 }
 
@@ -162,7 +172,7 @@ function drawBroadArrow(ctx, cx, cy, ang, len, tail, hw, col, innerCol) {
 }
 
 function drawAnalogVantage(ctx, cx, acy, P, aod) {
-  const rDial = aod ? 142 : 126;
+  const rDial = aod ? 142 : 122;
   const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
   const accCol = aod ? dim(P.acc, 0.42) : hex(P.acc);
   for (let i = 0; i < 60; i++) {
@@ -182,18 +192,19 @@ function drawAnalogVantage(ctx, cx, acy, P, aod) {
     [[bx0,by0,1,1],[bx1,by0,-1,1],[bx0,by1,1,-1],[bx1,by1,-1,-1]].forEach(([x,y,dx,dy]) => {
       ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx*br,y); ctx.moveTo(x,y); ctx.lineTo(x,y+dy*br); ctx.stroke();
     });
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 12px " + ROB_CR; ctx.fillText("SUN 22 NOV", cx, 162);
-    const bayW = 118, bayH = 44, bayY = 322;
-    drawChamfer(ctx, cx - bayW - 10, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
-    drawChamfer(ctx, cx + 10, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
-    ctx.font = "700 14px " + ROB_CB;
-    ctx.fillStyle = hex(P.acc); ctx.fillText("42m", cx - bayW / 2 - 10, bayY + 16);
-    ctx.fillStyle = hex(P.ink); ctx.fillText("14°", cx + bayW / 2 + 10, bayY + 16);
-    ctx.font = "400 12px " + ROB_CR; ctx.fillStyle = hex(P.muted);
-    ctx.fillText("[ALT]", cx - bayW / 2 - 10, bayY + 33); ctx.fillText("[TEMP]", cx + bayW / 2 + 10, bayY + 33);
+    const dateColA = lerp(P.muted, P.ink, 0.25);
+    ctx.fillStyle = dateColA; ctx.font = "500 15px " + ROB_M; ctx.fillText("SUN 22 NOV", cx, 162);
+    const bayW = 130, bayH = 50, bayY = 318;
+    drawChamfer(ctx, cx - bayW - 8, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
+    drawChamfer(ctx, cx + 8, bayY, bayW, bayH, 8, hex(P.bay), hex(P.bdr));
+    ctx.font = "700 16px " + ROB_CB;
+    ctx.fillStyle = hex(P.acc); ctx.fillText("42m", cx - bayW / 2 - 8, bayY + 17);
+    ctx.fillStyle = hex(P.ink); ctx.fillText("14°", cx + bayW / 2 + 8, bayY + 17);
+    ctx.font = "500 15px " + ROB_M; ctx.fillStyle = hex(P.muted);
+    ctx.fillText("ALT", cx - bayW / 2 - 8, bayY + 37); ctx.fillText("TEMP", cx + bayW / 2 + 8, bayY + 37);
     const bN = 10, bW = 11, bG = 3, bX0 = cx - (bN * bW + (bN - 1) * bG) / 2;
-    for (let k = 0; k < bN; k++) { ctx.fillStyle = hex(k < 9 ? P.acc : P.bdr); ctx.fillRect(bX0 + k * (bW + bG), 376, bW, 7); }
-    ctx.fillStyle = hex(P.muted); ctx.fillText("PWR 86%", cx, 398);
+    for (let k = 0; k < bN; k++) { ctx.fillStyle = hex(k < 9 ? P.acc : P.bdr); ctx.fillRect(bX0 + k * (bW + bG), 378, bW, 7); }
+    ctx.fillStyle = dateColA; ctx.fillText("PWR 86%", cx, 402);
   }
   const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
   drawBroadArrow(ctx, cx, acy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 14, 7.6, hrCol, aod ? "#000" : hex(P.bg));

@@ -37,13 +37,13 @@ class FaceView extends WatchUi.WatchFace {
     // Palette & settings
     private var _cfgReady as Boolean = false;
     private var _bg as Number = 0x111710;
-    private var _topo as Number = 0x1D291A;
+    private var _topo as Number = 0x243320;
     private var _bay as Number = 0x172115;
-    private var _border as Number = 0x395233;
+    private var _border as Number = 0x4A6A42;
     private var _acc as Number = 0x8CE864;
     private var _acc2 as Number = 0xE8A838;
     private var _ink as Number = 0xEBF5E6;
-    private var _muted as Number = 0x7A9674;
+    private var _muted as Number = 0xA0BD9A;
     private var _inkAod as Number = 0;
     private var _accAod as Number = 0;
     private var _timeFormat as Number = 0;
@@ -168,8 +168,8 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (86.0 * w / 454.0).toNumber() });
         _valFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (27.0 * w / 454.0).toNumber() });
-        _hudFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _hudFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (16.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular"], :size => (15.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (74.0 * w / 454.0).toNumber() });
     }
 
@@ -226,7 +226,7 @@ class FaceView extends WatchUi.WatchFace {
         var p7 = _oct[7]; p7[0] = x;           p7[1] = y + ch;
         dc.setColor(fillCol, CLEAR);
         dc.fillPolygon(_oct as Array<Point2D>);
-        dc.setPenWidth(1);
+        dc.setPenWidth(2);
         dc.setColor(strokeCol, CLEAR);
         for (var i = 0; i < 8; i++) {
             var a = _oct[i];
@@ -277,7 +277,7 @@ class FaceView extends WatchUi.WatchFace {
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
         // Subtle topographic contour map rings offset in background
-        dc.setPenWidth(1);
+        dc.setPenWidth(2);
         dc.setColor(_topo, CLEAR);
         dc.drawEllipse((96 * s).toNumber(), (310 * s).toNumber(), (110 * s).toNumber(), (74 * s).toNumber());
         dc.drawEllipse((96 * s).toNumber(), (310 * s).toNumber(), (165 * s).toNumber(), (112 * s).toNumber());
@@ -293,7 +293,7 @@ class FaceView extends WatchUi.WatchFace {
             var tapeL = (92 * s).toNumber();
             var tapeR = (362 * s).toNumber();
             var tapeY = (84 * s).toNumber();
-            dc.setPenWidth(1);
+            dc.setPenWidth(2);
             dc.setColor(_border, CLEAR);
             dc.drawLine(tapeL, tapeY, tapeR, tapeY);
 
@@ -314,7 +314,7 @@ class FaceView extends WatchUi.WatchFace {
                 dc.setColor(isNorth ? _acc2 : (major ? _acc : _muted), CLEAR);
                 dc.drawLine(tx, tapeY - ((major ? 10 : 6) * s).toNumber(), tx, tapeY);
                 if (major) {
-                    dc.drawText(tx, tapeY - (20 * s).toNumber(), fHud, hdgMarkLabel(normDeg), JUST);
+                    dc.drawText(tx, tapeY - (22 * s).toNumber(), fHud, hdgMarkLabel(normDeg), JUST);
                 }
             }
 
@@ -328,7 +328,7 @@ class FaceView extends WatchUi.WatchFace {
             // Live numeric heading tag at top
             var hdgInt = curHdg.toNumber() % 360;
             dc.setColor(_acc2, CLEAR);
-            dc.drawText(cx, (44 * s).toNumber(), fHud, "[HDG " + hdgInt.format("%03d") + "°]", JUST);
+            dc.drawText(cx, (38 * s).toNumber(), fHud, "HDG " + hdgInt.format("%03d") + "°", JUST);
         }
 
         if (_dialStyle == 0) {
@@ -367,28 +367,29 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawLine(fx1 - (32 * s).toNumber(), wingY, fx1 - (32 * s).toNumber(), wingY + (7 * s).toNumber());
 
         // Date tag + Stencil Time + Live Scanning Tactical Pip
+        var dateCol = Cfg.lerp(_muted, _ink, 0.25);
         if (_showDate) {
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(cx, (124 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            dc.setColor(dateCol, CLEAR);
+            dc.drawText(cx, (126 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
         }
         dc.setColor(_ink, CLEAR);
-        dc.drawText(cx, (174 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        dc.drawText(cx, (176 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
 
         // Scanning HUD sweep bar + seconds tag along bottom of central reticle
         var scanSpan = (180 * s).toNumber();
         var scanPos = (((0.5 + 0.5 * Math.sin(tSec * 2.1).toFloat()) * scanSpan.toFloat())).toNumber();
         var scanX0 = cx - scanSpan / 2;
-        dc.setPenWidth(1);
+        dc.setPenWidth(2);
         dc.setColor(_border, CLEAR);
         dc.drawLine(scanX0, fy1 - (10 * s).toNumber(), scanX0 + scanSpan, fy1 - (10 * s).toNumber());
         dc.setColor(_acc, CLEAR);
         dc.fillRectangle(scanX0 + scanPos - (12 * s).toNumber(), fy1 - (12 * s).toNumber(), (24 * s).toNumber(), (4 * s).toNumber());
         dc.setColor(_acc2, CLEAR);
-        dc.drawText(fx1 - (36 * s).toNumber(), (124 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _secStr + "S", JUST);
+        dc.drawText(fx1 - (40 * s).toNumber(), (126 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _secStr + "S", JUST);
 
         // LOWER DECK: Two Chamfered Octagonal Tactical Telemetry Bays
         var bayW = (156 * s).toNumber();
-        var bayH = (86 * s).toNumber();
+        var bayH = (88 * s).toNumber();
         var bayY = (252 * s).toNumber();
         var ch = 12.0 * s;
         var leftBx = cx - bayW - (8 * s).toNumber();
@@ -398,15 +399,15 @@ class FaceView extends WatchUi.WatchFace {
 
         if (_field1 > 0) {
             dc.setColor(_acc, CLEAR);
-            dc.drawText(leftBx + bayW / 2, bayY + (34 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+            dc.drawText(leftBx + bayW / 2, bayY + (32 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(leftBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f1Lbl + "]", JUST);
+            dc.drawText(leftBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
         }
         if (_field2 > 0) {
             dc.setColor(_ink, CLEAR);
-            dc.drawText(rightBx + bayW / 2, bayY + (34 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+            dc.drawText(rightBx + bayW / 2, bayY + (32 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(rightBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f2Lbl + "]", JUST);
+            dc.drawText(rightBx + bayW / 2, bayY + (64 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
         }
 
         // Bottom 10-block Segmented Tactical Battery Gauge
@@ -420,10 +421,10 @@ class FaceView extends WatchUi.WatchFace {
         var batCol = _lowBat ? 0xFF3A3A : _acc;
         for (var k = 0; k < bN; k++) {
             dc.setColor((k < lit) ? batCol : _border, CLEAR);
-            dc.fillRectangle(bX0 + k * (bW + bG), bY, bW, (9 * s).toNumber());
+            dc.fillRectangle(bX0 + k * (bW + bG), bY, bW, (10 * s).toNumber());
         }
-        dc.setColor(_lowBat ? 0xFF3A3A : _muted, CLEAR);
-        dc.drawText(cx, (390 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
+        dc.setColor(_lowBat ? 0xFF3A3A : dateCol, CLEAR);
+        dc.drawText(cx, (394 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
     }
 
     private function drawBroadArrowHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
@@ -450,8 +451,8 @@ class FaceView extends WatchUi.WatchFace {
 
     private function drawAnalogVantage(dc as Dc, cx as Number, cy as Number, s as Float,
                                        ct as System.ClockTime, smoothSec as Float, tSec as Float, aod as Boolean) as Void {
-        var acy = aod ? cy : (220 * s).toNumber();
-        var rDial = aod ? (142.0 * s) : (126.0 * s);
+        var acy = aod ? cy : (216 * s).toNumber();
+        var rDial = aod ? (142.0 * s) : (122.0 * s);
         var hrCol = aod ? _inkAod : _ink;
         var accCol = aod ? _accAod : _acc;
 
@@ -490,45 +491,46 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(bx0, by1, bx0 + br, by1); dc.drawLine(bx0, by1, bx0, by1 - br);
             dc.drawLine(bx1, by1, bx1 - br, by1); dc.drawLine(bx1, by1, bx1, by1 - br);
 
+            var dateColA = Cfg.lerp(_muted, _ink, 0.25);
             if (_showDate) {
-                dc.setColor(_muted, CLEAR);
+                dc.setColor(dateColA, CLEAR);
                 dc.drawText(cx, (162 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
             }
 
             // Compact chamfered octagonal telemetry bays below dial
-            var bayW = (118 * s).toNumber();
-            var bayH = (44 * s).toNumber();
-            var bayY = (322 * s).toNumber();
+            var bayW = (130 * s).toNumber();
+            var bayH = (50 * s).toNumber();
+            var bayY = (318 * s).toNumber();
             var ch = 8.0 * s;
-            var leftBx = cx - bayW - (10 * s).toNumber();
-            var rightBx = cx + (10 * s).toNumber();
+            var leftBx = cx - bayW - (8 * s).toNumber();
+            var rightBx = cx + (8 * s).toNumber();
             drawChamferBay(dc, leftBx.toFloat(), bayY.toFloat(), bayW.toFloat(), bayH.toFloat(), ch, _bay, _border);
             drawChamferBay(dc, rightBx.toFloat(), bayY.toFloat(), bayW.toFloat(), bayH.toFloat(), ch, _bay, _border);
             if (_field1 > 0) {
                 dc.setColor(_acc, CLEAR);
-                dc.drawText(leftBx + bayW / 2, bayY + (16 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _f1Val, JUST);
+                dc.drawText(leftBx + bayW / 2, bayY + (17 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _f1Val, JUST);
                 dc.setColor(_muted, CLEAR);
-                dc.drawText(leftBx + bayW / 2, bayY + (33 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f1Lbl + "]", JUST);
+                dc.drawText(leftBx + bayW / 2, bayY + (37 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
             }
             if (_field2 > 0) {
                 dc.setColor(_ink, CLEAR);
-                dc.drawText(rightBx + bayW / 2, bayY + (16 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _f2Val, JUST);
+                dc.drawText(rightBx + bayW / 2, bayY + (17 * s).toNumber(), pick(_hudFont, Graphics.FONT_XTINY), _f2Val, JUST);
                 dc.setColor(_muted, CLEAR);
-                dc.drawText(rightBx + bayW / 2, bayY + (33 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "[" + _f2Lbl + "]", JUST);
+                dc.drawText(rightBx + bayW / 2, bayY + (37 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
             }
 
             // Bottom 10-block tactical power bar
             var bN = 10; var bW = (11 * s).toNumber(); var bG = (3 * s).toNumber();
             var bX0 = cx - (bN * bW + (bN - 1) * bG) / 2;
-            var bY = (376 * s).toNumber();
+            var bY = (378 * s).toNumber();
             var lit = (_batPct + 5) / 10;
             var batCol = _lowBat ? 0xFF3A3A : _acc;
             for (var k = 0; k < bN; k++) {
                 dc.setColor((k < lit) ? batCol : _border, CLEAR);
                 dc.fillRectangle(bX0 + k * (bW + bG), bY, bW, (7 * s).toNumber());
             }
-            dc.setColor(_lowBat ? 0xFF3A3A : _muted, CLEAR);
-            dc.drawText(cx, (398 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
+            dc.setColor(_lowBat ? 0xFF3A3A : dateColA, CLEAR);
+            dc.drawText(cx, (402 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "PWR " + _batPct + "%", JUST);
         }
 
         // Military broad-arrow / sword hands

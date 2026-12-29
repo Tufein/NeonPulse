@@ -42,12 +42,12 @@ class FaceView extends WatchUi.WatchFace {
     private var _sky as Number = 0x090D22;
     private var _skyInner as Number = 0x131B3E;
     private var _brass as Number = 0xE0C180;
-    private var _orbit as Number = 0x333D6B;
+    private var _orbit as Number = 0x455288;
     private var _moonLit as Number = 0xF5EDD8;
     private var _moonCrater as Number = 0xD8CCB2;
     private var _moonDark as Number = 0x141A36;
     private var _ink as Number = 0xF7F1E4;
-    private var _muted as Number = 0x909AC0;
+    private var _muted as Number = 0xBAC3E0;
     private var _aodWhite as Number = 0;
     private var _aodAcc as Number = 0;
     private var _timeFormat as Number = 0;
@@ -169,9 +169,9 @@ class FaceView extends WatchUi.WatchFace {
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (74.0 * w / 454.0).toNumber() });
-        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (22.0 * w / 454.0).toNumber() });
-        _metaFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (13.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (11.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (26.0 * w / 454.0).toNumber() });
+        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (70.0 * w / 454.0).toNumber() });
     }
 
@@ -246,7 +246,7 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // Fine brass celestial bezel around moon disc
-        dc.setPenWidth(1);
+        dc.setPenWidth(2);
         dc.setColor(_brass, CLEAR);
         dc.drawCircle(mx, my, r);
     }
@@ -346,7 +346,8 @@ class FaceView extends WatchUi.WatchFace {
         drawMoonDisc(dc, cx, moonY, (52 * s).toNumber(), _moonPhase, _moonLit, _moonCrater, _moonDark);
 
         // Front half of inclined brass orbit (sweeping gracefully across moon foreground!)
-        dc.setColor(Cfg.lerp(_orbit, _brass, 0.55), CLEAR);
+        dc.setPenWidth(2);
+        dc.setColor(Cfg.lerp(_orbit, _brass, 0.58), CLEAR);
         for (var o2 = 16; o2 <= 32; o2++) {
             var oa2 = (o2.toFloat() / 32.0) * TWO_PI;
             var lx2 = rx * Math.cos(oa2).toFloat();
@@ -374,8 +375,8 @@ class FaceView extends WatchUi.WatchFace {
 
         if (_dialStyle == 0) {
             // Observatory orrery analog: inclined orbit + brass chapter ring + antique Breguet-ring hands
-            dc.setPenWidth(1);
-            dc.setColor(Cfg.lerp(_sky, _brass, 0.35), CLEAR);
+            dc.setPenWidth(2);
+            dc.setColor(Cfg.lerp(_sky, _brass, 0.45), CLEAR);
             dc.drawCircle(cx, cy, (186 * s).toNumber());
             for (var hi = 0; hi < 12; hi++) {
                 var ha = (hi.toFloat() / 12.0) * TWO_PI - HALF_PI;
@@ -397,15 +398,15 @@ class FaceView extends WatchUi.WatchFace {
             }
             if (_field1 > 0) {
                 dc.setColor(_ink, CLEAR);
-                dc.drawText((148 * s).toNumber(), (344 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+                dc.drawText((148 * s).toNumber(), (342 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
                 dc.setColor(_muted, CLEAR);
-                dc.drawText((148 * s).toNumber(), (366 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
+                dc.drawText((148 * s).toNumber(), (370 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
             }
             if (_field2 > 0) {
                 dc.setColor(_ink, CLEAR);
-                dc.drawText((306 * s).toNumber(), (344 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+                dc.drawText((306 * s).toNumber(), (342 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
                 dc.setColor(_muted, CLEAR);
-                dc.drawText((306 * s).toNumber(), (366 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
+                dc.drawText((306 * s).toNumber(), (370 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
             }
 
             drawAnalogLunaHands(dc, cx, cy, s, ct, smoothSec, false);
@@ -414,10 +415,10 @@ class FaceView extends WatchUi.WatchFace {
 
         // Engraved observatory brass rule + Moon Phase Metadata
         var metaY = (198 * s).toNumber();
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_sky, _brass, 0.45), CLEAR);
-        dc.drawLine((68 * s).toNumber(), metaY, (124 * s).toNumber(), metaY);
-        dc.drawLine((330 * s).toNumber(), metaY, (386 * s).toNumber(), metaY);
+        dc.setPenWidth(2);
+        dc.setColor(Cfg.lerp(_sky, _brass, 0.50), CLEAR);
+        dc.drawLine((56 * s).toNumber(), metaY, (108 * s).toNumber(), metaY);
+        dc.drawLine((346 * s).toNumber(), metaY, (398 * s).toNumber(), metaY);
         dc.setColor(_brass, CLEAR);
         dc.drawText(cx, metaY, pick(_metaFont, Graphics.FONT_XTINY), _moonMeta, JUST);
 
@@ -432,19 +433,19 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, (308 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), subStr, JUST);
 
         // Quiet lower observatory telemetry flanked by vertical brass divider
-        dc.setPenWidth(1);
+        dc.setPenWidth(2);
         dc.setColor(_orbit, CLEAR);
-        dc.drawLine(cx, (342 * s).toNumber(), cx, (386 * s).toNumber());
+        dc.drawLine(cx, (338 * s).toNumber(), cx, (388 * s).toNumber());
 
         if (_field1 > 0) {
             dc.setColor(_ink, CLEAR);
-            dc.drawText((156 * s).toNumber(), (354 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+            dc.drawText((156 * s).toNumber(), (350 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
             dc.setColor(_muted, CLEAR);
             dc.drawText((156 * s).toNumber(), (378 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
         }
         if (_field2 > 0) {
             dc.setColor(_ink, CLEAR);
-            dc.drawText((298 * s).toNumber(), (354 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+            dc.drawText((298 * s).toNumber(), (350 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
             dc.setColor(_muted, CLEAR);
             dc.drawText((298 * s).toNumber(), (378 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
         }

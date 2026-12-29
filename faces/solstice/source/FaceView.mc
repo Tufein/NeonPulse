@@ -46,11 +46,15 @@ class FaceView extends WatchUi.WatchFace {
     private var _pri as Number = 0xF7F2E8;
     private var _sec as Number = 0x8F877B;
     private var _bg as Number = 0x000000;
-    private var _secDim80 as Number = 0;
-    private var _secDim50 as Number = 0;
+    private var _secDim90 as Number = 0;
+    private var _secDim72 as Number = 0;
+    private var _secDim56 as Number = 0;
+    private var _secDim45 as Number = 0;
+    private var _secDim42 as Number = 0;
     private var _secDim40 as Number = 0;
     private var _secDim30 as Number = 0;
-    private var _secDim28 as Number = 0;
+    private var _lblCol as Number = 0xACA59A;
+    private var _lblDim55 as Number = 0;
     private var _priDim50 as Number = 0;
     private var _accDim45 as Number = 0;
     private var _accDim24 as Number = 0;
@@ -169,11 +173,15 @@ class FaceView extends WatchUi.WatchFace {
         _pri = Cfg.primary();
         _sec = Cfg.secondary();
         _bg = Cfg.background();
-        _secDim80 = Cfg.dim(_sec, 0.8);
-        _secDim50 = Cfg.dim(_sec, 0.5);
-        _secDim40 = Cfg.dim(_sec, 0.4);
-        _secDim30 = Cfg.dim(_sec, 0.3);
-        _secDim28 = Cfg.dim(_sec, 0.28);
+        _secDim90 = Cfg.dim(_sec, 0.90);
+        _secDim72 = Cfg.dim(_sec, 0.72);
+        _secDim56 = Cfg.dim(_sec, 0.56);
+        _secDim45 = Cfg.dim(_sec, 0.45);
+        _secDim42 = Cfg.dim(_sec, 0.42);
+        _secDim40 = Cfg.dim(_sec, 0.40);
+        _secDim30 = Cfg.dim(_sec, 0.30);
+        _lblCol = Cfg.lerp(_sec, _pri, 0.28);
+        _lblDim55 = Cfg.dim(_lblCol, 0.55);
         _priDim50 = Cfg.dim(_pri, 0.5);
         _accDim45 = Cfg.dim(_acc, 0.45);
         _accDim24 = Cfg.dim(_acc, 0.24);
@@ -248,11 +256,11 @@ class FaceView extends WatchUi.WatchFace {
         _digBigFont = vfont(true, 98.0, w);
         _aodDigBigFont = vfont(false, 84.0, w);
         _digSecFont = vfont(true, 22.0, w);
-        _ampmFont = vfont(true, 13.0, w);
+        _ampmFont = vfont(true, 15.0, w);
         _aodDigFont = vfont(false, 42.0, w);
-        _dateFont = vfont(true, 16.0, w);
-        _statValFont = vfont(true, 20.0, w);
-        _statLblFont = vfont(false, 11.0, w);
+        _dateFont = vfont(true, 18.0, w);
+        _statValFont = vfont(true, 25.0, w);
+        _statLblFont = vfont(true, 14.5, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
@@ -343,7 +351,7 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         if (_showDate) {
-            dc.setColor(_sec, CLEAR);
+            dc.setColor(_lblCol, CLEAR);
             dc.drawText(cx, (132 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
         }
 
@@ -357,7 +365,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function drawIndices(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
-        var outer = 216 * s;
+        var outer = 217 * s;
         var cardPen = (3 * s).toNumber();
         var hrPen = (2 * s).toNumber();
         if (cardPen < 1) { cardPen = 1; }
@@ -366,13 +374,13 @@ class FaceView extends WatchUi.WatchFace {
             var deg = (90 - i * 6).toFloat();
             if (i % 5 == 0) {
                 var cardinal = (i % 15 == 0);
-                var inner = (cardinal ? 196 : 204) * s;
+                var inner = (cardinal ? 195 : 204) * s;
                 dc.setPenWidth(cardinal ? cardPen : hrPen);
-                dc.setColor(cardinal ? _pri : _secDim80, CLEAR);
+                dc.setColor(cardinal ? _pri : _secDim90, CLEAR);
                 dc.drawLine(px(cx, deg, inner), py(cy, deg, inner), px(cx, deg, outer), py(cy, deg, outer));
             } else {
-                dc.setColor(_secDim40, CLEAR);
-                dc.fillCircle(px(cx, deg, 212 * s), py(cy, deg, 212 * s), 1.5 * s);
+                dc.setColor(_secDim56, CLEAR);
+                dc.fillCircle(px(cx, deg, 212 * s), py(cy, deg, 212 * s), 1.8 * s);
             }
         }
     }
@@ -385,23 +393,23 @@ class FaceView extends WatchUi.WatchFace {
         var endDeg = 18;
         var span = startDeg - endDeg;
         var frac = _sunFrac;
-        var pen = (4 * s).toNumber();
+        var pen = (5 * s).toNumber();
         if (pen < 2) { pen = 2; }
         var tickPen = (2 * s).toNumber();
         if (tickPen < 1) { tickPen = 1; }
 
         // Dim full horizon track
         dc.setPenWidth(pen);
-        dc.setColor(_secDim30, CLEAR);
+        dc.setColor(_secDim42, CLEAR);
         dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, norm(startDeg), norm(endDeg));
 
         // Horizon anchor ticks
         dc.setPenWidth(tickPen);
-        dc.setColor(_secDim50, CLEAR);
-        dc.drawLine(px(cx, startDeg.toFloat(), r - 7 * s), py(cy, startDeg.toFloat(), r - 7 * s),
-                    px(cx, startDeg.toFloat(), r + 7 * s), py(cy, startDeg.toFloat(), r + 7 * s));
-        dc.drawLine(px(cx, endDeg.toFloat(), r - 7 * s), py(cy, endDeg.toFloat(), r - 7 * s),
-                    px(cx, endDeg.toFloat(), r + 7 * s), py(cy, endDeg.toFloat(), r + 7 * s));
+        dc.setColor(_secDim72, CLEAR);
+        dc.drawLine(px(cx, startDeg.toFloat(), r - 8 * s), py(cy, startDeg.toFloat(), r - 8 * s),
+                    px(cx, startDeg.toFloat(), r + 8 * s), py(cy, startDeg.toFloat(), r + 8 * s));
+        dc.drawLine(px(cx, endDeg.toFloat(), r - 8 * s), py(cy, endDeg.toFloat(), r - 8 * s),
+                    px(cx, endDeg.toFloat(), r + 8 * s), py(cy, endDeg.toFloat(), r + 8 * s));
 
         // Elapsed warm solar segment (guard against equal start/end which draws 360 deg).
         var sunDeg = startDeg - span * frac;
@@ -419,27 +427,27 @@ class FaceView extends WatchUi.WatchFace {
         if (sunDrawDeg < endDeg.toFloat()) { sunDrawDeg = endDeg.toFloat(); }
         var sx = px(cx, sunDrawDeg, r.toFloat());
         var sy = py(cy, sunDrawDeg, r.toFloat());
-        dc.setColor(Cfg.dim(_acc, 0.18 + 0.18 * sunPulse), CLEAR);
-        dc.fillCircle(sx, sy, (10.5 + 3.5 * sunPulse) * s);
+        dc.setColor(Cfg.dim(_acc, 0.20 + 0.18 * sunPulse), CLEAR);
+        dc.fillCircle(sx, sy, (11.0 + 3.5 * sunPulse) * s);
         dc.setColor(_acc, CLEAR);
-        dc.fillCircle(sx, sy, (5.0 + 1.0 * sunPulse) * s);
+        dc.fillCircle(sx, sy, (5.5 + 1.0 * sunPulse) * s);
         dc.setColor(0xFFFFFF, CLEAR);
-        dc.fillCircle(sx, sy, (2.0 + 0.4 * sunPulse) * s);
+        dc.fillCircle(sx, sy, (2.3 + 0.4 * sunPulse) * s);
     }
 
     private function drawFooter(dc as Dc, cx as Number, s as Float) as Void {
-        var stepX = (98 * s).toNumber();
-        var yVal = (368 * s).toNumber();
-        var yLbl = (390 * s).toNumber();
+        var stepX = (94 * s).toNumber();
+        var yVal = (365 * s).toNumber();
+        var yLbl = (391 * s).toNumber();
 
-        // Subtle horizontal hairline above footer
+        // Crisp horizontal hairline above footer
         dc.setPenWidth(1);
-        dc.setColor(_secDim28, CLEAR);
-        dc.drawLine(cx - (132 * s).toNumber(), (346 * s).toNumber(), cx + (132 * s).toNumber(), (346 * s).toNumber());
+        dc.setColor(_secDim45, CLEAR);
+        dc.drawLine(cx - (134 * s).toNumber(), (340 * s).toNumber(), cx + (134 * s).toNumber(), (340 * s).toNumber());
 
         // Vertical separators
-        dc.drawLine(cx - (49 * s).toNumber(), (356 * s).toNumber(), cx - (49 * s).toNumber(), (394 * s).toNumber());
-        dc.drawLine(cx + (49 * s).toNumber(), (356 * s).toNumber(), cx + (49 * s).toNumber(), (394 * s).toNumber());
+        dc.drawLine(cx - (47 * s).toNumber(), (351 * s).toNumber(), cx - (47 * s).toNumber(), (400 * s).toNumber());
+        dc.drawLine(cx + (47 * s).toNumber(), (351 * s).toNumber(), cx + (47 * s).toNumber(), (400 * s).toNumber());
 
         var valFont = pick(_statValFont, Graphics.FONT_XTINY);
         var lblFont = pick(_statLblFont, Graphics.FONT_XTINY);
@@ -448,7 +456,7 @@ class FaceView extends WatchUi.WatchFace {
             var x = cx + (i - 1) * stepX;
             dc.setColor(_footLowBatt[i] ? 0xFF4D5A : (i == 0 ? _acc : _pri), CLEAR);
             dc.drawText(x, yVal, valFont, _footVals[i], JUST);
-            dc.setColor(_sec, CLEAR);
+            dc.setColor(_lblCol, CLEAR);
             dc.drawText(x, yLbl, lblFont, _footLbls[i], JUST);
         }
     }
@@ -525,14 +533,14 @@ class FaceView extends WatchUi.WatchFace {
 
         // Date tucked cleanly beneath the solar arc apex
         if (_showDate) {
-            dc.setColor(_sec, CLEAR);
-            dc.drawText(cx, (120 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+            dc.setColor(_lblCol, CLEAR);
+            dc.drawText(cx, (118 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
         }
 
         // 12-hour AM/PM indicator above the main digital clock
         if (!_is24 && _ampmText.length() > 0) {
             dc.setColor(_acc, CLEAR);
-            dc.drawText(cx, (152 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
+            dc.drawText(cx, (150 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
         }
 
         // Prominent Solstice digital clock (always shown in Digital mode)
@@ -667,13 +675,13 @@ class FaceView extends WatchUi.WatchFace {
 
             if (!_is24 && _ampmText.length() > 0) {
                 dc.setColor(_accDim45, CLEAR);
-                dc.drawText(hx, hy - (56 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
+                dc.drawText(hx, hy - (58 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
             }
             dc.setColor(_priDim50, CLEAR);
             dc.drawText(hx, hy + (2 * s).toNumber(), pick(_aodDigBigFont, Graphics.FONT_NUMBER_HOT), _timeText, JUST);
             if (_showDate) {
-                dc.setColor(_secDim50, CLEAR);
-                dc.drawText(hx, hy + (60 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+                dc.setColor(_lblDim55, CLEAR);
+                dc.drawText(hx, hy + (62 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
             }
         } else {
             dc.setColor(_priDim50, CLEAR);

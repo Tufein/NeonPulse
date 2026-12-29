@@ -34,6 +34,13 @@ const SIZE = 454, CX = 227, CY = 227;
 const SANS = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
 const dim = (n, f) => `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
+const lerp = (c1, c2, t) => {
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.floor(r1 + (((c2 >> 16) & 255) - r1) * t);
+  const g = Math.floor(g1 + (((c2 >> 8) & 255) - g1) * t);
+  const b = Math.floor(b1 + ((c2 & 255) - b1) * t);
+  return (r << 16) | (g << 8) | b;
+};
 const px = (cx, deg, r) => cx + Math.cos(deg * Math.PI / 180) * r;
 const py = (cy, deg, r) => cy - Math.sin(deg * Math.PI / 180) * r;
 
@@ -77,43 +84,44 @@ function drawArcDeg(ctx, cx, cy, r, startDeg, endDeg, width, col) {
 
 function drawSolarArc(ctx, frac, acc, sec) {
   const r = 158, startDeg = 162, endDeg = 18;
-  drawArcDeg(ctx, CX, CY, r, startDeg, endDeg, 4, dim(sec, 0.3));
-  ctx.strokeStyle = dim(sec, 0.5); ctx.lineWidth = 2;
+  drawArcDeg(ctx, CX, CY, r, startDeg, endDeg, 5, dim(sec, 0.42));
+  ctx.strokeStyle = dim(sec, 0.72); ctx.lineWidth = 2;
   for (const d of [startDeg, endDeg]) {
     ctx.beginPath();
-    ctx.moveTo(px(CX, d, r - 7), py(CY, d, r - 7));
-    ctx.lineTo(px(CX, d, r + 7), py(CY, d, r + 7));
+    ctx.moveTo(px(CX, d, r - 8), py(CY, d, r - 8));
+    ctx.lineTo(px(CX, d, r + 8), py(CY, d, r + 8));
     ctx.stroke();
   }
   const sunDeg = startDeg + (endDeg - startDeg) * frac;
-  drawArcDeg(ctx, CX, CY, r, startDeg, sunDeg, 4, hex(acc));
+  drawArcDeg(ctx, CX, CY, r, startDeg, sunDeg, 5, hex(acc));
   const sx = px(CX, sunDeg, r), sy = py(CY, sunDeg, r);
-  ctx.fillStyle = dim(acc, 0.25); ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = dim(acc, 0.28); ctx.beginPath(); ctx.arc(sx, sy, 12.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(sx, sy, 6.0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
 }
 
-function drawFooter(ctx, acc, pri, sec) {
-  ctx.strokeStyle = dim(sec, 0.28); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(CX - 132, 346); ctx.lineTo(CX + 132, 346); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(CX - 49, 356); ctx.lineTo(CX - 49, 394); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(CX + 49, 356); ctx.lineTo(CX + 49, 394); ctx.stroke();
+function drawFooter(ctx, acc, pri, sec, lblCol) {
+  ctx.strokeStyle = dim(sec, 0.45); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(CX - 134, 340); ctx.lineTo(CX + 134, 340); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX - 47, 351); ctx.lineTo(CX - 47, 400); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(CX + 47, 351); ctx.lineTo(CX + 47, 400); ctx.stroke();
 
   const stats = [
-    { x: CX - 98, v: "86%",  l: "BATT",  c: hex(acc) },
+    { x: CX - 94, v: "86%",  l: "BATT",  c: hex(acc) },
     { x: CX,      v: "7842", l: "STEPS", c: hex(pri) },
-    { x: CX + 98, v: "58",   l: "BPM",   c: hex(pri) },
+    { x: CX + 94, v: "58",   l: "BPM",   c: hex(pri) },
   ];
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const st of stats) {
-    ctx.fillStyle = st.c; ctx.font = `700 20px ${SANS}`; ctx.fillText(st.v, st.x, 368);
-    ctx.fillStyle = hex(sec); ctx.font = `400 11px ${SANS}`; ctx.fillText(st.l, st.x, 390);
+    ctx.fillStyle = st.c; ctx.font = `700 25px ${SANS}`; ctx.fillText(st.v, st.x, 365);
+    ctx.fillStyle = hex(lblCol); ctx.font = `700 14.5px ${SANS}`; ctx.fillText(st.l, st.x, 391);
   }
 }
 
 function drawFace(ctx, o) {
   const th = THEMES[o.theme || "solar"];
   const acc = th.acc, pri = th.pri, sec = th.sec;
+  const lblCol = lerp(sec, pri, 0.28);
   const digital = !!o.digital;
   const frac = o.frac !== undefined ? o.frac : 0.62;
   const timeText = o.time || "10:09";
@@ -124,7 +132,7 @@ function drawFace(ctx, o) {
   ctx.fillRect(0, 0, SIZE, SIZE);
 
   if (o.aod) {
-    const pDim = dim(pri, 0.5), aDim = dim(acc, 0.45), sDim = dim(sec, 0.3), sDim50 = dim(sec, 0.5);
+    const pDim = dim(pri, 0.5), aDim = dim(acc, 0.45), sDim = dim(sec, 0.3), lDim55 = dim(lblCol, 0.55);
     const hx = CX + 3, hy = CY - 3;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (digital) {
@@ -134,10 +142,10 @@ function drawFace(ctx, o) {
       ctx.fillStyle = aDim;
       ctx.beginPath(); ctx.arc(px(hx, sunDeg, 126), py(hy, sunDeg, 126), 3.5, 0, Math.PI * 2); ctx.fill();
       if (o.ampm) {
-        ctx.fillStyle = aDim; ctx.font = `700 13px ${SANS}`; ctx.fillText(o.ampm, hx, hy - 56);
+        ctx.fillStyle = aDim; ctx.font = `700 15px ${SANS}`; ctx.fillText(o.ampm, hx, hy - 58);
       }
       ctx.fillStyle = pDim; ctx.font = `400 84px ${SANS}`; ctx.fillText(timeText, hx, hy + 2);
-      ctx.fillStyle = sDim50; ctx.font = `700 16px ${SANS}`; ctx.fillText("SUN 22 NOV", hx, hy + 60);
+      ctx.fillStyle = lDim55; ctx.font = `700 18px ${SANS}`; ctx.fillText("SUN 22 NOV", hx, hy + 62);
     } else {
       const minDeg = 90 - 9 * 6;
       const hrDeg = 90 - (10 + 9 / 60) * 30;
@@ -154,22 +162,22 @@ function drawFace(ctx, o) {
   }
 
   // Indices
-  const outer = 216;
+  const outer = 217;
   for (let i = 0; i < 60; i++) {
     const deg = 90 - i * 6;
     if (i % 5 === 0) {
       const cardinal = i % 15 === 0;
-      const inner = cardinal ? 196 : 204;
-      ctx.strokeStyle = cardinal ? hex(pri) : dim(sec, 0.8);
+      const inner = cardinal ? 195 : 204;
+      ctx.strokeStyle = cardinal ? hex(pri) : dim(sec, 0.90);
       ctx.lineWidth = cardinal ? 3 : 2;
       ctx.beginPath();
       ctx.moveTo(px(CX, deg, inner), py(CY, deg, inner));
       ctx.lineTo(px(CX, deg, outer), py(CY, deg, outer));
       ctx.stroke();
     } else {
-      ctx.fillStyle = dim(sec, 0.4);
+      ctx.fillStyle = dim(sec, 0.56);
       ctx.beginPath();
-      ctx.arc(px(CX, deg, 212), py(CY, deg, 212), 1.5, 0, Math.PI * 2);
+      ctx.arc(px(CX, deg, 212), py(CY, deg, 212), 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -184,9 +192,9 @@ function drawFace(ctx, o) {
     ctx.fillStyle = hex(acc); ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill();
 
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = hex(sec); ctx.font = `700 16px ${SANS}`; ctx.fillText("SUN 22 NOV", CX, 120);
+    ctx.fillStyle = hex(lblCol); ctx.font = `700 18px ${SANS}`; ctx.fillText("SUN 22 NOV", CX, 118);
     if (o.ampm) {
-      ctx.fillStyle = hex(acc); ctx.font = `700 13px ${SANS}`; ctx.fillText(o.ampm, CX, 152);
+      ctx.fillStyle = hex(acc); ctx.font = `700 15px ${SANS}`; ctx.fillText(o.ampm, CX, 150);
     }
     ctx.fillStyle = hex(pri); ctx.font = `700 98px ${SANS}`; ctx.fillText(timeText, CX, 216);
 
@@ -207,14 +215,14 @@ function drawFace(ctx, o) {
     ctx.fillStyle = dim(acc, 0.24); ctx.beginPath(); ctx.arc(fillX, barY, 6.8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(fillX, barY, 2.2, 0, Math.PI * 2); ctx.fill();
 
-    drawFooter(ctx, acc, pri, sec);
+    drawFooter(ctx, acc, pri, sec, lblCol);
     ctx.restore();
     return;
   }
 
   // Date under upper solar arch
-  ctx.fillStyle = hex(sec);
-  ctx.font = `700 16px ${SANS}`;
+  ctx.fillStyle = hex(lblCol);
+  ctx.font = `700 18px ${SANS}`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("SUN 22 NOV", CX, 132);
 
@@ -223,7 +231,7 @@ function drawFace(ctx, o) {
   ctx.font = `400 48px ${SANS}`;
   ctx.fillText(timeText, CX, 306);
 
-  drawFooter(ctx, acc, pri, sec);
+  drawFooter(ctx, acc, pri, sec, lblCol);
 
   // Analog hands (10:09:38)
   const hrDeg = 90 - (10 + 9 / 60) * 30;

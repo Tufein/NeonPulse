@@ -51,7 +51,7 @@ module Metrics {
         var goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
         var v = (info.steps != null) ? (info.steps as Number) : 0;
         var txt = (v >= 1000) ? ((v / 1000.0).format("%.1f") + "K") : v.toString();
-        return [clamp(v.toFloat() / goal.toFloat()), txt, "STP"];
+        return [clamp(v.toFloat() / goal.toFloat()), txt, "STEPS"];
     }
 
     function batteryPair() as Array {
@@ -106,7 +106,7 @@ module Metrics {
             return [t, "TEMP"];
         } else if (id == 7) {
             var n = System.getDeviceSettings().notificationCount;
-            return [(n != null ? n : 0).toString(), "MSG"];
+            return [(n != null ? n : 0).toString(), "NOTIF"];
         } else if (id == 8) {
             var s = (info has :stressScore) ? info.stressScore : null;
             return [(s != null) ? s.toString() : "--", "STR"];

@@ -65,6 +65,21 @@ const dim = (n, f) => {
   const b = Math.round((n & 255) * f);
   return `rgb(${r},${g},${b})`;
 };
+const dimNum = (n, f) => {
+  const r = Math.floor(((n >> 16) & 255) * f);
+  const g = Math.floor(((n >> 8) & 255) * f);
+  const b = Math.floor((n & 255) * f);
+  return (r << 16) | (g << 8) | b;
+};
+const lerp = (c1, c2, t) => {
+  const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+  const r = Math.floor(r1 + (((c2 >> 16) & 255) - r1) * t);
+  const g = Math.floor(g1 + (((c2 >> 8) & 255) - g1) * t);
+  const b = Math.floor(b1 + ((c2 & 255) - b1) * t);
+  return (r << 16) | (g << 8) | b;
+};
+const labelTint = c => hex(lerp(dimNum(c, 0.92), 0xDCE4EE, 0.28));
+const dateTint = c => lerp(c, 0xFFFFFF, 0.40);
 
 // Same 11 theme slots as source/Cfg.mc.
 const THEMES = {
@@ -114,7 +129,8 @@ function gauge(ctx, r, start, span, cw, frac, color, o) {
 }
 
 function drawTicks(ctx, o) {
-  const tick = dim(PAL.grey, 0.6);
+  const tickNum = dimNum(lerp(o.tick, 0xFFFFFF, 0.25), 0.72);
+  const tick = hex(tickNum);
   const sec = o.sec === "dot" ? 18 : -1;
   for (let i = 0; i < 60; i++) {
     const hour = i % 5 === 0;
@@ -123,7 +139,7 @@ function drawTicks(ctx, o) {
     const inner = (hour ? 212 : 219);
     const a = deg * Math.PI / 180;
     ctx.save();
-    ctx.strokeStyle = hour ? tick : dim(PAL.grey, 0.36);
+    ctx.strokeStyle = hour ? tick : dim(tickNum, 0.62);
     ctx.lineWidth = hour ? 4 : 2;
     ctx.lineCap = "round";
     ctx.beginPath();
@@ -244,15 +260,20 @@ function drawWidget(ctx, x, y, r, o, w) {
       stroke(ctx, pts, pen, hex(color));
     }
   }
-  drawIcon(ctx, w.icon, x, y - 24, 7, hex(color));
+  const tiny = r < 43;
+  const iconY = tiny ? 21 : 24;
+  const iconH = tiny ? 5.5 : 6.8;
+  const valY = tiny ? -1 : -2;
+  const lblY = tiny ? 17 : 19;
+  drawIcon(ctx, w.icon, x, y - iconY, iconH, hex(color));
   ctx.save();
-  ctx.fillStyle = hex(color); ctx.font = labelFont(19, 500);
-  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.fillStyle = hex(color); ctx.font = labelFont(23, 700);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  ctx.fillText(w.value, x, y);
-  ctx.fillStyle = dim(color, 0.7); ctx.font = labelFont(10.5, 500);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0.8px";
-  ctx.fillText(w.label, x, y + (r < 40 ? 16 : 22));
+  ctx.fillText(w.value, x, y + valY);
+  ctx.fillStyle = labelTint(color); ctx.font = labelFont(15.5, 700);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.fillText(w.label, x, y + lblY);
   ctx.restore();
 }
 
@@ -280,13 +301,13 @@ function drawSkeletonHand(ctx, cx, cy, ang, len, tail, hwBase, hwTip, col, inner
 }
 
 function drawAnalogRing(ctx, cx, cy, o) {
-  ctx.strokeStyle = dim(o.tick, 0.28); ctx.lineWidth = 1;
+  ctx.strokeStyle = dim(o.tick, 0.40); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(cx, cy, 148, 0, Math.PI * 2); ctx.stroke();
   for (let h = 0; h < 12; h++) {
     if (h === 0) continue;
     const ha = (h / 12) * Math.PI * 2 - Math.PI / 2;
     const hIn = h % 3 === 0 ? 128 : 137;
-    ctx.strokeStyle = h % 3 === 0 ? dim(o.time, 0.75) : dim(o.tick, 0.45);
+    ctx.strokeStyle = h % 3 === 0 ? dim(o.time, 0.85) : dim(o.tick, 0.62);
     ctx.lineWidth = h % 3 === 0 ? 3 : 2;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(ha) * hIn, cy + Math.sin(ha) * hIn);
@@ -340,26 +361,26 @@ function drawFace(ctx, o) {
   if (o.aod) {
     ctx.globalAlpha = 1;
     if (o.analog) {
-      ctx.fillStyle = dim(o.tick, 0.4);
-      ctx.font = labelFont(14, 500);
+      ctx.fillStyle = dim(dateTint(o.tick), 0.55);
+      ctx.font = labelFont(24, 700);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("SUN 22 NOV", CX + 4, CY - 8 - 68);
       ctx.fillStyle = dim(o.accent, 0.42);
-      ctx.font = labelFont(18, 500);
+      ctx.font = labelFont(23, 700);
       ctx.fillText("86%", CX + 4, CY - 8 + 72);
       drawAnalogHands(ctx, CX + 4, CY - 8, o, true);
     } else {
       ctx.fillStyle = dim(o.time, 0.6);
       ctx.font = labelFont(66, 300);
-      ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText("10:09", CX + 4, 203 - 8);
-      ctx.fillStyle = dim(o.tick, 0.45);
-      ctx.font = labelFont(14, 500);
-      if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
-      ctx.fillText("SUN 22 NOV", CX + 4, 134 - 8);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("10:09", CX + 4, CY - 20 - 8);
+      ctx.fillStyle = dim(dateTint(o.tick), 0.55);
+      ctx.font = labelFont(24, 700);
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+      ctx.fillText("SUN 22 NOV", CX + 4, 138 - 8);
       ctx.fillStyle = dim(o.accent, 0.45);
-      ctx.font = labelFont(18, 500);
-      ctx.fillText("86%", CX + 4, 307 - 8);
+      ctx.font = labelFont(23, 700);
+      ctx.fillText("86%", CX + 4, CY + 80 - 8);
     }
     ctx.restore();
     return;
@@ -376,49 +397,46 @@ function drawFace(ctx, o) {
   gauge(ctx, 200, 220, 100, false, 0.76, o.accent, o);
 
   // Right rim: value + unit running down.
-  radial(ctx, "58 BPM", 0, 170, true, labelFont(15, 500), hex(o.right));
+  radial(ctx, "58 BPM", 0, 170, true, labelFont(18, 700), hex(o.right));
 
   // Left rim: three values in one row, centered at 168 degrees.
   const texts = ["42", "7842", "512"];
   const cols = [hex(o.l1), hex(o.l2), hex(o.l3)];
-  ctx.font = labelFont(15, 500);
+  ctx.font = labelFont(18, 700);
   const widths = texts.map(t => ctx.measureText(t).width);
-  const gap = 10;
+  const gap = 12;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
-  const degPerPx = 180 / (Math.PI * 150);
+  const degPerPx = 180 / (Math.PI * 157);
   let a = 168 + total * degPerPx / 2;
   for (let i = 0; i < texts.length; i++) {
     const half = widths[i] * degPerPx / 2;
-    radial(ctx, texts[i], a - half, 150, true, labelFont(15, 500), cols[i]);
+    radial(ctx, texts[i], a - half, 157, true, labelFont(18, 700), cols[i]);
     a -= 2 * half + gap * degPerPx;
   }
 
   // Bottom rim: unit + value reading left to right.
-  radial(ctx, "BODY BATTERY  76", 270, 170, false, labelFont(15, 500), hex(o.accent));
+  radial(ctx, "BODY  76", 270, 170, false, labelFont(18, 700), hex(o.accent));
 
   if (o.analog) {
-    ctx.fillStyle = hex(o.tick);
-    ctx.font = labelFont(14, 500);
+    ctx.fillStyle = hex(dateTint(o.tick));
+    ctx.font = labelFont(24, 700);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
     ctx.fillText("SUN 22 NOV", CX, 148);
     ctx.fillStyle = hex(o.warnTop ? WARN : o.accent);
-    ctx.font = labelFont(24, 600);
-    ctx.textBaseline = "top";
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-    ctx.fillText(o.battery + "%", CX, 80);
-    ctx.fillStyle = dim(o.warnTop ? WARN : o.accent, 0.75);
-    ctx.font = labelFont(11.5, 600);
-    if ("letterSpacing" in ctx) ctx.letterSpacing = "1.2px";
-    ctx.fillText("BATTERY", CX, 103);
+    ctx.font = labelFont(34, 700);
+    ctx.fillText(o.battery + "%", CX, 82);
+    ctx.fillStyle = labelTint(o.warnTop ? WARN : o.accent);
+    ctx.font = labelFont(16, 700);
+    ctx.fillText("BATTERY", CX, 106);
     drawAnalogRing(ctx, CX, CY, o);
-    drawWidget(ctx, CX - 92, CY + 82, 39, o,
+    drawWidget(ctx, CX - 94, CY + 82, 41, o,
       { icon: "steps", value: "7842", label: "STEPS", color: o.w1, frac: 0.78 });
-    drawWidget(ctx, CX, CY + 82, 39, o,
-      { icon: "battery", value: o.battery + "%", label: "BATTERY", color: o.w2, frac: o.battery / 100,
+    drawWidget(ctx, CX, CY + 82, 41, o,
+      { icon: "battery", value: o.battery + "%", label: "BATT", color: o.w2, frac: o.battery / 100,
         warn: o.warnTop });
-    drawWidget(ctx, CX + 92, CY + 82, 39, o,
-      { icon: "bell", value: "3", label: "NOTIF", color: o.w3, frac: -1 });
+    drawWidget(ctx, CX + 94, CY + 82, 41, o,
+      { icon: "bell", value: "3", label: "ALERTS", color: o.w3, frac: -1 });
     drawAnalogHands(ctx, CX, CY, o, false);
     if (o.phone) badge(ctx, CX, 50, o.accent, "phone", o);
     ctx.restore();
@@ -428,31 +446,28 @@ function drawFace(ctx, o) {
   // Time, date and the top arc's value.
   ctx.fillStyle = hex(o.time);
   ctx.font = labelFont(66, 300);
-  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  ctx.fillText("10:09", CX, 203);
+  ctx.fillText("10:09", CX, CY - 20);
 
-  ctx.fillStyle = hex(o.tick);
-  ctx.font = labelFont(14, 500);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "1.4px";
-  ctx.fillText("SUN 22 NOV", CX, 134);
+  ctx.fillStyle = hex(dateTint(o.tick));
+  ctx.font = labelFont(24, 700);
+  ctx.fillText("SUN 22 NOV", CX, 138);
 
   ctx.fillStyle = hex(o.warnTop ? WARN : o.accent);
-  ctx.font = labelFont(24, 600);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-  ctx.fillText(o.battery + "%", CX, 80);
-  ctx.fillStyle = dim(o.warnTop ? WARN : o.accent, 0.75);
-  ctx.font = labelFont(11.5, 600);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "1.2px";
-  ctx.fillText("BATTERY", CX, 103);
+  ctx.font = labelFont(34, 700);
+  ctx.fillText(o.battery + "%", CX, 82);
+  ctx.fillStyle = labelTint(o.warnTop ? WARN : o.accent);
+  ctx.font = labelFont(16, 700);
+  ctx.fillText("BATTERY", CX, 106);
 
-  drawWidget(ctx, CX - 104, CY + 90, 46, o,
+  drawWidget(ctx, CX - 104, CY + 88, 46, o,
     { icon: "steps", value: "7842", label: "STEPS", color: o.w1, frac: 0.78 });
-  drawWidget(ctx, CX, CY + 90, 46, o,
-    { icon: "battery", value: o.battery + "%", label: "BATTERY", color: o.w2, frac: o.battery / 100,
+  drawWidget(ctx, CX, CY + 88, 46, o,
+    { icon: "battery", value: o.battery + "%", label: "BATT", color: o.w2, frac: o.battery / 100,
       warn: o.warnTop });
-  drawWidget(ctx, CX + 104, CY + 90, 46, o,
-    { icon: "bell", value: "3", label: "NOTIF", color: o.w3, frac: -1 });
+  drawWidget(ctx, CX + 104, CY + 88, 46, o,
+    { icon: "bell", value: "3", label: "ALERTS", color: o.w3, frac: -1 });
 
   if (o.phone) badge(ctx, CX, 50, o.accent, "phone", o);
   ctx.restore();

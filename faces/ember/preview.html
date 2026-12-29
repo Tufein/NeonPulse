@@ -31,6 +31,7 @@
 <script>
 "use strict";
 const SIZE = 454, CX = 227, CY = 227;
+const ROB_M = '"Roboto Medium", "Roboto", Arial, sans-serif';
 const ROB_CR = '"Roboto Condensed", "Open Sans", Arial, sans-serif';
 const ROB_CB = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
 const hex = n => "#" + n.toString(16).padStart(6, "0");
@@ -50,9 +51,9 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { bez: 0x0E0A08, lcd: 0x1A110B, frm: 0x472C1A, on: 0xFF8C24, gh: 0x2E1D12, ink: 0xFFB870, mut: 0x99623D, aod: 0xFF8C24 },
-  { bez: 0x242823, lcd: 0xB6C4A6, frm: 0x7A876D, on: 0x192116, gh: 0xA2B192, ink: 0x192116, mut: 0x45523D, aod: 0x9AB886 },
-  { bez: 0x091618, lcd: 0x113B42, frm: 0x266A73, on: 0x48FFE2, gh: 0x1B4E56, ink: 0x8CFFF0, mut: 0x4EA6A8, aod: 0x48FFE2 },
+  { bez: 0x0E0A08, lcd: 0x1A110B, frm: 0x6A4329, on: 0xFF8C24, gh: 0x3D2617, ink: 0xFFC88A, mut: 0xC98D60, aod: 0xFF8C24 },
+  { bez: 0x242823, lcd: 0xB6C4A6, frm: 0x626F55, on: 0x192116, gh: 0x99A989, ink: 0x192116, mut: 0x2B3624, aod: 0x9AB886 },
+  { bez: 0x091618, lcd: 0x113B42, frm: 0x348994, on: 0x48FFE2, gh: 0x225E68, ink: 0x8CFFF0, mut: 0x7AD0D2, aod: 0x48FFE2 },
 ];
 const MASK = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
 const DAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -99,78 +100,77 @@ function drawFace(ctx, o) {
       const mx0 = x0 + dw * 2 + gap + cGap;
       drawDigit(ctx, mx0, y0, dw, dh, st, 0, onC, "", false);
       drawDigit(ctx, mx0 + dw + gap, y0, dw, dh, st, 9, onC, "", false);
-      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
+      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.32); ctx.font = "700 15px " + ROB_CB;
       ctx.fillText("SUN 22 NOV", CX + 3, CY + 63);
     } else {
       drawAnalogEmber(ctx, CX + 3, CY - 3, 0, 326, P, true);
-      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.28); ctx.font = "700 13px " + ROB_CB;
+      ctx.textAlign = "center"; ctx.fillStyle = dim(P.aod, 0.32); ctx.font = "700 15px " + ROB_CB;
       ctx.fillText("SUN 22 NOV", CX + 3, CY + 69);
     }
     ctx.restore(); return;
   }
 
-  ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR;
-  ctx.fillText("EMBER  ·  QUARTZ LCD", CX, 62);
-  ctx.fillText("WATER RESIST  ·  ILLUMINATOR", CX, 392);
+  ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "700 15px " + ROB_CB;
+  ctx.fillText("EMBER", CX, 66);
 
   const lx = 64, ly = 94, lw = 326, lh = 266;
   ctx.fillStyle = hex(P.lcd); ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 10); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = lerp(P.lcd, P.on, 0.22); ctx.lineWidth = 1;
+  ctx.strokeStyle = lerp(P.lcd, P.on, 0.28); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(lx + 5, ly + 5, lw - 10, lh - 10, 7); ctx.stroke();
 
-  ctx.font = "700 13px " + ROB_CB; ctx.textAlign = "center";
+  ctx.font = "700 15px " + ROB_CB; ctx.textAlign = "center";
   for (let d = 0; d < 7; d++) {
-    const dx = lx + 18 + d * 23, dy = ly + 24;
+    const dx = lx + 19 + d * 23, dy = ly + 26;
     if (d === 0) {
-      ctx.fillStyle = hex(P.on); ctx.beginPath(); ctx.roundRect(dx - 9, dy - 11, 18, 22, 3); ctx.fill();
+      ctx.fillStyle = hex(P.on); ctx.beginPath(); ctx.roundRect(dx - 10, dy - 12, 20, 24, 3); ctx.fill();
       ctx.fillStyle = hex(P.lcd);
     } else ctx.fillStyle = hex(P.mut);
     ctx.fillText(DAYS[d], dx, dy);
   }
 
-  const bx = lx + lw - 56, by = ly + 14;
-  ctx.strokeStyle = hex(P.on); ctx.fillStyle = hex(P.on); ctx.lineWidth = 1;
-  ctx.strokeRect(bx, by, 40, 14); ctx.fillRect(bx + 40, by + 4, 3, 6);
-  for (let bs = 0; bs < 4; bs++) ctx.fillRect(bx + 3 + bs * 9, by + 3, 7, 8);
-  ctx.textAlign = "right"; ctx.fillStyle = hex(P.ink); ctx.font = "400 11px " + ROB_CR;
-  ctx.fillText("SUN 22 NOV  24H", lx + lw - 14, ly + 38);
+  const bx = lx + lw - 58, by = ly + 11;
+  ctx.strokeStyle = hex(P.on); ctx.fillStyle = hex(P.on); ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, 42, 16); ctx.fillRect(bx + 42, by + 4, 4, 8);
+  for (let bs = 0; bs < 4; bs++) ctx.fillRect(bx + 4 + bs * 9, by + 3, 7, 10);
+  ctx.textAlign = "right"; ctx.fillStyle = hex(P.ink); ctx.font = "500 14px " + ROB_M;
+  ctx.fillText("SUN 22 NOV  24H", lx + lw - 12, ly + 40);
 
   ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 50); ctx.lineTo(lx + lw - 10, ly + 50); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 54); ctx.lineTo(lx + lw - 10, ly + 54); ctx.stroke();
 
   if (!o.digital) {
     drawAnalogEmber(ctx, CX, ly + 114, ly, lw, P, false);
     ctx.restore(); return;
   }
 
-  const dw = 46, dh = 86, st = 8.2, digY = ly + 64, xS = lx + 16, dG = 10, cG = 18;
+  const dw = 46, dh = 84, st = 8.6, digY = ly + 66, xS = lx + 16, dG = 10, cG = 18;
   drawDigit(ctx, xS, digY, dw, dh, st, 1, hex(P.on), hex(P.gh), true);
   drawDigit(ctx, xS + dw + dG, digY, dw, dh, st, 0, hex(P.on), hex(P.gh), true);
   const colX = xS + (dw + dG) * 2 + 3;
-  ctx.fillStyle = hex(P.on); ctx.fillRect(colX, digY + 24, 7, 7); ctx.fillRect(colX, digY + 54, 7, 7);
+  ctx.fillStyle = hex(P.on); ctx.fillRect(colX, digY + 23, 7, 7); ctx.fillRect(colX, digY + 53, 7, 7);
   const mx0 = xS + (dw + dG) * 2 + cG;
   drawDigit(ctx, mx0, digY, dw, dh, st, 0, hex(P.on), hex(P.gh), true);
   drawDigit(ctx, mx0 + dw + dG, digY, dw, dh, st, 9, hex(P.on), hex(P.gh), true);
 
-  const sdw = 23, sdh = 44, sst = 4.6, sx0 = mx0 + (dw + dG) * 2 + 4, sdy = digY + (dh - sdh);
+  const sdw = 23, sdh = 44, sst = 4.8, sx0 = mx0 + (dw + dG) * 2 + 4, sdy = digY + (dh - sdh);
   drawDigit(ctx, sx0, sdy, sdw, sdh, sst, 2, hex(P.on), hex(P.gh), true);
   drawDigit(ctx, sx0 + sdw + 5, sdy, sdw, sdh, sst, 4, hex(P.on), hex(P.gh), true);
 
   const cN = 10, cW = 24, cG2 = 5, cX0 = CX - (cN * cW + (cN - 1) * cG2) / 2;
   for (let k = 0; k < cN; k++) {
     ctx.fillStyle = hex(k <= 6 ? P.on : P.gh);
-    ctx.fillRect(cX0 + k * (cW + cG2), ly + 164, cW, 7);
+    ctx.fillRect(cX0 + k * (cW + cG2), ly + 162, cW, 8);
   }
 
   ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 182); ctx.lineTo(lx + lw - 10, ly + 182);
-  ctx.moveTo(CX, ly + 190); ctx.lineTo(CX, ly + lh - 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx + 10, ly + 180); ctx.lineTo(lx + lw - 10, ly + 180);
+  ctx.moveTo(CX, ly + 188); ctx.lineTo(CX, ly + lh - 10); ctx.stroke();
 
   ctx.textAlign = "left";
-  ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR;
-  ctx.fillText("STEPS", lx + 18, ly + 206); ctx.fillText("BPM", CX + 16, ly + 206);
-  ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB;
+  ctx.fillStyle = hex(P.mut); ctx.font = "500 14px " + ROB_M;
+  ctx.fillText("STEPS", lx + 18, ly + 202); ctx.fillText("BPM", CX + 16, ly + 202);
+  ctx.fillStyle = hex(P.on); ctx.font = "700 26px " + ROB_CB;
   ctx.fillText("7.8K", lx + 18, ly + 234); ctx.fillText("62", CX + 16, ly + 234);
   ctx.restore();
 }
@@ -192,31 +192,31 @@ function drawAnalogEmber(ctx, cx, acy, ly, lw, P, aod) {
   const lx = cx - lw / 2;
   const handCol = aod ? dim(P.aod, 0.44) : hex(P.on);
   if (!aod) {
-    const dialCx = lx + 92, dialCy = ly + 120;
-    ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 1;
+    const dialCx = lx + 92, dialCy = ly + 122;
+    ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(dialCx - 66, dialCy - 64, 132, 128, 6); ctx.stroke();
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
       const bx = dialCx + Math.cos(a) * rDial, by = dialCy + Math.sin(a) * rDial;
-      const sz = i % 3 === 0 ? 5 : 3;
-      ctx.fillStyle = i % 3 === 0 ? hex(P.on) : hex(P.gh);
+      const sz = i % 3 === 0 ? 6 : 5;
+      ctx.fillStyle = i % 3 === 0 ? hex(P.on) : hex(P.mut);
       ctx.fillRect(bx - sz / 2, by - sz / 2, sz, sz);
     }
     const subX = cx + 10;
-    drawDigit(ctx, subX, ly + 66, 26, 46, 4.8, 2, hex(P.on), hex(P.gh), true);
-    drawDigit(ctx, subX + 32, ly + 66, 26, 46, 4.8, 4, hex(P.on), hex(P.gh), true);
-    ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR; ctx.fillText("SEC", subX + 30, ly + 126);
+    drawDigit(ctx, subX, ly + 64, 26, 46, 4.8, 2, hex(P.on), hex(P.gh), true);
+    drawDigit(ctx, subX + 32, ly + 64, 26, 46, 4.8, 4, hex(P.on), hex(P.gh), true);
+    ctx.textAlign = "center"; ctx.fillStyle = hex(P.mut); ctx.font = "500 14px " + ROB_M; ctx.fillText("SEC", subX + 29, ly + 120);
     ctx.textAlign = "left";
-    ctx.fillStyle = hex(P.mut); ctx.fillText("STEPS", subX + 4, ly + 148);
-    ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB; ctx.fillText("7.8K", subX + 4, ly + 170);
-    ctx.fillStyle = hex(P.mut); ctx.font = "400 11px " + ROB_CR; ctx.fillText("BPM", lx + 18, ly + 208);
-    ctx.fillStyle = hex(P.on); ctx.font = "700 23px " + ROB_CB; ctx.fillText("62", lx + 18, ly + 234);
+    ctx.fillStyle = hex(P.mut); ctx.fillText("STEPS", subX + 4, ly + 144);
+    ctx.fillStyle = hex(P.on); ctx.font = "700 26px " + ROB_CB; ctx.fillText("7.8K", subX + 4, ly + 168);
+    ctx.fillStyle = hex(P.mut); ctx.font = "500 14px " + ROB_M; ctx.fillText("BPM", lx + 18, ly + 210);
+    ctx.fillStyle = hex(P.on); ctx.font = "700 26px " + ROB_CB; ctx.fillText("62", lx + 18, ly + 238);
     for (let k = 0; k < 8; k++) {
       ctx.fillStyle = hex(k <= 5 ? P.on : P.gh);
-      ctx.fillRect(cx + 12 + k * 18, ly + 226, 14, 7);
+      ctx.fillRect(cx + 12 + k * 18, ly + 228, 14, 8);
     }
     ctx.strokeStyle = hex(P.frm); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(lx + 10, ly + 188); ctx.lineTo(lx + lw - 10, ly + 188); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lx + 10, ly + 190); ctx.lineTo(lx + lw - 10, ly + 190); ctx.stroke();
 
     const sec = 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
     drawBlockHand(ctx, dialCx, dialCy, hrF * Math.PI * 2 - Math.PI / 2, rDial * 0.56, 8, 4.2, handCol);

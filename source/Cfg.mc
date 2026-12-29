@@ -138,4 +138,27 @@ module Cfg {
         var b = ((c & 0xFF) * f).toNumber();
         return (r << 16) | (g << 8) | b;
     }
+
+    // Linearly blends two 24-bit RGB colors (t from 0.0 to 1.0).
+    function lerp(c1 as Number, c2 as Number, t as Float) as Number {
+        if (t <= 0.0) { return c1; }
+        if (t >= 1.0) { return c2; }
+        var r1 = (c1 >> 16) & 0xFF;
+        var g1 = (c1 >> 8) & 0xFF;
+        var b1 = c1 & 0xFF;
+        var r = (r1 + (((c2 >> 16) & 0xFF) - r1) * t).toNumber();
+        var g = (g1 + (((c2 >> 8) & 0xFF) - g1) * t).toNumber();
+        var b = (b1 + ((c2 & 0xFF) - b1) * t).toNumber();
+        return (r << 16) | (g << 8) | b;
+    }
+
+    // High-contrast label tint that preserves hue without turning orange/amber into brown on black.
+    function labelTint(c as Number) as Number {
+        return lerp(dim(c, 0.92), 0xDCE4EE, 0.28);
+    }
+
+    // Lifts dark theme tick/date colors so date text stays crisp on AMOLED.
+    function dateTint(c as Number) as Number {
+        return lerp(c, 0xFFFFFF, 0.40);
+    }
 }

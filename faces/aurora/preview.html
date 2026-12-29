@@ -50,9 +50,10 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { skyTop: 0x040B14, skyLow: 0x0A2430, rib1: 0x1DF2A4, rib2: 0x00C4D4, rib3: 0x7A6BFF, fjord: 0x050C12, ink: 0xF2FAF7, muted: 0x84B3A4 },
-  { skyTop: 0x090516, skyLow: 0x20103C, rib1: 0xCC7DFF, rib2: 0xFF66B3, rib3: 0x48C9F5, fjord: 0x070412, ink: 0xF8F3FF, muted: 0xB29DD0 },
-  { skyTop: 0x150610, skyLow: 0x301226, rib1: 0xFF7CA5, rib2: 0xFFB066, rib3: 0x9C78FF, fjord: 0x0E050C, ink: 0xFFF4F7, muted: 0xC89AA8 },
+  { skyTop: 0x040B14, skyLow: 0x0A2430, rib1: 0x1DF2A4, rib2: 0x00C4D4, rib3: 0x7A6BFF, fjord: 0x050C12, ink: 0xF2FAF7, muted: 0xA3CEBF },
+  { skyTop: 0x090516, skyLow: 0x20103C, rib1: 0xCC7DFF, rib2: 0xFF66B3, rib3: 0x48C9F5, fjord: 0x070412, ink: 0xF8F3FF, muted: 0xC6B4E2 },
+  { skyTop: 0x150610, skyLow: 0x301226, rib1: 0xFF7CA5, rib2: 0xFFB066, rib3: 0x9C78FF, fjord: 0x0E050C, ink: 0xFFF4F7, muted: 0xDAAEC0 },
+  { skyTop: 0x040E1A, skyLow: 0x0E2E46, rib1: 0x7CE8FF, rib2: 0x35F2D4, rib3: 0xE2F7FF, fjord: 0x040A12, ink: 0xF2FAFF, muted: 0xA8CBE0 },
 ];
 
 function drawCurtain(ctx, yBase, thickness, amp1, freq1, phase1, amp2, freq2, phase2, col) {
@@ -99,15 +100,15 @@ function drawFace(ctx, o) {
     ctx.fillRect(0, Math.floor(b * skyH / bands), SIZE, Math.floor(skyH / bands) + 2);
   }
   drawCurtain(ctx, 72, 96, 22, 4.4, tSec * 0.55, 11, 7.2, tSec * 0.38, lerp(P.skyLow, P.rib3, 0.34));
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 16; i++) {
-    const nx = (i + 0.5) / 16, sx = nx * SIZE;
-    const sh = 0.5 + 0.5 * Math.sin(nx * 10 - tSec * 1.8);
-    if (sh < 0.40) continue;
-    ctx.strokeStyle = lerp(P.rib2, P.ink, (sh - 0.40) * 0.65);
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const nx = (i + 0.5) / 12, sx = nx * SIZE;
+    const sh = 0.5 + 0.5 * Math.sin(nx * 9 - tSec * 1.6);
+    if (sh < 0.44) continue;
+    ctx.strokeStyle = lerp(P.skyLow, P.rib2, 0.38 + (sh - 0.44) * 0.46);
     ctx.beginPath();
-    ctx.moveTo(sx, 64 + 26 * Math.sin(nx * 5 + tSec * 0.9));
-    ctx.lineTo(sx, 168 + 18 * Math.cos(nx * 4 - tSec * 0.7));
+    ctx.moveTo(sx, 66 + 24 * Math.sin(nx * 5 + tSec * 0.9));
+    ctx.lineTo(sx, 154 + 16 * Math.cos(nx * 4 - tSec * 0.7));
     ctx.stroke();
   }
   drawCurtain(ctx, 108, 88, 24, 5.1, tSec * 0.82 + 1.2, 12, 8.6, tSec * 0.50, lerp(P.skyLow, P.rib2, 0.50));
@@ -118,8 +119,9 @@ function drawFace(ctx, o) {
   const pp = [0, 1.1, 2.3, 0.7, 3.4, 1.8, 4.2, 2.9, 5.1, 0.4, 3.8, 2.0];
   for (let i = 0; i < px.length; i++) {
     const tw = 0.5 + 0.5 * Math.sin(pp[i] + tSec * 1.4);
-    ctx.fillStyle = lerp(P.skyTop, P.ink, 0.28 + 0.65 * tw);
-    ctx.beginPath(); ctx.arc(px[i], py[i] - 12, tw > 0.75 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
+    if (tw < 0.25) continue;
+    ctx.fillStyle = lerp(P.rib2, P.ink, 0.25 + 0.55 * tw);
+    ctx.beginPath(); ctx.arc(px[i], py[i] - 12, tw > 0.68 ? 2 : 1.2, 0, Math.PI * 2); ctx.fill();
   }
 
   const far = [[0,254],[56,224],[116,240],[176,212],[238,234],[302,206],[364,232],[412,218],[454,244],[454,454],[0,454]];
@@ -132,35 +134,36 @@ function drawFace(ctx, o) {
   if (!o.digital) {
     drawAnalogAurora(ctx, CX, CY, P, false);
   } else {
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R;
-    ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 68, 260);
-    ctx.textAlign = "right"; ctx.fillText("86%", 386, 260);
+    const hiMuted = lerp(P.muted, P.ink, 0.34);
+    ctx.fillStyle = hiMuted; ctx.font = "500 18px " + ROB_M;
+    ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 68, 258);
+    ctx.textAlign = "right"; ctx.fillText("86%", 386, 258);
 
     ctx.textAlign = "left";
     ctx.fillStyle = hex(P.ink); ctx.font = "500 82px " + ROB_M;
-    ctx.fillText("10", 64, 310);
+    ctx.fillText("10", 64, 306);
     const hrW = ctx.measureText("10").width;
     const colX = 64 + hrW + 6;
     ctx.fillStyle = hex(P.rib1);
-    ctx.beginPath(); ctx.arc(colX, 298, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(colX, 322, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(colX, 294, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(colX, 318, 3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = lerp(P.ink, P.rib1, 0.24); ctx.font = "400 82px " + ROB_R;
-    ctx.fillText("09", colX + 8, 310);
+    ctx.fillText("09", colX + 8, 306);
 
     ctx.textAlign = "right";
-    ctx.fillStyle = hex(P.rib1); ctx.font = "500 26px " + ROB_M; ctx.fillText("58", 388, 298);
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("BPM", 388, 322);
+    ctx.fillStyle = lerp(P.rib1, P.ink, 0.14); ctx.font = "500 26px " + ROB_M; ctx.fillText("58", 388, 296);
+    ctx.fillStyle = hiMuted; ctx.font = "500 15px " + ROB_M; ctx.fillText("BPM", 388, 324);
   }
 
-  ctx.fillStyle = lerp(P.fjord, P.rib2, 0.22);
-  ctx.beginPath(); ctx.roundRect(88, 364, 278, 7, 3.5); ctx.fill();
+  ctx.fillStyle = lerp(P.fjord, P.rib2, 0.30);
+  ctx.beginPath(); ctx.roundRect(88, 356, 278, 8, 4); ctx.fill();
   ctx.fillStyle = hex(P.rib1);
-  ctx.beginPath(); ctx.roundRect(88, 364, 217, 7, 3.5); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(88, 356, 217, 8, 4); ctx.fill();
   ctx.fillStyle = lerp(P.rib1, P.ink, 0.55);
-  ctx.beginPath(); ctx.roundRect(218, 364, 26, 7, 3.5); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(218, 356, 26, 8, 4); ctx.fill();
 
-  ctx.textAlign = "center"; ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R;
-  ctx.fillText("STEPS  78%", CX, 388);
+  ctx.textAlign = "center"; ctx.fillStyle = lerp(P.muted, P.ink, 0.34); ctx.font = "500 15px " + ROB_M;
+  ctx.fillText("STEPS  78%", CX, 382);
   ctx.restore();
 }
 
@@ -175,7 +178,7 @@ function drawSpearHand(ctx, cx, cy, ang, len, tail, hw, col) {
 }
 
 function drawAnalogAurora(ctx, cx, cy, P, aod) {
-  const rIdx = aod ? 162 : 176;
+  const rIdx = aod ? 162 : 180;
   const hrCol = aod ? dim(P.ink, 0.46) : hex(P.ink);
   const minCol = aod ? dim(P.rib1, 0.36) : lerp(P.ink, P.rib1, 0.35);
   for (let i = 0; i < 12; i++) {
@@ -194,8 +197,8 @@ function drawAnalogAurora(ctx, cx, cy, P, aod) {
     }
   }
   if (!aod) {
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 16px " + ROB_R; ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 90, 318);
-    ctx.fillStyle = hex(P.rib1); ctx.font = "400 13px " + ROB_R; ctx.textAlign = "right"; ctx.fillText("58 BPM · 86%", 364, 318);
+    ctx.fillStyle = lerp(P.muted, P.ink, 0.34); ctx.font = "500 18px " + ROB_M; ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 90, 322);
+    ctx.fillStyle = lerp(P.rib1, P.ink, 0.18); ctx.font = "500 15px " + ROB_M; ctx.textAlign = "right"; ctx.fillText("58 BPM · 86%", 364, 322);
   }
   const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
   if (!aod) {
@@ -220,6 +223,9 @@ const PANELS = [
   { title: "Aurora v2 — Analog", desc: "Undulating borealis curtains with floating star-diamond dial and Nordic spear hands.", o: { pal: 0 } },
   { title: "Aurora v2 — Digital", desc: "Original asymmetric wide digital style preserved via Settings > Dial style.", o: { pal: 0, digital: true } },
   { title: "Aurora v2 — Always-on", desc: "Dimmed Nordic spear hands, cardinal stars, and horizon rule on OLED black.", o: { pal: 0, aod: true } },
+  { title: "Palette — Polar Violet", desc: "Violet/magenta northern lights curtain over deep indigo sky.", o: { pal: 1 } },
+  { title: "Palette — Arctic Rose", desc: "Rose/amber auroral glow over burgundy fjord silhouette.", o: { pal: 2 } },
+  { title: "Palette — Solar Ice", desc: "Ice cyan/mint borealis over polar twilight navy.", o: { pal: 3 } },
 ];
 
 const grid = document.getElementById("grid");

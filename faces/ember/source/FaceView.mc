@@ -42,11 +42,11 @@ class FaceView extends WatchUi.WatchFace {
     private var _cfgReady as Boolean = false;
     private var _bezel as Number = 0x0E0A08;
     private var _lcdBg as Number = 0x1A110B;
-    private var _frame as Number = 0x472C1A;
+    private var _frame as Number = 0x6A4329;
     private var _segOn as Number = 0xFF8C24;
-    private var _segGhost as Number = 0x2E1D12;
-    private var _ink as Number = 0xFFB870;
-    private var _muted as Number = 0x99623D;
+    private var _segGhost as Number = 0x3D2617;
+    private var _ink as Number = 0xFFC88A;
+    private var _muted as Number = 0xC98D60;
     private var _aodSeg as Number = 0;
     private var _aodMuted as Number = 0;
     private var _timeFormat as Number = 0;
@@ -153,7 +153,7 @@ class FaceView extends WatchUi.WatchFace {
         _ink = pal[5];
         _muted = pal[6];
         _aodSeg = Cfg.dim(pal[7], 0.44);
-        _aodMuted = Cfg.dim(pal[7], 0.28);
+        _aodMuted = Cfg.dim(pal[7], 0.32);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
@@ -172,9 +172,9 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _valFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (23.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoRegular"], :size => (13.0 * w / 454.0).toNumber() });
-        _tinyFont = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (11.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (26.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium"], :size => (15.0 * w / 454.0).toNumber() });
+        _tinyFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular"], :size => (14.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
@@ -308,10 +308,9 @@ class FaceView extends WatchUi.WatchFace {
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
-        // Vintage watch case markings at top & bottom bezel
+        // Clean vintage watch case brand mark at top bezel
         dc.setColor(_muted, CLEAR);
-        dc.drawText(cx, (62 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "EMBER  ·  QUARTZ LCD", JUST);
-        dc.drawText(cx, (392 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "WATER RESIST  ·  ILLUMINATOR", JUST);
+        dc.drawText(cx, (66 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "EMBER", JUST);
 
         // Recessed Rectangular LCD Glass Window (x=64..390, y=94..360 — corner dist=210px <= 218px!)
         var lx = (64 * s).toNumber();
@@ -323,19 +322,19 @@ class FaceView extends WatchUi.WatchFace {
         dc.setPenWidth((3 * s).toNumber());
         dc.setColor(_frame, CLEAR);
         dc.drawRoundedRectangle(lx, ly, lw, lh, (10 * s).toNumber());
-        dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_lcdBg, _segOn, 0.22), CLEAR);
+        dc.setPenWidth(2);
+        dc.setColor(Cfg.lerp(_lcdBg, _segOn, 0.28), CLEAR);
         dc.drawRoundedRectangle(lx + (5 * s).toNumber(), ly + (5 * s).toNumber(), lw - (10 * s).toNumber(), lh - (10 * s).toNumber(), (7 * s).toNumber());
 
-        // TOP LCD STRIP (y=102..142): 7-day weekday indicator + 24H/PM badge + segmented battery
+        // TOP LCD STRIP (y=102..148): 7-day weekday indicator + 24H/PM badge + segmented battery
         var fLbl = pick(_lblFont, Graphics.FONT_XTINY);
         var fTiny = pick(_tinyFont, Graphics.FONT_XTINY);
         for (var d = 0; d < 7; d++) {
-            var dx = lx + (18 * s).toNumber() + d * (23 * s).toNumber();
-            var dy = ly + (24 * s).toNumber();
+            var dx = lx + (19 * s).toNumber() + d * (23 * s).toNumber();
+            var dy = ly + (26 * s).toNumber();
             if (d == _dow) {
                 dc.setColor(_segOn, CLEAR);
-                dc.fillRoundedRectangle(dx - (9 * s).toNumber(), dy - (11 * s).toNumber(), (18 * s).toNumber(), (22 * s).toNumber(), (3 * s).toNumber());
+                dc.fillRoundedRectangle(dx - (10 * s).toNumber(), dy - (12 * s).toNumber(), (20 * s).toNumber(), (24 * s).toNumber(), (3 * s).toNumber());
                 dc.setColor(_lcdBg, CLEAR);
             } else {
                 dc.setColor(_muted, CLEAR);
@@ -344,24 +343,24 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // Top-right LCD battery bars + 24H/AM/PM micro indicator + date
-        var batX = lx + lw - (56 * s).toNumber();
-        var batY = ly + (14 * s).toNumber();
-        dc.setPenWidth(1);
+        var batX = lx + lw - (58 * s).toNumber();
+        var batY = ly + (11 * s).toNumber();
+        dc.setPenWidth(2);
         dc.setColor(_segOn, CLEAR);
-        dc.drawRectangle(batX, batY, (40 * s).toNumber(), (14 * s).toNumber());
-        dc.fillRectangle(batX + (40 * s).toNumber(), batY + (4 * s).toNumber(), (3 * s).toNumber(), (6 * s).toNumber());
+        dc.drawRectangle(batX, batY, (42 * s).toNumber(), (16 * s).toNumber());
+        dc.fillRectangle(batX + (42 * s).toNumber(), batY + (4 * s).toNumber(), (4 * s).toNumber(), (8 * s).toNumber());
         var bSegs = (_batPct + 12) / 25;
         for (var bs = 0; bs < 4; bs++) {
             if (bs < bSegs) {
-                dc.fillRectangle(batX + (3 * s).toNumber() + bs * (9 * s).toNumber(), batY + (3 * s).toNumber(), (7 * s).toNumber(), (8 * s).toNumber());
+                dc.fillRectangle(batX + (4 * s).toNumber() + bs * (9 * s).toNumber(), batY + (3 * s).toNumber(), (7 * s).toNumber(), (10 * s).toNumber());
             }
         }
         var modeTxt = _is24 ? "24H" : (_isPm ? "PM" : "AM");
         dc.setColor(_ink, CLEAR);
-        dc.drawText(lx + lw - (14 * s).toNumber(), ly + (38 * s).toNumber(), fTiny, _showDate ? (_dateStr + "  " + modeTxt) : modeTxt, RIGHT_VC);
+        dc.drawText(lx + lw - (12 * s).toNumber(), ly + (40 * s).toNumber(), fTiny, _showDate ? (_dateStr + "  " + modeTxt) : modeTxt, RIGHT_VC);
 
         // LCD divider 1
-        var div1Y = ly + (50 * s).toNumber();
+        var div1Y = ly + (54 * s).toNumber();
         dc.setPenWidth((2 * s).toNumber());
         dc.setColor(_frame, CLEAR);
         dc.drawLine(lx + (10 * s).toNumber(), div1Y, lx + lw - (10 * s).toNumber(), div1Y);
@@ -374,9 +373,9 @@ class FaceView extends WatchUi.WatchFace {
 
         // CENTER HERO: Custom Vector 7-Segment Polygon Digits (HH:MM + smaller SS!)
         var dw = 46.0 * s;
-        var dh = 86.0 * s;
-        var st = 8.2 * s;
-        var digY = (ly + 64 * s);
+        var dh = 84.0 * s;
+        var st = 8.6 * s;
+        var digY = (ly + 66 * s);
         var xStart = (lx + 16 * s);
         var dGap = 10.0 * s;
         var colGap = 18.0 * s;
@@ -390,8 +389,8 @@ class FaceView extends WatchUi.WatchFace {
         if (colOn || _showGhost) {
             dc.setColor(colOn ? _segOn : _segGhost, CLEAR);
             var sq = (7 * s).toNumber();
-            dc.fillRectangle(colX, (digY + 24.0 * s).toNumber(), sq, sq);
-            dc.fillRectangle(colX, (digY + 54.0 * s).toNumber(), sq, sq);
+            dc.fillRectangle(colX, (digY + 23.0 * s).toNumber(), sq, sq);
+            dc.fillRectangle(colX, (digY + 53.0 * s).toNumber(), sq, sq);
         }
 
         var mx0 = xStart + (dw + dGap) * 2.0 + colGap;
@@ -401,7 +400,7 @@ class FaceView extends WatchUi.WatchFace {
         // Smaller live ticking 7-segment SECONDS digits tucked cleanly on right!
         var sdw = 23.0 * s;
         var sdh = 44.0 * s;
-        var sst = 4.6 * s;
+        var sst = 4.8 * s;
         var sx0 = mx0 + (dw + dGap) * 2.0 + 4.0 * s;
         var sdy = digY + (dh - sdh);
         drawDigit(dc, sx0, sdy, sdw, sdh, sst, _s0, _segOn, _segGhost, _showGhost);
@@ -413,16 +412,16 @@ class FaceView extends WatchUi.WatchFace {
         var cadG = (5 * s).toNumber();
         var cadTot = cadN * cadW + (cadN - 1) * cadG;
         var cadX0 = cx - cadTot / 2;
-        var cadY = ly + (164 * s).toNumber();
+        var cadY = ly + (162 * s).toNumber();
         var activeBlk = ((subMs * cadN) / 1000) % cadN;
         for (var k = 0; k < cadN; k++) {
             var litC = (k <= activeBlk);
             dc.setColor(litC ? _segOn : _segGhost, CLEAR);
-            dc.fillRectangle(cadX0 + k * (cadW + cadG), cadY, cadW, (7 * s).toNumber());
+            dc.fillRectangle(cadX0 + k * (cadW + cadG), cadY, cadW, (8 * s).toNumber());
         }
 
         // LCD divider 2
-        var div2Y = ly + (182 * s).toNumber();
+        var div2Y = ly + (180 * s).toNumber();
         dc.setPenWidth((2 * s).toNumber());
         dc.setColor(_frame, CLEAR);
         dc.drawLine(lx + (10 * s).toNumber(), div2Y, lx + lw - (10 * s).toNumber(), div2Y);
@@ -432,13 +431,13 @@ class FaceView extends WatchUi.WatchFace {
         var fVal = pick(_valFont, Graphics.FONT_SMALL);
         if (_field1 > 0) {
             dc.setColor(_muted, CLEAR);
-            dc.drawText(lx + (18 * s).toNumber(), ly + (206 * s).toNumber(), fTiny, _f1Lbl, LEFT_VC);
+            dc.drawText(lx + (18 * s).toNumber(), ly + (202 * s).toNumber(), fTiny, _f1Lbl, LEFT_VC);
             dc.setColor(_segOn, CLEAR);
             dc.drawText(lx + (18 * s).toNumber(), ly + (234 * s).toNumber(), fVal, _f1Val, LEFT_VC);
         }
         if (_field2 > 0) {
             dc.setColor(_muted, CLEAR);
-            dc.drawText(cx + (16 * s).toNumber(), ly + (206 * s).toNumber(), fTiny, _f2Lbl, LEFT_VC);
+            dc.drawText(cx + (16 * s).toNumber(), ly + (202 * s).toNumber(), fTiny, _f2Lbl, LEFT_VC);
             dc.setColor(_segOn, CLEAR);
             dc.drawText(cx + (16 * s).toNumber(), ly + (234 * s).toNumber(), fVal, _f2Val, LEFT_VC);
         }
@@ -473,56 +472,56 @@ class FaceView extends WatchUi.WatchFace {
         if (!aod) {
             // Left recessed square LCD analog chamber + right compact 7-seg digital sub-window!
             var dialCx = lx + (92 * s).toNumber();
-            var dialCy = ly + (120 * s).toNumber();
+            var dialCy = ly + (122 * s).toNumber();
 
-            // Subtle LCD glass dial ring & beveled quartz hour blocks
-            dc.setPenWidth(1);
+            // Crisp LCD glass dial ring & beveled quartz hour blocks
+            dc.setPenWidth(2);
             dc.setColor(_frame, CLEAR);
             dc.drawRoundedRectangle(dialCx - (66 * s).toNumber(), dialCy - (64 * s).toNumber(), (132 * s).toNumber(), (128 * s).toNumber(), (6 * s).toNumber());
             for (var i = 0; i < 12; i++) {
                 var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
                 var bx = (dialCx.toFloat() + Math.cos(a).toFloat() * rDial).toNumber();
                 var by = (dialCy.toFloat() + Math.sin(a).toFloat() * rDial).toNumber();
-                var sz = (i % 3 == 0 ? 5 : 3) * s;
-                dc.setColor((i % 3 == 0) ? _segOn : (_showGhost ? ghostCol : _muted), CLEAR);
+                var sz = (i % 3 == 0 ? 6 : 5) * s;
+                dc.setColor((i % 3 == 0) ? _segOn : _muted, CLEAR);
                 dc.fillRectangle((bx - sz / 2).toNumber(), (by - sz / 2).toNumber(), sz.toNumber(), sz.toNumber());
             }
 
-            // Right LCD 7-segment sub-window: digital HH:MM/SS + blinking colon!
+            // Right LCD 7-segment sub-window: digital SS + label + field 1
             var subX = cx + (10 * s).toNumber();
             var dw = 26.0 * s; var dh = 46.0 * s; var st = 4.8 * s; var gap = 6.0 * s;
-            drawDigit(dc, subX.toFloat(), (ly + 66 * s), dw, dh, st, _s0, _segOn, ghostCol, _showGhost);
-            drawDigit(dc, (subX + dw + gap), (ly + 66 * s), dw, dh, st, _s1, _segOn, ghostCol, _showGhost);
+            drawDigit(dc, subX.toFloat(), (ly + 64 * s), dw, dh, st, _s0, _segOn, ghostCol, _showGhost);
+            drawDigit(dc, (subX + dw + gap), (ly + 64 * s), dw, dh, st, _s1, _segOn, ghostCol, _showGhost);
             dc.setColor(_muted, CLEAR);
-            dc.drawText(subX + (30 * s).toNumber(), ly + (126 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "SEC", JUST);
+            dc.drawText(subX + (29 * s).toNumber(), ly + (120 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "SEC", JUST);
 
             var fVal = pick(_valFont, Graphics.FONT_SMALL);
             var fTiny = pick(_tinyFont, Graphics.FONT_XTINY);
             if (_field1 > 0) {
                 dc.setColor(_muted, CLEAR);
-                dc.drawText(subX + (4 * s).toNumber(), ly + (148 * s).toNumber(), fTiny, _f1Lbl, LEFT_VC);
+                dc.drawText(subX + (4 * s).toNumber(), ly + (144 * s).toNumber(), fTiny, _f1Lbl, LEFT_VC);
                 dc.setColor(_segOn, CLEAR);
-                dc.drawText(subX + (4 * s).toNumber(), ly + (170 * s).toNumber(), fVal, _f1Val, LEFT_VC);
+                dc.drawText(subX + (4 * s).toNumber(), ly + (168 * s).toNumber(), fVal, _f1Val, LEFT_VC);
             }
             if (_field2 > 0) {
                 dc.setColor(_muted, CLEAR);
-                dc.drawText(lx + (18 * s).toNumber(), ly + (208 * s).toNumber(), fTiny, _f2Lbl, LEFT_VC);
+                dc.drawText(lx + (18 * s).toNumber(), ly + (210 * s).toNumber(), fTiny, _f2Lbl, LEFT_VC);
                 dc.setColor(_segOn, CLEAR);
-                dc.drawText(lx + (18 * s).toNumber(), ly + (234 * s).toNumber(), fVal, _f2Val, LEFT_VC);
+                dc.drawText(lx + (18 * s).toNumber(), ly + (238 * s).toNumber(), fVal, _f2Val, LEFT_VC);
             }
 
             // Bottom cadence bar inside right/lower LCD strip
             var cadN = 8; var cadW = (14 * s).toNumber(); var cadG = (4 * s).toNumber();
             var cadX0 = cx + (12 * s).toNumber();
-            var cadY = ly + (226 * s).toNumber();
+            var cadY = ly + (228 * s).toNumber();
             var activeBlk = ((subMs * cadN) / 1000) % cadN;
             for (var k = 0; k < cadN; k++) {
                 dc.setColor((k <= activeBlk) ? _segOn : ghostCol, CLEAR);
-                dc.fillRectangle(cadX0 + k * (cadW + cadG), cadY, cadW, (7 * s).toNumber());
+                dc.fillRectangle(cadX0 + k * (cadW + cadG), cadY, cadW, (8 * s).toNumber());
             }
 
             // LCD divider line
-            var div2Y = ly + (188 * s).toNumber();
+            var div2Y = ly + (190 * s).toNumber();
             dc.setPenWidth(2);
             dc.setColor(_frame, CLEAR);
             dc.drawLine(lx + (10 * s).toNumber(), div2Y, lx + lw - (10 * s).toNumber(), div2Y);

@@ -47,9 +47,9 @@ class FaceView extends WatchUi.WatchFace {
     private var _wave2 as Number = 0x10384A;
     private var _wave3 as Number = 0x071C29;
     private var _skyInk as Number = 0xF2FAFC;
-    private var _skyMuted as Number = 0xAED4E0;
+    private var _skyMuted as Number = 0xCEEBF4;
     private var _seaInk as Number = 0xECF8FA;
-    private var _seaMuted as Number = 0x86B4C4;
+    private var _seaMuted as Number = 0xA9D2DF;
     private var _buoy as Number = 0xFFB84D;
     private var _aodWhite as Number = 0;
     private var _aodAcc as Number = 0;
@@ -178,9 +178,9 @@ class FaceView extends WatchUi.WatchFace {
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (86.0 * w / 454.0).toNumber() });
-        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (17.0 * w / 454.0).toNumber() });
-        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (22.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (19.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (26.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular"], :size => (15.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (76.0 * w / 454.0).toNumber() });
     }
 
@@ -322,20 +322,20 @@ class FaceView extends WatchUi.WatchFace {
 
         // Sunrise / Sunset + swell curve label nestled on deep sea horizon
         dc.setColor(_seaMuted, CLEAR);
-        dc.drawText((56 * s).toNumber(), (326 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "UP " + _riseStr, LEFT_VC);
-        dc.drawText(cx, (326 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), (_curveSource == 1) ? "ELEV SWELL" : "TEMP SWELL", JUST);
-        dc.drawText((398 * s).toNumber(), (326 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "DN " + _setStr, RIGHT_VC);
+        dc.drawText((56 * s).toNumber(), (332 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "UP " + _riseStr, LEFT_VC);
+        dc.drawText(cx, (332 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), (_curveSource == 1) ? "ELEV SWELL" : "TEMP SWELL", JUST);
+        dc.drawText((398 * s).toNumber(), (332 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "DN " + _setStr, RIGHT_VC);
 
         // Bottom coastal telemetry readouts in calm deep sea trough
         if (_field1 > 0) {
             dc.setColor(_seaInk, CLEAR);
-            dc.drawText((146 * s).toNumber(), (368 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+            dc.drawText((146 * s).toNumber(), (364 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
             dc.setColor(_seaMuted, CLEAR);
             dc.drawText((146 * s).toNumber(), (390 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
         }
         if (_field2 > 0) {
             dc.setColor(_seaInk, CLEAR);
-            dc.drawText((308 * s).toNumber(), (368 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+            dc.drawText((308 * s).toNumber(), (364 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
             dc.setColor(_seaMuted, CLEAR);
             dc.drawText((308 * s).toNumber(), (390 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
         }
@@ -389,7 +389,7 @@ class FaceView extends WatchUi.WatchFace {
         for (var i = 0; i < 12; i++) {
             var isCard = (i % 3 == 0);
             if (aod && !isCard) { continue; }
-            if (!aod && (i == 5 || i == 7)) { continue; } // keep lower coastal stats clear
+            if (!aod && (i == 1 || i == 5 || i == 7 || i == 11)) { continue; } // keep upper header & lower coastal stats clear
             var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
             var ca = Math.cos(a).toFloat();
             var sa = Math.sin(a).toFloat();

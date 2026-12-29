@@ -21,6 +21,7 @@ class FaceView extends WatchUi.WatchFace {
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const WHITE = 0xFFFFFF;
     private const MUTED = 0x8B94A3;
+    private const LABEL_COL = 0xB4BCC9;
 
     // Lifecycle & animation state
     private var _lowPower as Boolean = false;
@@ -68,8 +69,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _accDim45 as Number = 0;
     private var _accDim22 as Number = 0;
     private var _hrDim22 as Number = 0;
-    private var _whiteDim38 as Number = 0;
-    private var _accDim38 as Number = 0;
+    private var _whiteDim45 as Number = 0;
+    private var _labelDim72 as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 0;
@@ -89,7 +90,7 @@ class FaceView extends WatchUi.WatchFace {
     private var _lastDateKey as Number = -1;
     private var _dateText as String = "";
     private var _stepsVal as String = "0";
-    private var _stepsLbl as String = "STP";
+    private var _stepsLbl as String = "STEPS";
     private var _batVal as String = "0%";
     private var _batLbl as String = "BAT";
     private var _batCol as Number = 0x00E5FF;
@@ -200,8 +201,8 @@ class FaceView extends WatchUi.WatchFace {
         _accDim45 = Cfg.dim(_acc, 0.45);
         _accDim22 = Cfg.dim(_acc, 0.22);
         _hrDim22 = Cfg.dim(_hrBarCol, 0.22);
-        _whiteDim38 = Cfg.dim(WHITE, 0.38);
-        _accDim38 = Cfg.dim(_acc, 0.38);
+        _whiteDim45 = Cfg.dim(WHITE, 0.45);
+        _labelDim72 = Cfg.dim(LABEL_COL, 0.72);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 0);
@@ -333,10 +334,10 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = vfont(true, 118.0, w);
         _numFont = vfont(true, 26.0, w);
         _dateFont = vfont(true, 19.0, w);
-        _barValFont = vfont(true, 16.0, w);
-        _barLblFont = vfont(false, 11.0, w);
-        _chipValFont = vfont(true, 20.0, w);
-        _chipLblFont = vfont(false, 10.5, w);
+        _barValFont = vfont(true, 20.0, w);
+        _barLblFont = vfont(true, 14.0, w);
+        _chipValFont = vfont(true, 24.0, w);
+        _chipLblFont = vfont(true, 14.0, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
@@ -440,15 +441,15 @@ class FaceView extends WatchUi.WatchFace {
         // Slim vertical progress bars on left & right edges (eased via System.getTimer())
         var bw = (8 * s).toNumber();
         if (bw < 4) { bw = 4; }
-        drawVerticalBar(dc, (54 * s).toNumber(), (122 * s).toNumber(), (182 * s).toNumber(), bw, s,
+        drawVerticalBar(dc, (50 * s).toNumber(), (122 * s).toNumber(), (182 * s).toNumber(), bw, s,
             _dispSteps, WHITE, _acc, _accDim22, _stepsVal, _stepsLbl, true);
-        drawVerticalBar(dc, (400 * s).toNumber(), (122 * s).toNumber(), (80 * s).toNumber(), bw, s,
+        drawVerticalBar(dc, (404 * s).toNumber(), (122 * s).toNumber(), (80 * s).toNumber(), bw, s,
             _dispBat, _batCol, _batCol, _batTrackCol, _batVal, _batLbl, false);
-        drawVerticalBar(dc, (400 * s).toNumber(), (224 * s).toNumber(), (80 * s).toNumber(), bw, s,
+        drawVerticalBar(dc, (404 * s).toNumber(), (224 * s).toNumber(), (80 * s).toNumber(), bw, s,
             _dispHr, WHITE, _hrBarCol, _hrDim22, _hrVal, _hrLbl, false);
 
         // Subtle horizontal micro divider with seconds tick expansion
-        var divY = (336 * s).toNumber();
+        var divY = (332 * s).toNumber();
         dc.setPenWidth(1);
         dc.setColor(_mutedDim30, CLEAR);
         dc.drawLine(cx - (128 * s).toNumber(), divY, cx + (128 * s).toNumber(), divY);
@@ -461,10 +462,10 @@ class FaceView extends WatchUi.WatchFace {
 
         // Bottom 3 complication chips
         if (_showChips) {
-            var cw = (86 * s).toNumber();
-            var ch = (52 * s).toNumber();
-            var gap = (10 * s).toNumber();
-            var cyChip = (376 * s).toNumber();
+            var cw = (88 * s).toNumber();
+            var ch = (56 * s).toNumber();
+            var gap = (8 * s).toNumber();
+            var cyChip = (371 * s).toNumber();
             var totalW = 3 * cw + 2 * gap;
             var x0 = cx - totalW / 2;
             var y0 = cyChip - ch / 2;
@@ -472,7 +473,7 @@ class FaceView extends WatchUi.WatchFace {
                 if (_chipIds[i] == 0) { continue; }
                 var x = x0 + i * (cw + gap);
                 var valCol = (i == 1) ? _acc : WHITE;
-                var borderCol = (i == 1) ? _accDim38 : _whiteDim38;
+                var borderCol = (i == 1) ? _accDim45 : _whiteDim45;
                 drawChip(dc, x, y0, cw, ch, s, _chipVals[i], _chipLbls[i], valCol, borderCol);
             }
         }
@@ -494,12 +495,12 @@ class FaceView extends WatchUi.WatchFace {
             dc.fillRoundedRectangle(x - r, yTop + height - fillH, bw, fillH, fillR);
         }
 
-        var tx = leftSide ? x + (34 * s).toNumber() : x - (34 * s).toNumber();
+        var tx = leftSide ? x + (38 * s).toNumber() : x - (38 * s).toNumber();
         var midY = yTop + height / 2;
         dc.setColor(textCol, CLEAR);
-        dc.drawText(tx, midY - (8 * s).toNumber(), pick(_barValFont, Graphics.FONT_XTINY), val, JUST);
-        dc.setColor(MUTED, CLEAR);
-        dc.drawText(tx, midY + (11 * s).toNumber(), pick(_barLblFont, Graphics.FONT_XTINY), lbl, JUST);
+        dc.drawText(tx, midY - (11 * s).toNumber(), pick(_barValFont, Graphics.FONT_XTINY), val, JUST);
+        dc.setColor(LABEL_COL, CLEAR);
+        dc.drawText(tx, midY + (12 * s).toNumber(), pick(_barLblFont, Graphics.FONT_XTINY), lbl, JUST);
     }
 
     private function drawChip(dc as Dc, x as Number, y as Number, w as Number, h as Number, s as Float,
@@ -514,8 +515,8 @@ class FaceView extends WatchUi.WatchFace {
         var mcx = x + w / 2;
         dc.setColor(valCol, CLEAR);
         dc.drawText(mcx, y + (19 * s).toNumber(), pick(_chipValFont, Graphics.FONT_XTINY), val, JUST);
-        dc.setColor(MUTED, CLEAR);
-        dc.drawText(mcx, y + (38 * s).toNumber(), pick(_chipLblFont, Graphics.FONT_XTINY), lbl, JUST);
+        dc.setColor(LABEL_COL, CLEAR);
+        dc.drawText(mcx, y + (40 * s).toNumber(), pick(_chipLblFont, Graphics.FONT_XTINY), lbl, JUST);
     }
 
     private function drawRectHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
@@ -612,7 +613,7 @@ class FaceView extends WatchUi.WatchFace {
             drawAnalogMeridian(dc, cx + dx, cy + dy, s, ct, 0.0, true);
             if (_aodContent == 0) {
                 var batt = System.getSystemStats().battery.toNumber();
-                dc.setColor(_mutedDim65, CLEAR);
+                dc.setColor(_labelDim72, CLEAR);
                 dc.drawText(cx + dx, cy + (136 * s).toNumber() + dy, pick(_barValFont, Graphics.FONT_XTINY), batt + "%", JUST);
             }
             return;
@@ -625,7 +626,7 @@ class FaceView extends WatchUi.WatchFace {
 
         if (_aodContent == 0) {
             var batt = System.getSystemStats().battery.toNumber();
-            dc.setColor(_mutedDim65, CLEAR);
+            dc.setColor(_labelDim72, CLEAR);
             dc.drawText(cx + dx, cy + (126 * s).toNumber() + dy, pick(_barValFont, Graphics.FONT_XTINY), batt + "%", JUST);
         }
     }

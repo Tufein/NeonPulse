@@ -50,8 +50,8 @@ const lerp = (c1, c2, t) => {
 };
 
 const PALETTES = [
-  { sky: 0x090D22, skyIn: 0x131B3E, br: 0xE0C180, orb: 0x333D6B, lit: 0xF5EDD8, cr: 0xD8CCB2, dk: 0x141A36, ink: 0xF7F1E4, muted: 0x909AC0 },
-  { sky: 0x160A18, skyIn: 0x2C1430, br: 0xF2B8B0, orb: 0x522C52, lit: 0xFAF0EE, cr: 0xDFCAC6, dk: 0x201024, ink: 0xFCF4F2, muted: 0xB892AC },
+  { sky: 0x090D22, skyIn: 0x131B3E, br: 0xE0C180, orb: 0x455288, lit: 0xF5EDD8, cr: 0xD8CCB2, dk: 0x141A36, ink: 0xF7F1E4, muted: 0xBAC3E0 },
+  { sky: 0x160A18, skyIn: 0x2C1430, br: 0xF2B8B0, orb: 0x6B3C6B, lit: 0xFAF0EE, cr: 0xDFCAC6, dk: 0x201024, ink: 0xFCF4F2, muted: 0xD6B4CB },
 ];
 
 function drawMoon(ctx, P, mx, my, r, phase, litCol, crCol, dkCol) {
@@ -70,7 +70,7 @@ function drawMoon(ctx, P, mx, my, r, phase, litCol, crCol, dkCol) {
       ctx.beginPath(); ctx.arc(mx + cx, my + fy * r, r * fr, 0, Math.PI * 2); ctx.fill();
     }
   });
-  ctx.strokeStyle = hex(P.br); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = hex(P.br); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.stroke();
 }
 
 function drawFace(ctx, o) {
@@ -123,7 +123,7 @@ function drawFace(ctx, o) {
 
   drawMoon(ctx, P, CX, moonY, 52, 0.36, hex(P.lit), hex(P.cr), hex(P.dk));
 
-  ctx.strokeStyle = lerp(P.orb, P.br, 0.55); ctx.lineWidth = 1.2;
+  ctx.strokeStyle = lerp(P.orb, P.br, 0.58); ctx.lineWidth = 2;
   ctx.beginPath();
   for (let i = 16; i <= 32; i++) { const [x, y] = orbPt((i / 32) * Math.PI * 2); i === 16 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
   ctx.stroke();
@@ -134,7 +134,7 @@ function drawFace(ctx, o) {
   ctx.fillStyle = hex(P.ink); ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
 
   if (!o.digital) {
-    ctx.strokeStyle = lerp(P.sky, P.br, 0.35); ctx.lineWidth = 1;
+    ctx.strokeStyle = lerp(P.sky, P.br, 0.45); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(CX, CY, 186, 0, Math.PI * 2); ctx.stroke();
     for (let hi = 0; hi < 12; hi++) {
       const ha = (hi / 12) * Math.PI * 2 - Math.PI / 2, hc = Math.cos(ha), hs = Math.sin(ha);
@@ -143,24 +143,24 @@ function drawFace(ctx, o) {
       ctx.lineWidth = hi % 3 === 0 ? 3 : 2;
       ctx.beginPath(); ctx.moveTo(CX + hc * hIn, CY + hs * hIn); ctx.lineTo(CX + hc * 186, CY + hs * 186); ctx.stroke();
     }
-    ctx.fillStyle = hex(P.br); ctx.font = "400 13px " + ROB_R; ctx.fillText("WAX GIBB · 82%", CX, 286);
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("22 NOV · DAY 326", CX, 310);
-    ctx.fillStyle = hex(P.ink); ctx.font = "500 22px " + ROB_M; ctx.fillText("76", 148, 344); ctx.fillText("58", 306, 344);
-    ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("BODY", 148, 366); ctx.fillText("BPM", 306, 366);
+    ctx.fillStyle = hex(P.br); ctx.font = "500 15px " + ROB_M; ctx.fillText("WAX GIBB · 82%", CX, 286);
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV · DAY 326", CX, 310);
+    ctx.fillStyle = hex(P.ink); ctx.font = "500 26px " + ROB_M; ctx.fillText("76", 148, 342); ctx.fillText("58", 306, 342);
+    ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("BODY", 148, 370); ctx.fillText("BPM", 306, 370);
     drawAnalogLunaHands(ctx, CX, CY, P, false);
     ctx.restore(); return;
   }
 
-  ctx.strokeStyle = lerp(P.sky, P.br, 0.45); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(68, 198); ctx.lineTo(124, 198); ctx.moveTo(330, 198); ctx.lineTo(386, 198); ctx.stroke();
-  ctx.fillStyle = hex(P.br); ctx.font = "400 13px " + ROB_R; ctx.fillText("WAX GIBB  ·  82%", CX, 198);
+  ctx.strokeStyle = lerp(P.sky, P.br, 0.50); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(56, 198); ctx.lineTo(108, 198); ctx.moveTo(346, 198); ctx.lineTo(398, 198); ctx.stroke();
+  ctx.fillStyle = hex(P.br); ctx.font = "500 15px " + ROB_M; ctx.fillText("WAX GIBB  ·  82%", CX, 198);
 
   ctx.fillStyle = hex(P.ink); ctx.font = "400 74px " + ROB_R; ctx.fillText("10:09", CX, 256);
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 13px " + ROB_R; ctx.fillText("22 NOV  ·  DAY 326", CX, 308);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 15px " + ROB_M; ctx.fillText("22 NOV  ·  DAY 326", CX, 308);
 
-  ctx.strokeStyle = hex(P.orb); ctx.beginPath(); ctx.moveTo(CX, 342); ctx.lineTo(CX, 386); ctx.stroke();
-  ctx.fillStyle = hex(P.ink); ctx.font = "500 22px " + ROB_M; ctx.fillText("76", 156, 354); ctx.fillText("58", 298, 354);
-  ctx.fillStyle = hex(P.muted); ctx.font = "400 11px " + ROB_R; ctx.fillText("BODY", 156, 378); ctx.fillText("BPM", 298, 378);
+  ctx.strokeStyle = hex(P.orb); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CX, 338); ctx.lineTo(CX, 388); ctx.stroke();
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 26px " + ROB_M; ctx.fillText("76", 156, 350); ctx.fillText("58", 298, 350);
+  ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("BODY", 156, 378); ctx.fillText("BPM", 298, 378);
   ctx.restore();
 }
 
