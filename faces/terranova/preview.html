@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terranova — Luxury Expedition Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #07090b; color: #f4efe6;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #E88B48; }
+  .sub { margin: 0; color: #9ba6ae; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0d1216; border: 1px solid #1e272e; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #9ba6ae; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Terranova <span>— Luxury Expedition Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch configurable styles (Alpine Expedition, Topo Digital, Compass Rose Hybrid, Summit Horizon, and Pure AMOLED Black Field #000000), 16 earthy/alpine harmonic accent palettes, 10 data colors, and 5 chamfered expedition complication bays, rendered at 454 &times; 454 from <code>faces/terranova/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const SANS_REG = '"Roboto Condensed", "Roboto", Arial, sans-serif';
+const TWO_PI = Math.PI * 2, HALF_PI = Math.PI / 2;
+
+const hex = n => "#" + (n & 0xFFFFFF).toString(16).padStart(6, "0");
+const dim = (n, f) => `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
+const dimInt = (n, f) => (Math.round(((n>>16)&255)*f)<<16) | (Math.round(((n>>8)&255)*f)<<8) | Math.round((n&255)*f);
+const lerpCol = (c1, c2, t) => {
+  const r = Math.round(((c1>>16)&255) + (((c2>>16)&255) - ((c1>>16)&255)) * t);
+  const g = Math.round(((c1>>8)&255) + (((c2>>8)&255) - ((c1>>8)&255)) * t);
+  const b = Math.round((c1&255) + ((c2&255) - (c1&255)) * t);
+  return (r << 16) | (g << 8) | b;
+};
+
+const BAY_BG = 0x10161B;
+const BAY_BG_TOP = 0x182128;
+const MUTED = 0x9BA6AE;
+
+const ACCENT_PALETTE = [
+  0xE88B48, 0x5BD97A, 0xF0C24B, 0x4DD6E8, 0xE86343, 0xA8C952, 0x26C485, 0x66AEFF,
+  0xFF6B2B, 0xDFC18D, 0xF04A4A, 0x9AB4CC, 0x7CE6B8, 0xF5A438, 0xA682FF, 0xEFF4F8
+];
+const SECONDARY_PALETTE = [
+  0xF0C24B, 0xDFC18D, 0xE88B48, 0x9AB4CC, 0xF5A438, 0xDFC18D, 0x7CE6B8, 0x4DD6E8,
+  0xF0C24B, 0xE88B48, 0xFF8C42, 0x4DD6E8, 0x5BD97A, 0xE86343, 0x66AEFF, 0x9AB4CC
+];
+
+function harmonicSecondary(acc) {
+  const clean = acc & 0xFFFFFF;
+  const idx = ACCENT_PALETTE.indexOf(clean);
+  if (idx >= 0) return SECONDARY_PALETTE[idx];
+  const r = (clean >> 16) & 255, g = (clean >> 8) & 255, b = clean & 255;
+  const shifted = (Math.floor((r*78 + g*22)/100)<<16) | (Math.floor((g*76 + r*24)/100)<<8) | Math.floor((b*72 + g*28)/100);
+  return lerpCol(shifted, 0xF4EFE6, 0.20);
+}
+
+const isPureBlackStyle = id => (id === 5);
+const baseLayoutStyle = id => (id === 5 ? 1 : id);
+
+const RECTS = {
+  1: [
+    [153,  52, 148, 38, 9, 1],
+    [ 44, 174,  88, 72, 9, 2],
+    [322, 174,  88, 72, 9, 2],
+    [ 84, 286, 134, 62, 9, 0],
+    [236, 286, 134, 62, 9, 0]
+  ],
+  2: [
+    [147,  70, 160, 36, 9, 1],
+    [ 52, 248, 168, 56, 9, 0],
+    [234, 248, 168, 56, 9, 0],
+    [ 88, 316, 132, 58, 9, 0],
+    [234, 316, 132, 58, 9, 0]
+  ],
+  3: [
+    [155,  56, 144, 38, 9, 1],
+    [ 50, 128,  92, 62, 9, 3],
+    [312, 128,  92, 62, 9, 3],
+    [ 50, 264,  92, 62, 9, 3],
+    [312, 264,  92, 62, 9, 3]
+  ],
+  4: [
+    [151,  96, 152, 36, 9, 1],
+    [ 58, 280, 162, 52, 9, 0],
+    [234, 280, 162, 52, 9, 0],
+    [108, 340, 112, 50, 8, 0],
+    [234, 340, 112, 50, 8, 0]
+  ]
+};
+
+const SAMPLE_SLOTS = [
+  { val: "88%",   lbl: "BAT",   frac: 0.88, icon: 1 },
+  { val: "1842m", lbl: "ALT",   frac: -1,   icon: 2 },
+  { val: "14°",   lbl: "TEMP",  frac: -1,   icon: 3 },
+  { val: "9.2K",  lbl: "STEPS", frac: 0.92, icon: 4 },
+  { val: "62",    lbl: "HR",    frac: 0.34, icon: 5 }
+];
+
+// Precompute identical 7 organic cartographic elevation contour loops
+const TOPO_RINGS = (function buildTopo() {
+  const specs = [
+    [154.0, 148.0,  28.0, 0.18,  0.5, 0.11, -0.7],
+    [154.0, 148.0,  54.0, 0.20,  0.6, 0.10, -0.8],
+    [154.0, 148.0,  84.0, 0.17,  0.7, 0.09, -0.5],
+    [154.0, 148.0, 118.0, 0.14,  0.5, 0.08, -0.6],
+    [302.0, 294.0,  32.0, 0.21, -0.9, 0.10,  1.1],
+    [302.0, 294.0,  64.0, 0.19, -0.8, 0.11,  1.0],
+    [227.0, 227.0, 166.0, 0.08,  0.4, 0.05, -0.7]
+  ];
+  const rings = [];
+  for (let r = 0; r < specs.length; r++) {
+    const [ocx, ocy, rBase, a2, p2, a3, p3] = specs[r];
+    const pts = [];
+    for (let k = 0; k < 32; k++) {
+      const ang = (k / 32) * TWO_PI;
+      const rad = rBase * (1 + a2 * Math.sin(2 * ang + p2) + a3 * Math.cos(3 * ang + p3));
+      let px = ocx + Math.cos(ang) * rad;
+      let py = ocy + Math.sin(ang) * rad;
+      const dx = px - CX, dy = py - CY, dist = Math.hypot(dx, dy);
+      if (dist > 198 && dist > 1) {
+        const f = 198 / dist;
+        px = CX + dx * f;
+        py = CY + dy * f;
+      }
+      pts.push([px, py]);
+    }
+    rings.push(pts);
+  }
+  return rings;
+})();
+
+function buildPalette(acc, dataCol, pureBlack) {
+  const sec = harmonicSecondary(acc);
+  const lblCol = lerpCol(MUTED, sec, 0.22);
+  return {
+    acc, sec, data: dataCol, pureBlack,
+    accBright: lerpCol(acc, 0xFFFFFF, 0.40),
+    accDim55: dimInt(acc, 0.55),
+    accDim32: dimInt(acc, 0.32),
+    secDim68: dimInt(sec, 0.68),
+    secDim40: dimInt(sec, 0.40),
+    secDim22: dimInt(sec, 0.22),
+    dataDim55: dimInt(dataCol, 0.55),
+    dataDim34: dimInt(dataCol, 0.34),
+    lblCol,
+    mutedDim68: dimInt(lblCol, 0.72),
+    mutedDim44: dimInt(lblCol, 0.44),
+    mutedDim24: dimInt(lblCol, 0.24),
+    bgRing1: lerpCol(0x05080A, sec, 0.03),
+    bgRing2: lerpCol(0x080D10, sec, 0.04),
+    bgRing3: lerpCol(0x0C1317, acc, 0.04),
+    bgRing4: lerpCol(0x10181D, acc, 0.05),
+    bgRing5: lerpCol(0x141E24, acc, 0.06),
+    topoBase: lerpCol(0x1B262C, sec, 0.14),
+    topoPulse: lerpCol(0x27353C, acc, 0.34),
+    bayFillBot: lerpCol(BAY_BG, sec, 0.05),
+    bayFillTop: lerpCol(BAY_BG_TOP, acc, 0.07),
+    bayBorderOuter: lerpCol(0x34434C, acc, 0.34),
+    bayBorderInner: lerpCol(0x070B0E, sec, 0.04),
+    baySpec: lerpCol(sec, 0xFFFFFF, 0.38),
+    bezelRim: lerpCol(0x374750, sec, 0.28),
+    ridgeFar: lerpCol(0x131D22, sec, 0.12),
+    ridgeMid: lerpCol(0x1B262D, acc, 0.14),
+    ridgeNear: lerpCol(0x0A1014, acc, 0.05),
+    blackBayBorder: lerpCol(dimInt(acc, 0.64), sec, 0.25),
+    blackBaySpec: lerpCol(acc, 0xFFFFFF, 0.44)
+  };
+}
+
+function chamferPath(ctx, x, y, w, h, ch) {
+  const c = Math.min(ch, Math.floor(w / 3), Math.floor(h / 3));
+  ctx.beginPath();
+  ctx.moveTo(x + c, y);
+  ctx.lineTo(x + w - c, y);
+  ctx.lineTo(x + w, y + c);
+  ctx.lineTo(x + w, y + h - c);
+  ctx.lineTo(x + w - c, y + h);
+  ctx.lineTo(x + c, y + h);
+  ctx.lineTo(x, y + h - c);
+  ctx.lineTo(x, y + c);
+  ctx.closePath();
+}
+
+function drawDiamond(ctx, cx, cy, r, col) {
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx, cy + r);
+  ctx.lineTo(cx - r, cy);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawRadialBaton(ctx, cx, cy, ang, r0, r1, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa * hw, py = ca * hw;
+  const x0 = cx + ca * r0, y0 = cy + sa * r0, x1 = cx + ca * r1, y1 = cy + sa * r1;
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(x0 + px, y0 + py);
+  ctx.lineTo(x1 + px, y1 + py);
+  ctx.lineTo(x1 - px, y1 - py);
+  ctx.lineTo(x0 - px, y0 - py);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMicroIcon(ctx, kind, cx, cy, s, col) {
+  ctx.strokeStyle = hex(col);
+  ctx.fillStyle = hex(col);
+  ctx.lineWidth = 1.2;
+  if (kind === 1) {
+    const bw = Math.max(6, Math.round(9 * s)), bh = Math.max(4, Math.round(5 * s));
+    ctx.strokeRect(cx - bw/2, cy - bh/2, bw, bh);
+    ctx.fillRect(cx + bw/2, cy - 1.2, 2, 2.6);
+    ctx.fillRect(cx - bw/2 + 1.8, cy - bh/2 + 1.2, bw * 0.55, bh - 2.4);
+  } else if (kind === 2) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 5*s, cy + 3.5*s);
+    ctx.lineTo(cx - 0.5*s, cy - 4*s);
+    ctx.lineTo(cx + 4.5*s, cy + 3.5*s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 1.5*s, cy - 1.5*s);
+    ctx.lineTo(cx - 0.5*s, cy - 3.5*s);
+    ctx.lineTo(cx + 1.0*s, cy - 1.5*s);
+    ctx.stroke();
+  } else if (kind === 3) {
+    const br = Math.max(2, 2.2 * s);
+    ctx.beginPath(); ctx.arc(cx, cy + 2*s, br, 0, TWO_PI); ctx.fill();
+    ctx.lineWidth = Math.max(1.4, 2 * s);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4*s); ctx.lineTo(cx, cy + 2*s); ctx.stroke();
+  } else if (kind === 4) {
+    const dr = Math.max(1.5, 2 * s);
+    ctx.beginPath(); ctx.arc(cx - 2*s, cy - 1*s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 2*s, cy + 2*s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 3*s, cy - 4*s); ctx.lineTo(cx - 1*s, cy - 4*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 1*s, cy - 1*s); ctx.lineTo(cx + 3*s, cy - 1*s); ctx.stroke();
+  } else if (kind === 5) {
+    const hr = Math.max(2, 2.2 * s);
+    ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 2*hr + 1, cy);
+    ctx.lineTo(cx + 2*hr - 1, cy);
+    ctx.lineTo(cx, cy + 4.5*s);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawAlpineBackdrop(ctx, p, topoPhase) {
+  if (p.pureBlack) return;
+  ctx.fillStyle = hex(p.bgRing1); ctx.beginPath(); ctx.arc(CX, CY, 224, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing2); ctx.beginPath(); ctx.arc(CX, CY, 200, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing3); ctx.beginPath(); ctx.arc(CX, CY, 172, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing4); ctx.beginPath(); ctx.arc(CX, CY, 140, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing5); ctx.beginPath(); ctx.arc(CX, CY, 104, 0, TWO_PI); ctx.fill();
+
+  ctx.lineWidth = 1;
+  for (let r = 0; r < TOPO_RINGS.length; r++) {
+    const ringPos = r / TOPO_RINGS.length;
+    let d = Math.abs(topoPhase - ringPos);
+    if (d > 0.5) d = 1 - d;
+    const glow = Math.max(0, 1 - d * 3.8);
+    ctx.strokeStyle = hex(lerpCol(p.topoBase, p.topoPulse, glow * 0.85));
+    const pts = TOPO_RINGS[r];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+    ctx.closePath();
+    ctx.stroke();
+  }
+}
+
+function drawCompassBezel(ctx, p, showDegrees) {
+  const rOut = 223, rIn = 207;
+  ctx.lineWidth = 1;
+  if (p.pureBlack) {
+    ctx.strokeStyle = hex(p.accDim32); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+  } else {
+    ctx.strokeStyle = hex(p.bezelRim); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.beginPath(); ctx.arc(CX, CY, rIn, 0, TWO_PI); ctx.stroke();
+  }
+
+  for (let i = 0; i < 72; i++) {
+    const deg = i * 5;
+    if (deg === 0 || deg === 90 || deg === 180 || deg === 270) continue;
+    const a = (deg / 360) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+    if (deg % 30 === 0) {
+      drawRadialBaton(ctx, CX, CY, a, rOut - 12, rOut - 2, 1.5, p.data);
+    } else if (deg % 15 === 0) {
+      ctx.strokeStyle = hex(p.secDim68); ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(CX + ca * (rOut - 9), CY + sa * (rOut - 9));
+      ctx.lineTo(CX + ca * (rOut - 2), CY + sa * (rOut - 2));
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = hex(p.pureBlack ? p.mutedDim44 : p.mutedDim24); ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(CX + ca * (rOut - 5.5), CY + sa * (rOut - 5.5));
+      ctx.lineTo(CX + ca * (rOut - 1.5), CY + sa * (rOut - 1.5));
+      ctx.stroke();
+    }
+  }
+
+  const nCol = lerpCol(p.acc, p.accBright, 0.22);
+  ctx.fillStyle = hex(nCol);
+  ctx.beginPath(); ctx.moveTo(CX, 12); ctx.lineTo(CX - 8, 26); ctx.lineTo(CX + 8, 26); ctx.closePath(); ctx.fill();
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `700 15px ${SANS}`;
+  ctx.fillStyle = hex(nCol);
+  ctx.fillText("N", CX, 36);
+  ctx.fillStyle = hex(p.pureBlack ? p.data : p.sec);
+  ctx.fillText("E", CX + 208, CY);
+  ctx.fillText("S", CX, CY + 208);
+  ctx.fillText("W", CX - 208, CY);
+
+  if (showDegrees) {
+    ctx.font = `400 11px ${SANS_REG}`;
+    ctx.fillStyle = hex(p.mutedDim68);
+    const degs = [30, 150, 210, 330];
+    const lbls = ["030", "150", "210", "330"];
+    for (let d = 0; d < 4; d++) {
+      const da = (degs[d] / 360) * TWO_PI - HALF_PI;
+      ctx.fillText(lbls[d], CX + Math.cos(da) * 197, CY + Math.sin(da) * 197);
+    }
+  }
+}
+
+function drawDateEyebrow(ctx, y, p) {
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `700 15px ${SANS}`;
+  ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
+  ctx.fillText("TUE 29 DEC", CX, y);
+  const tw = ctx.measureText("TUE 29 DEC").width;
+  ctx.strokeStyle = hex(p.accDim55); ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(CX - tw/2 - 22, y); ctx.lineTo(CX - tw/2 - 9, y);
+  ctx.moveTo(CX + tw/2 + 9, y); ctx.lineTo(CX + tw/2 + 22, y);
+  ctx.stroke();
+}
+
+function drawBays(ctx, baseStyle, p, slots) {
+  const rects = RECTS[baseStyle];
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  for (let i = 0; i < 5; i++) {
+    const [x, y, w, h, ch, variant] = rects[i];
+    const slot = slots[i];
+    const hasBar = slot.frac >= 0;
+    const iconCol = (i % 2 === 0) ? p.acc : p.sec;
+
+    if (p.pureBlack) {
+      ctx.fillStyle = "#000000";
+      chamferPath(ctx, x, y, w, h, ch); ctx.fill();
+      ctx.strokeStyle = hex(p.blackBayBorder); ctx.lineWidth = 1.2;
+      chamferPath(ctx, x, y, w, h, ch); ctx.stroke();
+      if (w > ch * 2 + 8) {
+        ctx.strokeStyle = hex(p.blackBaySpec); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(x + ch + 1, y); ctx.lineTo(x + w - ch - 1, y); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = "#040709";
+      chamferPath(ctx, x - 1, y - 1, w + 2, h + 2, ch + 1); ctx.fill();
+      ctx.fillStyle = hex(p.bayFillBot);
+      chamferPath(ctx, x, y, w, h, ch); ctx.fill();
+      const topH = Math.floor(h * 0.40);
+      if (topH > 6 && w > ch * 2 + 6) {
+        ctx.fillStyle = hex(p.bayFillTop);
+        chamferPath(ctx, x + 2, y + 2, w - 4, topH, Math.max(2, ch - 2)); ctx.fill();
+      }
+      ctx.strokeStyle = hex(p.bayBorderInner); ctx.lineWidth = 1;
+      chamferPath(ctx, x + 1, y + 1, w - 2, h - 2, Math.max(2, ch - 1)); ctx.stroke();
+      ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1;
+      chamferPath(ctx, x, y, w, h, ch); ctx.stroke();
+      if (w > ch * 2 + 8) {
+        ctx.strokeStyle = dim(p.baySpec, 0.72); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + ch + 1, y + 1); ctx.lineTo(x + w - ch - 1, y + 1); ctx.stroke();
+      }
+    }
+
+    const isNarrow = w <= 96;
+    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 17 : 22;
+    const mcx = x + w / 2;
+
+    if (variant === 1) {
+      const midY = hasBar ? (y + h * 0.43) : (y + h / 2);
+      drawMicroIcon(ctx, slot.icon, x + w * 0.16, midY, 1.0, iconCol);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, x + w * 0.36, midY);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, x + w * 0.72, midY);
+    } else if (variant === 2) {
+      const icY = y + h * 0.20;
+      const valY = y + h * (hasBar ? 0.49 : 0.52);
+      const lblY = y + h * (hasBar ? 0.76 : 0.80);
+      drawMicroIcon(ctx, slot.icon, mcx, icY, 1.0, iconCol);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, valY);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, mcx, lblY);
+    } else {
+      const isCompactH = h <= 54;
+      const valY = y + h * (hasBar ? (isCompactH ? 0.34 : 0.36) : 0.40);
+      const lblY = y + h * (hasBar ? (isCompactH ? 0.68 : 0.69) : 0.74);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, valY);
+      ctx.font = `400 12px ${SANS_REG}`;
+      const lw = ctx.measureText(slot.lbl).width;
+      if (slot.icon && w >= 88) {
+        drawMicroIcon(ctx, slot.icon, mcx - lw / 2 - 6, lblY, 0.88, iconCol);
+        ctx.fillStyle = hex(p.lblCol);
+        ctx.fillText(slot.lbl, mcx + 5, lblY);
+      } else {
+        ctx.fillStyle = hex(p.lblCol);
+        ctx.fillText(slot.lbl, mcx, lblY);
+      }
+    }
+
+    if (hasBar) {
+      const pad = Math.round(w * (variant === 1 ? 0.14 : 0.15));
+      const barW = w - pad * 2, barY = y + h - 6;
+      ctx.fillStyle = hex(p.accDim32);
+      ctx.fillRect(x + pad, barY, barW, 3);
+      const fillW = Math.round(barW * slot.frac);
+      if (fillW > 2) {
+        ctx.fillStyle = hex(p.sec);
+        ctx.fillRect(x + pad, barY, fillW, 3);
+        const headW = fillW > 6 ? Math.round(fillW * 0.55) : fillW;
+        ctx.fillStyle = hex(p.acc);
+        ctx.fillRect(x + pad + (fillW - headW), barY, headW, 3);
+        if (fillW >= 4) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x + pad + fillW - 2, barY, 2, 3);
+        }
+      }
+    }
+  }
+}
+
+function drawExpeditionHourHand(ctx, cx, cy, ang, len, tail, hw, p, skeleton) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const arrowBase = len * 0.68;
+
+  drawRadialBaton(ctx, cx, cy, ang, -tail - 2, arrowBase + 2, hw * 0.72 + 2, 0x000000);
+  ctx.fillStyle = "#000000";
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * (len + 3), cy + sa * (len + 3));
+  ctx.lineTo(cx + ca * (arrowBase - 2) + px * (hw * 1.48), cy + sa * (arrowBase - 2) + py * (hw * 1.48));
+  ctx.lineTo(cx + ca * (arrowBase - 2) - px * (hw * 1.48), cy + sa * (arrowBase - 2) - py * (hw * 1.48));
+  ctx.closePath();
+  ctx.fill();
+
+  drawRadialBaton(ctx, cx, cy, ang, -tail, arrowBase, hw * 0.56, p.data);
+  if (skeleton) drawRadialBaton(ctx, cx, cy, ang, 14, arrowBase - 4, hw * 0.25, 0x000000);
+
+  ctx.fillStyle = hex(p.data);
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx + ca * arrowBase + px * (hw * 1.24), cy + sa * arrowBase + py * (hw * 1.24));
+  ctx.lineTo(cx + ca * arrowBase, cy + sa * arrowBase);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = dim(p.data, 0.62);
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx + ca * arrowBase - px * (hw * 1.24), cy + sa * arrowBase - py * (hw * 1.24));
+  ctx.lineTo(cx + ca * arrowBase, cy + sa * arrowBase);
+  ctx.closePath();
+  ctx.fill();
+
+  if (!skeleton) {
+    ctx.strokeStyle = hex(p.sec); ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx + ca * 16, cy + sa * 16);
+    ctx.lineTo(cx + ca * (len * 0.78), cy + sa * (len * 0.78));
+    ctx.stroke();
+  }
+}
+
+function drawFacetedHand(ctx, cx, cy, ang, len, tail, hw, colLight, colDark) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail;
+  const midX = cx + ca * (len * 0.22), midY = cy + sa * (len * 0.22);
+  const tx = cx + ca * len, ty = cy + sa * len;
+  const thw = hw * 0.45;
+  ctx.fillStyle = colLight;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(bx + px * thw, by + py * thw);
+  ctx.lineTo(midX + px * hw, midY + py * hw);
+  ctx.lineTo(tx, ty);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = colDark;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(tx, ty);
+  ctx.lineTo(midX - px * hw, midY - py * hw);
+  ctx.lineTo(bx - px * thw, by - py * thw);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawExpeditionMinuteHand(ctx, cx, cy, ang, len, tail, hw, p, skeleton) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const shoulder = len * 0.78;
+
+  drawFacetedHand(ctx, cx, cy, ang, len + 2, tail + 2, hw + 2.2, "#000000", "#000000");
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * tail, cy - sa * tail);
+  ctx.lineTo(cx + ca * (len * 0.14) + px * hw, cy + sa * (len * 0.14) + py * hw);
+  ctx.lineTo(cx + ca * shoulder + px * (hw * 0.62), cy + sa * shoulder + py * (hw * 0.62));
+  ctx.lineTo(cx + ca * len, cy + sa * len);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = hex(lerpCol(p.data, p.sec, 0.28));
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * tail, cy - sa * tail);
+  ctx.lineTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx + ca * shoulder - px * (hw * 0.62), cy + sa * shoulder - py * (hw * 0.62));
+  ctx.lineTo(cx + ca * (len * 0.14) - px * hw, cy + sa * (len * 0.14) - py * hw);
+  ctx.closePath();
+  ctx.fill();
+
+  if (skeleton) drawRadialBaton(ctx, cx, cy, ang, 18, len * 0.56, hw * 0.34, 0x000000);
+
+  ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+  const startL = skeleton ? (len * 0.58) : (len * 0.18);
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * startL, cy + sa * startL);
+  ctx.lineTo(cx + ca * (len * 0.88), cy + sa * (len * 0.88));
+  ctx.stroke();
+}
+
+function drawCompassSecondHand(ctx, cx, cy, ang, len, tail, p) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const tx = cx + ca * len, ty = cy + sa * len;
+  const bx = cx - ca * tail, by = cy - sa * tail;
+  const rx = cx - ca * (tail * 0.72), ry = cy - sa * (tail * 0.72);
+
+  ctx.strokeStyle = "#000000"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+
+  ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+
+  const tipBase = len - 14;
+  ctx.fillStyle = hex(p.acc);
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * (len + 2), cy + sa * (len + 2));
+  ctx.lineTo(cx + ca * tipBase + px * 4.6, cy + sa * tipBase + py * 4.6);
+  ctx.lineTo(cx + ca * tipBase - px * 4.6, cy + sa * tipBase - py * 4.6);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(cx + ca * (len - 5), cy + sa * (len - 5), 1.8, 0, TWO_PI); ctx.fill();
+
+  ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(rx, ry, 4, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(rx, ry, 2, 0, TWO_PI); ctx.fill();
+}
+
+function drawCenterPinion(ctx, cx, cy, capR, p) {
+  ctx.fillStyle = hex(p.pureBlack ? p.sec : p.bezelRim);
+  ctx.beginPath(); ctx.arc(cx, cy, capR + 1, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.acc);
+  ctx.beginPath(); ctx.arc(cx, cy, capR - 1, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#000000";
+  ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, capR / 2), 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(cx - 1, cy - 1, 1.1, 0, TWO_PI); ctx.fill();
+}
+
+function drawSecondsBadge(ctx, sxIn, sy, smoothSec, p) {
+  const sx = Math.min(sxIn, 394);
+  const bw = 40, bh = 32, bx = sx - bw/2, by = sy - bh/2, ch = 6;
+  if (p.pureBlack) {
+    ctx.fillStyle = "#000000"; chamferPath(ctx, bx, by, bw, bh, ch); ctx.fill();
+    ctx.strokeStyle = hex(p.blackBayBorder); ctx.lineWidth = 1.1; chamferPath(ctx, bx, by, bw, bh, ch); ctx.stroke();
+  } else {
+    ctx.fillStyle = hex(p.bayFillBot); chamferPath(ctx, bx, by, bw, bh, ch); ctx.fill();
+    ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1; chamferPath(ctx, bx, by, bw, bh, ch); ctx.stroke();
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = hex(p.acc); ctx.font = `700 19px ${SANS}`;
+  ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.44);
+  ctx.fillStyle = hex(p.accDim32); ctx.fillRect(bx + 6, by + bh - 5, bw - 12, 2);
+  ctx.fillStyle = hex(p.sec); ctx.fillRect(bx + 6, by + bh - 5, Math.round((bw - 12) * smoothSec / 60), 2);
+}
+
+function drawRoseArm(ctx, cx, cy, ang, len, waist, colLight, colDark) {
+  const tipX = cx + Math.cos(ang) * len, tipY = cy + Math.sin(ang) * len;
+  const lx = cx + Math.cos(ang - 0.785398) * waist, ly = cy + Math.sin(ang - 0.785398) * waist;
+  const rx = cx + Math.cos(ang + 0.785398) * waist, ry = cy + Math.sin(ang + 0.785398) * waist;
+  ctx.fillStyle = hex(colLight);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.lineTo(lx, ly); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = hex(colDark);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
+}
+
+function drawFace(ctx, o) {
+  const styleId = o.style || 1;
+  const pureBlack = o.pureBlack !== undefined ? o.pureBlack : isPureBlackStyle(styleId);
+  const baseStyle = baseLayoutStyle(styleId);
+  const acc = o.acc !== undefined ? o.acc : 0xE88B48;
+  const dataCol = o.data !== undefined ? o.data : 0xF4EFE6;
+  const p = buildPalette(acc, dataCol, pureBlack);
+  const slots = o.slots || SAMPLE_SLOTS;
+  const smoothSec = o.sec !== undefined ? o.sec : 24.0;
+  const hour = 10, min = 9;
+
+  ctx.save();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  if (o.aod) {
+    const ax = CX + 3, ay = CY - 3;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const rDial = 142;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+      if (i === 0) {
+        ctx.fillStyle = hex(p.accDim55);
+        ctx.beginPath(); ctx.moveTo(ax, ay - rDial - 3); ctx.lineTo(ax - 6, ay - rDial + 9); ctx.lineTo(ax + 6, ay - rDial + 9); ctx.closePath(); ctx.fill();
+      } else {
+        const isCard = i % 3 === 0, len = isCard ? 12 : 6;
+        ctx.lineWidth = isCard ? 2 : 1;
+        ctx.strokeStyle = hex(isCard ? p.secDim40 : p.mutedDim44);
+        ctx.beginPath(); ctx.moveTo(ax + ca * (rDial - len), ay + sa * (rDial - len)); ctx.lineTo(ax + ca * rDial, ay + sa * rDial); ctx.stroke();
+      }
+    }
+    const minF = min / 60, hrF = (hour + minF) / 12;
+    drawFacetedHand(ctx, ax, ay, hrF * TWO_PI - HALF_PI, rDial * 0.56, 12, 5.4, hex(p.dataDim55), hex(p.dataDim34));
+    drawFacetedHand(ctx, ax, ay, minF * TWO_PI - HALF_PI, rDial * 0.84, 14, 3.8, hex(p.accDim55), hex(p.secDim22));
+    ctx.fillStyle = hex(p.accDim55); ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(ax, ay, 2, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 15px ${SANS}`;
+    ctx.fillText("TUE 29 DEC  \u00B7  88%", ax, ay + 168);
+    ctx.restore();
+    return;
+  }
+
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  if (baseStyle === 1) {
+    // Style 1 (Alpine Expedition) & Style 5 (AMOLED Black Field)
+    drawAlpineBackdrop(ctx, p, 0.35);
+    drawCompassBezel(ctx, p, false);
+
+    ctx.strokeStyle = hex(p.pureBlack ? p.accDim32 : p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, 194, 0, TWO_PI); ctx.stroke();
+
+    drawDateEyebrow(ctx, 104, p);
+
+    if (!p.pureBlack) {
+      const baseY = 392, xL = CX - 92, span = 184;
+      const elevs = [2, 9, 17, 13, 26, 32, 21, 29, 16, 10, 2];
+      const pts = elevs.map((h, i) => [xL + span * i / 10, baseY - h]);
+      ctx.fillStyle = hex(p.ridgeMid);
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.lineTo(xL + span, baseY); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = hex(p.secDim68); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+
+      const posF = (smoothSec / 60) * 10;
+      const idx = Math.min(9, Math.floor(posF)), f = posF - idx;
+      const wx = pts[idx][0] + (pts[idx+1][0] - pts[idx][0]) * f;
+      const wy = pts[idx][1] + (pts[idx+1][1] - pts[idx][1]) * f;
+      ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(wx, wy, 4, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(wx, wy, 2, 0, TWO_PI); ctx.fill();
+    }
+
+    drawBays(ctx, 1, p, slots);
+
+    const secF = smoothSec / 60, minF = (min + secF) / 60, hrF = (hour + minF) / 12;
+    drawExpeditionHourHand(ctx, CX, CY, hrF * TWO_PI - HALF_PI, 108, 22, 7.2, p, false);
+    drawExpeditionMinuteHand(ctx, CX, CY, minF * TWO_PI - HALF_PI, 162, 26, 5.2, p, false);
+    drawCompassSecondHand(ctx, CX, CY, secF * TWO_PI - HALF_PI, 184, 32, p);
+    drawCenterPinion(ctx, CX, CY, 8, p);
+  } else if (baseStyle === 2) {
+    // Style 2: Topo Digital
+    drawAlpineBackdrop(ctx, p, 0.42);
+    ctx.strokeStyle = hex(p.pureBlack ? p.accDim32 : p.bezelRim); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TWO_PI - HALF_PI;
+      drawRadialBaton(ctx, CX, CY, a, 222 - (i % 3 === 0 ? 9 : 5.5), 220.5, i % 3 === 0 ? 1.8 : 1, i % 3 === 0 ? p.acc : p.mutedDim44);
+    }
+    const sAng = (smoothSec / 60) * TWO_PI - HALF_PI;
+    ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(CX + Math.cos(sAng) * 217, CY + Math.sin(sAng) * 217, 4, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(CX + Math.cos(sAng) * 217, CY + Math.sin(sAng) * 217, 2, 0, TWO_PI); ctx.fill();
+
+    // Sliding compass heading tape
+    const hy = 46, halfW = 86, pxPerDeg = 1.65, hdg = 358;
+    ctx.strokeStyle = hex(p.mutedDim44); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(CX - halfW, hy + 10); ctx.lineTo(CX + halfW, hy + 10); ctx.stroke();
+    ctx.fillStyle = hex(p.acc);
+    ctx.beginPath(); ctx.moveTo(CX, hy + 10); ctx.lineTo(CX - 5, hy + 16); ctx.lineTo(CX + 5, hy + 16); ctx.closePath(); ctx.fill();
+    for (let k = -4; k <= 4; k++) {
+      const tickDeg = (Math.round(hdg / 15) + k) * 15;
+      let diff = tickDeg - hdg;
+      while (diff > 180) diff -= 360;
+      while (diff < -180) diff += 360;
+      const tx = CX + diff * pxPerDeg;
+      if (tx < CX - halfW + 4 || tx > CX + halfW - 4) continue;
+      const norm = ((tickDeg % 360) + 360) % 360;
+      const isCard = norm % 90 === 0, is30 = norm % 30 === 0;
+      ctx.strokeStyle = hex(isCard ? p.acc : (is30 ? p.sec : p.mutedDim44));
+      ctx.lineWidth = isCard ? 2 : 1;
+      const th = isCard ? 7 : (is30 ? 5.5 : 3.5);
+      ctx.beginPath(); ctx.moveTo(tx, hy + 10 - th); ctx.lineTo(tx, hy + 10); ctx.stroke();
+      if (isCard) {
+        ctx.fillStyle = hex(p.acc); ctx.font = `700 15px ${SANS}`;
+        ctx.fillText(norm === 0 ? "N" : (norm === 90 ? "E" : (norm === 180 ? "S" : "W")), tx, hy - 3);
+      } else if (is30) {
+        ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11px ${SANS_REG}`;
+        ctx.fillText(String(norm).padStart(3, "0"), tx, hy - 3);
+      }
+    }
+
+    drawDateEyebrow(ctx, 119, p);
+
+    ctx.font = `700 88px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    const colonGap = 20, totalW = hhW + colonGap + mmW, startX = CX - totalW / 2, ty = 166;
+    const mmCx = startX + hhW + colonGap + mmW / 2;
+    if (!p.pureBlack) { ctx.fillStyle = hex(p.accDim32); ctx.fillText("09", mmCx, ty + 2); }
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, ty);
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", mmCx, ty);
+    const colX = startX + hhW + colonGap / 2;
+    drawDiamond(ctx, colX, ty - 15, 4, lerpCol(p.sec, p.accBright, 0.65));
+    drawDiamond(ctx, colX, ty + 14, 4, lerpCol(p.sec, p.accBright, 0.65));
+    drawSecondsBadge(ctx, startX + totalW + 26, ty + 10, smoothSec, p);
+
+    // Animated terrain contour wave band
+    const midY = 226, wHalf = 166, segs = 28, stepX = (wHalf * 2) / segs;
+    ctx.strokeStyle = hex(p.secDim40); ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs, env = Math.sin(u * Math.PI);
+      const px = CX - wHalf + i * stepX;
+      const py2 = midY + 5 - (Math.sin(u * 7.0 - 0.6) * 5.0 + Math.sin(u * 13.5 + 1.2) * 2.5) * env;
+      if (i === 0) ctx.moveTo(px, py2); else ctx.lineTo(px, py2);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs, env = Math.sin(u * Math.PI);
+      const px = CX - wHalf + i * stepX;
+      const py1 = midY - (Math.sin(u * 9.5 + 1.2) * 6.5 + Math.cos(u * 17.0 - 0.6) * 3.5) * env - 0.8 * env;
+      if (i === 0) ctx.moveTo(px, py1); else ctx.lineTo(px, py1);
+    }
+    ctx.stroke();
+
+    drawBays(ctx, 2, p, slots);
+
+    // Bottom cartographic scale rule
+    const sy = 394;
+    ctx.strokeStyle = hex(p.mutedDim44); ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(CX - 54, sy); ctx.lineTo(CX + 54, sy);
+    ctx.moveTo(CX - 54, sy - 3); ctx.lineTo(CX - 54, sy + 3);
+    ctx.moveTo(CX, sy - 3); ctx.lineTo(CX, sy + 3);
+    ctx.moveTo(CX + 54, sy - 3); ctx.lineTo(CX + 54, sy + 3);
+    ctx.stroke();
+    ctx.fillStyle = hex(p.acc); ctx.fillRect(CX - 54, sy - 1, 54, 2);
+    ctx.fillStyle = hex(p.mutedDim68); ctx.font = `400 11px ${SANS_REG}`;
+    ctx.fillText("TERRANOVA  \u00B7  1:25K", CX, sy + 12);
+  } else if (baseStyle === 3) {
+    // Style 3: Compass Rose Hybrid
+    drawAlpineBackdrop(ctx, p, 0.25);
+    drawCompassBezel(ctx, p, true);
+
+    // Etched 8-point compass rose
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, 84, 0, TWO_PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CY, 56, 0, TWO_PI); ctx.stroke();
+
+    const diagLight = lerpCol(p.bezelRim, p.sec, 0.35), diagDark = dimInt(p.bgRing5, 0.90);
+    for (let d = 0; d < 4; d++) drawRoseArm(ctx, CX, CY, (d * 0.25 + 0.125) * TWO_PI - HALF_PI, 54, 11.5, diagLight, diagDark);
+    const cardLight = lerpCol(p.data, p.sec, 0.25), cardDark = dimInt(p.bezelRim, 0.75);
+    for (let c = 0; c < 4; c++) {
+      const a = c * 0.25 * TWO_PI - HALF_PI;
+      if (c === 0) drawRoseArm(ctx, CX, CY, a, 78, 16, lerpCol(p.acc, p.accBright, 0.18), p.accDim55);
+      else drawRoseArm(ctx, CX, CY, a, 78, 16, cardLight, cardDark);
+    }
+
+    drawDateEyebrow(ctx, 108, p);
+    drawBays(ctx, 3, p, slots);
+
+    // 6 o'clock digital time aperture
+    const apX = CX - 56, apY = 346, apW = 112, apH = 32, apCh = 7;
+    ctx.fillStyle = hex(p.bayFillBot); chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.fill();
+    ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1; chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.stroke();
+    ctx.strokeStyle = dim(p.baySpec, 0.72); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(apX + apCh, apY + 1); ctx.lineTo(apX + apW - apCh, apY + 1); ctx.stroke();
+    ctx.fillStyle = hex(p.data); ctx.font = `700 26px ${SANS}`;
+    ctx.fillText("10:09", CX, apY + apH / 2);
+    ctx.fillStyle = hex(p.acc); ctx.font = `400 12px ${SANS_REG}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, apY + apH + 11);
+
+    const secF = smoothSec / 60, minF = (min + secF) / 60, hrF = (hour + minF) / 12;
+    drawExpeditionHourHand(ctx, CX, CY, hrF * TWO_PI - HALF_PI, 102, 20, 6.8, p, true);
+    drawExpeditionMinuteHand(ctx, CX, CY, minF * TWO_PI - HALF_PI, 156, 24, 4.8, p, true);
+    drawCompassSecondHand(ctx, CX, CY, secF * TWO_PI - HALF_PI, 178, 30, p);
+    drawCenterPinion(ctx, CX, CY, 8, p);
+  } else {
+    // Style 4: Summit Horizon
+    drawAlpineBackdrop(ctx, p, 0.55);
+    ctx.strokeStyle = hex(p.bezelRim); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.stroke();
+
+    // Sweeping Golden-Hour Solar Daylight Arc (acy=196, r=168, 144 deg -> 36 deg in math CCW => -144 -> -36 in canvas)
+    const acy = 196, rArc = 168;
+    const dawnA = -144 * Math.PI / 180, duskA = -36 * Math.PI / 180;
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(CX, acy, rArc, dawnA, duskA); ctx.stroke();
+
+    ctx.strokeStyle = hex(p.secDim68); ctx.lineWidth = 2;
+    [dawnA, duskA].forEach(ang => {
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(ang) * (rArc - 6), acy + Math.sin(ang) * (rArc - 6));
+      ctx.lineTo(CX + Math.cos(ang) * (rArc + 5), acy + Math.sin(ang) * (rArc + 5));
+      ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(CX, acy - rArc - 5); ctx.lineTo(CX, acy - rArc + 4); ctx.stroke();
+
+    // Solar position at 10:09 => frac = (609-360)/720 = 0.3458
+    const frac = (hour * 60 + min - 360) / 720;
+    const curDeg = 144 - frac * 108;
+    const curA = -curDeg * Math.PI / 180;
+    const leadA = -Math.min(144, curDeg + 18) * Math.PI / 180;
+    ctx.strokeStyle = hex(p.sec); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, acy, rArc, dawnA, curA); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, acy, rArc, leadA, curA); ctx.stroke();
+
+    const sunX = CX + Math.cos(curA) * rArc, sunY = acy + Math.sin(curA) * rArc;
+    ctx.fillStyle = hex(p.accDim32); ctx.beginPath(); ctx.arc(sunX, sunY, 10, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(sunX, sunY, 5, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(sunX, sunY, 2.5, 0, TWO_PI); ctx.fill();
+
+    drawDateEyebrow(ctx, 72, p);
+
+    ctx.font = `700 82px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    const colonGap = 18, totalW = hhW + colonGap + mmW, startX = CX - totalW / 2, ty = 178;
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, ty);
+    const colX = startX + hhW + colonGap / 2;
+    drawDiamond(ctx, colX, ty - 14, 3.8, lerpCol(p.sec, p.accBright, 0.65));
+    drawDiamond(ctx, colX, ty + 13, 3.8, lerpCol(p.sec, p.accBright, 0.65));
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", startX + hhW + colonGap + mmW / 2, ty);
+    drawSecondsBadge(ctx, startX + totalW + 25, ty + 9, smoothSec, p);
+
+    // 3-layer parallax alpine mountain range silhouette (y = 218..274)
+    const baseY = 274, xL = CX - 186, span = 372;
+    const farH  = [4, 18, 34, 22, 44, 29, 38, 48, 24, 6];
+    const midH  = [2, 14, 24, 38, 20, 32, 42, 26, 19, 3];
+    const nearH = [0, 10, 19, 12, 24, 16, 22, 15, 11, 0];
+    const drawLayer = (heights, col, strokeCrest) => {
+      const pts = heights.map((h, i) => [xL + span * i / 9, baseY - h]);
+      ctx.fillStyle = hex(col);
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.lineTo(xL + span, baseY); ctx.lineTo(xL, baseY); ctx.closePath(); ctx.fill();
+      if (strokeCrest) {
+        ctx.strokeStyle = hex(strokeCrest); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+      }
+    };
+    drawLayer(farH, p.ridgeFar, null);
+    drawLayer(midH, p.ridgeMid, lerpCol(p.sec, p.acc, 0.65));
+    drawLayer(nearH, p.ridgeNear, p.accDim55);
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(CX - 178, baseY); ctx.lineTo(CX + 178, baseY); ctx.stroke();
+
+    drawBays(ctx, 4, p, slots);
+  }
+  ctx.restore();
+}
+
+const PANELS = [
+  { title: "Style 1: Alpine Expedition (Default — Expedition Copper)", desc: "Engraved multi-peak topographic contour dial, 360\u00B0 compass bezel with glowing copper North chevron, broad-arrow & syringe expedition hands, animated lower alpine ridge, and 5 chamfered titanium bays.", o: { style: 1, acc: 0xE88B48, data: 0xF4EFE6, sec: 20.5 } },
+  { title: "Style 2: Topo Digital (Alpine Moss)", desc: "Sliding upper compass heading tape (330 \u00B7 N \u00B7 030), oversized expedition digital clock, live animated topographic terrain waves, and 5 chamfered telemetry bays.", o: { style: 2, acc: 0x5BD97A, data: 0xF4EFE6, sec: 24.0 } },
+  { title: "Style 3: Compass Rose Hybrid (Glacier Cyan)", desc: "Full degree bezel ring, bold etched 8-point navigator's compass rose beneath skeletonized luminous hands, 6 o'clock framed digital time, and 5 orbital expedition pods.", o: { style: 3, acc: 0x4DD6E8, data: 0xF4EFE6, sec: 24.0 } },
+  { title: "Style 4: Summit Horizon (Summit Gold)", desc: "Sweeping golden-hour solar daylight arc tracking time-of-day above bold summit time, 3-layer parallax alpine mountain range silhouette, and 5 expedition bays.", o: { style: 4, acc: 0xF0C24B, data: 0xF4EFE6, sec: 24.0 } },
+  { title: "Style 5: AMOLED Black Field (Full #000000)", desc: "Pure #000000 AMOLED canvas and #000000 chamfered bay interiors with razor-sharp luminous compass bezel, glowing North chevron, and night-expedition analog hands.", o: { style: 5, acc: 0xE88B48, data: 0xF4EFE6, sec: 20.5 } },
+  { title: "Color Showcase: Canyon Terracotta Alpine", desc: "Alpine Expedition in Canyon Terracotta + Ochre Amber harmony demonstrating 16x10 on-watch expedition palette versatility.", o: { style: 1, acc: 0xE86343, data: 0xF4EFE6, sec: 20.5 } },
+  { title: "Always-On Display (Pure #000000)", desc: "Pure #000000 dimmed expedition hands, cardinal N/E/S/W ticks & North chevron, date + battery readout, and minute-step burn-in shift.", o: { style: 1, acc: 0xE88B48, data: 0xF4EFE6, aod: true } }
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `<div class="t">${p.title}</div><div class="d">${p.desc}</div>`;
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
