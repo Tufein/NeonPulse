@@ -10,6 +10,8 @@ import Toybox.WatchUi;
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps fluid aurora motion
     private const EASE_MS = 750;
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
     private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -27,6 +29,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
     private var _animAnchorMs as Number = 0;
+    private var _secAnchorMs as Number = 0;
+    private var _lastSec as Number = -1;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>>;
 
     // Eased goal bar fraction
     private var _easeStartMs as Number = -1;
@@ -86,7 +92,10 @@ class FaceView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        _animAnchorMs = System.getTimer();
+        var initNow = System.getTimer();
+        _animAnchorMs = initNow;
+        _secAnchorMs = initNow;
+        _handPoly = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _curtainPts = new Array<Array<Numeric>>[CURTAIN_N * 2];
         for (var i = 0; i < CURTAIN_N * 2; i++) {
             _curtainPts[i] = [0.0, 0.0];
@@ -179,6 +188,7 @@ class FaceView extends WatchUi.WatchFace {
         _bottomField = Cfg.num("BottomField", 3);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -393,41 +403,52 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_fjord, CLEAR);
         dc.fillPolygon(fNear as Array<Point2D>);
 
-        // Asymmetric editorial date (left) & battery (right) floating just below ridge
-        if (_showDate) {
-            dc.setColor(_muted, CLEAR);
-            dc.drawText((68 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
-        }
-        dc.setColor(_lowBat ? 0xFF5A6E : _muted, CLEAR);
-        dc.drawText((386 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _batStr, RIGHT_VC);
+        if (_dialStyle == 0) {
+            if (ct.sec != _lastSec) {
+                _lastSec = ct.sec;
+                _secAnchorMs = nowMs;
+            }
+            var subMsA = nowMs - _secAnchorMs;
+            if (subMsA < 0 || subMsA > 1200) { subMsA = 0; }
+            var smoothSec = ct.sec.toFloat() + (subMsA.toFloat() / 1000.0);
+            drawAnalogAurora(dc, cx, cy, s, ct, smoothSec, false);
+        } else {
+            // Asymmetric editorial date (left) & battery (right) floating just below ridge
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((68 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
+            }
+            dc.setColor(_lowBat ? 0xFF5A6E : _muted, CLEAR);
+            dc.drawText((386 * s).toNumber(), (260 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _batStr, RIGHT_VC);
 
-        // Asymmetric wide Roboto time left-aligned (dual weight: Medium hours + Regular minutes)
-        var tx = (64 * s).toNumber();
-        var ty = (310 * s).toNumber();
-        var fHr = pick(_hrFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var fMin = pick(_minFont, Graphics.FONT_NUMBER_THAI_HOT);
-        dc.setColor(_ink, CLEAR);
-        dc.drawText(tx, ty, fHr, _hrStr, LEFT_VC);
-        var hrW = dc.getTextWidthInPixels(_hrStr, fHr);
-        var colBlink = 0.55 + 0.45 * Math.sin(tSec * 3.14159).toFloat();
-        dc.setColor(Cfg.lerp(_fjord, _rib1, colBlink), CLEAR);
-        var colX = tx + hrW + (6 * s).toNumber();
-        dc.fillCircle(colX, ty - (12 * s).toNumber(), (3 * s).toNumber());
-        dc.fillCircle(colX, ty + (12 * s).toNumber(), (3 * s).toNumber());
-        dc.setColor(Cfg.lerp(_ink, _rib1, 0.24), CLEAR);
-        dc.drawText(colX + (8 * s).toNumber(), ty, fMin, _minStr, LEFT_VC);
-        if (_ampmStr.length() > 0) {
-            var minW = dc.getTextWidthInPixels(_minStr, fMin);
-            dc.setColor(_muted, CLEAR);
-            dc.drawText(colX + (12 * s).toNumber() + minW, ty - (18 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, LEFT_VC);
-        }
+            // Asymmetric wide Roboto time left-aligned (dual weight: Medium hours + Regular minutes)
+            var tx = (64 * s).toNumber();
+            var ty = (310 * s).toNumber();
+            var fHr = pick(_hrFont, Graphics.FONT_NUMBER_THAI_HOT);
+            var fMin = pick(_minFont, Graphics.FONT_NUMBER_THAI_HOT);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText(tx, ty, fHr, _hrStr, LEFT_VC);
+            var hrW = dc.getTextWidthInPixels(_hrStr, fHr);
+            var colBlink = 0.55 + 0.45 * Math.sin(tSec * 3.14159).toFloat();
+            dc.setColor(Cfg.lerp(_fjord, _rib1, colBlink), CLEAR);
+            var colX = tx + hrW + (6 * s).toNumber();
+            dc.fillCircle(colX, ty - (12 * s).toNumber(), (3 * s).toNumber());
+            dc.fillCircle(colX, ty + (12 * s).toNumber(), (3 * s).toNumber());
+            dc.setColor(Cfg.lerp(_ink, _rib1, 0.24), CLEAR);
+            dc.drawText(colX + (8 * s).toNumber(), ty, fMin, _minStr, LEFT_VC);
+            if (_ampmStr.length() > 0) {
+                var minW = dc.getTextWidthInPixels(_minStr, fMin);
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(colX + (12 * s).toNumber() + minW, ty - (18 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _ampmStr, LEFT_VC);
+            }
 
-        // Right-aligned quiet secondary metric
-        if (_bottomField > 0) {
-            dc.setColor(_rib1, CLEAR);
-            dc.drawText((388 * s).toNumber(), (298 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botVal, RIGHT_VC);
-            dc.setColor(_muted, CLEAR);
-            dc.drawText((388 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, RIGHT_VC);
+            // Right-aligned quiet secondary metric
+            if (_bottomField > 0) {
+                dc.setColor(_rib1, CLEAR);
+                dc.drawText((388 * s).toNumber(), (298 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _botVal, RIGHT_VC);
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((388 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _botLbl, RIGHT_VC);
+            }
         }
 
         // Sleek horizontal aurora horizon goal bar (no circular rings!)
@@ -455,11 +476,106 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, (388 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _goalLbl + "  " + _goalPctStr, CENTER_VC);
     }
 
+    private function drawSpearHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                   len as Float, tail as Float, hw as Float, col as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var p0 = _handPoly[0]; p0[0] = cx.toFloat() - ca * tail + pxv * (hw * 0.45); p0[1] = cy.toFloat() - sa * tail + pyv * (hw * 0.45);
+        var p1 = _handPoly[1]; p1[0] = cx.toFloat() + ca * len;                     p1[1] = cy.toFloat() + sa * len;
+        var p2 = _handPoly[2]; p2[0] = cx.toFloat() - ca * tail - pxv * (hw * 0.45); p2[1] = cy.toFloat() - sa * tail - pyv * (hw * 0.45);
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogAurora(dc as Dc, cx as Number, cy as Number, s as Float,
+                                      ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var rIdx = aod ? (162.0 * s) : (176.0 * s);
+        var hrCol = aod ? _inkAod : _ink;
+        var minCol = aod ? _ribAod : Cfg.lerp(_ink, _rib1, 0.35);
+
+        // Floating polar star-diamond indices (zero heavy rings!)
+        for (var i = 0; i < 12; i++) {
+            var isCard = (i % 3 == 0);
+            if (aod && !isCard) { continue; }
+            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var ix = (cx.toFloat() + Math.cos(a).toFloat() * rIdx).toNumber();
+            var iy = (cy.toFloat() + Math.sin(a).toFloat() * rIdx).toNumber();
+            var arm = (isCard ? 6 : 3) * s;
+            if (isCard) {
+                dc.setColor(aod ? _ribAod : _ink, CLEAR);
+                dc.fillCircle(ix, iy, (3.2 * s).toNumber());
+                dc.setPenWidth(1);
+                dc.drawLine(ix - arm.toNumber(), iy, ix + arm.toNumber(), iy);
+                dc.drawLine(ix, iy - arm.toNumber(), ix, iy + arm.toNumber());
+            } else {
+                dc.setColor(Cfg.lerp(_rib2, _ink, 0.45), CLEAR);
+                dc.fillCircle(ix, iy, (2.2 * s).toNumber());
+            }
+        }
+
+        // Clean metadata tucked neatly in calm fjord lower deck (non-overlapping with bar)
+        if (!aod) {
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((90 * s).toNumber(), (318 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
+            }
+            var batLabel = (_bottomField > 0) ? (_botVal + " " + _botLbl + " · " + _batStr) : _batStr;
+            dc.setColor(_lowBat ? 0xFF5A6E : _rib1, CLEAR);
+            dc.drawText((364 * s).toNumber(), (318 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), batLabel, RIGHT_VC);
+        }
+
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        // Subtle dark halo behind hands so bright aurora curtains never mask readability
+        if (!aod) {
+            drawSpearHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, 96.0 * s, 18.0 * s, 11.5 * s, _fjord);
+            drawSpearHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, 144.0 * s, 22.0 * s, 8.8 * s, _fjord);
+        }
+        drawSpearHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, 94.0 * s, 16.0 * s, 9.0 * s, hrCol);
+        drawSpearHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, 142.0 * s, 20.0 * s, 6.2 * s, minCol);
+
+        // Sweeping comet seconds needle with glowing aurora orb tip
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            var sx1 = (cx.toFloat() + sc * 158.0 * s).toNumber();
+            var sy1 = (cy.toFloat() + ss * 158.0 * s).toNumber();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_rib1, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 24.0 * s).toNumber(), (cy.toFloat() - ss * 24.0 * s).toNumber(), sx1, sy1);
+            dc.setColor(Cfg.lerp(_rib2, _ink, 0.4), CLEAR);
+            dc.fillCircle(sx1, sy1, (6 * s).toNumber());
+            dc.setColor(_ink, CLEAR);
+            dc.fillCircle(sx1, sy1, (3 * s).toNumber());
+        }
+
+        // Hub
+        dc.setColor(aod ? _ribAod : _rib1, CLEAR);
+        dc.fillCircle(cx, cy, (6 * s).toNumber());
+        dc.setColor(aod ? 0x000000 : _fjord, CLEAR);
+        dc.fillCircle(cx, cy, (3 * s).toNumber());
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            if (_aodContent == 0) {
+                dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+                dc.setColor(_ribAod, CLEAR);
+                dc.drawLine(cx - (90 * s).toNumber() + dx, cy + (116 * s).toNumber() + dy,
+                            cx + (90 * s).toNumber() + dx, cy + (116 * s).toNumber() + dy);
+            }
+            drawAnalogAurora(dc, cx + dx, cy + dy, s, ct, 0.0, true);
+            return;
+        }
         if (_aodContent == 0) {
             dc.setPenWidth((2 * s).toNumber());
             dc.setColor(_ribAod, CLEAR);

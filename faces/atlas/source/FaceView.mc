@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
@@ -13,6 +14,8 @@ class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 80;
     private const PULSE_DUR_MS = 640;
     private const BAR_ANIM_MS = 650;
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
 
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
@@ -60,7 +63,9 @@ class FaceView extends WatchUi.WatchFace {
     private var _showBars as Boolean = true;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
     private var _cellIds as Array<Number> = [1, 2, 3, 4];
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached cell data & time/status strings (refreshed <= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -128,7 +133,7 @@ class FaceView extends WatchUi.WatchFace {
         var secChanged = (ct.sec != _lastReqSec);
         var elapsed = nowMs - _secAnchorMs;
         var inPulse = (elapsed >= 0 && elapsed < PULSE_DUR_MS) || _needSettleRedraw;
-        if (secChanged || inPulse || _barsAnimating) {
+        if (secChanged || inPulse || _barsAnimating || _dialStyle == 0) {
             _lastReqSec = ct.sec;
             WatchUi.requestUpdate();
         }
@@ -186,6 +191,7 @@ class FaceView extends WatchUi.WatchFace {
         _showBars = Cfg.flag("ShowBars", true);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cellIds[0] = Cfg.num("TL", 1);
         _cellIds[1] = Cfg.num("TR", 2);
         _cellIds[2] = Cfg.num("BL", 3);
@@ -373,6 +379,40 @@ class FaceView extends WatchUi.WatchFace {
         if (gridPen < 1) { gridPen = 1; }
         if (tickPen < 1) { tickPen = 1; }
 
+        if (_dialStyle == 0) {
+            var yTopA = (138 * s).toNumber();
+            var yBotA = (316 * s).toNumber();
+            var hHalfA = (182 * s).toNumber();
+
+            // Rectilinear 2x2 tactical frame dividing outer data cells from central square analog bay
+            dc.setPenWidth(gridPen);
+            dc.setColor(_grid, CLEAR);
+            dc.drawLine(cx - hHalfA, yTopA, cx + hHalfA, yTopA);
+            dc.drawLine(cx - hHalfA, yBotA, cx + hHalfA, yBotA);
+            dc.drawLine(cx, (56 * s).toNumber(), cx, yTopA);
+            dc.drawLine(cx, yBotA, cx, (398 * s).toNumber());
+
+            // Top rectangular micro-status tag
+            var tagBarColA = (pulse > 0.01) ? Cfg.dim(_tagCol, 0.72 + 0.28 * pulse) : _tagCol;
+            dc.setColor(tagBarColA, CLEAR);
+            dc.fillRectangle(cx - (18 * s).toNumber(), (30 * s).toNumber(), (36 * s).toNumber(), (3 * s).toNumber());
+            dc.setColor(_lbl, CLEAR);
+            dc.drawText(cx, (44 * s).toNumber(), pick(_statusFont, Graphics.FONT_XTINY), _tagText, JUST);
+
+            // Four corner cells pushed slightly outward to give center analog instrument full breathing room
+            var activeCellA = ct.sec % 4;
+            var dxCellA = (74 * s).toNumber();
+            drawCell(dc, cx - dxCellA, (100 * s).toNumber(), s, 0, activeCellA == 0 ? pulse : 0.0);
+            drawCell(dc, cx + dxCellA, (100 * s).toNumber(), s, 1, activeCellA == 1 ? pulse : 0.0);
+            drawCell(dc, cx - dxCellA, (356 * s).toNumber(), s, 2, activeCellA == 2 ? pulse : 0.0);
+            drawCell(dc, cx + dxCellA, (356 * s).toNumber(), s, 3, activeCellA == 3 ? pulse : 0.0);
+
+            // Central rectilinear analog instrument inside 2x2 grid
+            var smoothSec = ct.sec.toFloat() + ((subMs >= 0 && subMs <= 1200) ? (subMs.toFloat() / 1000.0) : 0.0);
+            drawAnalogAtlas(dc, cx, cy, s, ct, smoothSec, false, pulse);
+            return;
+        }
+
         // Crisp hairline grid
         dc.setPenWidth(gridPen);
         dc.setColor(_grid, CLEAR);
@@ -499,6 +539,96 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    private function drawTacticalHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                      len as Float, tail as Float, hw as Float, col as Number, tipCol as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hw; p0[1] = by + pyv * hw;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * (hw * 0.72); p1[1] = ty + pyv * (hw * 0.72);
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * (hw * 0.72); p2[1] = ty - pyv * (hw * 0.72);
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hw; p3[1] = by - pyv * hw;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+        // Flat tactical luminous tip stripe
+        var lx0 = cx.toFloat() + ca * (len * 0.72);
+        var ly0 = cy.toFloat() + sa * (len * 0.72);
+        var q0 = _handPoly[0]; q0[0] = lx0 + pxv * (hw * 0.8); q0[1] = ly0 + pyv * (hw * 0.8);
+        var q1 = _handPoly[1]; q1[0] = tx + pxv * (hw * 0.72); q1[1] = ty + pyv * (hw * 0.72);
+        var q2 = _handPoly[2]; q2[0] = tx - pxv * (hw * 0.72); q2[1] = ty - pyv * (hw * 0.72);
+        var q3 = _handPoly[3]; q3[0] = lx0 - pxv * (hw * 0.8); q3[1] = ly0 - pyv * (hw * 0.8);
+        dc.setColor(tipCol, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogAtlas(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float, aod as Boolean, pulse as Float) as Void {
+        var boxHalf = aod ? (108 * s).toNumber() : (76 * s).toNumber();
+        var priCol = aod ? _priDim50 : _pri;
+        var accCol = aod ? _accDim50 : _acc;
+        var gCol = aod ? _gridDim70 : _grid;
+
+        // Square rectilinear bezel box (strictly zero circles/arcs!)
+        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+        dc.setColor(gCol, CLEAR);
+        dc.drawRectangle(cx - boxHalf, cy - boxHalf, boxHalf * 2, boxHalf * 2);
+
+        // Corner ticks & 12 rectangular hour blocks around square dial perimeter
+        for (var i = 0; i < 12; i++) {
+            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            // Intersect ray with square of half-size boxHalf
+            var ac = (ca < 0.0) ? -ca : ca;
+            var as2 = (sa < 0.0) ? -sa : sa;
+            var edge = boxHalf.toFloat() / ((ac > as2) ? ac : as2);
+            var tIn = edge - ((i % 3 == 0) ? 14.0 : 9.0) * s;
+            dc.setPenWidth(((i % 3 == 0 ? 4 : 2) * s).toNumber() < 1 ? 1 : ((i % 3 == 0 ? 4 : 2) * s).toNumber());
+            dc.setColor(i == 0 ? accCol : (i % 3 == 0 ? priCol : _lbl), CLEAR);
+            dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (cy.toFloat() + sa * tIn).toNumber(),
+                        (cx.toFloat() + ca * (edge - 2.0 * s)).toNumber(), (cy.toFloat() + sa * (edge - 2.0 * s)).toNumber());
+        }
+
+        // Optional crisp seconds readout box at 3 o'clock inside square frame
+        if (!aod && _showSeconds) {
+            dc.setColor(Cfg.lerp(_acc, _pri, 0.55 * pulse), CLEAR);
+            dc.drawText(cx + boxHalf + (44 * s).toNumber(), cy, pick(_secFont, Graphics.FONT_TINY), _secStr, JUST);
+        }
+        if (!aod && !_is24) {
+            dc.setColor(_lbl, CLEAR);
+            dc.drawText(cx - boxHalf - (44 * s).toNumber(), cy, pick(_statusFont, Graphics.FONT_XTINY), _suffix, JUST);
+        }
+
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawTacticalHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, boxHalf * 0.56, 10.0 * s, 4.8 * s, priCol, accCol);
+        drawTacticalHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, boxHalf * 0.80, 12.0 * s, 3.4 * s, priCol, accCol);
+
+        if (!aod && _showSeconds) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(accCol, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 16.0 * s).toNumber(), (cy.toFloat() - ss * 16.0 * s).toNumber(),
+                        (cx.toFloat() + sc * (boxHalf * 0.86)).toNumber(), (cy.toFloat() + ss * (boxHalf * 0.86)).toNumber());
+        }
+
+        // Square rectilinear hub cap
+        var cap = (5 * s).toNumber();
+        dc.setColor(accCol, CLEAR);
+        dc.fillRectangle(cx - cap, cy - cap, cap * 2, cap * 2);
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillRectangle(cx - cap / 2, cy - cap / 2, cap, cap);
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float,
                                   ct as System.ClockTime) as Void {
         updateTimeStrings(ct);
@@ -508,6 +638,15 @@ class FaceView extends WatchUi.WatchFace {
         if (_burnInShift) {
             dx = (((m % 5) - 2) * 3 * s).toNumber();
             dy = ((((m / 5) % 5) - 2) * 3 * s).toNumber();
+        }
+        if (_dialStyle == 0) {
+            drawAnalogAtlas(dc, cx + dx, cy + dy, s, ct, 0.0, true, 0.0);
+            if (_aodContent == 0) {
+                var batt = System.getSystemStats().battery.toNumber();
+                dc.setColor(_accDim50, CLEAR);
+                dc.drawText(cx + dx, cy + dy + (132 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + batt + "%", JUST);
+            }
+            return;
         }
 
         if (_aodContent == 0) {

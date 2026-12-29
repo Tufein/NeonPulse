@@ -1,4 +1,5 @@
 <properties>
+<property id="DialStyle" type="number">0</property>
 <property id="TopField" type="number">1</property>
 <property id="TopColor" type="number">1</property>
 <property id="TopStyle" type="number">0</property>

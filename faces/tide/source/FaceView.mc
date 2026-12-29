@@ -10,6 +10,8 @@ import Toybox.WatchUi;
 // bobbing buoy marker, sunrise/sunset markers, and deep-sea telemetry readouts.
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps silky coastal swells
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -22,6 +24,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
     private var _animAnchorMs as Number = 0;
+    private var _secAnchorMs as Number = 0;
+    private var _lastSec as Number = -1;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>>;
 
     // Fonts
     private var _fontW as Number = -1;
@@ -75,7 +81,10 @@ class FaceView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        _animAnchorMs = System.getTimer();
+        var initNow = System.getTimer();
+        _animAnchorMs = initNow;
+        _secAnchorMs = initNow;
+        _handPoly = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _curve = new Array<Float>[WAVE_N];
         for (var i = 0; i < WAVE_N; i++) { _curve[i] = 0.5; }
         _poly = new Array<Array<Numeric>>[WAVE_N + 2];
@@ -158,6 +167,7 @@ class FaceView extends WatchUi.WatchFace {
         _field2 = Cfg.num("Field2", 1);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -291,9 +301,11 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_skyMuted, CLEAR);
         dc.drawText(cx, (68 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), headerTxt, JUST);
 
-        // Wide calm RobotoRegular time floating in open sky
-        dc.setColor(_skyInk, CLEAR);
-        dc.drawText(cx, (150 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        if (_dialStyle != 0) {
+            // Wide calm RobotoRegular time floating in open sky
+            dc.setColor(_skyInk, CLEAR);
+            dc.drawText(cx, (150 * s).toNumber(), pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+        }
 
         // Three parallax filled ocean wave swells driven by live trend + smooth harmonic roll
         drawWaveLayer(dc, w, s, 234.0, 26.0, 9.0, 5.2, -tSec * 0.85, _wave1, true);
@@ -327,6 +339,106 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(_seaMuted, CLEAR);
             dc.drawText((308 * s).toNumber(), (390 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
         }
+
+        if (_dialStyle == 0) {
+            if (ct.sec != _lastSec) {
+                _lastSec = ct.sec;
+                _secAnchorMs = nowMs;
+            }
+            var subMsA = nowMs - _secAnchorMs;
+            if (subMsA < 0 || subMsA > 1200) { subMsA = 0; }
+            var smoothSec = ct.sec.toFloat() + (subMsA.toFloat() / 1000.0);
+            drawAnalogTide(dc, cx, cy, s, ct, smoothSec, false);
+        }
+    }
+
+    private function drawLeafHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                  len as Float, tail as Float, hw as Float,
+                                  col as Number, outlineCol as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var mid = len * 0.48;
+        var p0 = _handPoly[0]; p0[0] = cx.toFloat() - ca * tail;          p0[1] = cy.toFloat() - sa * tail;
+        var p1 = _handPoly[1]; p1[0] = cx.toFloat() + ca * mid + pxv * hw; p1[1] = cy.toFloat() + sa * mid + pyv * hw;
+        var p2 = _handPoly[2]; p2[0] = cx.toFloat() + ca * len;           p2[1] = cy.toFloat() + sa * len;
+        var p3 = _handPoly[3]; p3[0] = cx.toFloat() + ca * mid - pxv * hw; p3[1] = cy.toFloat() + sa * mid - pyv * hw;
+        // High-contrast outline stroke so hands stay crisp over both bright daylight sky & deep sea
+        dc.setColor(outlineCol, CLEAR);
+        dc.setPenWidth(4);
+        for (var i = 0; i < 4; i++) {
+            var a = _handPoly[i];
+            var b = _handPoly[(i + 1) % 4];
+            dc.drawLine((a[0] as Float).toNumber(), (a[1] as Float).toNumber(),
+                        (b[0] as Float).toNumber(), (b[1] as Float).toNumber());
+        }
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogTide(dc as Dc, cx as Number, cy as Number, s as Float,
+                                    ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var acy = aod ? cy : (214 * s).toNumber();
+        var rDial = aod ? (142.0 * s) : (168.0 * s);
+        var hrCol = aod ? _aodWhite : 0xFFFFFF;
+        var edgeCol = aod ? 0x000000 : _wave3;
+        var secCol = aod ? _aodAcc : _buoy;
+
+        // Airy nautical compass-rose cardinal ticks & pearl hour dots
+        for (var i = 0; i < 12; i++) {
+            var isCard = (i % 3 == 0);
+            if (aod && !isCard) { continue; }
+            if (!aod && (i == 5 || i == 7)) { continue; } // keep lower coastal stats clear
+            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            var ix = (cx.toFloat() + ca * rDial).toNumber();
+            var iy = (acy.toFloat() + sa * rDial).toNumber();
+            if (isCard) {
+                var tIn = rDial - ((i == 0 && !aod) ? 8.0 : 14.0) * s;
+                if (!aod) {
+                    dc.setPenWidth(5);
+                    dc.setColor(_wave3, CLEAR);
+                    dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (acy.toFloat() + sa * tIn).toNumber(), ix, iy);
+                }
+                dc.setPenWidth(2);
+                dc.setColor(i == 0 ? secCol : hrCol, CLEAR);
+                dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (acy.toFloat() + sa * tIn).toNumber(), ix, iy);
+            } else {
+                dc.setColor(_wave3, CLEAR);
+                dc.fillCircle(ix, iy, (4 * s).toNumber());
+                dc.setColor(_crest, CLEAR);
+                dc.fillCircle(ix, iy, (2.2 * s).toNumber());
+            }
+        }
+
+        // Slender maritime leaf/oar hands
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawLeafHand(dc, cx, acy, hrFrac * TWO_PI - HALF_PI, aod ? 84.0 * s : 92.0 * s, 14.0 * s, 8.2 * s, hrCol, edgeCol);
+        drawLeafHand(dc, cx, acy, minFrac * TWO_PI - HALF_PI, aod ? 124.0 * s : 138.0 * s, 18.0 * s, 5.8 * s, hrCol, edgeCol);
+
+        // Sweeping buoy-amber seconds needle with ring counterweight
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            dc.setPenWidth(2);
+            dc.setColor(_buoy, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 22.0 * s).toNumber(), (acy.toFloat() - ss * 22.0 * s).toNumber(),
+                        (cx.toFloat() + sc * 150.0 * s).toNumber(), (acy.toFloat() + ss * 150.0 * s).toNumber());
+            dc.fillCircle((cx.toFloat() - sc * 26.0 * s).toNumber(), (acy.toFloat() - ss * 26.0 * s).toNumber(), (5 * s).toNumber());
+            dc.setColor(_wave3, CLEAR);
+            dc.fillCircle((cx.toFloat() - sc * 26.0 * s).toNumber(), (acy.toFloat() - ss * 26.0 * s).toNumber(), (2.5 * s).toNumber());
+        }
+
+        dc.setColor(secCol, CLEAR);
+        dc.fillCircle(cx, acy, (6.5 * s).toNumber());
+        dc.setColor(edgeCol, CLEAR);
+        dc.fillCircle(cx, acy, (3 * s).toNumber());
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
@@ -334,6 +446,14 @@ class FaceView extends WatchUi.WatchFace {
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            drawAnalogTide(dc, cx + dx, cy + dy, s, ct, 0.0, true);
+            if (_aodContent == 0) {
+                dc.setColor(_aodAcc, CLEAR);
+                dc.drawText(cx + dx, cy + (76 * s).toNumber() + dy, pick(_valFont, Graphics.FONT_SMALL), _tempStr, JUST);
+            }
+            return;
+        }
         dc.setColor(_aodWhite, CLEAR);
         dc.drawText(cx + dx, cy - (16 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
         if (_aodContent == 0) {

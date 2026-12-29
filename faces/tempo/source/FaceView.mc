@@ -11,6 +11,8 @@ import Toybox.WatchUi;
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps race rev sweep
     private const EASE_MS = 650;
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -63,6 +65,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _hrMax as Number = 190;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -173,6 +177,7 @@ class FaceView extends WatchUi.WatchFace {
         if (_hrMax > 220) { _hrMax = 220; }
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -336,6 +341,11 @@ class FaceView extends WatchUi.WatchFace {
             fillSkewRect(dc, rx, ry, rpmW, bh, 6.0 * s, col);
         }
 
+        if (_dialStyle == 0) {
+            drawAnalogTempo(dc, cx, cy, s, ct, smoothSec, pulse, false);
+            return;
+        }
+
         // Date (left) & live HR zone readout (right)
         if (_showDate) {
             dc.setColor(_muted, CLEAR);
@@ -412,11 +422,119 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, (396 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
+    private function drawTachHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                  len as Float, tail as Float, hwBase as Float, hwTip as Float, col as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hwBase; p0[1] = by + pyv * hwBase;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * hwTip;  p1[1] = ty + pyv * hwTip;
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * hwTip;  p2[1] = ty - pyv * hwTip;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hwBase; p3[1] = by - pyv * hwBase;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogTempo(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float, pulse as Float, aod as Boolean) as Void {
+        var acy = aod ? cy : (198 * s).toNumber();
+        var rDial = aod ? (138.0 * s) : (108.0 * s);
+        var hrCol = aod ? _inkAod : _ink;
+        var accCol = aod ? _accAod : _acc;
+
+        // Motorsport tachometer ticks (redline band in upper-right quadrant 12->3!)
+        for (var i = 0; i < 60; i++) {
+            var isHr = (i % 5 == 0);
+            if (aod && !isHr) { continue; }
+            var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            var isRedline = (!aod && i >= 0 && i <= 15);
+            var tIn = rDial - (isHr ? 14.0 : 6.0) * s;
+            var col = isRedline ? (isHr ? 0xFF3B4E : Cfg.lerp(_bg, 0xFF3B4E, 0.55)) : (isHr ? hrCol : _border);
+            dc.setPenWidth(((isHr ? 4 : 2) * s).toNumber() < 1 ? 1 : ((isHr ? 4 : 2) * s).toNumber());
+            dc.setColor(col, CLEAR);
+            dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (acy.toFloat() + sa * tIn).toNumber(),
+                        (cx.toFloat() + ca * rDial).toNumber(), (acy.toFloat() + sa * rDial).toNumber());
+        }
+
+        if (!aod) {
+            // Subtle inner dark tach hub disc
+            dc.setPenWidth(1);
+            dc.setColor(_border, CLEAR);
+            dc.drawCircle(cx, acy, (rDial - 22.0 * s).toNumber());
+
+            // Date & HR-zone italic tags flanking tach dial cleanly outside ticks
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((104 * s).toNumber(), (198 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, RIGHT_VC);
+            }
+            var zStr = (_hrZone > 0) ? ("Z" + _hrZone.toString()) : "HR";
+            dc.setColor(_acc2, CLEAR);
+            dc.drawText((350 * s).toNumber(), (198 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _hrStr + " " + zStr, LEFT_VC);
+
+            // Diagonal Split Telemetry Bay below tach dial
+            fillSkewRect(dc, 76.0 * s, 308.0 * s, 290.0 * s, 64.0 * s, 12.0 * s, _card);
+            dc.setPenWidth((3 * s).toNumber());
+            dc.setColor(_acc, CLEAR);
+            dc.drawLine((232 * s).toNumber(), (308 * s).toNumber(), (220 * s).toNumber(), (372 * s).toNumber());
+            if (_field1 > 0) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((98 * s).toNumber(), (325 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, LEFT_VC);
+                dc.setColor(_ink, CLEAR);
+                dc.drawText((94 * s).toNumber(), (350 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f1Val, LEFT_VC);
+            }
+            if (_field2 > 0) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((246 * s).toNumber(), (325 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, LEFT_VC);
+                dc.setColor(_ink, CLEAR);
+                dc.drawText((242 * s).toNumber(), (350 * s).toNumber(), pick(_secFont, Graphics.FONT_SMALL), _f2Val, LEFT_VC);
+            }
+            // Slanted battery gauge at bottom
+            var batCol = _lowBat ? 0xFF3B4E : _acc;
+            fillSkewRect(dc, 152.0 * s, 386.0 * s, 146.0 * s, 6.0 * s, 4.0 * s, _border);
+            fillSkewRect(dc, 152.0 * s, 386.0 * s, 146.0 * s * Metrics.clamp(_batPct / 100.0), 6.0 * s, 4.0 * s, batCol);
+            dc.setColor(_lowBat ? 0xFF3B4E : _muted, CLEAR);
+            dc.drawText(cx, (406 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+        }
+
+        // Aggressive tapered racing-needle hands
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawTachHand(dc, cx, acy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 16.0 * s, 6.5 * s, 1.5 * s, hrCol);
+        drawTachHand(dc, cx, acy, minFrac * TWO_PI - HALF_PI, rDial * 0.84, 18.0 * s, 4.8 * s, 1.2 * s, aod ? accCol : _acc2);
+
+        if (!aod) {
+            drawTachHand(dc, cx, acy, secFrac * TWO_PI - HALF_PI, rDial * 0.92, 26.0 * s, 2.2 * s, 0.8 * s,
+                         Cfg.lerp(_acc, 0xFF3B4E, 0.20 + 0.20 * pulse));
+        }
+
+        dc.setColor(accCol, CLEAR);
+        dc.fillCircle(cx, acy, (8 * s).toNumber());
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillCircle(cx, acy, (3.5 * s).toNumber());
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            drawAnalogTempo(dc, cx + dx, cy + dy, s, ct, 0.0, 0.0, true);
+            if (_aodContent == 0) {
+                dc.setColor(_accAod, CLEAR);
+                dc.drawText(cx + dx, cy + (74 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), _hrStr + " BPM  /  " + _batPct + "%", JUST);
+            }
+            return;
+        }
         dc.setColor(_inkAod, CLEAR);
         dc.drawText(cx + dx, cy - (10 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
         if (_aodContent == 0) {

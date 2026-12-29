@@ -18,6 +18,7 @@ SIZES = ["Small", "Medium", "Large"]
 
 # (id, title, kind, default, options)
 SETTINGS = [
+    ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
     ("TopField", "Top arc", "list", 1, ARCS),
     ("TopColor", "Top arc color", "list", 1, COLORS),
     ("TopStyle", "Top arc style", "list", 0, ["Arc + value", "Value only", "Arc only"]),

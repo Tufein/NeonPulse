@@ -4,13 +4,25 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 // Layout is designed for the 454x454 round AMOLED of the Fenix 8 51mm and scales to other sizes.
 // All coordinates below are in 454px units and multiplied by s.
 // Angles follow Garmin's convention: 0 = 3 o'clock, counter-clockwise positive.
 class FaceView extends WatchUi.WatchFace {
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps sweeping analog seconds
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
+
     private var _lowPower as Boolean = false;
+    private var _visible as Boolean = false;
+    private var _animTimer as Timer.Timer? = null;
+    private var _timerRunning as Boolean = false;
+    private var _secAnchorMs as Number = 0;
+    private var _lastSec as Number = -1;
+    private var _dialStyle as Number = 0; // 0 = Analog (v2 default), 1 = Digital
+    private var _handPoly as Array<Array<Numeric>>;
     // Per-frame copy of the glow setting, read by several drawing helpers.
     private var _glow as Boolean = true;
     private const WARN_COLOR = 0xFF3B5C;
@@ -29,16 +41,75 @@ class FaceView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
+        _secAnchorMs = System.getTimer();
+        _handPoly = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        refreshSettings();
+    }
+
+    function onShow() as Void {
+        _visible = true;
+        refreshSettings();
+        if (!_lowPower && _dialStyle == 0) {
+            startAnim();
+        }
+    }
+
+    function onHide() as Void {
+        _visible = false;
+        stopAnim();
     }
 
     function onEnterSleep() as Void {
         _lowPower = true;
+        stopAnim();
         WatchUi.requestUpdate();
     }
 
     function onExitSleep() as Void {
         _lowPower = false;
+        _lastSec = -1;
+        if (_visible && _dialStyle == 0) {
+            startAnim();
+        }
         WatchUi.requestUpdate();
+    }
+
+    function onAnimTick() as Void {
+        if (!_visible || _lowPower || _dialStyle != 0) {
+            stopAnim();
+            return;
+        }
+        WatchUi.requestUpdate();
+    }
+
+    private function startAnim() as Void {
+        if (_timerRunning || !_visible || _lowPower || _dialStyle != 0) { return; }
+        _secAnchorMs = System.getTimer();
+        _lastSec = -1;
+        if (_animTimer == null) { _animTimer = new Timer.Timer(); }
+        _timerRunning = true;
+        try {
+            (_animTimer as Timer.Timer).start(method(:onAnimTick), ANIM_INTERVAL_MS, true);
+        } catch (e) {
+            _timerRunning = false;
+        }
+    }
+
+    public function stopAnim() as Void {
+        var was = _timerRunning;
+        _timerRunning = false;
+        if (was && _animTimer != null) {
+            (_animTimer as Timer.Timer).stop();
+        }
+    }
+
+    public function refreshSettings() as Void {
+        _dialStyle = Cfg.num("DialStyle", 0);
+        if (_dialStyle == 0 && _visible && !_lowPower) {
+            startAnim();
+        } else {
+            stopAnim();
+        }
     }
 
     // ---- fonts -------------------------------------------------------------
@@ -79,16 +150,34 @@ class FaceView extends WatchUi.WatchFace {
         var s = w / 454.0;
         loadFonts(w);
         _glow = Cfg.flag("Glow", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
 
         if (_lowPower) {
+            stopAnim();
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
+            if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
             drawLowPower(dc, cx, cy, s);
             return;
+        }
+        if (_dialStyle == 0) {
+            if (_visible && !_timerRunning) { startAnim(); }
+        } else {
+            stopAnim();
         }
         dc.setColor(Graphics.COLOR_WHITE, Cfg.background());
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
+
+        var ct = System.getClockTime();
+        var nowMs = System.getTimer();
+        if (ct.sec != _lastSec) {
+            _lastSec = ct.sec;
+            _secAnchorMs = nowMs;
+        }
+        var subMs = nowMs - _secAnchorMs;
+        if (subMs < 0 || subMs > 1200) { subMs = 0; }
+        var smoothSec = ct.sec.toFloat() + (subMs.toFloat() / 1000.0);
 
         drawTicks(dc, cx, cy, s);
 
@@ -108,20 +197,139 @@ class FaceView extends WatchUi.WatchFace {
             drawPhoneBadge(dc, cx, (50 * s).toNumber(), s);
         }
         drawSideText(dc, cx, cy, s);
-        if (Cfg.flag("ShowDate", true)) {
-            dc.setColor(Cfg.color("DateColor"), CLEAR);
-            dc.drawText(cx, (134 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
-        }
-        var large = Cfg.num("TimeSize", 0) == 1;
-        drawTime(dc, cx, cy, s, Cfg.color("TimeColor"),
-            large ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, 0, 0);
 
-        var wy = cy + (90 * s).toNumber();
-        var wr = (46 * s).toNumber();
-        var wdx = (104 * s).toNumber();
-        drawWidget(dc, cx - wdx, wy, wr, s, "W1");
-        drawWidget(dc, cx, wy, wr, s, "W2");
-        drawWidget(dc, cx + wdx, wy, wr, s, "W3");
+        if (_dialStyle == 0) {
+            // Draw inner analog ring & ticks BEFORE lower widgets so widgets sit cleanly on top
+            if (Cfg.flag("ShowDate", true)) {
+                dc.setColor(Cfg.color("DateColor"), CLEAR);
+                dc.drawText(cx, (148 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
+            }
+            drawAnalogRing(dc, cx, cy, s);
+            var wyA = cy + (82 * s).toNumber();
+            var wrA = (39 * s).toNumber();
+            var wdxA = (92 * s).toNumber();
+            drawWidget(dc, cx - wdxA, wyA, wrA, s, "W1");
+            drawWidget(dc, cx, wyA, wrA, s, "W2");
+            drawWidget(dc, cx + wdxA, wyA, wrA, s, "W3");
+
+            drawAnalogHands(dc, cx, cy, s, ct, smoothSec, false);
+        } else {
+            if (Cfg.flag("ShowDate", true)) {
+                dc.setColor(Cfg.color("DateColor"), CLEAR);
+                dc.drawText(cx, (134 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
+            }
+            var large = Cfg.num("TimeSize", 0) == 1;
+            drawTime(dc, cx, cy, s, Cfg.color("TimeColor"),
+                large ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, 0, 0);
+
+            var wy = cy + (90 * s).toNumber();
+            var wr = (46 * s).toNumber();
+            var wdx = (104 * s).toNumber();
+            drawWidget(dc, cx - wdx, wy, wr, s, "W1");
+            drawWidget(dc, cx, wy, wr, s, "W2");
+            drawWidget(dc, cx + wdx, wy, wr, s, "W3");
+        }
+    }
+
+    private function drawSkeletonHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                      len as Float, tail as Float, hwBase as Float, hwTip as Float,
+                                      col as Number, innerCol as Number, glow as Boolean) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hwBase; p0[1] = by + pyv * hwBase;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * hwTip;  p1[1] = ty + pyv * hwTip;
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * hwTip;  p2[1] = ty - pyv * hwTip;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hwBase; p3[1] = by - pyv * hwBase;
+        if (glow) {
+            dc.setPenWidth(8);
+            dc.setColor(Cfg.dim(col, 0.16), CLEAR);
+            dc.drawLine(bx.toNumber(), by.toNumber(), tx.toNumber(), ty.toNumber());
+        }
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+        // Luminous skeleton slot along mid-shaft
+        var s0x = (cx.toFloat() + ca * (len * 0.22)).toNumber();
+        var s0y = (cy.toFloat() + sa * (len * 0.22)).toNumber();
+        var s1x = (cx.toFloat() + ca * (len * 0.78)).toNumber();
+        var s1y = (cy.toFloat() + sa * (len * 0.78)).toNumber();
+        dc.setPenWidth((hwBase * 0.65).toNumber() < 2 ? 2 : (hwBase * 0.65).toNumber());
+        dc.setColor(innerCol, CLEAR);
+        dc.drawLine(s0x, s0y, s1x, s1y);
+    }
+
+    private function drawAnalogRing(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
+        var timeCol = Cfg.color("TimeColor");
+        dc.setPenWidth(1);
+        dc.setColor(Cfg.dim(Cfg.color("TickColor"), 0.28), CLEAR);
+        dc.drawCircle(cx, cy, (148 * s).toNumber());
+        for (var h = 0; h < 12; h++) {
+            if (h == 0 && Cfg.num("TopStyle", 0) != 2) { continue; } // keep top battery readout clear
+            var ha = (h.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var hIn = (h % 3 == 0 ? 128.0 : 137.0) * s;
+            var hOut = 148.0 * s;
+            dc.setPenWidth(((h % 3 == 0 ? 3 : 2) * s).toNumber() < 1 ? 1 : ((h % 3 == 0 ? 3 : 2) * s).toNumber());
+            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.75) : Cfg.dim(Cfg.color("TickColor"), 0.45), CLEAR);
+            dc.drawLine(
+                (cx.toFloat() + Math.cos(ha).toFloat() * hIn).toNumber(),
+                (cy.toFloat() + Math.sin(ha).toFloat() * hIn).toNumber(),
+                (cx.toFloat() + Math.cos(ha).toFloat() * hOut).toNumber(),
+                (cy.toFloat() + Math.sin(ha).toFloat() * hOut).toNumber()
+            );
+        }
+    }
+
+    private function drawAnalogHands(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var bgCol = aod ? 0x000000 : Cfg.background();
+        var timeCol = aod ? Cfg.dim(Cfg.color("TimeColor"), 0.55) : Cfg.color("TimeColor");
+        var topCol = aod ? Cfg.dim(Cfg.color("TopColor"), 0.45) : Cfg.color("TopColor");
+        var secCol = Cfg.color("SecColor");
+        var doGlow = _glow && !aod;
+
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawSkeletonHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, 88.0 * s, 18.0 * s, 7.0 * s, 2.5 * s, timeCol, bgCol, doGlow);
+        drawSkeletonHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, 128.0 * s, 22.0 * s, 5.2 * s, 1.8 * s, aod ? timeCol : topCol, bgCol, doGlow);
+
+        if (!aod && Cfg.flag("ShowSeconds", true)) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            var sx0 = (cx.toFloat() - sc * 28.0 * s).toNumber();
+            var sy0 = (cy.toFloat() - ss * 28.0 * s).toNumber();
+            var sx1 = (cx.toFloat() + sc * 140.0 * s).toNumber();
+            var sy1 = (cy.toFloat() + ss * 140.0 * s).toNumber();
+            if (doGlow) {
+                dc.setPenWidth((6 * s).toNumber() < 3 ? 3 : (6 * s).toNumber());
+                dc.setColor(Cfg.dim(secCol, 0.20), CLEAR);
+                dc.drawLine(sx0, sy0, sx1, sy1);
+            }
+            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
+            dc.setColor(secCol, CLEAR);
+            dc.drawLine(sx0, sy0, sx1, sy1);
+            if (Cfg.num("SecStyle", 0) == 1) {
+                if (doGlow) {
+                    dc.setColor(Cfg.dim(secCol, 0.28), CLEAR);
+                    dc.fillCircle(sx1, sy1, (8 * s).toNumber());
+                }
+                dc.setColor(secCol, CLEAR);
+                dc.fillCircle(sx1, sy1, (4 * s).toNumber());
+            }
+        }
+
+        // Hub cap
+        dc.setColor(aod ? Cfg.dim(topCol, 0.7) : topCol, CLEAR);
+        dc.fillCircle(cx, cy, (7 * s).toNumber());
+        dc.setColor(bgCol, CLEAR);
+        dc.fillCircle(cx, cy, (3 * s).toNumber());
     }
 
     // ---- drawing helpers -----------------------------------------------------
@@ -394,12 +602,13 @@ class FaceView extends WatchUi.WatchFace {
             }
         }
         var units = Cfg.flag("ShowUnits", true);
-        drawIconColored(dc, id, x, y - (24 * s).toNumber(), 7 * s, col);
+        var tiny = (r < 40 * s);
+        drawIconColored(dc, id, x, y - ((tiny ? 18 : 24) * s).toNumber(), (tiny ? 5.5 : 7.0) * s, col);
         dc.setColor(col, CLEAR);
-        dc.drawText(x, y + ((units ? 0 : 4) * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
+        dc.drawText(x, y + ((units ? (tiny ? 1 : 0) : 4) * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
         if (units) {
             dc.setColor(Cfg.dim(col, 0.7), CLEAR);
-            dc.drawText(x, y + (22 * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
+            dc.drawText(x, y + ((tiny ? 16 : 22) * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
         }
     }
 
@@ -456,20 +665,46 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
-    // Always-on display: black background, dimmed time and date plus a battery figure,
-    // the whole block shifted each minute to limit AMOLED burn-in.
+    // Always-on display: black background, dimmed hands (analog) or time (digital),
+    // shifted each minute to limit AMOLED burn-in.
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
-        var m = System.getClockTime().min;
+        var ct = System.getClockTime();
+        var m = ct.min;
         var dx = 0;
         var dy = 0;
         if (Cfg.flag("BurnInShift", true)) {
             dx = (((m % 5) - 2) * 4 * s).toNumber();
             dy = ((((m / 5) % 5) - 2) * 4 * s).toNumber();
         }
+        var aod = Cfg.num("AodContent", 0); // 0 time/date/battery, 1 time/battery, 2 time only
+        if (_dialStyle == 0) {
+            var acx = cx + dx;
+            var acy = cy + dy;
+            // Subtle dimmed cardinal ticks in AOD
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(Cfg.dim(Cfg.color("TickColor"), 0.35), CLEAR);
+            for (var q = 0; q < 4; q++) {
+                var qa = q * HALF_PI;
+                var qc = Math.cos(qa).toFloat();
+                var qs = Math.sin(qa).toFloat();
+                dc.drawLine((acx + qc * 138 * s).toNumber(), (acy + qs * 138 * s).toNumber(),
+                            (acx + qc * 150 * s).toNumber(), (acy + qs * 150 * s).toNumber());
+            }
+            if (aod == 0 && Cfg.flag("ShowDate", true)) {
+                dc.setColor(Cfg.dim(Cfg.color("DateColor"), 0.4), CLEAR);
+                dc.drawText(acx, acy - (68 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);
+            }
+            if (aod != 2) {
+                var batt = System.getSystemStats().battery.toNumber();
+                dc.setColor(Cfg.dim(Cfg.color("TopColor"), 0.42), CLEAR);
+                dc.drawText(acx, acy + (72 * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), batt + "%", JUST);
+            }
+            drawAnalogHands(dc, acx, acy, s, ct, 0.0, true);
+            return;
+        }
         var large = Cfg.num("TimeSize", 0) == 1;
         drawTime(dc, cx, cy, s, Cfg.dim(Cfg.color("TimeColor"), 0.6),
             large ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, dx, dy);
-        var aod = Cfg.num("AodContent", 0); // 0 time/date/battery, 1 time/battery, 2 time only
         if (aod == 0 && Cfg.flag("ShowDate", true)) {
             dc.setColor(Cfg.dim(Cfg.color("DateColor"), 0.45), CLEAR);
             dc.drawText(cx + dx, (134 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), dateString(), JUST);

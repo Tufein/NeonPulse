@@ -2,7 +2,7 @@
 """Generates resources/properties, settings and strings XML for all faces in faces/.
 
 Usage:
-    python3 tools/gen_face_settings.py              # all 15 faces in faces/
+    python3 tools/gen_face_settings.py              # all 12 faces in faces/
     python3 tools/gen_face_settings.py aurora       # one face
 """
 import os
@@ -61,6 +61,7 @@ FACES = {
     "meridian": {
         "app_name": "Meridian",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Accent theme", "list", 0, ["Cyan", "Lime", "Amber", "Coral", "Azure", "Monochrome"]),
             ("BgColor", "Background", "list", 0, ["Black", "Slate", "Charcoal"]),
             ("AccentMinutes", "Accent color on minutes", "boolean", True, None),
@@ -79,6 +80,7 @@ FACES = {
     "atlas": {
         "app_name": "Atlas",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Color scheme", "list", 0, ["Tactical", "Amber", "Slate"]),
             ("BgColor", "Background", "list", 0, ["Black", "Carbon", "Warm dark"]),
             ("TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]),
@@ -95,6 +97,7 @@ FACES = {
     "aurora": {
         "app_name": "Aurora",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Boreal Emerald", "Polar Violet", "Arctic Rose", "Solar Ice"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -106,36 +109,10 @@ FACES = {
             ("BurnInShift", "Shift always-on screen", "boolean", True, None),
         ],
     },
-    "helio": {
-        "app_name": "Helio",
-        "settings": [
-            ("Theme", "Theme", "list", 0, ["Tuscan Ivory", "Desert Clay", "Golden Dusk", "Nordic Sand"]),
-            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
-            ("ShowDate", "Show date", "boolean", True, None),
-            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
-            ("ShowSeconds", "Sweeping seconds hand", "boolean", True, None),
-            ("Field1", "Left data field", "list", 2, COLLECTION_FIELDS),
-            ("Field2", "Right data field", "list", 1, COLLECTION_FIELDS),
-            ("AodContent", "Always-on content", "list", 0, ["Hands + time", "Time only"]),
-            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
-        ],
-    },
-    "eclipse": {
-        "app_name": "Eclipse",
-        "settings": [
-            ("Theme", "Theme", "list", 0, ["Swiss Mono", "Vermilion Ink", "Cobalt Print", "Acid Noir"]),
-            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
-            ("ShowDate", "Show date", "boolean", True, None),
-            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
-            ("ShowEclipseBar", "Kinetic eclipse slider", "boolean", True, None),
-            ("BottomField", "Corner data field", "list", 1, COLLECTION_FIELDS),
-            ("AodContent", "Always-on content", "list", 0, ["Time + split line", "Time only"]),
-            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
-        ],
-    },
     "pulse": {
         "app_name": "Pulse",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Biometric Green", "Cardiac Coral", "Clinical Cyan", "Amber Lab"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -150,6 +127,7 @@ FACES = {
     "tempo": {
         "app_name": "Tempo",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Volt Yellow", "Track Orange", "Racing Cyan", "Scuderia Red"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -179,6 +157,7 @@ FACES = {
     "duo": {
         "app_name": "Duo",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Terminal Amber", "Eurostar Cyan", "Aviation Gold", "Boarding Paper"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -190,23 +169,10 @@ FACES = {
             ("BurnInShift", "Shift always-on screen", "boolean", True, None),
         ],
     },
-    "lumen": {
-        "app_name": "Lumen",
-        "settings": [
-            ("Theme", "Theme", "list", 0, ["Bone & Coral", "Klein Cobalt", "Matcha Ink", "Obsidian Volt"]),
-            ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
-            ("ShowDate", "Show date", "boolean", True, None),
-            ("DateFormat", "Date format", "list", 0, DATE_FMTS),
-            ("ShowVeil", "Rising seconds color veil", "boolean", True, None),
-            ("TopField", "Top status field", "list", 1, COLLECTION_FIELDS),
-            ("BottomField", "Bottom status field", "list", 3, COLLECTION_FIELDS),
-            ("AodContent", "Always-on content", "list", 0, ["Time + battery", "Time only"]),
-            ("BurnInShift", "Shift always-on screen", "boolean", True, None),
-        ],
-    },
     "vantage": {
         "app_name": "Vantage",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Olive Field", "Coyote Sand", "Cockpit Amber", "Night Ops Red"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -221,6 +187,7 @@ FACES = {
     "tide": {
         "app_name": "Tide",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Nordic Sea", "Pacific Daylight", "Golden Cove", "Storm Slate"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -235,6 +202,7 @@ FACES = {
     "luna": {
         "app_name": "Luna",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Royal Brass", "Obsidian Silver", "Rose Nebula", "Midnight Emerald"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
@@ -249,6 +217,7 @@ FACES = {
     "ember": {
         "app_name": "Ember",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Ember VFD", "Classic Sage LCD", "Amber Illuminator", "Indiglo Teal"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),

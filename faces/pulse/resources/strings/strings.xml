@@ -1,24 +1,27 @@
 <strings>
 <string id="AppName">Pulse</string>
+<string id="DialStyle">Dial style</string>
+<string id="Opt0">Analog</string>
+<string id="Opt1">Digital</string>
 <string id="Theme">Theme</string>
-<string id="Opt0">Biometric Green</string>
-<string id="Opt1">Cardiac Coral</string>
-<string id="Opt2">Clinical Cyan</string>
-<string id="Opt3">Amber Lab</string>
+<string id="Opt2">Biometric Green</string>
+<string id="Opt3">Cardiac Coral</string>
+<string id="Opt4">Clinical Cyan</string>
+<string id="Opt5">Amber Lab</string>
 <string id="TimeFormat">Time format</string>
-<string id="Opt4">Watch setting</string>
-<string id="Opt5">12 hour</string>
-<string id="Opt6">24 hour</string>
+<string id="Opt6">Watch setting</string>
+<string id="Opt7">12 hour</string>
+<string id="Opt8">24 hour</string>
 <string id="ShowDate">Show date</string>
 <string id="DateFormat">Date format</string>
-<string id="Opt7">SUN 22 NOV</string>
-<string id="Opt8">22 NOV</string>
-<string id="Opt9">22.11</string>
+<string id="Opt9">SUN 22 NOV</string>
+<string id="Opt10">22 NOV</string>
+<string id="Opt11">22.11</string>
 <string id="StepGoal">Daily step goal override (0=watch)</string>
 <string id="CalGoal">Daily calorie goal</string>
 <string id="HrMax">Max heart rate</string>
 <string id="AodContent">Always-on content</string>
-<string id="Opt10">Time + heart rate</string>
-<string id="Opt11">Time only</string>
+<string id="Opt12">Time + heart rate</string>
+<string id="Opt13">Time only</string>
 <string id="BurnInShift">Shift always-on screen</string>
 </strings>

@@ -11,6 +11,7 @@ import Toybox.WatchUi;
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 80; // 12.5 fps serene celestial cadence
     private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
@@ -57,6 +58,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _field2 as Number = 3;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -155,6 +158,7 @@ class FaceView extends WatchUi.WatchFace {
         _field2 = Cfg.num("Field2", 3);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -368,6 +372,46 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_ink, CLEAR);
         dc.fillCircle(px, py, (2 * s).toNumber());
 
+        if (_dialStyle == 0) {
+            // Observatory orrery analog: inclined orbit + brass chapter ring + antique Breguet-ring hands
+            dc.setPenWidth(1);
+            dc.setColor(Cfg.lerp(_sky, _brass, 0.35), CLEAR);
+            dc.drawCircle(cx, cy, (186 * s).toNumber());
+            for (var hi = 0; hi < 12; hi++) {
+                var ha = (hi.toFloat() / 12.0) * TWO_PI - HALF_PI;
+                var hc = Math.cos(ha).toFloat();
+                var hs = Math.sin(ha).toFloat();
+                var hIn = (hi % 3 == 0 ? 170.0 : 178.0) * s;
+                dc.setPenWidth(((hi % 3 == 0 ? 3 : 2) * s).toNumber() < 1 ? 1 : ((hi % 3 == 0 ? 3 : 2) * s).toNumber());
+                dc.setColor(hi % 3 == 0 ? _brass : _muted, CLEAR);
+                dc.drawLine((cx.toFloat() + hc * hIn).toNumber(), (cy.toFloat() + hs * hIn).toNumber(),
+                            (cx.toFloat() + hc * 186.0 * s).toNumber(), (cy.toFloat() + hs * 186.0 * s).toNumber());
+            }
+
+            // Moon metadata & observatory fields positioned calmly inside lower hemisphere
+            dc.setColor(_brass, CLEAR);
+            dc.drawText(cx, (286 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), _moonMeta, JUST);
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(cx, (310 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr + " · " + _doyStr, JUST);
+            }
+            if (_field1 > 0) {
+                dc.setColor(_ink, CLEAR);
+                dc.drawText((148 * s).toNumber(), (344 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f1Val, JUST);
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((148 * s).toNumber(), (366 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f1Lbl, JUST);
+            }
+            if (_field2 > 0) {
+                dc.setColor(_ink, CLEAR);
+                dc.drawText((306 * s).toNumber(), (344 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _f2Val, JUST);
+                dc.setColor(_muted, CLEAR);
+                dc.drawText((306 * s).toNumber(), (366 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
+            }
+
+            drawAnalogLunaHands(dc, cx, cy, s, ct, smoothSec, false);
+            return;
+        }
+
         // Engraved observatory brass rule + Moon Phase Metadata
         var metaY = (198 * s).toNumber();
         dc.setPenWidth(1);
@@ -406,11 +450,85 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    private function drawBreguetHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                     len as Float, tail as Float, col as Number, bgCol as Number, hw as Float) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var ringD = len * 0.72;
+        var rx = cx.toFloat() + ca * ringD;
+        var ry = cy.toFloat() + sa * ringD;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * (hw * 0.6); p0[1] = by + pyv * (hw * 0.6);
+        var p1 = _handPoly[1]; p1[0] = tx;                     p1[1] = ty;
+        var p2 = _handPoly[2]; p2[0] = bx - pxv * (hw * 0.6); p2[1] = by - pyv * (hw * 0.6);
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+        // Classic Breguet open-moon pomme ring near tip
+        dc.fillCircle(rx.toNumber(), ry.toNumber(), (hw * 1.15).toNumber());
+        dc.setColor(bgCol, CLEAR);
+        dc.fillCircle(rx.toNumber(), ry.toNumber(), (hw * 0.55).toNumber());
+    }
+
+    private function drawAnalogLunaHands(dc as Dc, cx as Number, cy as Number, s as Float,
+                                         ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var hrCol = aod ? _aodWhite : _ink;
+        var brCol = aod ? _aodAcc : _brass;
+        var bgCol = aod ? 0x000000 : _sky;
+
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawBreguetHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, aod ? 88.0 * s : 96.0 * s, 16.0 * s, hrCol, bgCol, 6.2 * s);
+        drawBreguetHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, aod ? 128.0 * s : 146.0 * s, 20.0 * s, brCol, bgCol, 5.0 * s);
+
+        // Sweeping brass celestial seconds needle tipped with tiny glowing star orb
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            var sx1 = (cx.toFloat() + sc * 162.0 * s).toNumber();
+            var sy1 = (cy.toFloat() + ss * 162.0 * s).toNumber();
+            dc.setPenWidth(2);
+            dc.setColor(_brass, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 26.0 * s).toNumber(), (cy.toFloat() - ss * 26.0 * s).toNumber(), sx1, sy1);
+            dc.fillCircle(sx1, sy1, (4.5 * s).toNumber());
+            dc.setColor(_ink, CLEAR);
+            dc.fillCircle(sx1, sy1, (2 * s).toNumber());
+        }
+
+        dc.setColor(brCol, CLEAR);
+        dc.fillCircle(cx, cy, (6.5 * s).toNumber());
+        dc.setColor(bgCol, CLEAR);
+        dc.fillCircle(cx, cy, (2.5 * s).toNumber());
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateCaches(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            if (_aodContent == 0) {
+                drawMoonDisc(dc, cx + dx, cy - (86 * s).toNumber() + dy, (22 * s).toNumber(), _moonPhase, _aodAcc, _aodAcc, 0x0A0A0A);
+            }
+            for (var q = 0; q < 4; q++) {
+                var qa = q * HALF_PI;
+                var qc = Math.cos(qa).toFloat();
+                var qs = Math.sin(qa).toFloat();
+                dc.setPenWidth(2);
+                dc.setColor(_aodAcc, CLEAR);
+                dc.drawLine((cx + dx + qc * 144.0 * s).toNumber(), (cy + dy + qs * 144.0 * s).toNumber(),
+                            (cx + dx + qc * 156.0 * s).toNumber(), (cy + dy + qs * 156.0 * s).toNumber());
+            }
+            drawAnalogLunaHands(dc, cx + dx, cy + dy, s, ct, 0.0, true);
+            return;
+        }
         if (_aodContent == 0) {
             drawMoonDisc(dc, cx + dx, cy - (74 * s).toNumber() + dy, (26 * s).toNumber(), _moonPhase, _aodAcc, _aodAcc, 0x0A0A0A);
             dc.setColor(_aodWhite, CLEAR);

@@ -1,81 +1,85 @@
 <settings>
-<setting propertyKey="@Properties.Theme" title="@Strings.Theme"><settingConfig type="list">
+<setting propertyKey="@Properties.DialStyle" title="@Strings.DialStyle"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt0</listEntry>
 <listEntry value="1">@Strings.Opt1</listEntry>
-<listEntry value="2">@Strings.Opt2</listEntry>
-<listEntry value="3">@Strings.Opt3</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.Theme" title="@Strings.Theme"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt2</listEntry>
+<listEntry value="1">@Strings.Opt3</listEntry>
+<listEntry value="2">@Strings.Opt4</listEntry>
+<listEntry value="3">@Strings.Opt5</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormat"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt4</listEntry>
-<listEntry value="1">@Strings.Opt5</listEntry>
-<listEntry value="2">@Strings.Opt6</listEntry>
+<listEntry value="0">@Strings.Opt6</listEntry>
+<listEntry value="1">@Strings.Opt7</listEntry>
+<listEntry value="2">@Strings.Opt8</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDate"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormat"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt7</listEntry>
-<listEntry value="1">@Strings.Opt8</listEntry>
-<listEntry value="2">@Strings.Opt9</listEntry>
+<listEntry value="0">@Strings.Opt9</listEntry>
+<listEntry value="1">@Strings.Opt10</listEntry>
+<listEntry value="2">@Strings.Opt11</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.TzOffset" title="@Strings.TzOffset"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt10</listEntry>
-<listEntry value="1">@Strings.Opt11</listEntry>
-<listEntry value="2">@Strings.Opt12</listEntry>
-<listEntry value="3">@Strings.Opt13</listEntry>
-<listEntry value="4">@Strings.Opt14</listEntry>
-<listEntry value="5">@Strings.Opt15</listEntry>
-<listEntry value="6">@Strings.Opt16</listEntry>
-<listEntry value="7">@Strings.Opt17</listEntry>
-<listEntry value="8">@Strings.Opt18</listEntry>
-<listEntry value="9">@Strings.Opt19</listEntry>
-<listEntry value="10">@Strings.Opt20</listEntry>
-<listEntry value="11">@Strings.Opt21</listEntry>
-<listEntry value="12">@Strings.Opt22</listEntry>
-<listEntry value="13">@Strings.Opt23</listEntry>
-<listEntry value="14">@Strings.Opt24</listEntry>
-<listEntry value="15">@Strings.Opt25</listEntry>
-<listEntry value="16">@Strings.Opt26</listEntry>
-<listEntry value="17">@Strings.Opt27</listEntry>
-<listEntry value="18">@Strings.Opt28</listEntry>
-<listEntry value="19">@Strings.Opt29</listEntry>
-<listEntry value="20">@Strings.Opt30</listEntry>
-<listEntry value="21">@Strings.Opt31</listEntry>
-<listEntry value="22">@Strings.Opt32</listEntry>
-<listEntry value="23">@Strings.Opt33</listEntry>
-<listEntry value="24">@Strings.Opt34</listEntry>
-<listEntry value="25">@Strings.Opt35</listEntry>
+<listEntry value="0">@Strings.Opt12</listEntry>
+<listEntry value="1">@Strings.Opt13</listEntry>
+<listEntry value="2">@Strings.Opt14</listEntry>
+<listEntry value="3">@Strings.Opt15</listEntry>
+<listEntry value="4">@Strings.Opt16</listEntry>
+<listEntry value="5">@Strings.Opt17</listEntry>
+<listEntry value="6">@Strings.Opt18</listEntry>
+<listEntry value="7">@Strings.Opt19</listEntry>
+<listEntry value="8">@Strings.Opt20</listEntry>
+<listEntry value="9">@Strings.Opt21</listEntry>
+<listEntry value="10">@Strings.Opt22</listEntry>
+<listEntry value="11">@Strings.Opt23</listEntry>
+<listEntry value="12">@Strings.Opt24</listEntry>
+<listEntry value="13">@Strings.Opt25</listEntry>
+<listEntry value="14">@Strings.Opt26</listEntry>
+<listEntry value="15">@Strings.Opt27</listEntry>
+<listEntry value="16">@Strings.Opt28</listEntry>
+<listEntry value="17">@Strings.Opt29</listEntry>
+<listEntry value="18">@Strings.Opt30</listEntry>
+<listEntry value="19">@Strings.Opt31</listEntry>
+<listEntry value="20">@Strings.Opt32</listEntry>
+<listEntry value="21">@Strings.Opt33</listEntry>
+<listEntry value="22">@Strings.Opt34</listEntry>
+<listEntry value="23">@Strings.Opt35</listEntry>
+<listEntry value="24">@Strings.Opt36</listEntry>
+<listEntry value="25">@Strings.Opt37</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.TzLabel" title="@Strings.TzLabel"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt36</listEntry>
-<listEntry value="1">@Strings.Opt37</listEntry>
-<listEntry value="2">@Strings.Opt38</listEntry>
-<listEntry value="3">@Strings.Opt39</listEntry>
-<listEntry value="4">@Strings.Opt40</listEntry>
-<listEntry value="5">@Strings.Opt41</listEntry>
-<listEntry value="6">@Strings.Opt42</listEntry>
-<listEntry value="7">@Strings.Opt43</listEntry>
-<listEntry value="8">@Strings.Opt44</listEntry>
-<listEntry value="9">@Strings.Opt45</listEntry>
-<listEntry value="10">@Strings.Opt46</listEntry>
-<listEntry value="11">@Strings.Opt47</listEntry>
+<listEntry value="0">@Strings.Opt38</listEntry>
+<listEntry value="1">@Strings.Opt39</listEntry>
+<listEntry value="2">@Strings.Opt40</listEntry>
+<listEntry value="3">@Strings.Opt41</listEntry>
+<listEntry value="4">@Strings.Opt42</listEntry>
+<listEntry value="5">@Strings.Opt43</listEntry>
+<listEntry value="6">@Strings.Opt44</listEntry>
+<listEntry value="7">@Strings.Opt45</listEntry>
+<listEntry value="8">@Strings.Opt46</listEntry>
+<listEntry value="9">@Strings.Opt47</listEntry>
+<listEntry value="10">@Strings.Opt48</listEntry>
+<listEntry value="11">@Strings.Opt49</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.BottomField" title="@Strings.BottomField"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt48</listEntry>
-<listEntry value="1">@Strings.Opt49</listEntry>
-<listEntry value="2">@Strings.Opt50</listEntry>
-<listEntry value="3">@Strings.Opt51</listEntry>
-<listEntry value="4">@Strings.Opt52</listEntry>
-<listEntry value="5">@Strings.Opt53</listEntry>
-<listEntry value="6">@Strings.Opt54</listEntry>
-<listEntry value="7">@Strings.Opt55</listEntry>
-<listEntry value="8">@Strings.Opt56</listEntry>
-<listEntry value="9">@Strings.Opt57</listEntry>
-<listEntry value="10">@Strings.Opt58</listEntry>
-<listEntry value="11">@Strings.Opt59</listEntry>
-<listEntry value="12">@Strings.Opt60</listEntry>
+<listEntry value="0">@Strings.Opt50</listEntry>
+<listEntry value="1">@Strings.Opt51</listEntry>
+<listEntry value="2">@Strings.Opt52</listEntry>
+<listEntry value="3">@Strings.Opt53</listEntry>
+<listEntry value="4">@Strings.Opt54</listEntry>
+<listEntry value="5">@Strings.Opt55</listEntry>
+<listEntry value="6">@Strings.Opt56</listEntry>
+<listEntry value="7">@Strings.Opt57</listEntry>
+<listEntry value="8">@Strings.Opt58</listEntry>
+<listEntry value="9">@Strings.Opt59</listEntry>
+<listEntry value="10">@Strings.Opt60</listEntry>
+<listEntry value="11">@Strings.Opt61</listEntry>
+<listEntry value="12">@Strings.Opt62</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.AodContent" title="@Strings.AodContent"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt61</listEntry>
-<listEntry value="1">@Strings.Opt62</listEntry>
+<listEntry value="0">@Strings.Opt63</listEntry>
+<listEntry value="1">@Strings.Opt64</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.BurnInShift" title="@Strings.BurnInShift"><settingConfig type="boolean"/></setting>
 </settings>

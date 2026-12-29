@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and sign all 16 watchfaces (Vesper, Solstice, Meridian, Atlas + 12 Vesper Collection faces)
+# Build and sign all 13 watchfaces (Vesper, Solstice, Meridian, Atlas + 9 Vesper Collection faces)
 # with strict -l 3 typechecking.
 # Usage:
-#   tools/build-all.sh              # checks + strict builds for all 16 faces
+#   tools/build-all.sh              # checks + strict builds for all 13 faces
 #   tools/build-all.sh aurora       # build a single face
 #
 # Optional env vars: GARMIN_KEY, DEVICE, OUT_DIR, MONKEYC, SKIP_CHECKS=1
@@ -64,7 +64,7 @@ build_one() {
 
 TARGETS=("$@")
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
-    TARGETS=(vesper solstice meridian atlas aurora helio eclipse pulse tempo chrono duo lumen vantage tide luna ember)
+    TARGETS=(vesper solstice meridian atlas aurora pulse tempo chrono duo vantage tide luna ember)
 fi
 
 for t in "${TARGETS[@]}"; do
@@ -74,13 +74,10 @@ for t in "${TARGETS[@]}"; do
         meridian) build_one meridian Meridian "faces/meridian" ;;
         atlas)    build_one atlas    Atlas    "faces/atlas" ;;
         aurora)   build_one aurora   Aurora   "faces/aurora" ;;
-        helio)    build_one helio    Helio    "faces/helio" ;;
-        eclipse)  build_one eclipse  Eclipse  "faces/eclipse" ;;
         pulse)    build_one pulse    Pulse    "faces/pulse" ;;
         tempo)    build_one tempo    Tempo    "faces/tempo" ;;
         chrono)   build_one chrono   Chrono   "faces/chrono" ;;
         duo)      build_one duo      Duo      "faces/duo" ;;
-        lumen)    build_one lumen    Lumen    "faces/lumen" ;;
         vantage)  build_one vantage  Vantage  "faces/vantage" ;;
         tide)     build_one tide     Tide     "faces/tide" ;;
         luna)     build_one luna     Luna     "faces/luna" ;;

@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
@@ -12,6 +13,8 @@ import Toybox.WatchUi;
 // and two recessed lower LCD data panels.
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps crisp LCD cadence & blinking colon
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -54,6 +57,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _field2 as Number = 3;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached state (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -157,6 +162,7 @@ class FaceView extends WatchUi.WatchFace {
         _field2 = Cfg.num("Field2", 3);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -360,6 +366,12 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_frame, CLEAR);
         dc.drawLine(lx + (10 * s).toNumber(), div1Y, lx + lw - (10 * s).toNumber(), div1Y);
 
+        if (_dialStyle == 0) {
+            var smoothSec = ct.sec.toFloat() + (subMs.toFloat() / 1000.0);
+            drawAnalogEmber(dc, cx, ly, lw, s, ct, smoothSec, subMs, false);
+            return;
+        }
+
         // CENTER HERO: Custom Vector 7-Segment Polygon Digits (HH:MM + smaller SS!)
         var dw = 46.0 * s;
         var dh = 86.0 * s;
@@ -432,11 +444,138 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    private function drawBlockHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                   len as Float, tail as Float, hw as Float, col as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hw; p0[1] = by + pyv * hw;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * hw; p1[1] = ty + pyv * hw;
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * hw; p2[1] = ty - pyv * hw;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hw; p3[1] = by - pyv * hw;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogEmber(dc as Dc, cx as Number, ly as Number, lw as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float, subMs as Number, aod as Boolean) as Void {
+        var acy = aod ? ((227 * s).toNumber() + ly) : (ly + 114 * s).toNumber();
+        var rDial = aod ? (122.0 * s) : (56.0 * s);
+        var lx = cx - lw / 2;
+        var handCol = aod ? _aodSeg : _segOn;
+        var ghostCol = _segGhost;
+
+        if (!aod) {
+            // Left recessed square LCD analog chamber + right compact 7-seg digital sub-window!
+            var dialCx = lx + (92 * s).toNumber();
+            var dialCy = ly + (120 * s).toNumber();
+
+            // Subtle LCD glass dial ring & beveled quartz hour blocks
+            dc.setPenWidth(1);
+            dc.setColor(_frame, CLEAR);
+            dc.drawRoundedRectangle(dialCx - (66 * s).toNumber(), dialCy - (64 * s).toNumber(), (132 * s).toNumber(), (128 * s).toNumber(), (6 * s).toNumber());
+            for (var i = 0; i < 12; i++) {
+                var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+                var bx = (dialCx.toFloat() + Math.cos(a).toFloat() * rDial).toNumber();
+                var by = (dialCy.toFloat() + Math.sin(a).toFloat() * rDial).toNumber();
+                var sz = (i % 3 == 0 ? 5 : 3) * s;
+                dc.setColor((i % 3 == 0) ? _segOn : (_showGhost ? ghostCol : _muted), CLEAR);
+                dc.fillRectangle((bx - sz / 2).toNumber(), (by - sz / 2).toNumber(), sz.toNumber(), sz.toNumber());
+            }
+
+            // Right LCD 7-segment sub-window: digital HH:MM/SS + blinking colon!
+            var subX = cx + (10 * s).toNumber();
+            var dw = 26.0 * s; var dh = 46.0 * s; var st = 4.8 * s; var gap = 6.0 * s;
+            drawDigit(dc, subX.toFloat(), (ly + 66 * s), dw, dh, st, _s0, _segOn, ghostCol, _showGhost);
+            drawDigit(dc, (subX + dw + gap), (ly + 66 * s), dw, dh, st, _s1, _segOn, ghostCol, _showGhost);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(subX + (30 * s).toNumber(), ly + (126 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), "SEC", JUST);
+
+            var fVal = pick(_valFont, Graphics.FONT_SMALL);
+            var fTiny = pick(_tinyFont, Graphics.FONT_XTINY);
+            if (_field1 > 0) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(subX + (4 * s).toNumber(), ly + (148 * s).toNumber(), fTiny, _f1Lbl, LEFT_VC);
+                dc.setColor(_segOn, CLEAR);
+                dc.drawText(subX + (4 * s).toNumber(), ly + (170 * s).toNumber(), fVal, _f1Val, LEFT_VC);
+            }
+            if (_field2 > 0) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(lx + (18 * s).toNumber(), ly + (208 * s).toNumber(), fTiny, _f2Lbl, LEFT_VC);
+                dc.setColor(_segOn, CLEAR);
+                dc.drawText(lx + (18 * s).toNumber(), ly + (234 * s).toNumber(), fVal, _f2Val, LEFT_VC);
+            }
+
+            // Bottom cadence bar inside right/lower LCD strip
+            var cadN = 8; var cadW = (14 * s).toNumber(); var cadG = (4 * s).toNumber();
+            var cadX0 = cx + (12 * s).toNumber();
+            var cadY = ly + (226 * s).toNumber();
+            var activeBlk = ((subMs * cadN) / 1000) % cadN;
+            for (var k = 0; k < cadN; k++) {
+                dc.setColor((k <= activeBlk) ? _segOn : ghostCol, CLEAR);
+                dc.fillRectangle(cadX0 + k * (cadW + cadG), cadY, cadW, (7 * s).toNumber());
+            }
+
+            // LCD divider line
+            var div2Y = ly + (188 * s).toNumber();
+            dc.setPenWidth(2);
+            dc.setColor(_frame, CLEAR);
+            dc.drawLine(lx + (10 * s).toNumber(), div2Y, lx + lw - (10 * s).toNumber(), div2Y);
+
+            // Retro blocky beveled quartz hands inside left LCD dial chamber
+            var secFrac = smoothSec / 60.0;
+            var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+            var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+            drawBlockHand(dc, dialCx, dialCy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 8.0 * s, 4.2 * s, handCol);
+            drawBlockHand(dc, dialCx, dialCy, minFrac * TWO_PI - HALF_PI, rDial * 0.80, 10.0 * s, 3.0 * s, _ink);
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            dc.setPenWidth(2);
+            dc.setColor(_segOn, CLEAR);
+            dc.drawLine((dialCx.toFloat() - Math.cos(sAng).toFloat() * 12.0 * s).toNumber(),
+                        (dialCy.toFloat() - Math.sin(sAng).toFloat() * 12.0 * s).toNumber(),
+                        (dialCx.toFloat() + Math.cos(sAng).toFloat() * (rDial - 4.0 * s)).toNumber(),
+                        (dialCy.toFloat() + Math.sin(sAng).toFloat() * (rDial - 4.0 * s)).toNumber());
+            var cap = (4 * s).toNumber();
+            dc.setColor(_segOn, CLEAR);
+            dc.fillRectangle(dialCx - cap, dialCy - cap, cap * 2, cap * 2);
+            return;
+        }
+
+        // Pure OLED black AOD quartz analog hands (no second hand)
+        for (var q = 0; q < 4; q++) {
+            var qa = q * HALF_PI;
+            var bxA = (cx.toFloat() + Math.cos(qa).toFloat() * rDial).toNumber();
+            var byA = (acy.toFloat() + Math.sin(qa).toFloat() * rDial).toNumber();
+            dc.setColor(_aodMuted, CLEAR);
+            dc.fillRectangle(bxA - 4, byA - 4, 8, 8);
+        }
+        var minFracA = ct.min.toFloat() / 60.0;
+        var hrFracA = ((ct.hour % 12).toFloat() + minFracA) / 12.0;
+        drawBlockHand(dc, cx, acy, hrFracA * TWO_PI - HALF_PI, rDial * 0.56, 12.0 * s, 5.5 * s, handCol);
+        drawBlockHand(dc, cx, acy, minFracA * TWO_PI - HALF_PI, rDial * 0.82, 16.0 * s, 3.8 * s, handCol);
+        dc.setColor(handCol, CLEAR);
+        dc.fillRectangle(cx - 5, acy - 5, 10, 10);
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateCaches(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            drawAnalogEmber(dc, cx + dx, dy, (326 * s).toNumber(), s, ct, 0.0, 0, true);
+            if (_aodContent == 0) {
+                dc.setColor(_aodMuted, CLEAR);
+                dc.drawText(cx + dx, cy + (72 * s).toNumber() + dy, pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            }
+            return;
+        }
         // Crisp dimmed custom 7-segment digits on pure OLED black!
         var dw = 48.0 * s;
         var dh = 88.0 * s;

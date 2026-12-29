@@ -1,4 +1,5 @@
 <properties>
+<property id="DialStyle" type="number">0</property>
 <property id="Theme" type="number">0</property>
 <property id="BgColor" type="number">0</property>
 <property id="AccentMinutes" type="boolean">true</property>

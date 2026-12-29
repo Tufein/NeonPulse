@@ -12,6 +12,8 @@ import Toybox.WatchUi;
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps crisp mechanical flap motion
     private const FLIP_MS = 220;
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const LEFT_VC = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -54,6 +56,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _bottomField as Number = 1;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached strings (<= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -154,6 +158,7 @@ class FaceView extends WatchUi.WatchFace {
         _bottomField = Cfg.num("BottomField", 1);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -277,6 +282,11 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_ink, _bg);
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
+
+        if (_dialStyle == 0) {
+            drawAnalogDuo(dc, cx, cy, s, ct, smoothSec, false);
+            return;
+        }
 
         // TOP: Linear 24-hour World Day/Night Timeline Ribbon (no circular ring!)
         if (_showDate) {
@@ -407,11 +417,160 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    private function drawFacetHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                   len as Float, tail as Float, hw as Float, col as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var p0 = _handPoly[0]; p0[0] = cx.toFloat() - ca * tail;                p0[1] = cy.toFloat() - sa * tail;
+        var p1 = _handPoly[1]; p1[0] = cx.toFloat() + ca * (len * 0.25) + pxv * hw; p1[1] = cy.toFloat() + sa * (len * 0.25) + pyv * hw;
+        var p2 = _handPoly[2]; p2[0] = cx.toFloat() + ca * len;                 p2[1] = cy.toFloat() + sa * len;
+        var p3 = _handPoly[3]; p3[0] = cx.toFloat() + ca * (len * 0.25) - pxv * hw; p3[1] = cy.toFloat() + sa * (len * 0.25) - pyv * hw;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogDuo(dc as Dc, cx as Number, cy as Number, s as Float,
+                                   ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var rBezel = 194.0 * s;
+        var rInner = 166.0 * s;
+        var hrCol = aod ? _aodWhite : _ink;
+        var accCol = aod ? _aodAcc : _acc;
+
+        if (!aod) {
+            // Bi-color 24-hour GMT bezel ring (day gold 06..18 top/right/bot? No, 12=noon at top, 00=midnight at bottom!)
+            dc.setPenWidth((18 * s).toNumber());
+            dc.setColor(_nightCol, CLEAR);
+            dc.drawArc(cx, cy, rBezel.toNumber(), Graphics.ARC_CLOCKWISE, 0, 180);
+            dc.setColor(_dayCol, CLEAR);
+            dc.drawArc(cx, cy, rBezel.toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+
+            // 24-hour GMT numerals around outer bezel (24=bottom, 12=top, 06=left, 18=right)
+            var fTiny = pick(_tinyFont, Graphics.FONT_XTINY);
+            var hMarks = [0, 6, 12, 18];
+            for (var m = 0; m < hMarks.size(); m++) {
+                var hv = hMarks[m] as Number;
+                // 00 at bottom (6 o'clock), 12 at top (12 o'clock)
+                var ha = ((hv.toFloat() + 12.0) / 24.0) * TWO_PI - HALF_PI;
+                var hx = (cx.toFloat() + Math.cos(ha).toFloat() * rBezel).toNumber();
+                var hy = (cy.toFloat() + Math.sin(ha).toFloat() * rBezel).toNumber();
+                if (hv == 6 || hv == 18) {
+                    dc.setColor(_tileBot, CLEAR);
+                    dc.fillCircle(hx, hy, (12 * s).toNumber());
+                }
+                dc.setColor((hv == 12) ? _hinge : _ink, CLEAR);
+                dc.drawText(hx, hy, fTiny, hv.format("%02d"), JUST);
+            }
+
+            // Inner 12-hour Solari index ticks
+            for (var i = 0; i < 12; i++) {
+                var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+                var ca = Math.cos(a).toFloat();
+                var sa = Math.sin(a).toFloat();
+                var tIn = rInner - ((i % 3 == 0) ? 14.0 : 8.0) * s;
+                dc.setPenWidth(((i % 3 == 0 ? 4 : 2) * s).toNumber() < 1 ? 1 : ((i % 3 == 0 ? 4 : 2) * s).toNumber());
+                dc.setColor(i == 0 ? _acc : _ink, CLEAR);
+                dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (cy.toFloat() + sa * tIn).toNumber(),
+                            (cx.toFloat() + ca * rInner).toNumber(), (cy.toFloat() + sa * rInner).toNumber());
+            }
+
+            // Upper Solari date plaque
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(cx, (124 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            }
+
+            // Lower hinged Solari boarding plaque with IATA badge + second-city time + metric
+            var pw = (164 * s).toNumber();
+            var ph = (52 * s).toNumber();
+            var px = cx - pw / 2;
+            var py = (292 * s).toNumber();
+            dc.setColor(_tileBot, CLEAR);
+            dc.fillRoundedRectangle(px, py, pw, ph, (8 * s).toNumber());
+            dc.setPenWidth(1);
+            dc.setColor(_hinge, CLEAR);
+            dc.drawRoundedRectangle(px, py, pw, ph, (8 * s).toNumber());
+            // Hinge line
+            dc.fillRectangle(px, py + ph / 2, pw, 2);
+
+            dc.setColor(_acc, CLEAR);
+            dc.drawText(px + (40 * s).toNumber(), py + (15 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualName, JUST);
+            dc.setColor(_ink, CLEAR);
+            dc.drawText(px + (116 * s).toNumber(), py + (15 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dualTime, JUST);
+            if (_bottomField > 0) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(cx, py + (39 * s).toNumber(), pick(_tinyFont, Graphics.FONT_XTINY), _botLbl + "  " + _botVal, JUST);
+            }
+        } else {
+            // Minimalist AOD cardinal ticks
+            for (var q = 0; q < 4; q++) {
+                var qa = q * HALF_PI;
+                var qc = Math.cos(qa).toFloat();
+                var qs = Math.sin(qa).toFloat();
+                dc.setPenWidth(2);
+                dc.setColor(_aodWhite, CLEAR);
+                dc.drawLine((cx.toFloat() + qc * 138.0 * s).toNumber(), (cy.toFloat() + qs * 138.0 * s).toNumber(),
+                            (cx.toFloat() + qc * 150.0 * s).toNumber(), (cy.toFloat() + qs * 150.0 * s).toNumber());
+            }
+        }
+
+        // GMT 24-hour arrow hand pointing to 2nd timezone on 24h day/night bezel!
+        var gmtAng = ((_dualHrFrac + 0.5) * TWO_PI) - HALF_PI;
+        var gc = Math.cos(gmtAng).toFloat();
+        var gs = Math.sin(gmtAng).toFloat();
+        var gx1 = (cx.toFloat() + gc * (aod ? 124.0 * s : 162.0 * s)).toNumber();
+        var gy1 = (cy.toFloat() + gs * (aod ? 124.0 * s : 162.0 * s)).toNumber();
+        dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+        dc.setColor(accCol, CLEAR);
+        dc.drawLine(cx, cy, gx1, gy1);
+        // Hollow triangle GMT tip marker
+        dc.fillCircle(gx1, gy1, (6 * s).toNumber());
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillCircle(gx1, gy1, (3 * s).toNumber());
+
+        // Main local hour & minute faceted hands
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawFacetHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, aod ? 88.0 * s : 96.0 * s, 16.0 * s, 7.5 * s, hrCol);
+        drawFacetHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, aod ? 126.0 * s : 142.0 * s, 20.0 * s, 5.5 * s, hrCol);
+
+        // Sweeping airport-orange seconds needle with lollipop tip
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            var sx1 = (cx.toFloat() + sc * 154.0 * s).toNumber();
+            var sy1 = (cy.toFloat() + ss * 154.0 * s).toNumber();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_acc, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 28.0 * s).toNumber(), (cy.toFloat() - ss * 28.0 * s).toNumber(), sx1, sy1);
+            dc.fillCircle((cx.toFloat() + sc * 124.0 * s).toNumber(), (cy.toFloat() + ss * 124.0 * s).toNumber(), (5 * s).toNumber());
+            dc.setColor(_ink, CLEAR);
+            dc.fillCircle((cx.toFloat() + sc * 124.0 * s).toNumber(), (cy.toFloat() + ss * 124.0 * s).toNumber(), (2.5 * s).toNumber());
+        }
+
+        dc.setColor(accCol, CLEAR);
+        dc.fillCircle(cx, cy, (7 * s).toNumber());
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillCircle(cx, cy, (3 * s).toNumber());
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            drawAnalogDuo(dc, cx + dx, cy + dy, s, ct, 0.0, true);
+            if (_aodContent == 0) {
+                dc.setColor(_aodAcc, CLEAR);
+                dc.drawText(cx + dx, cy + (76 * s).toNumber() + dy, pick(_lblFont, Graphics.FONT_SMALL), _dualName + "  " + _dualTime, JUST);
+            }
+            return;
+        }
         dc.setColor(_aodWhite, CLEAR);
         dc.drawText(cx + dx, cy - (14 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeFull, JUST);
         if (_aodContent == 0) {

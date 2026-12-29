@@ -15,6 +15,7 @@ class FaceView extends WatchUi.WatchFace {
     private const SEC_PULSE_MS = 650;
     private const BAR_ANIM_MS = 650;
     private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
 
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
@@ -46,6 +47,7 @@ class FaceView extends WatchUi.WatchFace {
     // Fonts
     private var _fontW as Number = -1;
     private var _timeFont as VectorFont? = null;
+    private var _numFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
     private var _barValFont as VectorFont? = null;
     private var _barLblFont as VectorFont? = null;
@@ -75,7 +77,9 @@ class FaceView extends WatchUi.WatchFace {
     private var _hrMax as Number = 190;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _dialStyle as Number = 0;
     private var _chipIds as Array<Number> = [2, 3, 7];
+    private var _handPoly as Array<Array<Numeric>> = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
 
     // Cached metrics & formatted labels (refreshed <= 1 Hz)
     private var _lastMetricSec as Number = -1;
@@ -205,6 +209,7 @@ class FaceView extends WatchUi.WatchFace {
         _hrMax = Cfg.num("HrMax", 190);
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _chipIds[0] = Cfg.num("Chip1", 2);
         _chipIds[1] = Cfg.num("Chip2", 3);
         _chipIds[2] = Cfg.num("Chip3", 7);
@@ -326,6 +331,7 @@ class FaceView extends WatchUi.WatchFace {
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = vfont(true, 118.0, w);
+        _numFont = vfont(true, 26.0, w);
         _dateFont = vfont(true, 19.0, w);
         _barValFont = vfont(true, 16.0, w);
         _barLblFont = vfont(false, 11.0, w);
@@ -417,12 +423,19 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(cx - miniHalf, ruleY, cx + miniHalf, ruleY);
         }
 
-        // Giant stacked digital time
-        var timeFont = pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        dc.setColor(WHITE, CLEAR);
-        dc.drawText(cx, (162 * s).toNumber(), timeFont, _hhStr, JUST);
-        dc.setColor(_minColor, CLEAR);
-        dc.drawText(cx, (268 * s).toNumber(), timeFont, _mmStr, JUST);
+        if (_dialStyle == 0) {
+            var subMsA = nowMs - _secAnchorMs;
+            if (subMsA < 0 || subMsA > 1200) { subMsA = 0; }
+            var smoothSec = ct.sec.toFloat() + (subMsA.toFloat() / 1000.0);
+            drawAnalogMeridian(dc, cx, cy, s, ct, smoothSec, false);
+        } else {
+            // Giant stacked digital time
+            var timeFont = pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT);
+            dc.setColor(WHITE, CLEAR);
+            dc.drawText(cx, (162 * s).toNumber(), timeFont, _hhStr, JUST);
+            dc.setColor(_minColor, CLEAR);
+            dc.drawText(cx, (268 * s).toNumber(), timeFont, _mmStr, JUST);
+        }
 
         // Slim vertical progress bars on left & right edges (eased via System.getTimer())
         var bw = (8 * s).toNumber();
@@ -505,6 +518,86 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(mcx, y + (38 * s).toNumber(), pick(_chipLblFont, Graphics.FONT_XTINY), lbl, JUST);
     }
 
+    private function drawRectHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                  len as Float, tail as Float, hw as Float, col as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hw; p0[1] = by + pyv * hw;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * hw; p1[1] = ty + pyv * hw;
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * hw; p2[1] = ty - pyv * hw;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hw; p3[1] = by - pyv * hw;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+    }
+
+    private function drawAnalogMeridian(dc as Dc, cx as Number, cy as Number, s as Float,
+                                        ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var acy = aod ? cy : (210 * s).toNumber();
+        var rDial = aod ? (116.0 * s) : (104.0 * s);
+        var hrCol = aod ? _whiteDim50 : WHITE;
+        var minCol = aod ? _accDim45 : _minColor;
+        var tickCol = aod ? _mutedDim30 : _mutedDim65;
+
+        // Typographic architectural dial: bold 12/3/6/9 numerals + razor hairline indices
+        var nf = pick(_numFont, Graphics.FONT_SMALL);
+        for (var i = 0; i < 12; i++) {
+            var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            if (i % 3 == 0) {
+                if (!aod) {
+                    var lbl = (i == 0) ? "12" : (i == 3 ? "3" : (i == 6 ? "6" : "9"));
+                    dc.setColor(i == 0 ? _acc : WHITE, CLEAR);
+                    dc.drawText((cx.toFloat() + ca * (rDial - 14.0 * s)).toNumber(),
+                                (acy.toFloat() + sa * (rDial - 14.0 * s)).toNumber(), nf, lbl, JUST);
+                } else {
+                    dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+                    dc.setColor(tickCol, CLEAR);
+                    dc.drawLine((cx.toFloat() + ca * (rDial - 12.0 * s)).toNumber(),
+                                (acy.toFloat() + sa * (rDial - 12.0 * s)).toNumber(),
+                                (cx.toFloat() + ca * rDial).toNumber(),
+                                (acy.toFloat() + sa * rDial).toNumber());
+                }
+            } else {
+                dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+                dc.setColor(tickCol, CLEAR);
+                dc.drawLine((cx.toFloat() + ca * (rDial - 8.0 * s)).toNumber(),
+                            (acy.toFloat() + sa * (rDial - 8.0 * s)).toNumber(),
+                            (cx.toFloat() + ca * rDial).toNumber(),
+                            (acy.toFloat() + sa * rDial).toNumber());
+            }
+        }
+
+        // Architectural crisp rectangular hands (zero taper, pure Swiss-typographic DNA)
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+        drawRectHand(dc, cx, acy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 10.0 * s, 4.8 * s, hrCol);
+        drawRectHand(dc, cx, acy, minFrac * TWO_PI - HALF_PI, rDial * 0.84, 14.0 * s, 3.2 * s, minCol);
+
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_acc, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 18.0 * s).toNumber(), (acy.toFloat() - ss * 18.0 * s).toNumber(),
+                        (cx.toFloat() + sc * (rDial - 4.0 * s)).toNumber(), (acy.toFloat() + ss * (rDial - 4.0 * s)).toNumber());
+        }
+
+        var cap = (6 * s).toNumber();
+        dc.setColor(minCol, CLEAR);
+        dc.fillRectangle(cx - cap, acy - cap, cap * 2, cap * 2);
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillRectangle(cx - cap / 2, acy - cap / 2, cap, cap);
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float,
                                   ct as System.ClockTime) as Void {
         updateTimeStrings(ct);
@@ -514,6 +607,15 @@ class FaceView extends WatchUi.WatchFace {
         if (_burnInShift) {
             dx = (((m % 5) - 2) * 3 * s).toNumber();
             dy = ((((m / 5) % 5) - 2) * 3 * s).toNumber();
+        }
+        if (_dialStyle == 0) {
+            drawAnalogMeridian(dc, cx + dx, cy + dy, s, ct, 0.0, true);
+            if (_aodContent == 0) {
+                var batt = System.getSystemStats().battery.toNumber();
+                dc.setColor(_mutedDim65, CLEAR);
+                dc.drawText(cx + dx, cy + (136 * s).toNumber() + dy, pick(_barValFont, Graphics.FONT_XTINY), batt + "%", JUST);
+            }
+            return;
         }
         var timeFont = pick(_timeFont, Graphics.FONT_NUMBER_THAI_HOT);
         dc.setColor(_whiteDim50, CLEAR);

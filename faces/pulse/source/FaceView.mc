@@ -12,6 +12,8 @@ import Toybox.WatchUi;
 class FaceView extends WatchUi.WatchFace {
     private const ANIM_INTERVAL_MS = 67; // ~15 fps real-time ECG beam
     private const EASE_MS = 700;
+    private const TWO_PI = 6.283185307179586;
+    private const HALF_PI = 1.5707963267948966;
     private const CLEAR = Graphics.COLOR_TRANSPARENT;
     private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
     private const RIGHT_VC = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -29,6 +31,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
     private var _animAnchorMs as Number = 0;
+    private var _secAnchorMs as Number = 0;
+    private var _lastSec as Number = -1;
+    private var _dialStyle as Number = 0;
+    private var _handPoly as Array<Array<Numeric>>;
 
     // Eased vertical telemetry columns [steps, bodyBattery, calories]
     private var _easeStartMs as Number = -1;
@@ -82,7 +88,10 @@ class FaceView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        _animAnchorMs = System.getTimer();
+        var initNow = System.getTimer();
+        _animAnchorMs = initNow;
+        _secAnchorMs = initNow;
+        _handPoly = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
         _disp = [0.0, 0.0, 0.0];
         _start = [0.0, 0.0, 0.0];
         _tgt = [0.0, 0.0, 0.0];
@@ -168,6 +177,7 @@ class FaceView extends WatchUi.WatchFace {
         if (_hrMax > 220) { _hrMax = 220; }
         _aodContent = Cfg.num("AodContent", 0);
         _burnInShift = Cfg.flag("BurnInShift", true);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _cfgReady = true;
         _lastMetricSec = -1;
         _lastTimeKey = -1;
@@ -317,8 +327,20 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(0, g, w, g);
         }
 
-        // Top clinical header: live indicator + date + time
         var recPulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * 4.5).toFloat());
+        if (_dialStyle == 0) {
+            if (ct.sec != _lastSec) {
+                _lastSec = ct.sec;
+                _secAnchorMs = nowMs;
+            }
+            var subMsA = nowMs - _secAnchorMs;
+            if (subMsA < 0 || subMsA > 1200) { subMsA = 0; }
+            var smoothSec = ct.sec.toFloat() + (subMsA.toFloat() / 1000.0);
+            drawAnalogPulse(dc, cx, cy, s, ct, smoothSec, tSec, recPulse, false);
+            return;
+        }
+
+        // Top clinical header: live indicator + date + time
         dc.setColor(Cfg.lerp(_bg, _warn, recPulse), CLEAR);
         dc.fillCircle((148 * s).toNumber(), (58 * s).toNumber(), (4 * s).toNumber());
         if (_showDate) {
@@ -434,11 +456,180 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, (402 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
     }
 
+    private function drawSyringeHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                     bodyLen as Float, tipLen as Float, tail as Float, hw as Float,
+                                     col as Number, accentCol as Number) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
+        var pxv = -sa;
+        var pyv = ca;
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var mx = cx.toFloat() + ca * bodyLen;
+        var my = cy.toFloat() + sa * bodyLen;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hw; p0[1] = by + pyv * hw;
+        var p1 = _handPoly[1]; p1[0] = mx + pxv * hw; p1[1] = my + pyv * hw;
+        var p2 = _handPoly[2]; p2[0] = mx - pxv * hw; p2[1] = my - pyv * hw;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hw; p3[1] = by - pyv * hw;
+        dc.setColor(col, CLEAR);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+        // Sharp clinical syringe needle tip
+        dc.setPenWidth(2);
+        dc.setColor(accentCol, CLEAR);
+        dc.drawLine(mx.toNumber(), my.toNumber(),
+                    (cx.toFloat() + ca * tipLen).toNumber(), (cy.toFloat() + sa * tipLen).toNumber());
+    }
+
+    private function drawAnalogPulse(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float,
+                                     tSec as Float, recPulse as Float, aod as Boolean) as Void {
+        var acy = aod ? cy : (192 * s).toNumber();
+        var rDial = aod ? (138.0 * s) : (136.0 * s);
+        var hrCol = aod ? _inkAod : _ink;
+        var accCol = aod ? _accAod : _acc;
+
+        // Clinical crosshair ticks (zero circular rings, surgical calibration marks)
+        for (var i = 0; i < 60; i++) {
+            var isHr = (i % 5 == 0);
+            var isCard = (i % 15 == 0);
+            if (aod && !isCard) { continue; }
+            var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
+            var ca = Math.cos(a).toFloat();
+            var sa = Math.sin(a).toFloat();
+            var tIn = rDial - (isCard ? 16.0 : (isHr ? 10.0 : 5.0)) * s;
+            if (!isCard && !isHr && !aod) {
+                dc.setPenWidth(1);
+                dc.setColor(_border, CLEAR);
+            } else {
+                dc.setPenWidth(((isCard ? 3 : 2) * s).toNumber() < 1 ? 1 : ((isCard ? 3 : 2) * s).toNumber());
+                dc.setColor(i == 0 ? accCol : (isCard ? hrCol : _muted), CLEAR);
+            }
+            dc.drawLine((cx.toFloat() + ca * tIn).toNumber(), (acy.toFloat() + sa * tIn).toNumber(),
+                        (cx.toFloat() + ca * rDial).toNumber(), (acy.toFloat() + sa * rDial).toNumber());
+        }
+
+        if (!aod) {
+            // Subtle inner oscilloscope crosshairs
+            dc.setPenWidth(1);
+            dc.setColor(_border, CLEAR);
+            dc.drawLine(cx - (112 * s).toNumber(), acy, cx + (112 * s).toNumber(), acy);
+            dc.drawLine(cx, acy - (112 * s).toNumber(), cx, acy + (112 * s).toNumber());
+
+            // Live REC dot + date at 12 o'clock, BPM/Zone pill inside lower upper deck
+            dc.setColor(Cfg.lerp(_bg, _warn, recPulse), CLEAR);
+            dc.fillCircle(cx - (54 * s).toNumber(), (112 * s).toNumber(), (3.5 * s).toNumber());
+            if (_showDate) {
+                dc.setColor(_muted, CLEAR);
+                dc.drawText(cx + (6 * s).toNumber(), (112 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            }
+
+            // Compact live ECG oscilloscope monitor strip tucked cleanly below hub
+            var ex = (78 * s).toNumber();
+            var ey = (262 * s).toNumber();
+            var ew = (298 * s).toNumber();
+            var eh = (54 * s).toNumber();
+            dc.setColor(_panel, CLEAR);
+            dc.fillRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
+            dc.setPenWidth(1);
+            dc.setColor(_border, CLEAR);
+            dc.drawRoundedRectangle(ex, ey, ew, eh, (6 * s).toNumber());
+
+            var traceX = ex + (10 * s).toNumber();
+            var traceW = (196 * s).toNumber();
+            var baseY = ey + (31 * s).toNumber();
+            var bpm = (_hrVal != null && (_hrVal as Number) >= 40 && (_hrVal as Number) <= 200) ? (_hrVal as Number).toFloat() : 66.0;
+            var sweepPeriod = 2.6 * (66.0 / bpm);
+            if (sweepPeriod < 1.1) { sweepPeriod = 1.1; }
+            if (sweepPeriod > 3.2) { sweepPeriod = 3.2; }
+            var headNorm = (tSec / sweepPeriod) - Math.floor(tSec / sweepPeriod).toFloat();
+            var nPts = 36;
+            var headIdx = (headNorm * nPts.toFloat()).toNumber();
+            var dxStep = traceW.toFloat() / (nPts - 1).toFloat();
+            var amp = 18.0 * s;
+            var prevX = traceX; var prevY = baseY;
+            var headX = traceX; var headY = baseY;
+            dc.setPenWidth(2);
+            for (var p = 0; p < nPts; p++) {
+                var px = traceX + (p.toFloat() * dxStep).toNumber();
+                var wv = ECG_WAVE[(p * 24) / nPts] as Float;
+                var py = baseY - (wv * amp).toNumber();
+                var age = headIdx - p;
+                if (age < 0) { age += nPts; }
+                if (p == headIdx) { headX = px; headY = py; }
+                if (p > 0 && age < nPts - 4) {
+                    var fade = 1.0 - (age.toFloat() / (nPts - 4).toFloat());
+                    dc.setColor(Cfg.lerp(_panel, _acc, 0.16 + 0.84 * fade * fade), CLEAR);
+                    dc.drawLine(prevX, prevY, px, py);
+                }
+                prevX = px; prevY = py;
+            }
+            dc.setColor(_ink, CLEAR);
+            dc.fillCircle(headX, headY, (2.5 * s).toNumber());
+
+            // Live BPM & zone right inside ECG strip
+            var bpmCx = ex + ew - (44 * s).toNumber();
+            dc.setColor(_acc, CLEAR);
+            dc.drawText(bpmCx, ey + (20 * s).toNumber(), pick(_valFont, Graphics.FONT_SMALL), _hrStr, JUST);
+            dc.setColor(_muted, CLEAR);
+            dc.drawText(bpmCx, ey + (40 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BPM " + _zoneStr, JUST);
+
+            // Compact 3-column vertical equalizer meters at bottom inside circle
+            var colW = (84 * s).toNumber();
+            var colH = (58 * s).toNumber();
+            var colY = (324 * s).toNumber();
+            var gap = (8 * s).toNumber();
+            var startX = cx - (colW * 3 + gap * 2) / 2;
+            drawVertMeter(dc, startX, colY, colW, colH, s, _disp[0], _acc, _stpStr, "STP");
+            drawVertMeter(dc, startX + colW + gap, colY, colW, colH, s, _disp[1], _acc2, _bbStr, "BB");
+            drawVertMeter(dc, startX + (colW + gap) * 2, colY, colW, colH, s, _disp[2], _warn, _calStr, "KCL");
+
+            dc.setColor(_lowBat ? _warn : _muted, CLEAR);
+            dc.drawText(cx, (400 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), "BAT " + _batPct + "%", JUST);
+        }
+
+        // Clinical syringe hands
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
+        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
+        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
+
+        drawSyringeHand(dc, cx, acy, hrFrac * TWO_PI - HALF_PI, rDial * 0.44, rDial * 0.58, 12.0 * s, 4.6 * s, hrCol, accCol);
+        drawSyringeHand(dc, cx, acy, minFrac * TWO_PI - HALF_PI, rDial * 0.66, rDial * 0.84, 15.0 * s, 3.2 * s, hrCol, accCol);
+
+        if (!aod) {
+            var sAng = secFrac * TWO_PI - HALF_PI;
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(_acc, CLEAR);
+            dc.drawLine((cx.toFloat() - sc * 22.0 * s).toNumber(), (acy.toFloat() - ss * 22.0 * s).toNumber(),
+                        (cx.toFloat() + sc * (rDial - 8.0 * s)).toNumber(), (acy.toFloat() + ss * (rDial - 8.0 * s)).toNumber());
+        }
+
+        // Beating phosphor heart dot at center hub
+        if (!aod) {
+            dc.setColor(Cfg.lerp(_panel, _acc, 0.35 + 0.65 * recPulse), CLEAR);
+            dc.fillCircle(cx, acy, (6.5 * s).toNumber());
+        } else {
+            dc.setColor(_accAod, CLEAR);
+            dc.fillCircle(cx, acy, (5 * s).toNumber());
+        }
+        dc.setColor(aod ? 0x000000 : _bg, CLEAR);
+        dc.fillCircle(cx, acy, (2.5 * s).toNumber());
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         updateTime(ct);
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
         var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        if (_dialStyle == 0) {
+            drawAnalogPulse(dc, cx + dx, cy + dy, s, ct, 0.0, 0.0, 0.0, true);
+            if (_aodContent == 0) {
+                dc.setColor(_accAod, CLEAR);
+                dc.drawText(cx + dx, cy + (78 * s).toNumber() + dy, pick(_valFont, Graphics.FONT_SMALL), _hrStr + " BPM  " + _zoneStr, JUST);
+            }
+            return;
+        }
         dc.setColor(_inkAod, CLEAR);
         dc.drawText(cx + dx, cy - (12 * s).toNumber() + dy, pick(_aodFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
         if (_aodContent == 0) {
