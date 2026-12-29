@@ -32,6 +32,8 @@ Deze repo bevat een collectie van **18 zelfstandige wijzerplaten**, elk met een 
 > **Flagship Mosaic (v1):** **Mosaic** (`minApiLevel="5.1.0"`) biedt 7 on-watch stijlen (4 architecturale stijlen + 3 Full AMOLED Black `#000000` varianten), 6 complicatie-vlakken, 18 accentkleuren, 12 datakleuren en Hold-to-Launch.
 >
 > **Tweede versie (v2 — Analoog & Digitaal op alle 13 faces):** Alle **13 losse v2-faces** bieden een expliciete keuze tussen **Analog** en **Digital** (`Settings - Dial style`). De 11 eerder digitale faces hebben een eigen analoge standaard en behouden Digitaal; **Solstice** en **Chrono** behouden hun analoge standaard en voegen een volwaardige digitale modus toe. **Mosaic**, **Onyx**, **Prisma**, **Terranova** en **Velocita** hebben native analoge en digitale stijlen direct op het horloge.
+>
+> **Leesbaarheidsronde 454×454 AMOLED (alle 18 faces):** Alle secundaire labels/eenheden, datawaarden, iconen, contrasten (ook op `#000000` AMOLED en lichte thema's) en marges zijn vergroot en verduidelijkt voor optimale afleesbaarheid op het echte fēnix 8-scherm, met behoud van eigen stijl, animaties, AOD en interactiviteit.
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- | --- |

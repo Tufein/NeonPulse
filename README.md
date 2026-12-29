@@ -52,6 +52,8 @@ This repository ships **18 distinct, standalone Connect IQ watchfaces** for the 
 
 **Version 2 (Analog & Digital Choice on All 13 Faces):** All **13 standalone v2 watch faces** offer an explicit **Analog** / **Digital** choice (`Settings - Dial style`). The 11 previously digital faces ship bespoke Analog defaults while keeping Digital; **Solstice** and **Chrono** keep their Analog defaults and add dedicated Digital modes. **Mosaic**, **Onyx**, **Prisma**, **Terranova**, and **Velocita** ship native analog and digital styles directly on the watch.
 
+**AMOLED Readability Pass (All 18 Faces):** Every face was tuned specifically for real 454×454 fēnix 8 wrist legibility: secondary labels/units were enlarged to ~13.5–16 px (mostly bold/medium), data values up to ~20–26+ px where space allows, dim label/tick greys were brightened across dark, pure `#000000` AMOLED, and light themes, micro-icons were enlarged (~1.25×), cryptic abbreviations/brackets were cleaned up (e.g. `STEPS`/`BODY`/`KCAL`/`NOTIF`, bracket-free Vantage labels, simplified Ember bezel), and padding/margins were rebalanced without altering any face's identity, animations, AOD, or interactive hit-tests.
+
 See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 18-face table, design DNA, and Connect IQ demand rationale.
 
 | Face | Version | Style | App ID | Path | Preview |
