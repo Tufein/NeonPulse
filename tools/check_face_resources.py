@@ -32,6 +32,58 @@ def refs_in(elem):
             yield match.group(1), match.group(2)
 
 
+def check_watchface_config(cfg):
+    """Structural checks for the native on-watch Watch Face Editor config (API 5.1.0)."""
+    problems = []
+    styles = list(cfg.iter("style"))
+    style_ids = [s.get("id") for s in styles]
+    if not styles:
+        problems.append("no <style> entries")
+    if len(set(style_ids)) != len(style_ids):
+        problems.append("duplicate style ids %s" % style_ids)
+    if sum(1 for s in styles if s.get("default") == "true") != 1:
+        problems.append("expected exactly one default style")
+    for s in styles:
+        if not s.get("label"):
+            problems.append("style %s has no label" % s.get("id"))
+    comps = list(cfg.iter("complication"))
+    comp_ids = [c.get("id") for c in comps]
+    if not comps:
+        problems.append("no <complication> entries")
+    if len(set(comp_ids)) != len(comp_ids):
+        problems.append("duplicate complication ids %s" % comp_ids)
+    for c in comps:
+        types = list(c.iter("type"))
+        if c.get("allowAny") == "true":
+            if types:
+                problems.append("complication %s cannot combine allowAny with <type>" % c.get("id"))
+            continue
+        if not types:
+            problems.append("complication %s has no <type> and no allowAny" % c.get("id"))
+        elif sum(1 for t in types if t.get("default") == "true") != 1:
+            problems.append("complication %s needs exactly one default type" % c.get("id"))
+        names = [(t.text or "").strip() for t in types]
+        if len(set(names)) != len(names):
+            problems.append("complication %s lists a type twice" % c.get("id"))
+    for tag in ("accentColors", "dataColors"):
+        groups = list(cfg.iter(tag))
+        if not groups:
+            problems.append("missing <%s>" % tag)
+        for group in groups:
+            colors = list(group.iter("color"))
+            if group.get("allowAny") == "true":
+                continue
+            if not colors:
+                problems.append("%s has no <color> entries and no allowAny" % tag)
+                continue
+            if sum(1 for col in colors if col.get("default") == "true") != 1:
+                problems.append("%s needs exactly one default color" % tag)
+            values = [(col.text or "").strip().upper() for col in colors]
+            if len(set(values)) != len(values):
+                problems.append("%s contains duplicate color values" % tag)
+    return problems
+
+
 def check_face(root):
     res = os.path.join(root, "resources")
     manifest = os.path.join(root, "manifest.xml")
@@ -63,6 +115,10 @@ def check_face(root):
         check_xmls.append(watchface_cfg)
 
     failed = False
+    if watchface_cfg in roots:
+        for problem in check_watchface_config(roots[watchface_cfg]):
+            print("ERROR: configs/watchface.xml: %s" % problem)
+            failed = True
     for p in check_xmls:
         for elem in roots[p].iter():
             for kind, ident in refs_in(elem):

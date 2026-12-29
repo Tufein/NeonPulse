@@ -1,0 +1,53 @@
+{
+  "app_name": "Onyx",
+  "extra_strings": {
+    "StyleTourbillon": "Tourbillon Open-Heart",
+    "StyleCeramic": "Obsidian Ceramic Hybrid",
+    "StyleGrandDigital": "Grand Complication Digital",
+    "StyleSkeleton": "Skeleton Noir",
+    "StyleBlackTourbillon": "AMOLED Black Tourbillon",
+    "ColChampagne": "Champagne Gold",
+    "ColRoseGold": "Rose Gold",
+    "ColPlatinum": "Brushed Platinum",
+    "ColSapphire": "Royal Sapphire",
+    "ColEmerald": "Emerald Enamel",
+    "ColRuby": "Ruby Crimson",
+    "ColCopper": "Tourbillon Copper",
+    "ColCobalt": "Midnight Cobalt",
+    "ColRhodium": "Ice Rhodium",
+    "ColAmethyst": "Imperial Amethyst",
+    "ColBronze": "Obsidian Bronze",
+    "ColAqua": "Tiffany Aqua",
+    "ColIvory": "Vintage Ivory",
+    "ColRacing": "Racing Green",
+    "ColCognac": "Amber Cognac",
+    "ColSilver": "Pure Silver",
+    "DataIvory": "Ivory Pearl",
+    "DataWhite": "Pure White",
+    "DataPlatinum": "Brushed Platinum",
+    "DataChampagne": "Warm Champagne",
+    "DataRose": "Rose Mist",
+    "DataIce": "Glacier Ice",
+    "DataMint": "Mint Enamel",
+    "DataSilver": "Soft Silver",
+    "DataGold": "Pale Gold",
+    "DataSlate": "Slate Titanium"
+  },
+  "settings": [
+    ["ColorTheme", "Color palette preset", "list", 0, [
+      "On-watch colors", "Champagne Obsidian", "Rose Ceramic", "Brushed Platinum",
+      "Royal Sapphire", "Emerald Enamel", "Ruby Atelier", "Pure AMOLED Black"
+    ]],
+    ["GuillocheDetail", "Guilloche engraving", "list", 0, ["Rich engine-turned", "Minimal"]],
+    ["TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]],
+    ["ShowSeconds", "Show seconds", "boolean", true, null],
+    ["ShowDate", "Show date", "boolean", true, null],
+    ["DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]],
+    ["TourbillonMotion", "Open-heart tourbillon", "boolean", true, null],
+    ["CeramicFrames", "Show register frames", "boolean", true, null],
+    ["CalGoal", "Daily calorie goal", "number", 2400, [1000, 8000]],
+    ["HrMax", "Max heart rate", "number", 190, [120, 220]],
+    ["AodContent", "Always-on content", "list", 0, ["Style match + battery", "Minimal time only"]],
+    ["BurnInShift", "Shift always-on screen", "boolean", true, null]
+  ]
+}

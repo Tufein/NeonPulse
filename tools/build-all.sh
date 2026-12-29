@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and sign all 14 watchfaces (Vesper, Solstice, Meridian, Atlas + 10 Vesper Collection faces)
-# with strict -l 3 typechecking.
+# Build and sign all 18 watchfaces (Vesper, Solstice, Meridian, Atlas + 10 Vesper Collection faces
+# + 4 Premium Collection faces: Onyx, Prisma, Terranova, Velocita) with strict -l 3 typechecking.
 # Usage:
-#   tools/build-all.sh              # checks + strict builds for all 14 faces
+#   tools/build-all.sh              # checks + strict builds for all 18 faces
 #   tools/build-all.sh mosaic       # build a single face
 #
 # Optional env vars: GARMIN_KEY, DEVICE, OUT_DIR, MONKEYC, SKIP_CHECKS=1
@@ -64,7 +64,7 @@ build_one() {
 
 TARGETS=("$@")
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
-    TARGETS=(vesper solstice meridian atlas aurora pulse tempo chrono duo vantage tide luna ember mosaic)
+    TARGETS=(vesper solstice meridian atlas aurora pulse tempo chrono duo vantage tide luna ember mosaic onyx prisma terranova velocita)
 fi
 
 for t in "${TARGETS[@]}"; do
@@ -83,6 +83,10 @@ for t in "${TARGETS[@]}"; do
         luna)     build_one luna     Luna     "faces/luna" ;;
         ember)    build_one ember    Ember    "faces/ember" ;;
         mosaic)   build_one mosaic   Mosaic   "faces/mosaic" ;;
+        onyx)      build_one onyx      Onyx      "faces/onyx" ;;
+        prisma)    build_one prisma    Prisma    "faces/prisma" ;;
+        terranova) build_one terranova Terranova "faces/terranova" ;;
+        velocita)  build_one velocita  Velocita  "faces/velocita" ;;
         *)
             echo "ERROR: unknown face '$t'" >&2
             exit 1

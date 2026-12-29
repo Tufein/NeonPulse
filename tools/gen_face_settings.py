@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
 """Generates resources/properties, settings and strings XML for all faces in faces/.
 
+The 13 Vesper Collection faces are specified inline in FACES below. The Premium
+Collection faces (Onyx, Prisma, Terranova, Velocita) keep their spec in
+tools/face_specs/<slug>.json with the same shape:
+
+    {"app_name": "Onyx",
+     "extra_strings": {"StyleId": "Label", ...},
+     "settings": [["Key", "Title", "list"|"boolean"|"number", default, options|null|[min, max]], ...]}
+
 Usage:
-    python3 tools/gen_face_settings.py              # all 13 faces in faces/
-    python3 tools/gen_face_settings.py mosaic       # one face
+    python3 tools/gen_face_settings.py              # all 17 faces in faces/
+    python3 tools/gen_face_settings.py onyx         # one face
 """
+import json
 import os
 import sys
 from xml.sax.saxutils import escape
@@ -292,6 +301,37 @@ FACES = {
         ],
     },
 }
+
+
+SPEC_DIR = os.path.join(REPO, "tools", "face_specs")
+
+
+def load_json_specs():
+    """Loads tools/face_specs/<slug>.json into FACES (inline specs win on name clashes)."""
+    if not os.path.isdir(SPEC_DIR):
+        return
+    for entry in sorted(os.listdir(SPEC_DIR)):
+        if not entry.endswith(".json"):
+            continue
+        slug = entry[:-5]
+        if slug in FACES:
+            continue
+        with open(os.path.join(SPEC_DIR, entry), encoding="utf-8") as handle:
+            raw = json.load(handle)
+        settings = []
+        for item in raw["settings"]:
+            sid, title, kind, default, opts = item
+            if kind == "number" and opts is not None:
+                opts = (opts[0], opts[1])
+            settings.append((sid, title, kind, default, opts))
+        FACES[slug] = {
+            "app_name": raw["app_name"],
+            "extra_strings": raw.get("extra_strings", {}),
+            "settings": settings,
+        }
+
+
+load_json_specs()
 
 
 def generate(name):

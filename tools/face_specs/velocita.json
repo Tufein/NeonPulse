@@ -1,0 +1,53 @@
+{
+  "app_name": "Velocita",
+  "extra_strings": {
+    "StyleApex": "Apex Tachometer",
+    "StylePitwall": "Pitwall Telemetry",
+    "StyleAvionics": "Avionics HUD",
+    "StyleChronoGT": "Chrono GT",
+    "StyleBlackPitwall": "AMOLED Black Pitwall",
+    "ColScuderia": "Scuderia Red",
+    "ColAmber": "Racing Amber",
+    "ColCyan": "Telemetry Cyan",
+    "ColLime": "Pitwall Lime",
+    "ColMartini": "Martini Blue",
+    "ColPapaya": "Papaya Orange",
+    "ColBRG": "British Racing Green",
+    "ColGold": "Carbon Gold",
+    "ColViolet": "Afterburner Violet",
+    "ColTitanium": "Titanium Silver",
+    "ColEmerald": "Cockpit Emerald",
+    "ColYellow": "Apex Yellow",
+    "ColLaser": "Crimson Laser",
+    "ColMach": "Mach Ice",
+    "ColGulf": "Gulf Sky",
+    "ColStealth": "Stealth White",
+    "DataWhite": "Cockpit White",
+    "DataPure": "Pure White",
+    "DataIce": "Instrument Ice",
+    "DataLime": "Telemetry Lime",
+    "DataAmber": "Warm Amber",
+    "DataSilver": "Racing Silver",
+    "DataCrimson": "Crimson Tint",
+    "DataVolt": "Volt Yellow",
+    "DataMint": "Mint HUD",
+    "DataSteel": "Steel Grey"
+  },
+  "settings": [
+    ["ColorTheme", "Color palette preset", "list", 0, [
+      "On-watch colors", "Scuderia Red", "Telemetry Cyan", "Pitwall Lime",
+      "Papaya GT", "Martini Blue", "Carbon Gold", "Pure AMOLED Black"
+    ]],
+    ["CarbonDetail", "Cockpit texture detail", "list", 0, ["Carbon weave", "Clean"]],
+    ["TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]],
+    ["ShowSeconds", "Show seconds", "boolean", true, null],
+    ["ShowDate", "Show date", "boolean", true, null],
+    ["DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]],
+    ["ShiftLights", "RPM shift-light LEDs", "boolean", true, null],
+    ["PodFrames", "Show cockpit gauge pods", "boolean", true, null],
+    ["CalGoal", "Daily calorie goal", "number", 2400, [1000, 8000]],
+    ["HrMax", "Max heart rate", "number", 190, [120, 220]],
+    ["AodContent", "Always-on content", "list", 0, ["Style match + battery", "Minimal time only"]],
+    ["BurnInShift", "Shift always-on screen", "boolean", true, null]
+  ]
+}

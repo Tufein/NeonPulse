@@ -1,0 +1,53 @@
+{
+  "app_name": "Terranova",
+  "extra_strings": {
+    "StyleAlpine": "Alpine Expedition",
+    "StyleTopoDigital": "Topo Digital",
+    "StyleCompass": "Compass Rose Hybrid",
+    "StyleSummit": "Summit Horizon",
+    "StyleBlackField": "AMOLED Black Field",
+    "ColCopper": "Expedition Copper",
+    "ColMoss": "Alpine Moss",
+    "ColGold": "Summit Gold",
+    "ColGlacier": "Glacier Cyan",
+    "ColTerracotta": "Canyon Terracotta",
+    "ColOlive": "Compass Olive",
+    "ColPine": "Pine Emerald",
+    "ColSky": "Nordic Sky",
+    "ColRescue": "Rescue Orange",
+    "ColSand": "Desert Sand",
+    "ColNightRed": "Night Ops Red",
+    "ColSteel": "Slate Steel",
+    "ColLichen": "Lichen Mint",
+    "ColOchre": "Ochre Amber",
+    "ColTundra": "Tundra Violet",
+    "ColSummit": "Summit White",
+    "DataCream": "Parchment Cream",
+    "DataWhite": "Pure White",
+    "DataSand": "Sand Stone",
+    "DataGlacier": "Glacier Mist",
+    "DataSage": "Sage Tint",
+    "DataOchre": "Warm Ochre",
+    "DataSilver": "Titanium Silver",
+    "DataCopper": "Copper Tint",
+    "DataSlate": "Slate Fog",
+    "DataIce": "Polar Ice"
+  },
+  "settings": [
+    ["ColorTheme", "Color palette preset", "list", 0, [
+      "On-watch colors", "Expedition Copper", "Alpine Moss", "Summit Gold",
+      "Glacier Slate", "Canyon Terracotta", "Night Ops Red", "Pure AMOLED Black"
+    ]],
+    ["TopoDetail", "Topographic contour detail", "list", 0, ["Full contours", "Clean"]],
+    ["TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]],
+    ["ShowSeconds", "Show seconds", "boolean", true, null],
+    ["ShowDate", "Show date", "boolean", true, null],
+    ["DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]],
+    ["ShowCompass", "Compass bezel markers", "boolean", true, null],
+    ["BayFrames", "Show expedition bay frames", "boolean", true, null],
+    ["CalGoal", "Daily calorie goal", "number", 2400, [1000, 8000]],
+    ["HrMax", "Max heart rate", "number", 190, [120, 220]],
+    ["AodContent", "Always-on content", "list", 0, ["Style match + battery", "Minimal time only"]],
+    ["BurnInShift", "Shift always-on screen", "boolean", true, null]
+  ]
+}

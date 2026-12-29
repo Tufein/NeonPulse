@@ -1,0 +1,53 @@
+{
+  "app_name": "Prisma",
+  "extra_strings": {
+    "StyleEditorial": "Prism Editorial",
+    "StyleStained": "Stained Glass Stack",
+    "StyleWave": "Spectral Wave",
+    "StyleFacet": "Facet Chrono",
+    "StyleBlackPrism": "AMOLED Black Prism",
+    "ColCyan": "Prism Cyan",
+    "ColMagenta": "Spectral Magenta",
+    "ColUltraviolet": "Ultraviolet",
+    "ColMint": "Aurora Mint",
+    "ColCoral": "Laser Coral",
+    "ColAmber": "Solar Amber",
+    "ColCobalt": "Electric Cobalt",
+    "ColRose": "Rose Prism",
+    "ColLime": "Acid Lime",
+    "ColTangerine": "Sunset Tangerine",
+    "ColOpal": "Opal Turquoise",
+    "ColOrchid": "Orchid Neon",
+    "ColGlacier": "Glacier Blue",
+    "ColGold": "Gold Quartz",
+    "ColCrimson": "Crimson Beam",
+    "ColCrystal": "Crystal White",
+    "DataWhite": "Crystal White",
+    "DataFrost": "Prism Frost",
+    "DataCyan": "Ice Cyan",
+    "DataMint": "Opal Mint",
+    "DataRose": "Rose Quartz",
+    "DataLilac": "Lilac Mist",
+    "DataChampagne": "Warm Champagne",
+    "DataCoral": "Coral Glow",
+    "DataSilver": "Silver Glass",
+    "DataVolt": "Soft Volt"
+  },
+  "settings": [
+    ["ColorTheme", "Color palette preset", "list", 0, [
+      "On-watch colors", "Prism Cyan", "Spectral Magenta", "Ultraviolet Aura",
+      "Aurora Mint", "Solar Amber", "Laser Coral", "Pure AMOLED Black"
+    ]],
+    ["RefractionIntensity", "Glass refraction rays", "list", 0, ["Luminous", "Subtle"]],
+    ["TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]],
+    ["ShowSeconds", "Show seconds", "boolean", true, null],
+    ["ShowDate", "Show date", "boolean", true, null],
+    ["DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]],
+    ["GlassFrames", "Show crystal card frames", "boolean", true, null],
+    ["AmbientGlow", "Prismatic ambient glow", "boolean", true, null],
+    ["CalGoal", "Daily calorie goal", "number", 2400, [1000, 8000]],
+    ["HrMax", "Max heart rate", "number", 190, [120, 220]],
+    ["AodContent", "Always-on content", "list", 0, ["Style match + battery", "Minimal time only"]],
+    ["BurnInShift", "Shift always-on screen", "boolean", true, null]
+  ]
+}
