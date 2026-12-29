@@ -29,18 +29,18 @@ Deze repo bevat een collectie van **14 zelfstandige wijzerplaten**, elk met een 
 
 > **Nieuwe flagship (v1 — Mosaic):** **Mosaic** (`minApiLevel="5.1.0"`) ondersteunt de native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`: 7 stijlen—4 rijke architecturale stijlen en 3 Full AMOLED Black `#000000` varianten—6 vrij toewijsbare complicatie-vlakken met micro-iconen, 18 harmonische accentkleuren en 12 datakleuren) én officiële Garmin **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`). Houd een vlak ingedrukt op het horloge om de bijbehorende app/widget te openen; tik op een vlak in de watchface-editor om de complicatie aan te passen.
 >
-> **Tweede versie (v2 — analoge update):** De 11 eerder niet-analoge faces (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) voegen in **versie 2** een eigen analoge wijzerplaat toe als nieuwe standaard (`Settings > Dial style`: **Analog** / **Digital**). De oorspronkelijke digitale stijl blijft volledig behouden onder **Digital**. **Solstice** en **Chrono** waren al analoog en blijven ongewijzigd (v1).
+> **Tweede versie (v2 — Analoog & Digitaal op alle 13 faces):** Alle **13 losse v2-faces** bieden nu een expliciete keuze tussen **Analog** en **Digital** (`Settings - Dial style`). De 11 eerder digitale faces hebben een eigen analoge standaard en behouden Digitaal; **Solstice** en **Chrono** behouden hun analoge standaard en voegen een volwaardige digitale modus toe. **Mosaic** heeft native analoge en digitale stijlen direct op het horloge.
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- | --- |
 | **Vesper** | v2 | Ring-stijl: 6 bogen + 3 widgets, analoog standaard + digitaal | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | `bin/Vesper.iq` / `.prg` |
-| **Solstice** | v1 | Minimalistisch analoog-digitaal + zonboog (al analoog) | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
+| **Solstice** | v2 | Minimalistisch + zonboog: analoog standaard + digitale modus | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
 | **Meridian** | v2 | Typografisch 12/3/6/9 analoog + balken (digitaal behouden) | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
 | **Atlas** | v2 | Vierkant tactisch analoog in 2×2-raster (digitaal behouden) | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
 | **Aurora** | v2 | Noorderlicht + Arctische fjord + speerwijzers (digitaal behouden) | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
 | **Pulse** | v2 | Klinische spuitwijzers + ECG + 3 balkkolommen (digitaal behouden) | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
 | **Tempo** | v2 | Motorsport toerenteller analoog + F1 RPM-balk (digitaal behouden) | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
-| **Chrono** | v1 | Klassieke emaille / panda 3-subdial chronograaf (al analoog) | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
+| **Chrono** | v2 | Klassieke emaille / panda chronograaf: analoog standaard + digitale chronoscoop | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
 | **Duo** | v2 | Tweekleurige 24u dag/nacht GMT analoog + Solari (digitaal behouden) | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
 | **Vantage** | v2 | Broad-arrow tactisch analoog + HUD-kompasband (digitaal behouden) | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
 | **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
@@ -124,8 +124,7 @@ Je wijzigt de kleuren, maten en velden in de **Garmin Connect**-app onder Appara
 
 ## Updates (v2-updateflow)
 - Teken elke update met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`) en behoud exact **dezelfde app-ID** uit `manifest.xml`. Met een andere key wordt het een nieuwe app.
-- Open in het Garmin Connect IQ Developer Portal de bestaande app, klik **Upload New Version**, selecteer de nieuwe `<Naam>.iq` uit `upload/` (of `upload/Vesper-Collection-v2-Upload.zip`), zet **App Version** op **`2`** (voor de 11 analoog geüpdatete faces), houd **Beta App** aangevinkt, en plak de v2-velden (*Description*, *What's New*, afbeeldingen) uit [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md).
-- **Solstice** en **Chrono** zijn al analoog (code/resources ongewijzigd); laat deze op v1 staan of upload alleen als je de bestaande v1 opnieuw wilt aanleveren.
+- Open in het Garmin Connect IQ Developer Portal de bestaande app, klik **Upload New Version**, selecteer de nieuwe `<Naam>.iq` uit `upload/` (of `upload/Vesper-Collection-v2-Upload.zip`), zet **App Version** op **`2`** (voor alle 13 v2-faces inclusief **Solstice** en **Chrono**), houd **Beta App** aangevinkt, en plak de v2-velden (*Description*, *What's New*, afbeeldingen) uit [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md). Let op: het Garmin-portaal weigert `<` en `>` in Description en What's New; gebruik daarom `Settings - Dial style`.
 - **Van Beta App naar publiek:** Garmin geeft bij **Beta App** aan dat je voor een latere publieke publicatie opnieuw moet uploaden met wéér een andere app-ID in `manifest.xml`; de developer key (`~/.garmin-keys/developer_key.der`) blijft daarbij wél hetzelfde.
 
 ## Nooit committen

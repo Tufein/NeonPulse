@@ -48,20 +48,20 @@ This repository ships **14 distinct, standalone Connect IQ watchfaces** for the 
 
 **Flagship Mosaic (v1):** Seven distinct on-watch styles—four rich architectural designs (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**) with radial guilloché, beveled glass-ceramic tiles, and micro-icons, plus three dedicated **Full AMOLED Black (`#000000`)** editions (**AMOLED Black Studio**, **AMOLED Black Grid**, **AMOLED Black Chrono**)—six tap-to-configure complication tiles (crown slot accepts any native or Connect IQ complication; 5 metric slots ship with distinct defaults across 26 Garmin complications), 18 harmonic on-watch accent palettes, 12 on-watch data colors, companion palette presets, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
 
-**Version 2 (Analog Update):** The 11 previously digital/non-analog faces ship **version 2** with a bespoke analog dial as the default (`Settings > Dial style`: **Analog** / **Digital**). The original digital layout remains fully available under **Digital**. **Solstice** and **Chrono** were already analog and remain unchanged (v1).
+**Version 2 (Analog & Digital Choice on All 13 Faces):** All **13 standalone v2 watch faces** offer an explicit **Analog** / **Digital** choice (`Settings - Dial style`). The 11 previously digital faces ship bespoke Analog defaults while keeping Digital; **Solstice** and **Chrono** keep their Analog defaults and add dedicated Digital modes. **Mosaic** already ships native analog and digital styles on the watch.
 
 See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 14-face table, design DNA, and Connect IQ demand rationale.
 
 | Face | Version | Style | App ID | Path | Preview |
 | --- | --- | --- | --- | --- | --- |
 | **Vesper** | v2 | Ring-style: 6 gauge arcs + 3 widgets, analog default + digital | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | [docs/preview.html](docs/preview.html) |
-| **Solstice** | v1 | Minimalist analog-digital with solar arc (already analog) | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
+| **Solstice** | v2 | Minimalist solar daylight arc: tapered analog default + bold digital mode | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
 | **Meridian** | v2 | Typographic 12/3/6/9 analog + vertical bars (digital kept) | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
 | **Atlas** | v2 | Square tactical analog inside 2x2 flat-bar grid (digital kept) | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
 | **Aurora** | v2 | Flowing borealis curtains + Nordic spear analog (digital kept) | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | [faces/aurora/preview.html](faces/aurora/preview.html) |
 | **Pulse** | v2 | Clinical syringe analog + live ECG & bar meters (digital kept) | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | [faces/pulse/preview.html](faces/pulse/preview.html) |
 | **Tempo** | v2 | Motorsport tachometer analog + F1 RPM bar (digital kept) | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | [faces/tempo/preview.html](faces/tempo/preview.html) |
-| **Chrono** | v1 | Heritage enamel / silver panda 3-subdial chronograph (already analog) | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
+| **Chrono** | v2 | Heritage enamel / silver panda chronograph: 3-subdial analog default + chronoscope digital | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | [faces/chrono/preview.html](faces/chrono/preview.html) |
 | **Duo** | v2 | Bi-color 24h day/night GMT analog + Solari plaque (digital kept) | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | [faces/duo/preview.html](faces/duo/preview.html) |
 | **Vantage** | v2 | Broad-arrow tactical analog + HUD compass tape (digital kept) | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | [faces/vantage/preview.html](faces/vantage/preview.html) |
 | **Tide** | v2 | Coastal swells + nautical leaf analog hands (digital kept) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | [faces/tide/preview.html](faces/tide/preview.html) |

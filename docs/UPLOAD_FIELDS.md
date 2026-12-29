@@ -1,11 +1,11 @@
 # Vesper Collection (v2 + Mosaic Flagship) — Garmin Connect IQ Store invulvelden
 
-Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**14 faces**: **11 geüpdatete analoge v2-faces** + **2 reeds analoge v1-faces** + **1 nieuwe flagship v1-face Mosaic**; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
+Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**14 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **1 flagship v1-face Mosaic** met native analoge en digitale stijlen; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
 
-> **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
+> **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen `<` of `>`, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
 ## Vaste antwoorden voor alle 14 faces
-- **Version:** **`2`** voor de 11 analoog geüpdatete faces (Vesper, Meridian, Atlas, Aurora, Pulse, Tempo, Duo, Vantage, Tide, Luna, Ember); **`1`** voor Solstice en Chrono (al analoog, ongewijzigd) en voor de nieuwe flagship **Mosaic**.
+- **Version:** **`2`** voor alle 13 losse v2-faces (Vesper, Solstice, Meridian, Atlas, Aurora, Pulse, Tempo, Chrono, Duo, Vantage, Tide, Luna, Ember); **`1`** voor de flagship **Mosaic**.
 - **Beta App:** aangevinkt (privé beta, update op bestaande app met dezelfde app-ID en developer key)
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
@@ -34,7 +34,7 @@ Vesper
 ```text
 Vesper is a customizable ring-style watch face for the Garmin fenix 8 AMOLED (454x454), now with a new analog dial as the default in version 2 while keeping the original digital style.
 
-Six rounded gauge arcs (top, right, three left, bottom) and three circular progress widgets surround luminous skeletonized analog hands and a smooth sweeping seconds needle (or pulse dot), with dim tracks, bright fills, and optional neon glow. Switch anytime between Analog and Digital under Settings > Dial style.
+Six rounded gauge arcs (top, right, three left, bottom) and three circular progress widgets surround luminous skeletonized analog hands and a smooth sweeping seconds needle (or pulse dot), with dim tracks, bright fills, and optional neon glow. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Analog (default) or original Digital layout
@@ -48,22 +48,22 @@ Vesper is fully offline, no data is transmitted. All settings stay locally on th
 
 **What's New**
 ```text
-Version 2 introduces a custom analog dial as the new default with luminous skeletonized hands and smooth sweeping seconds inside the 6 gauge arcs and 3 ring widgets. The original digital layout remains available under Settings > Dial style.
+Version 2 introduces a custom analog dial as the new default with luminous skeletonized hands and smooth sweeping seconds inside the 6 gauge arcs and 3 ring widgets. The original digital layout remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Versie 2 introduceert een nieuwe analoge wijzerplaat als standaard (skeletwijzers met vloeiende secondewijzer binnen de 6 bogen en 3 widgets), terwijl de originele digitale weergave volledig beschikbaar blijft via Instellingen > Dial style. Inclusief 4 kleurthema's, neongloed, statusbadges en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Versie 2 introduceert een nieuwe analoge wijzerplaat als standaard (skeletwijzers met vloeiende secondewijzer binnen de 6 bogen en 3 widgets), terwijl de originele digitale weergave volledig beschikbaar blijft via Instellingen - Dial style. Inclusief 4 kleurthema's, neongloed, statusbadges en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (674.5 KB) · `vesper-cover-500x500.png` (90.9 KB) · `vesper-screen-01.png` (76.9 KB — Analog v2) · `vesper-screen-02.png` (62.9 KB — Digital) · `vesper-screen-03.png` (9.1 KB — Always-on Analog)
 
 ---
 
-## 2. Solstice — Version 1 (Already Analog, unchanged)
+## 2. Solstice — Version 2 (Analog default + Digital added)
 - **Bestand:** `bin/Solstice.iq` (`upload/Solstice.iq`)
 - **Manifest AppID:** `3c7fdaea-5e0d-4162-a90b-3b846d3e9500`
-- **App Version (portal):** **`1`** *(reeds analoog; code en resources ongewijzigd)*
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Stylish` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -73,32 +73,33 @@ Solstice
 
 **Description** *(EN — geen HTML, geen emoji's)*
 ```text
-Solstice is a minimalist analog-digital watch face crafted for the Garmin fenix 8 AMOLED (454x454). It was already analog from version 1 and remains unchanged in this collection update.
+Solstice is a minimalist analog-digital watch face crafted for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with an explicit choice between the original Analog dial (default) and a dedicated Digital mode under Settings - Dial style.
 
-A clean dark dial with tapered hour and minute hands pairs with an upper solar daylight arc featuring a glowing sun marker that tracks sunrise to sunset (falling back to 06:00-20:00 when no location is available). Below the hub sits a crisp digital clock and a slim three-stat footer.
+In Analog mode, a clean dark dial with slender tapered hour and minute hands pairs with an upper solar daylight arc featuring a glowing sun marker that tracks sunrise to sunset (falling back to 06:00-20:00 when no location is available), optional digital time, and a slim three-stat footer. In Digital mode, a bold digital clock takes center stage beneath the glowing solar arc with a live sweeping seconds indicator and progress rail, 12h AM/PM support, formatted date, and the same three-stat footer.
 
 Key features:
-- 3 palettes (Solar, Ice, Mono) plus selectable accent color override
-- Upper daylight progress arc with horizon ticks and sun marker
-- Slender analog hands with optional sweeping seconds hand and counterweight
-- Centered digital time (watch setting, 12h, or 24h) and formatted date
+- Version 2 Dial style setting: original Analog (default) or new Digital mode
+- 3 palettes (Solar, Ice, Mono) plus selectable accent color override and background shades
+- Upper daylight progress arc with horizon ticks and breathing sun marker
+- Analog mode: tapered hands, optional sweeping seconds hand, and optional secondary digital time (Digital time setting applies to Analog mode; Digital mode always displays the main clock)
+- Digital mode: prominent digital time (watch setting, 12h, or 24h), live seconds readout, outer seconds dot, and sweeping progress rail
 - Configurable 3-stat footer: battery, steps, heart rate, calories, body battery, floors, or distance (km/mi)
-- Dimmed always-on mode with optional burn-in shift
+- Dimmed always-on mode matching your chosen Analog or Digital style with optional burn-in shift
 
 Solstice is fully offline, no data is transmitted. All settings stay locally on the watch.
 ```
 
 **What's New**
 ```text
-Solstice is already analog (unchanged version 1) with tapered hands, solar daylight arc, digital readout, 3 palettes, and always-on mode.
+Version 2 adds a dedicated Digital mode alongside the existing Analog dial. Switch anytime under Settings - Dial style (Analog default, or Digital). Digital mode features a bold primary clock, live sweeping seconds indicator and progress rail, the glowing solar daylight arc, 3-stat footer, and dimmed digital always-on mode with burn-in shift.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Solstice is een minimalistische analoog-digitale wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Deze face was al analoog en blijft ongewijzigd. Volledig offline; geen gegevens verzonden.
+Solstice v2 is een minimalistische wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met keuze tussen de bestaande analoge stijl (standaard) en een nieuwe digitale modus via Instellingen - Dial style. Inclusief daglicht-zonboog, vloeiende animaties, 3 thema's, 3-stat footer en burn-in-veilige always-on modus voor zowel analoog als digitaal. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `solstice-hero-1440x720.png` (550.8 KB) · `solstice-cover-500x500.png` (44.7 KB) · `solstice-screen-01.png` (28.0 KB) · `solstice-screen-02.png` (28.1 KB) · `solstice-screen-03.png` (7.2 KB)
+**Afbeeldingen (`docs/assets/`):** `solstice-hero-1440x720.png` (588.4 KB) · `solstice-cover-500x500.png` (43.8 KB) · `solstice-screen-01.png` (26.5 KB — Analog) · `solstice-screen-02.png` (26.5 KB — Digital v2) · `solstice-screen-03.png` (7.4 KB — Always-on Analog)
 
 ---
 
@@ -117,7 +118,7 @@ Meridian
 ```text
 Meridian is a high-contrast typographic watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with a bespoke editorial analog dial as the new default while keeping the original stacked digital mode.
 
-Bold 12/3/6/9 numerals and crisp rectangular architectural hands sit framed by slim vertical edge progress bars for steps, battery, and heart rate, a clean date header above, and three rounded complication chips below. Switch between Analog and Digital anytime under Settings > Dial style.
+Bold 12/3/6/9 numerals and crisp rectangular architectural hands sit framed by slim vertical edge progress bars for steps, battery, and heart rate, a clean date header above, and three rounded complication chips below. Switch between Analog and Digital anytime under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Analog (default) or original stacked Digital layout
@@ -132,12 +133,12 @@ Meridian is fully offline, no data is transmitted. All settings stay locally on 
 
 **What's New**
 ```text
-Version 2 introduces a typographic analog dial with 12/3/6/9 numerals, rectangular architectural hands, and sweeping seconds alongside the existing vertical edge bars and chips. The original stacked digital style remains available under Settings > Dial style.
+Version 2 introduces a typographic analog dial with 12/3/6/9 numerals, rectangular architectural hands, and sweeping seconds alongside the existing vertical edge bars and chips. The original stacked digital style remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Meridian v2 introduceert een typografische analoge wijzerplaat met 12/3/6/9-cijfers, rechthoekige architecturale wijzers en vloeiende secondewijzer, gecombineerd met de verticale balken en 3 chips. De originele digitale stijl blijft behouden via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Meridian v2 introduceert een typografische analoge wijzerplaat met 12/3/6/9-cijfers, rechthoekige architecturale wijzers en vloeiende secondewijzer, gecombineerd met de verticale balken en 3 chips. De originele digitale stijl blijft behouden via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `meridian-hero-1440x720.png` (565.8 KB) · `meridian-cover-500x500.png` (35.3 KB) · `meridian-screen-01.png` (19.8 KB — Analog v2) · `meridian-screen-02.png` (20.1 KB — Digital) · `meridian-screen-03.png` (6.0 KB — Always-on Analog)
@@ -159,7 +160,7 @@ Atlas
 ```text
 Atlas is a rectilinear modular instrument watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with a square analog dial as the new default while keeping the original digital grid.
 
-Strictly designed with zero arcs or circles, four configurable corner cells with flat meter bars frame a crisp square analog instrument with flat-tipped tactical hands and sweeping seconds. Switch between Analog and Digital anytime under Settings > Dial style.
+Strictly designed with zero arcs or circles, four configurable corner cells with flat meter bars frame a crisp square analog instrument with flat-tipped tactical hands and sweeping seconds. Switch between Analog and Digital anytime under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: square tactical Analog (default) or original Digital grid
@@ -173,12 +174,12 @@ Atlas is fully offline, no data is transmitted. All settings stay locally on the
 
 **What's New**
 ```text
-Version 2 introduces a rectilinear square analog tactical dial inside the 2x2 flat-bar grid with sweeping seconds. The original modular digital grid remains available under Settings > Dial style.
+Version 2 introduces a rectilinear square analog tactical dial inside the 2x2 flat-bar grid with sweeping seconds. The original modular digital grid remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Atlas v2 voegt een strakke vierkante tactische analoge wijzerplaat (zonder bogen of cirkels) toe binnen het 2x2-raster met vlakke balkjes. De originele digitale weergave blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Atlas v2 voegt een strakke vierkante tactische analoge wijzerplaat (zonder bogen of cirkels) toe binnen het 2x2-raster met vlakke balkjes. De originele digitale weergave blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `atlas-hero-1440x720.png` (552.1 KB) · `atlas-cover-500x500.png` (35.1 KB) · `atlas-screen-01.png` (19.2 KB — Analog v2) · `atlas-screen-02.png` (20.2 KB — Digital) · `atlas-screen-03.png` (7.3 KB — Always-on Analog)
@@ -200,7 +201,7 @@ Aurora
 ```text
 Aurora is an organic living northern lights watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with tapered Nordic spear analog hands as the new default while keeping the original asymmetric digital layout.
 
-Four layered borealis curtains undulate continuously above a calm Arctic fjord silhouette, paired with floating star-diamond hour indices, sleek tapered analog hands, a sweeping comet seconds needle, and a horizontal horizon goal bar. Switch anytime between Analog and Digital under Settings > Dial style.
+Four layered borealis curtains undulate continuously above a calm Arctic fjord silhouette, paired with floating star-diamond hour indices, sleek tapered analog hands, a sweeping comet seconds needle, and a horizontal horizon goal bar. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Analog (default) or original asymmetric Digital layout
@@ -214,12 +215,12 @@ Aurora is fully offline, no data is transmitted. All settings stay locally on th
 
 **What's New**
 ```text
-Version 2 introduces a floating star-diamond analog dial with tapered Nordic spear hands and sweeping comet seconds over the flowing northern lights curtains. The original asymmetric digital style remains available under Settings > Dial style.
+Version 2 introduces a floating star-diamond analog dial with tapered Nordic spear hands and sweeping comet seconds over the flowing northern lights curtains. The original asymmetric digital style remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Aurora v2 combineert de vloeiende noorderlichtgordijnen en Arctische fjord met een zwevende ster-wijzerplaat, ranke speerwijzers en komeet-secondewijzer. De originele digitale stijl blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Aurora v2 combineert de vloeiende noorderlichtgordijnen en Arctische fjord met een zwevende ster-wijzerplaat, ranke speerwijzers en komeet-secondewijzer. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `aurora-hero-1440x720.png` (610.9 KB) · `aurora-cover-500x500.png` (43.1 KB) · `aurora-screen-01.png` (28.0 KB — Analog v2) · `aurora-screen-02.png` (27.1 KB — Digital) · `aurora-screen-03.png` (5.6 KB — Always-on Analog)
@@ -241,7 +242,7 @@ Pulse
 ```text
 Pulse is a clinical biometric oscilloscope health monitor watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with clinical syringe analog hands as the new default while keeping the original digital monitor.
 
-Set over an etched coordinate grid, sharp syringe analog hands and a pulsing phosphor hub hover above a compact live sweeping ECG oscilloscope strip with BPM/Zone readout and three vertical segmented equalizer bar meters. Switch anytime between Analog and Digital under Settings > Dial style.
+Set over an etched coordinate grid, sharp syringe analog hands and a pulsing phosphor hub hover above a compact live sweeping ECG oscilloscope strip with BPM/Zone readout and three vertical segmented equalizer bar meters. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Analog (default) or original Digital ECG monitor
@@ -255,12 +256,12 @@ Pulse is fully offline, no data is transmitted. All settings stay locally on the
 
 **What's New**
 ```text
-Version 2 introduces a clinical analog crosshair dial with syringe hands, pulsing hub, compact live ECG strip, and 3 vertical bar meters. The original digital monitor remains available under Settings > Dial style.
+Version 2 introduces a clinical analog crosshair dial with syringe hands, pulsing hub, compact live ECG strip, and 3 vertical bar meters. The original digital monitor remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Pulse v2 introduceert een klinische analoge wijzerplaat met spuitwijzers en kloppend centrum boven de live ECG-oscilloscoop en 3 verticale balkmeters. De originele digitale monitor blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Pulse v2 introduceert een klinische analoge wijzerplaat met spuitwijzers en kloppend centrum boven de live ECG-oscilloscoop en 3 verticale balkmeters. De originele digitale monitor blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `pulse-hero-1440x720.png` (563.0 KB) · `pulse-cover-500x500.png` (37.7 KB) · `pulse-screen-01.png` (22.8 KB — Analog v2) · `pulse-screen-02.png` (21.4 KB — Digital) · `pulse-screen-03.png` (6.3 KB — Always-on Analog)
@@ -282,7 +283,7 @@ Tempo
 ```text
 Tempo is an athletic motorsport telemetry watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with a redline tachometer analog dial as the new default while keeping the original italic digital speedometer.
 
-A 10-block slanted F1 RPM heart-rate zone counter crowns a bold analog tachometer dial with redline indices, tapered racing-needle hands, sweeping seconds, and a diagonal split telemetry deck below. Switch anytime between Analog and Digital under Settings > Dial style.
+A 10-block slanted F1 RPM heart-rate zone counter crowns a bold analog tachometer dial with redline indices, tapered racing-needle hands, sweeping seconds, and a diagonal split telemetry deck below. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Motorsport Analog tachometer (default) or original Digital speedometer
@@ -296,22 +297,22 @@ Tempo is fully offline, no data is transmitted. All settings stay locally on the
 
 **What's New**
 ```text
-Version 2 introduces a motorsport tachometer analog dial with redline zone indices, tapered racing hands, sweeping seconds, 10-block F1 RPM bar, and diagonal split telemetry deck. The original italic digital layout remains available under Settings > Dial style.
+Version 2 introduces a motorsport tachometer analog dial with redline zone indices, tapered racing hands, sweeping seconds, 10-block F1 RPM bar, and diagonal split telemetry deck. The original italic digital layout remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Tempo v2 introduceert een motorsport-toerenteller als analoge wijzerplaat met redline-zone, spitse racewijzers, 10-bloks F1 RPM-balk en diagonaal gedeeld telemetrievak. De originele digitale stijl blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Tempo v2 introduceert een motorsport-toerenteller als analoge wijzerplaat met redline-zone, spitse racewijzers, 10-bloks F1 RPM-balk en diagonaal gedeeld telemetrievak. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `tempo-hero-1440x720.png` (586.6 KB) · `tempo-cover-500x500.png` (42.4 KB) · `tempo-screen-01.png` (27.7 KB — Analog v2) · `tempo-screen-02.png` (24.4 KB — Digital) · `tempo-screen-03.png` (8.8 KB — Always-on Analog)
 
 ---
 
-## 8. Chrono — Version 1 (Already Analog, unchanged)
+## 8. Chrono — Version 2 (Analog default + Digital added)
 - **Bestand:** `bin/Chrono.iq` (`upload/Chrono.iq`)
 - **Manifest AppID:** `b187fed2-6967-4373-94ae-eaf9bac4f5fe`
-- **App Version (portal):** **`1`** *(reeds analoog; code en resources ongewijzigd)*
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -321,31 +322,32 @@ Chrono
 
 **Description** *(EN — geen HTML, geen emoji's)*
 ```text
-Chrono is a classic mechanical dress chronograph watch face for the Garmin fenix 8 AMOLED (454x454) crafted with authentic horological detail and zero neon glow. It was already analog from version 1 and remains unchanged in this collection update.
+Chrono is a classic dress chronograph watch face for the Garmin fenix 8 AMOLED (454x454) crafted with authentic horological detail and zero neon glow. Version 2 keeps the heritage mechanical analog chronograph as the default and adds an original digital chronoscope mode under Settings - Dial style.
 
-Subtle sunburst dial etching, a crisp outer railway minute track, applied metallic baton indices with a double-baton 12, a framed date aperture, three recessed Tri-Compax subdials, two-tone faceted Dauphine hands, and a silky sweeping central chronograph needle bring timeless watchmaking to your wrist.
+In Analog mode, subtle sunburst dial etching, a crisp outer railway minute track, applied metallic baton indices with a double-baton 12, a framed date aperture, three recessed Tri-Compax subdials, two-tone faceted Dauphine hands, and a silky sweeping central chronograph needle bring timeless watchmaking to your wrist. In Digital mode, a recessed beveled chronoscope aperture showcases bold digital time alongside a live crimson seconds register, sweeping chronoscope rail, twin recessed telemetry cards for your chosen subdial metrics, and a 24-hour scale bar.
 
 Key features:
-- 4 classic watchmaking dials (Champagne Enamel, Racing Green, Midnight Rose, and Silver Panda)
-- Three recessed Tri-Compax subdials with configurable metrics
-- High-beat smooth sweeping central chronograph hand (awake only)
+- Version 2 Dial style setting: original Analog chronograph (default) or new Digital chronoscope
+- 4 classic watchmaking dials (Champagne Enamel, Racing Green, Midnight Rose, and Silver Panda with contrasting dark window and cards)
+- Analog mode: three recessed Tri-Compax subdials, Dauphine hands, and sweeping central chronograph hand
+- Digital mode: beveled time aperture with live seconds and 24H/AM/PM register, sweeping railway bezel marker, twin telemetry cards (SubLeft and SubBottom), and 24-hour scale bar
 - Toggleable railway minute track and framed mechanical date window
-- Automatic pure-black OLED-safe always-on mode with dimmed hands and indices
+- Automatic pure-black OLED-safe always-on mode matching Analog or Digital with burn-in shift
 
 Chrono is fully offline, no data is transmitted. All settings stay locally on the watch.
 ```
 
 **What's New**
 ```text
-Chrono is already analog (unchanged version 1) with Champagne Enamel and Silver Panda dials, railway minute track, Tri-Compax subdials, and faceted Dauphine hands.
+Version 2 adds a dedicated Digital chronoscope mode alongside the classic Analog dress chronograph. Switch anytime under Settings - Dial style (Analog default, or Digital). Digital mode brings a beveled time aperture with live seconds register, sweeping railway bezel marker, twin telemetry cards (SubLeft and SubBottom), 24-hour scale bar, all 4 watchmaking palettes (including contrasting Silver Panda), and dimmed digital always-on mode with burn-in shift.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Chrono is een klassieke mechanische dress-chronograaf zonder neon voor de Garmin fenix 8 AMOLED (454x454). Deze face was al analoog en blijft ongewijzigd. Volledig offline; geen gegevens verzonden.
+Chrono v2 is een klassieke dress-chronograaf zonder neon voor de Garmin fenix 8 AMOLED (454x454) met keuze tussen de bestaande analoge chronograaf (standaard) en een nieuwe digitale chronoscoop via Instellingen - Dial style. Inclusief alle 4 horlogethema's (o.a. Champagne Enamel en contrasterende Silver Panda), twin telemetriekaarten, 24u-schaal, vloeiende animaties en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `chrono-hero-1440x720.png` (749.5 KB) · `chrono-cover-500x500.png` (90.3 KB) · `chrono-screen-01.png` (74.2 KB) · `chrono-screen-02.png` (76.4 KB) · `chrono-screen-03.png` (7.2 KB)
+**Afbeeldingen (`docs/assets/`):** `chrono-hero-1440x720.png` (678.1 KB) · `chrono-cover-500x500.png` (93.5 KB) · `chrono-screen-01.png` (74.2 KB — Analog) · `chrono-screen-02.png` (46.2 KB — Digital v2, Silver Panda) · `chrono-screen-03.png` (7.2 KB — Always-on Analog)
 
 ---
 
@@ -364,7 +366,7 @@ Duo
 ```text
 Duo is a dual-time world clock watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with a classic bi-color 24-hour GMT analog dial as the new default while keeping the original Solari split-flap digital board.
 
-A gold-and-navy 24-hour day/night bezel pairs with a dedicated 24-hour GMT hand tracking your second timezone, faceted local hour and minute hands, a lollipop sweeping seconds needle, and a hinged Solari plaque displaying the IATA airport tag, dual time, and metric. Switch anytime between Analog and Digital under Settings > Dial style.
+A gold-and-navy 24-hour day/night bezel pairs with a dedicated 24-hour GMT hand tracking your second timezone, faceted local hour and minute hands, a lollipop sweeping seconds needle, and a hinged Solari plaque displaying the IATA airport tag, dual time, and metric. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: 24h GMT Analog (default) or original Solari split-flap Digital board
@@ -377,12 +379,12 @@ Duo is fully offline, no data is transmitted. All settings stay locally on the w
 
 **What's New**
 ```text
-Version 2 introduces a bi-color 24-hour day/night GMT analog bezel, hollow-arrow GMT hand, faceted local hands, and a Solari dual-time plaque. The original split-flap digital departure board remains available under Settings > Dial style.
+Version 2 introduces a bi-color 24-hour day/night GMT analog bezel, hollow-arrow GMT hand, faceted local hands, and a Solari dual-time plaque. The original split-flap digital departure board remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Duo v2 introduceert een tweekleurige 24-uurs dag/nacht GMT analoge wijzerplaat met eigen GMT-wijzer en Solari wereldtijdplaatje. Het originele split-flap vertrekbord blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Duo v2 introduceert een tweekleurige 24-uurs dag/nacht GMT analoge wijzerplaat met eigen GMT-wijzer en Solari wereldtijdplaatje. Het originele split-flap vertrekbord blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `duo-hero-1440x720.png` (607.1 KB) · `duo-cover-500x500.png` (46.0 KB) · `duo-screen-01.png` (31.4 KB — Analog GMT v2) · `duo-screen-02.png` (16.9 KB — Digital) · `duo-screen-03.png` (8.2 KB — Always-on Analog)
@@ -404,7 +406,7 @@ Vantage
 ```text
 Vantage is a military field expedition and aviation HUD watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with tactical broad-arrow analog hands as the new default while keeping the original stencil digital HUD.
 
-The linear sliding compass heading tape stays overhead while rugged broad-arrow sword hands, sweeping crosshair seconds, oscillating horizon wing ticks, corner reticle brackets, two chamfered octagonal telemetry bays, and a 10-block power gauge anchor the dial. Switch anytime between Analog and Digital under Settings > Dial style.
+The linear sliding compass heading tape stays overhead while rugged broad-arrow sword hands, sweeping crosshair seconds, oscillating horizon wing ticks, corner reticle brackets, two chamfered octagonal telemetry bays, and a 10-block power gauge anchor the dial. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Tactical HUD Analog (default) or original Digital HUD
@@ -418,12 +420,12 @@ Vantage is fully offline, no data is transmitted. All settings stay locally on t
 
 **What's New**
 ```text
-Version 2 introduces tactical broad-arrow analog hands and a 360-degree reticle dial under the sliding HUD compass tape, paired with chamfered octagonal telemetry bays. The original stencil digital HUD remains available under Settings > Dial style.
+Version 2 introduces tactical broad-arrow analog hands and a 360-degree reticle dial under the sliding HUD compass tape, paired with chamfered octagonal telemetry bays. The original stencil digital HUD remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Vantage v2 introduceert tactische broad-arrow analoge wijzers en een 360-graden vizierplaat onder de schuivende HUD-kompasband met afgeschuinde telemetrievakken. De originele digitale HUD blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Vantage v2 introduceert tactische broad-arrow analoge wijzers en een 360-graden vizierplaat onder de schuivende HUD-kompasband met afgeschuinde telemetrievakken. De originele digitale HUD blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `vantage-hero-1440x720.png` (573.5 KB) · `vantage-cover-500x500.png` (41.9 KB) · `vantage-screen-01.png` (27.5 KB — Analog HUD v2) · `vantage-screen-02.png` (24.1 KB — Digital) · `vantage-screen-03.png` (7.3 KB — Always-on Analog)
@@ -445,7 +447,7 @@ Tide
 ```text
 Tide is an illustrated layered coastal horizon watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with nautical leaf analog hands as the new default while keeping the original serene open-sky digital readout.
 
-High-contrast outlined maritime hands and a sweeping buoy-amber seconds needle float smoothly above three overlapping parallax ocean swells driven by temperature or elevation trend, flanked by pearl indices, sunrise/sunset times, and two deep-sea telemetry fields. Switch anytime between Analog and Digital under Settings > Dial style.
+High-contrast outlined maritime hands and a sweeping buoy-amber seconds needle float smoothly above three overlapping parallax ocean swells driven by temperature or elevation trend, flanked by pearl indices, sunrise/sunset times, and two deep-sea telemetry fields. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Nautical Analog (default) or original Digital horizon
@@ -459,12 +461,12 @@ Tide is fully offline, no data is transmitted. All settings stay locally on the 
 
 **What's New**
 ```text
-Version 2 introduces outlined nautical leaf analog hands, pearl indices, and a buoy-amber sweeping seconds needle over the three rolling coastal swells. The original open-sky digital layout remains available under Settings > Dial style.
+Version 2 introduces outlined nautical leaf analog hands, pearl indices, and a buoy-amber sweeping seconds needle over the three rolling coastal swells. The original open-sky digital layout remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Tide v2 voegt contrasterende nautische bladwijzers en een boei-kleurige secondewijzer toe boven de drie rollende zeegolven. De originele digitale stijl blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Tide v2 voegt contrasterende nautische bladwijzers en een boei-kleurige secondewijzer toe boven de drie rollende zeegolven. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `tide-hero-1440x720.png` (686.3 KB) · `tide-cover-500x500.png` (44.3 KB) · `tide-screen-01.png` (26.9 KB — Analog v2) · `tide-screen-02.png` (23.7 KB — Digital) · `tide-screen-03.png` (5.1 KB — Always-on Analog)
@@ -486,7 +488,7 @@ Luna
 ```text
 Luna is a celestial observatory planisphere watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with antique Breguet-ring analog hands as the new default while keeping the original digital layout.
 
-A cratered synodic moon disc and inclined elliptical brass orbit anchor an engraved celestial chapter ring, constellation asterisms, twinkling stars, sculpted Breguet-ring hands, and a sweeping brass star-tipped seconds needle. Switch anytime between Analog and Digital under Settings > Dial style.
+A cratered synodic moon disc and inclined elliptical brass orbit anchor an engraved celestial chapter ring, constellation asterisms, twinkling stars, sculpted Breguet-ring hands, and a sweeping brass star-tipped seconds needle. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: Observatory Analog (default) or original Digital planisphere
@@ -500,12 +502,12 @@ Luna is fully offline, no data is transmitted. All settings stay locally on the 
 
 **What's New**
 ```text
-Version 2 introduces an observatory analog chapter ring with antique Breguet-ring hands and a star-tipped brass seconds needle encircling the cratered moon orrery. The original digital planisphere remains available under Settings > Dial style.
+Version 2 introduces an observatory analog chapter ring with antique Breguet-ring hands and a star-tipped brass seconds needle encircling the cratered moon orrery. The original digital planisphere remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Luna v2 introduceert antieke Breguet-wijzers en een gegraveerde hemelring rondom de kratermaan en gekantelde messing omloopbaan. De originele digitale stijl blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Luna v2 introduceert antieke Breguet-wijzers en een gegraveerde hemelring rondom de kratermaan en gekantelde messing omloopbaan. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `luna-hero-1440x720.png` (659.9 KB) · `luna-cover-500x500.png` (55.8 KB) · `luna-screen-01.png` (41.4 KB — Analog v2) · `luna-screen-02.png` (31.2 KB — Digital) · `luna-screen-03.png` (7.9 KB — Always-on Analog)
@@ -527,7 +529,7 @@ Ember
 ```text
 Ember is an authentic 1980s retro quartz LCD and warm VFD watch face for the Garmin fenix 8 AMOLED (454x454), updated in version 2 with an ana-digi quartz layout as the new default while keeping the original full 7-segment digital display.
 
-Inside a recessed LCD glass window, a blocky beveled quartz analog chamber sits beside a live 7-segment seconds sub-window with ghosted unlit segments, a 7-day inverted weekday bar, a 4-bar battery icon, a sweeping cadence meter, and two telemetry panels. Switch anytime between Analog (ana-digi) and Digital under Settings > Dial style.
+Inside a recessed LCD glass window, a blocky beveled quartz analog chamber sits beside a live 7-segment seconds sub-window with ghosted unlit segments, a 7-day inverted weekday bar, a 4-bar battery icon, a sweeping cadence meter, and two telemetry panels. Switch anytime between Analog (ana-digi) and Digital under Settings - Dial style.
 
 Key features:
 - Version 2 Dial style setting: retro Ana-Digi (default) or original full 7-segment Digital LCD
@@ -541,12 +543,12 @@ Ember is fully offline, no data is transmitted. All settings stay locally on the
 
 **What's New**
 ```text
-Version 2 introduces a retro 1980s ana-digi hybrid layout combining a beveled quartz analog dial chamber with a live 7-segment seconds sub-window and ghost segments. The original full 7-segment digital LCD remains available under Settings > Dial style.
+Version 2 introduces a retro 1980s ana-digi hybrid layout combining a beveled quartz analog dial chamber with a live 7-segment seconds sub-window and ghost segments. The original full 7-segment digital LCD remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Ember v2 introduceert een retro jaren-80 ana-digi layout met een analoge quartz-wijzerplaat naast een 7-segment secondenvenster en ghost-segmenten. De originele volledige 7-segment digitale LCD blijft beschikbaar via Instellingen > Dial style. Volledig offline; geen gegevens verzonden.
+Ember v2 introduceert een retro jaren-80 ana-digi layout met een analoge quartz-wijzerplaat naast een 7-segment secondenvenster en ghost-segmenten. De originele volledige 7-segment digitale LCD blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
 **Afbeeldingen (`docs/assets/`):** `ember-hero-1440x720.png` (557.8 KB) · `ember-cover-500x500.png` (31.3 KB) · `ember-screen-01.png` (16.6 KB — Ana-Digi v2) · `ember-screen-02.png` (15.8 KB — Digital) · `ember-screen-03.png` (4.6 KB — Always-on Analog)
