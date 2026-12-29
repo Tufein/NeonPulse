@@ -70,10 +70,10 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 18-face table, des
 | **Luna** | v2 | Celestial moon orrery + Breguet-ring analog (digital kept) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
 | **Ember** | v2 | Retro quartz ana-digi + 7-seg LCD sub-window (digital kept) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
 | **Mosaic** | v1 | Flagship: 7 on-watch styles (incl. 3 Full AMOLED Black `#000000`), 18+12 colors, 6 Hold-to-Launch tiles | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | [faces/mosaic/preview.html](faces/mosaic/preview.html) |
-| **Onyx** | v1 | Premium flagship: haute horlogerie obsidian/ceramic, open-heart tourbillon, 5 styles (incl. `#000000`), 5 Hold-to-Launch registers | `5dec93ea-cf13-4038-ba17-80237e09dedc` | `faces/onyx/` | [faces/onyx/preview.html](faces/onyx/preview.html) |
-| **Prisma** | v1 | Premium flagship: kinetic glass & prismatic refraction waves, 5 styles (incl. `#000000`), 6 Hold-to-Launch crystal tiles | `5e994fc1-52ff-48c7-b3c9-419a1bf57903` | `faces/prisma/` | [faces/prisma/preview.html](faces/prisma/preview.html) |
-| **Terranova** | v1 | Premium flagship: luxury alpine expedition, topo contours & 360° compass, 5 styles (incl. `#000000`), 5 Hold-to-Launch bays | `2c633c29-a014-4982-81b6-4c35d5710602` | `faces/terranova/` | [faces/terranova/preview.html](faces/terranova/preview.html) |
-| **Velocita** | v1 | Premium flagship: motorsport/avionics cockpit, 270° tachometer & RPM LEDs, 5 styles (incl. `#000000`), 6 Hold-to-Launch pods | `f4c7777a-18a2-4991-8c8c-25ec91caf3d9` | `faces/velocita/` | [faces/velocita/preview.html](faces/velocita/preview.html) |
+| **Onyx** | v1 | Premium flagship: haute horlogerie obsidian/ceramic, open-heart tourbillon, 5 styles (incl. `#000000`), 5 Hold-to-Launch registers | `83017ab8-fb7c-4682-b463-765a16dcf4dd` | `faces/onyx/` | [faces/onyx/preview.html](faces/onyx/preview.html) |
+| **Prisma** | v1 | Premium flagship: kinetic glass & prismatic refraction waves, 5 styles (incl. `#000000`), 6 Hold-to-Launch crystal tiles | `68b5d8cb-838d-4d33-a841-2d524af6e67b` | `faces/prisma/` | [faces/prisma/preview.html](faces/prisma/preview.html) |
+| **Terranova** | v1 | Premium flagship: luxury alpine expedition, topo contours & 360° compass, 5 styles (incl. `#000000`), 5 Hold-to-Launch bays | `2b0e2182-e551-4f79-84a9-6f9c539821ee` | `faces/terranova/` | [faces/terranova/preview.html](faces/terranova/preview.html) |
+| **Velocita** | v1 | Premium flagship: motorsport/avionics cockpit, 270° tachometer & RPM LEDs, 5 styles (incl. `#000000`), 6 Hold-to-Launch pods | `003182f6-3075-4783-b01d-6cf8892865e8` | `faces/velocita/` | [faces/velocita/preview.html](faces/velocita/preview.html) |
 
 Build all 18 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 

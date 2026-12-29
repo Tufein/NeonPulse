@@ -601,7 +601,7 @@ Mosaic is de flagship modulaire wijzerplaat van de Vesper Collection voor de Gar
 
 ## 15. Onyx — Version 1 (Premium Flagship Haute Horlogerie & Tourbillon)
 - **Bestand:** `bin/Onyx.iq` (`upload/Onyx.iq`)
-- **Manifest AppID:** `5dec93ea-cf13-4038-ba17-80237e09dedc`
+- **Manifest AppID:** `83017ab8-fb7c-4682-b463-765a16dcf4dd`
 - **App Version (portal):** **`1`** (Beta App aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
@@ -645,7 +645,7 @@ Onyx is een haute horlogerie obsidiaan- en keramiek-flagship wijzerplaat voor de
 
 ## 16. Prisma — Version 1 (Premium Flagship Kinetic Glass & Light Refraction)
 - **Bestand:** `bin/Prisma.iq` (`upload/Prisma.iq`)
-- **Manifest AppID:** `5e994fc1-52ff-48c7-b3c9-419a1bf57903`
+- **Manifest AppID:** `68b5d8cb-838d-4d33-a841-2d524af6e67b`
 - **App Version (portal):** **`1`** (Beta App aangevinkt)
 - **Category:** `Stylish` · **Subcategory:** *(leeg)*
 
@@ -689,7 +689,7 @@ Prisma is een kinetische glas- en prismalicht-flagship wijzerplaat voor de Garmi
 
 ## 17. Terranova — Version 1 (Premium Flagship Luxury Expedition & Topography)
 - **Bestand:** `bin/Terranova.iq` (`upload/Terranova.iq`)
-- **Manifest AppID:** `2c633c29-a014-4982-81b6-4c35d5710602`
+- **Manifest AppID:** `2b0e2182-e551-4f79-84a9-6f9c539821ee`
 - **App Version (portal):** **`1`** (Beta App aangevinkt)
 - **Category:** `Nature` · **Subcategory:** *(leeg)*
 
@@ -733,7 +733,7 @@ Terranova is een luxe expeditie- en topografie-flagship wijzerplaat voor de Garm
 
 ## 18. Velocita — Version 1 (Premium Flagship Motorsport & Avionics Cockpit)
 - **Bestand:** `bin/Velocita.iq` (`upload/Velocita.iq`)
-- **Manifest AppID:** `f4c7777a-18a2-4991-8c8c-25ec91caf3d9`
+- **Manifest AppID:** `003182f6-3075-4783-b01d-6cf8892865e8`
 - **App Version (portal):** **`1`** (Beta App aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 

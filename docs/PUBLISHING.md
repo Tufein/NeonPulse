@@ -49,10 +49,10 @@ Deze repo bevat een collectie van **18 zelfstandige wijzerplaten**, elk met een 
 | **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
 | **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
 | **Mosaic** | v1 | Flagship: 7 on-watch stijlen (incl. 3 Full AMOLED Black), 18+12 kleuren, 6 Hold-to-Launch vlakken | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
-| **Onyx** | v1 | Premium flagship: haute horlogerie obsidiaan/keramiek, open-heart tourbillon, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch registers | `5dec93ea-cf13-4038-ba17-80237e09dedc` | `faces/onyx/` | `bin/Onyx.iq` / `.prg` |
-| **Prisma** | v1 | Premium flagship: kinetisch glas & prismalichtgolven, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch kristalvlakken | `5e994fc1-52ff-48c7-b3c9-419a1bf57903` | `faces/prisma/` | `bin/Prisma.iq` / `.prg` |
-| **Terranova** | v1 | Premium flagship: luxe expeditie, topografie & 360° kompas, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch vakken | `2c633c29-a014-4982-81b6-4c35d5710602` | `faces/terranova/` | `bin/Terranova.iq` / `.prg` |
-| **Velocita** | v1 | Premium flagship: motorsport/luchtvaart cockpit, toerenteller & RPM shift-LED's, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch pods | `f4c7777a-18a2-4991-8c8c-25ec91caf3d9` | `faces/velocita/` | `bin/Velocita.iq` / `.prg` |
+| **Onyx** | v1 | Premium flagship: haute horlogerie obsidiaan/keramiek, open-heart tourbillon, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch registers | `83017ab8-fb7c-4682-b463-765a16dcf4dd` | `faces/onyx/` | `bin/Onyx.iq` / `.prg` |
+| **Prisma** | v1 | Premium flagship: kinetisch glas & prismalichtgolven, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch kristalvlakken | `68b5d8cb-838d-4d33-a841-2d524af6e67b` | `faces/prisma/` | `bin/Prisma.iq` / `.prg` |
+| **Terranova** | v1 | Premium flagship: luxe expeditie, topografie & 360° kompas, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch vakken | `2b0e2182-e551-4f79-84a9-6f9c539821ee` | `faces/terranova/` | `bin/Terranova.iq` / `.prg` |
+| **Velocita** | v1 | Premium flagship: motorsport/luchtvaart cockpit, toerenteller & RPM shift-LED's, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch pods | `003182f6-3075-4783-b01d-6cf8892865e8` | `faces/velocita/` | `bin/Velocita.iq` / `.prg` |
 
 Alle 18 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
