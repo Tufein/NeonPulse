@@ -33,6 +33,11 @@ class FaceView extends WatchUi.WatchFace {
     private var _subLblFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
     private var _trackFont as VectorFont? = null;
+    private var _digTimeFont as VectorFont? = null;
+    private var _digSecFont as VectorFont? = null;
+    private var _digCardValFont as VectorFont? = null;
+    private var _digModeFont as VectorFont? = null;
+    private var _aodDigFont as VectorFont? = null;
 
     // Palette & settings
     private var _cfgReady as Boolean = false;
@@ -49,6 +54,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _tip as Number = 0xC82E26;
     private var _aodWhite as Number = 0;
     private var _aodAcc as Number = 0;
+    private var _aodTickDim as Number = 0;
+    private var _guillocheCol as Number = 0;
+    private var _bevelCol as Number = 0;
+    private var _dialStyle as Number = 0;
     private var _timeFormat as Number = 0;
     private var _showDate as Boolean = true;
     private var _dateFormat as Number = 1;
@@ -69,6 +78,10 @@ class FaceView extends WatchUi.WatchFace {
     private var _botTxt as String = "SUN";
     private var _botLbl as String = "DAY";
     private var _rightTxt as String = "10H";
+    private var _is24 as Boolean = true;
+    private var _timeStr as String = "10:09";
+    private var _modeStr as String = "24H";
+    private var _secStr as String = "00";
 
     // Reusable 3-point facet triangles for Dauphine hands & baton polygon
     private var _triA as Array<Array<Numeric>>;
@@ -152,6 +165,10 @@ class FaceView extends WatchUi.WatchFace {
         _tip = pal[10];
         _aodWhite = Cfg.dim(0xF5EFE3, 0.46);
         _aodAcc = Cfg.dim(pal[11], 0.44);
+        _aodTickDim = Cfg.dim(_aodWhite, 0.55);
+        _guillocheCol = Cfg.lerp(_dial, _subRim, 0.16);
+        _bevelCol = Cfg.lerp(_subDial, _subRim, 0.35);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _timeFormat = Cfg.num("TimeFormat", 0);
         _showDate = Cfg.flag("ShowDate", true);
         _dateFormat = Cfg.num("DateFormat", 1);
@@ -173,6 +190,11 @@ class FaceView extends WatchUi.WatchFace {
         _subLblFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (10.0 * w / 454.0).toNumber() });
         _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
         _trackFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (11.0 * w / 454.0).toNumber() });
+        _digTimeFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoBold", "RobotoRegular"], :size => (78.0 * w / 454.0).toNumber() });
+        _digSecFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"], :size => (32.0 * w / 454.0).toNumber() });
+        _digCardValFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoBold", "RobotoRegular"], :size => (28.0 * w / 454.0).toNumber() });
+        _digModeFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (12.0 * w / 454.0).toNumber() });
+        _aodDigFont = Graphics.getVectorFont({ :face => ["RobotoCondensedRegular", "RobotoRegular"], :size => (78.0 * w / 454.0).toNumber() });
     }
 
     private function pick(v as VectorFont?, fb as FontType) as FontType {
@@ -184,17 +206,22 @@ class FaceView extends WatchUi.WatchFace {
         if (key != _lastTimeKey) {
             _lastTimeKey = key;
             _dateStr = Metrics.dateLabel(_dateFormat);
-            var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            if (is24) {
+            _is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+            if (_is24) {
                 _rightTxt = ct.hour.format("%02d") + "H";
+                _timeStr = ct.hour.format("%02d") + ":" + ct.min.format("%02d");
+                _modeStr = "24H";
             } else {
                 var h12 = ct.hour % 12;
                 if (h12 == 0) { h12 = 12; }
                 _rightTxt = h12.format("%d") + ((ct.hour >= 12) ? "P" : "A");
+                _timeStr = h12.format("%d") + ":" + ct.min.format("%02d");
+                _modeStr = (ct.hour >= 12) ? "PM" : "AM";
             }
         }
         if (ct.sec != _lastMetricSec) {
             _lastMetricSec = ct.sec;
+            _secStr = ct.sec.format("%02d");
             if (_subLeft == 1) {
                 var hr = Metrics.heartRate();
                 _leftFrac = Metrics.hrFrac(190);
@@ -327,7 +354,11 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
             if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
-            drawLowPower(dc, cx, cy, s, ct);
+            if (_dialStyle == 1) {
+                drawLowPowerDigital(dc, cx, cy, s, ct);
+            } else {
+                drawLowPower(dc, cx, cy, s, ct);
+            }
             return;
         }
 
@@ -345,9 +376,14 @@ class FaceView extends WatchUi.WatchFace {
         dc.clear();
         if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
+        if (_dialStyle == 1) {
+            drawDigitalFace(dc, cx, cy, s, ct, smoothSec);
+            return;
+        }
+
         // Delicate sunburst guilloche radial rays across enamel dial
         dc.setPenWidth(1);
-        dc.setColor(Cfg.lerp(_dial, _subRim, 0.16), CLEAR);
+        dc.setColor(_guillocheCol, CLEAR);
         for (var g = 0; g < 36; g++) {
             var ga = (g.toFloat() / 36.0) * TWO_PI;
             dc.drawLine(cx + (22.0 * s * Math.cos(ga)).toNumber(), cy + (22.0 * s * Math.sin(ga)).toNumber(),
@@ -431,6 +467,195 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(cx, cy, (4 * s).toNumber());
     }
 
+    private function drawTelemetryCard(dc as Dc, x as Number, y as Number, cw as Number, ch as Number,
+                                       s as Float, frac as Float, txt as String, lbl as String,
+                                       barCol as Number, cornerCol as Number) as Void {
+        var cx = x + cw / 2;
+        dc.setColor(_subDial, CLEAR);
+        dc.fillRectangle(x, y, cw, ch);
+        dc.setPenWidth(1);
+        dc.setColor(_subRim, CLEAR);
+        dc.drawRectangle(x, y, cw, ch);
+        dc.setColor(_bevelCol, CLEAR);
+        dc.drawRectangle(x + (3 * s).toNumber(), y + (3 * s).toNumber(), cw - (6 * s).toNumber(), ch - (6 * s).toNumber());
+
+        // Top corner accents
+        dc.setColor(cornerCol, CLEAR);
+        dc.fillRectangle(x, y, (8 * s).toNumber(), (2 * s).toNumber());
+        dc.fillRectangle(x + cw - (8 * s).toNumber(), y, (8 * s).toNumber(), (2 * s).toNumber());
+
+        dc.setColor(_subMuted, CLEAR);
+        dc.drawText(cx, y + (18 * s).toNumber(), pick(_subLblFont, Graphics.FONT_XTINY), lbl, JUST);
+        dc.setColor(_subInk, CLEAR);
+        dc.drawText(cx, y + (46 * s).toNumber(), pick(_digCardValFont, Graphics.FONT_SMALL), txt, JUST);
+
+        // Precision horizontal meter bar
+        var barPad = (16 * s).toNumber();
+        var bx0 = x + barPad;
+        var bw = cw - barPad * 2;
+        var by = y + ch - (14 * s).toNumber();
+        var pen = (3 * s).toNumber();
+        if (pen < 2) { pen = 2; }
+        dc.setPenWidth(pen);
+        dc.setColor(_bevelCol, CLEAR);
+        dc.drawLine(bx0, by, bx0 + bw, by);
+        var clamped = Metrics.clamp(frac);
+        var fillW = (bw * clamped).toNumber();
+        if (fillW > 0) {
+            dc.setColor(barCol, CLEAR);
+            dc.drawLine(bx0, by, bx0 + fillW, by);
+        }
+    }
+
+    private function drawDigitalFace(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float) as Void {
+        var secFrac = Metrics.clamp(smoothSec / 60.0);
+
+        // Subtle outer radial guilloche band (leaves enamel dial behind digits spotless)
+        dc.setPenWidth(1);
+        dc.setColor(_guillocheCol, CLEAR);
+        for (var g = 0; g < 48; g++) {
+            var ga = (g.toFloat() / 48.0) * TWO_PI;
+            dc.drawLine(cx + (170.0 * s * Math.cos(ga)).toNumber(), cy + (170.0 * s * Math.sin(ga)).toNumber(),
+                        cx + (196.0 * s * Math.cos(ga)).toNumber(), cy + (196.0 * s * Math.sin(ga)).toNumber());
+        }
+
+        // Precision outer railway minute track + sweeping chronograph bezel marker
+        var secAng = secFrac * TWO_PI - PI * 0.5;
+        if (_showTicks) {
+            dc.setPenWidth(1);
+            dc.setColor(_subRim, CLEAR);
+            dc.drawCircle(cx, cy, (211 * s).toNumber());
+            dc.drawCircle(cx, cy, (198 * s).toNumber());
+            for (var i = 0; i < 60; i++) {
+                var a = (i.toFloat() / 60.0) * TWO_PI - PI * 0.5;
+                var maj = (i % 5 == 0);
+                dc.setPenWidth(maj ? (2 * s).toNumber() : 1);
+                dc.setColor(maj ? _ink : _muted, CLEAR);
+                dc.drawLine(cx + (198.0 * s * Math.cos(a)).toNumber(), cy + (198.0 * s * Math.sin(a)).toNumber(),
+                            cx + (211.0 * s * Math.cos(a)).toNumber(), cy + (211.0 * s * Math.sin(a)).toNumber());
+            }
+            var mx = cx + (204.5 * s * Math.cos(secAng)).toNumber();
+            var my = cy + (204.5 * s * Math.sin(secAng)).toNumber();
+            dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+            dc.setColor(_tip, CLEAR);
+            dc.drawLine(cx + (196.0 * s * Math.cos(secAng)).toNumber(), cy + (196.0 * s * Math.sin(secAng)).toNumber(),
+                        cx + (213.0 * s * Math.cos(secAng)).toNumber(), cy + (213.0 * s * Math.sin(secAng)).toNumber());
+            dc.fillCircle(mx, my, (4.0 * s).toNumber());
+            dc.setColor(_dial, CLEAR);
+            dc.fillCircle(mx, my, (1.5 * s).toNumber());
+        } else {
+            dc.setPenWidth(1);
+            dc.setColor(_subRim, CLEAR);
+            dc.drawCircle(cx, cy, (206 * s).toNumber());
+            var ox = cx + (206.0 * s * Math.cos(secAng)).toNumber();
+            var oy = cy + (206.0 * s * Math.sin(secAng)).toNumber();
+            dc.setColor(_tip, CLEAR);
+            dc.fillCircle(ox, oy, (4.5 * s).toNumber());
+        }
+
+        // Subtle horological signature & beveled framed Date Aperture
+        dc.setColor(_muted, CLEAR);
+        dc.drawText(cx, (80 * s).toNumber(), pick(_trackFont, Graphics.FONT_XTINY), "CHRONOGRAPH", JUST);
+        var cardAcc = ((((_subDial >> 16) & 0xFF) < 80) && (((_baton >> 16) & 0xFF) < 80)) ? _subInk : _baton;
+        if (_showDate) {
+            var dw = (84 * s).toNumber();
+            var dh = (24 * s).toNumber();
+            var dy = (112 * s).toNumber();
+            dc.setColor(_subDial, CLEAR);
+            dc.fillRectangle(cx - dw / 2, dy - dh / 2, dw, dh);
+            dc.setPenWidth(1);
+            dc.setColor(_baton, CLEAR);
+            dc.drawRectangle(cx - dw / 2, dy - dh / 2, dw, dh);
+            dc.setColor(_subInk, CLEAR);
+            dc.drawText(cx, dy, pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+        }
+
+        // Central beveled Chronoscope Digital Time Aperture (contrasting Panda window on Silver Panda)
+        var aw = (304 * s).toNumber();
+        var ah = (90 * s).toNumber();
+        var ax = cx - aw / 2;
+        var ay = (152 * s).toNumber();
+        dc.setColor(_subDial, CLEAR);
+        dc.fillRectangle(ax, ay, aw, ah);
+        dc.setPenWidth(1);
+        dc.setColor(_baton, CLEAR);
+        dc.drawRectangle(ax, ay, aw, ah);
+        dc.setColor(_bevelCol, CLEAR);
+        dc.drawRectangle(ax + (4 * s).toNumber(), ay + (4 * s).toNumber(), aw - (8 * s).toNumber(), ah - (8 * s).toNumber());
+
+        // Corner watchmaker screw dots
+        var scOff = (9 * s).toNumber();
+        dc.setColor(cardAcc, CLEAR);
+        dc.fillCircle(ax + scOff, ay + scOff, 1.8 * s);
+        dc.fillCircle(ax + aw - scOff, ay + scOff, 1.8 * s);
+        dc.fillCircle(ax + scOff, ay + ah - scOff, 1.8 * s);
+        dc.fillCircle(ax + aw - scOff, ay + ah - scOff, 1.8 * s);
+
+        // Vertical divider between HH:MM and mode/seconds register
+        var divX = cx + (80 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(_subRim, CLEAR);
+        dc.drawLine(divX, ay + (12 * s).toNumber(), divX, ay + ah - (12 * s).toNumber());
+
+        // Big digital time in main left zone
+        dc.setColor(_subInk, CLEAR);
+        dc.drawText(cx - (36 * s).toNumber(), ay + (39 * s).toNumber(), pick(_digTimeFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
+
+        // Mode indicator (24H / AM / PM) & live crimson seconds in right register
+        var regCx = divX + (ax + aw - divX) / 2;
+        dc.setColor(_subMuted, CLEAR);
+        dc.drawText(regCx, ay + (24 * s).toNumber(), pick(_digModeFont, Graphics.FONT_XTINY), _modeStr, JUST);
+        dc.setColor(_tip, CLEAR);
+        dc.drawText(regCx, ay + (57 * s).toNumber(), pick(_digSecFont, Graphics.FONT_SMALL), _secStr, JUST);
+
+        // Smooth High-Power sweeping chronoscope rail along bottom of main time box
+        var railX0 = ax + (14 * s).toNumber();
+        var railW = (divX - (12 * s).toNumber()) - railX0;
+        var railY = ay + ah - (11 * s).toNumber();
+        var railPen = (3 * s).toNumber();
+        if (railPen < 2) { railPen = 2; }
+        dc.setPenWidth(railPen);
+        dc.setColor(_bevelCol, CLEAR);
+        dc.drawLine(railX0, railY, railX0 + railW, railY);
+        var tipX = railX0 + (railW * secFrac).toNumber();
+        if (tipX > railX0) {
+            dc.setColor(_tip, CLEAR);
+            dc.drawLine(railX0, railY, tipX, railY);
+        }
+        dc.setColor(_tip, CLEAR);
+        dc.fillCircle(tipX, railY, 3.2 * s);
+
+        // Twin recessed telemetry cards matching Chrono's SubLeft / SubBottom settings
+        var cw = (132 * s).toNumber();
+        var ch = (84 * s).toNumber();
+        var cyCard = (262 * s).toNumber();
+        var leftFrac = (_subLeft == 0) ? secFrac : _leftFrac;
+        var leftBarCol = (_subLeft == 0) ? _tip : cardAcc;
+        drawTelemetryCard(dc, cx - (142 * s).toNumber(), cyCard, cw, ch, s, leftFrac, _leftTxt, _leftLbl, leftBarCol, cardAcc);
+        drawTelemetryCard(dc, cx + (10 * s).toNumber(), cyCard, cw, ch, s, _botFrac, _botTxt, _botLbl, cardAcc, cardAcc);
+
+        // Compact 24H horizontal progress scale echoing the right-hand 24H Tri-Compax subdial
+        var h24 = (ct.hour.toFloat() + ct.min.toFloat() / 60.0) / 24.0;
+        var sx0 = cx - (68 * s).toNumber();
+        var sx1 = cx + (68 * s).toNumber();
+        var sy = (372 * s).toNumber();
+        dc.setPenWidth(1);
+        dc.setColor(_subRim, CLEAR);
+        dc.drawLine(sx0, sy, sx1, sy);
+        dc.drawLine(sx0, sy - (5 * s).toNumber(), sx0, sy + (5 * s).toNumber());
+        dc.drawLine(cx, sy - (5 * s).toNumber(), cx, sy + (5 * s).toNumber());
+        dc.drawLine(sx1, sy - (5 * s).toNumber(), sx1, sy + (5 * s).toNumber());
+        var mx24 = sx0 + ((sx1 - sx0) * Metrics.clamp(h24)).toNumber();
+        dc.setColor(_baton, CLEAR);
+        dc.fillCircle(mx24, sy, 4.0 * s);
+        dc.setColor(_dial, CLEAR);
+        dc.fillCircle(mx24, sy, 1.5 * s);
+        dc.setColor(_muted, CLEAR);
+        dc.drawText(sx0 - (18 * s).toNumber(), sy, pick(_subLblFont, Graphics.FONT_XTINY), "00", JUST);
+        dc.drawText(sx1 + (18 * s).toNumber(), sy, pick(_subLblFont, Graphics.FONT_XTINY), "24", JUST);
+    }
+
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
         var m = ct.min;
         var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
@@ -443,7 +668,7 @@ class FaceView extends WatchUi.WatchFace {
                 var a = (h.toFloat() / 12.0) * TWO_PI - PI * 0.5;
                 var maj = (h % 3 == 0);
                 dc.setPenWidth(maj ? (3 * s).toNumber() : (2 * s).toNumber());
-                dc.setColor(maj ? _aodAcc : Cfg.dim(_aodWhite, 0.55), CLEAR);
+                dc.setColor(maj ? _aodAcc : _aodTickDim, CLEAR);
                 dc.drawLine(hcx + ((maj ? 176.0 : 184.0) * s * Math.cos(a)).toNumber(),
                             hcy + ((maj ? 176.0 : 184.0) * s * Math.sin(a)).toNumber(),
                             hcx + (196.0 * s * Math.cos(a)).toNumber(),
@@ -456,5 +681,60 @@ class FaceView extends WatchUi.WatchFace {
         drawDauphine(dc, hcx, hcy, minAng, 156.0 * s, 20.0 * s, 6.0 * s, _aodAcc, _aodAcc);
         dc.setColor(_aodWhite, CLEAR);
         dc.fillCircle(hcx, hcy, (5 * s).toNumber());
+    }
+
+    private function drawLowPowerDigital(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
+        var key = ct.hour * 60 + ct.min;
+        if (key != _lastTimeKey) {
+            _lastTimeKey = key;
+            _dateStr = Metrics.dateLabel(_dateFormat);
+            _is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+            if (_is24) {
+                _rightTxt = ct.hour.format("%02d") + "H";
+                _timeStr = ct.hour.format("%02d") + ":" + ct.min.format("%02d");
+                _modeStr = "24H";
+            } else {
+                var h12 = ct.hour % 12;
+                if (h12 == 0) { h12 = 12; }
+                _rightTxt = h12.format("%d") + ((ct.hour >= 12) ? "P" : "A");
+                _timeStr = h12.format("%d") + ":" + ct.min.format("%02d");
+                _modeStr = (ct.hour >= 12) ? "PM" : "AM";
+            }
+        }
+        var m = ct.min;
+        var dx = _burnInShift ? (((m % 5) - 2) * 3 * s).toNumber() : 0;
+        var dy = _burnInShift ? ((((m / 5) % 5) - 2) * 3 * s).toNumber() : 0;
+        var hcx = cx + dx;
+        var hcy = cy + dy;
+
+        if (_aodContent == 0) {
+            for (var h = 0; h < 12; h++) {
+                var a = (h.toFloat() / 12.0) * TWO_PI - PI * 0.5;
+                var maj = (h % 3 == 0);
+                dc.setPenWidth(maj ? (3 * s).toNumber() : (2 * s).toNumber());
+                dc.setColor(maj ? _aodAcc : _aodTickDim, CLEAR);
+                dc.drawLine(hcx + ((maj ? 176.0 : 184.0) * s * Math.cos(a)).toNumber(),
+                            hcy + ((maj ? 176.0 : 184.0) * s * Math.sin(a)).toNumber(),
+                            hcx + (196.0 * s * Math.cos(a)).toNumber(),
+                            hcy + (196.0 * s * Math.sin(a)).toNumber());
+            }
+            if (!_is24) {
+                dc.setColor(_aodAcc, CLEAR);
+                dc.drawText(hcx, hcy - (52 * s).toNumber(), pick(_digModeFont, Graphics.FONT_XTINY), _modeStr, JUST);
+            }
+            dc.setColor(_aodWhite, CLEAR);
+            dc.drawText(hcx, hcy - (4 * s).toNumber(), pick(_aodDigFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
+            if (_showDate) {
+                dc.setPenWidth(1);
+                dc.setColor(_aodTickDim, CLEAR);
+                dc.drawLine(hcx - (42 * s).toNumber(), hcy + (36 * s).toNumber(),
+                            hcx + (42 * s).toNumber(), hcy + (36 * s).toNumber());
+                dc.setColor(_aodAcc, CLEAR);
+                dc.drawText(hcx, hcy + (56 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, JUST);
+            }
+        } else {
+            dc.setColor(_aodWhite, CLEAR);
+            dc.drawText(hcx, hcy, pick(_aodDigFont, Graphics.FONT_NUMBER_HOT), _timeStr, JUST);
+        }
     }
 }

@@ -31,6 +31,10 @@ class FaceView extends WatchUi.WatchFace {
     // Fonts
     private var _fontW as Number = -1;
     private var _digFont as VectorFont? = null;
+    private var _digBigFont as VectorFont? = null;
+    private var _aodDigBigFont as VectorFont? = null;
+    private var _digSecFont as VectorFont? = null;
+    private var _ampmFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
     private var _statValFont as VectorFont? = null;
     private var _statLblFont as VectorFont? = null;
@@ -49,6 +53,8 @@ class FaceView extends WatchUi.WatchFace {
     private var _secDim28 as Number = 0;
     private var _priDim50 as Number = 0;
     private var _accDim45 as Number = 0;
+    private var _accDim24 as Number = 0;
+    private var _dialStyle as Number = 0;
     private var _showSeconds as Boolean = true;
     private var _showDigital as Boolean = true;
     private var _showDate as Boolean = true;
@@ -67,6 +73,9 @@ class FaceView extends WatchUi.WatchFace {
     private var _dateText as String = "";
     private var _lastTimeKey as Number = -1;
     private var _timeText as String = "";
+    private var _is24 as Boolean = true;
+    private var _ampmText as String = "";
+    private var _secText as String = "00";
     private var _footVals as Array<String> = ["", "", ""];
     private var _footLbls as Array<String> = ["", "", ""];
     private var _footLowBatt as Array<Boolean> = [false, false, false];
@@ -167,6 +176,8 @@ class FaceView extends WatchUi.WatchFace {
         _secDim28 = Cfg.dim(_sec, 0.28);
         _priDim50 = Cfg.dim(_pri, 0.5);
         _accDim45 = Cfg.dim(_acc, 0.45);
+        _accDim24 = Cfg.dim(_acc, 0.24);
+        _dialStyle = Cfg.num("DialStyle", 0);
         _showSeconds = Cfg.flag("ShowSeconds", true);
         _showDigital = Cfg.flag("ShowDigital", true);
         _showDate = Cfg.flag("ShowDate", true);
@@ -191,7 +202,9 @@ class FaceView extends WatchUi.WatchFace {
         var timeKey = ct.hour * 60 + ct.min;
         if (timeKey != _lastTimeKey) {
             _lastTimeKey = timeKey;
+            _is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
             _timeText = formatTime(ct);
+            _ampmText = _is24 ? "" : ((ct.hour >= 12) ? "PM" : "AM");
         }
         if (timeKey != _lastDateKey) {
             _lastDateKey = timeKey;
@@ -208,6 +221,7 @@ class FaceView extends WatchUi.WatchFace {
         }
         if (ct.sec != _lastMetricSec) {
             _lastMetricSec = ct.sec;
+            _secText = ct.sec.format("%02d");
             var stats = System.getSystemStats();
             var isLowBatt = !((stats has :charging) && stats.charging) && stats.battery <= 20;
             for (var i = 0; i < 3; i++) {
@@ -231,6 +245,10 @@ class FaceView extends WatchUi.WatchFace {
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
         _digFont = vfont(false, 48.0, w);
+        _digBigFont = vfont(true, 98.0, w);
+        _aodDigBigFont = vfont(false, 84.0, w);
+        _digSecFont = vfont(true, 22.0, w);
+        _ampmFont = vfont(true, 13.0, w);
         _aodDigFont = vfont(false, 42.0, w);
         _dateFont = vfont(true, 16.0, w);
         _statValFont = vfont(true, 20.0, w);
@@ -275,7 +293,11 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
             if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
-            drawLowPower(dc, cx, cy, s, ct);
+            if (_dialStyle == 1) {
+                drawLowPowerDigital(dc, cx, cy, s, ct);
+            } else {
+                drawLowPower(dc, cx, cy, s, ct);
+            }
             return;
         }
 
@@ -314,6 +336,11 @@ class FaceView extends WatchUi.WatchFace {
 
         drawIndices(dc, cx, cy, s);
         drawSolarArc(dc, cx, cy, s, sunPulse, sunDriftDeg);
+
+        if (_dialStyle == 1) {
+            drawDigitalFace(dc, cx, cy, s, ct, subSec, sunPulse);
+            return;
+        }
 
         if (_showDate) {
             dc.setColor(_sec, CLEAR);
@@ -480,6 +507,79 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(cx, cy, 3.5 * s);
     }
 
+    private function drawDigitalFace(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, subSec as Float, sunPulse as Float) as Void {
+        var secVal = ct.sec.toFloat() + subSec;
+        var secFrac = secVal / 60.0;
+
+        // Sweeping accent marker on the outer index ring when seconds are enabled
+        if (_showSeconds) {
+            var secDeg = 90.0 - secVal * 6.0;
+            var rx = px(cx, secDeg, 212 * s);
+            var ry = py(cy, secDeg, 212 * s);
+            dc.setColor(_accDim24, CLEAR);
+            dc.fillCircle(rx, ry, 7.0 * s);
+            dc.setColor(_acc, CLEAR);
+            dc.fillCircle(rx, ry, 3.2 * s);
+        }
+
+        // Date tucked cleanly beneath the solar arc apex
+        if (_showDate) {
+            dc.setColor(_sec, CLEAR);
+            dc.drawText(cx, (120 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+        }
+
+        // 12-hour AM/PM indicator above the main digital clock
+        if (!_is24 && _ampmText.length() > 0) {
+            dc.setColor(_acc, CLEAR);
+            dc.drawText(cx, (152 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
+        }
+
+        // Prominent Solstice digital clock (always shown in Digital mode)
+        dc.setColor(_pri, CLEAR);
+        dc.drawText(cx, (216 * s).toNumber(), pick(_digBigFont, Graphics.FONT_NUMBER_THAI_HOT), _timeText, JUST);
+
+        // Minimalist seconds readout flanked by subtle horizon lines + smooth sub-second progress rail
+        var barHalf = (92 * s).toNumber();
+        var barW = barHalf * 2;
+        var barY = (308 * s).toNumber();
+        var barPen = (3 * s).toNumber();
+        if (barPen < 2) { barPen = 2; }
+        if (_showSeconds) {
+            var secY = (280 * s).toNumber();
+            dc.setPenWidth(1);
+            dc.setColor(_secDim40, CLEAR);
+            dc.drawLine(cx - (68 * s).toNumber(), secY, cx - (24 * s).toNumber(), secY);
+            dc.drawLine(cx + (24 * s).toNumber(), secY, cx + (68 * s).toNumber(), secY);
+            dc.setColor(_acc, CLEAR);
+            dc.drawText(cx, secY, pick(_digSecFont, Graphics.FONT_SMALL), _secText, JUST);
+
+            dc.setPenWidth(barPen);
+            dc.setColor(_secDim30, CLEAR);
+            dc.drawLine(cx - barHalf, barY, cx + barHalf, barY);
+            var fillX = cx - barHalf + (barW * secFrac).toNumber();
+            if (fillX > cx - barHalf) {
+                dc.setColor(_acc, CLEAR);
+                dc.drawLine(cx - barHalf, barY, fillX, barY);
+            }
+            dc.setColor(_accDim24, CLEAR);
+            dc.fillCircle(fillX, barY, (6.0 + 1.5 * sunPulse) * s);
+            dc.setColor(0xFFFFFF, CLEAR);
+            dc.fillCircle(fillX, barY, 2.2 * s);
+        } else {
+            // Subtle breathing solar pulse line when seconds readout is hidden
+            var pHalf = ((42.0 + 36.0 * sunPulse) * s).toNumber();
+            dc.setPenWidth(1);
+            dc.setColor(_secDim30, CLEAR);
+            dc.drawLine(cx - barHalf, barY, cx + barHalf, barY);
+            dc.setPenWidth(barPen);
+            dc.setColor(Cfg.dim(_acc, 0.45 + 0.45 * sunPulse), CLEAR);
+            dc.drawLine(cx - pHalf, barY, cx + pHalf, barY);
+        }
+
+        drawFooter(dc, cx, s);
+    }
+
     private function formatTime(t as System.ClockTime) as String {
         var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
         var h = t.hour;
@@ -519,6 +619,65 @@ class FaceView extends WatchUi.WatchFace {
         } else {
             dc.setColor(_priDim50, CLEAR);
             dc.drawText(hx, hy, pick(_digFont, Graphics.FONT_NUMBER_MILD), _timeText, JUST);
+        }
+    }
+
+    private function drawLowPowerDigital(dc as Dc, cx as Number, cy as Number, s as Float,
+                                         ct as System.ClockTime) as Void {
+        var timeKey = ct.hour * 60 + ct.min;
+        if (timeKey != _lastTimeKey) {
+            _lastTimeKey = timeKey;
+            _is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
+            _timeText = formatTime(ct);
+            _ampmText = _is24 ? "" : ((ct.hour >= 12) ? "PM" : "AM");
+        }
+        if (timeKey != _lastDateKey) {
+            _lastDateKey = timeKey;
+            if (_showDate) {
+                _dateText = Metrics.dateLabel(_dateFormat);
+            }
+        }
+        var m = ct.min;
+        var dx = 0;
+        var dy = 0;
+        if (_burnInShift) {
+            dx = (((m % 5) - 2) * 3 * s).toNumber();
+            dy = ((((m / 5) % 5) - 2) * 3 * s).toNumber();
+        }
+        var hx = cx + dx;
+        var hy = cy + dy;
+
+        if (_aodMode == 0) {
+            var r = (126 * s).toNumber();
+            var startDeg = 156;
+            var endDeg = 24;
+            var pen = (2 * s).toNumber();
+            if (pen < 1) { pen = 1; }
+            dc.setPenWidth(pen);
+            dc.setColor(_secDim30, CLEAR);
+            dc.drawArc(hx, hy, r, Graphics.ARC_CLOCKWISE, norm(startDeg), norm(endDeg));
+            var sunDeg = startDeg - (startDeg - endDeg) * _sunFrac;
+            var normSun = norm(sunDeg.toNumber());
+            if (_sunFrac > 0.01 && normSun != norm(startDeg)) {
+                dc.setColor(_accDim45, CLEAR);
+                dc.drawArc(hx, hy, r, Graphics.ARC_CLOCKWISE, norm(startDeg), normSun);
+            }
+            dc.setColor(_accDim45, CLEAR);
+            dc.fillCircle(px(hx, sunDeg, r.toFloat()), py(hy, sunDeg, r.toFloat()), 3.5 * s);
+
+            if (!_is24 && _ampmText.length() > 0) {
+                dc.setColor(_accDim45, CLEAR);
+                dc.drawText(hx, hy - (56 * s).toNumber(), pick(_ampmFont, Graphics.FONT_XTINY), _ampmText, JUST);
+            }
+            dc.setColor(_priDim50, CLEAR);
+            dc.drawText(hx, hy + (2 * s).toNumber(), pick(_aodDigBigFont, Graphics.FONT_NUMBER_HOT), _timeText, JUST);
+            if (_showDate) {
+                dc.setColor(_secDim50, CLEAR);
+                dc.drawText(hx, hy + (60 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+            }
+        } else {
+            dc.setColor(_priDim50, CLEAR);
+            dc.drawText(hx, hy, pick(_aodDigBigFont, Graphics.FONT_NUMBER_HOT), _timeText, JUST);
         }
     }
 }

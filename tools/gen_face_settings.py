@@ -43,11 +43,12 @@ FACES = {
     "solstice": {
         "app_name": "Solstice",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Palette", "list", 0, ["Solar", "Ice", "Mono"]),
             ("Accent", "Accent override", "list", 0, ["Theme default", "Gold", "Cyan", "Coral", "Mint", "White"]),
             ("BgColor", "Background", "list", 0, ["Black", "Charcoal", "Warm dark", "Night blue"]),
             ("ShowSeconds", "Seconds hand", "boolean", True, None),
-            ("ShowDigital", "Digital time", "boolean", True, None),
+            ("ShowDigital", "Digital time (Analog mode)", "boolean", True, None),
             ("TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]),
             ("ShowDate", "Show date", "boolean", True, None),
             ("DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]),
@@ -143,6 +144,7 @@ FACES = {
     "chrono": {
         "app_name": "Chrono",
         "settings": [
+            ("DialStyle", "Dial style", "list", 0, ["Analog", "Digital"]),
             ("Theme", "Theme", "list", 0, ["Champagne Enamel", "Racing Green", "Midnight Rose", "Silver Panda"]),
             ("TimeFormat", "Time format", "list", 0, TIME_FMTS),
             ("ShowDate", "Show date", "boolean", True, None),
