@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisma — Kinetic Glass &amp; Prismatic Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #06080d; color: #f0f4f8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #00F0FF; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0d121a; border: 1px solid #1d2635; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prisma <span>— Kinetic Glass &amp; Prismatic Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (Prism Editorial, Stained Glass Stack, Spectral Wave, Facet Chrono, and Pure #000000 AMOLED Black Prism), 16 tri-spectral dispersion palettes, 10 data colors, and 6 frosted crystal complication cards rendered at 454 &times; 454 from <code>faces/prisma/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const SANS_REG = '"Roboto Condensed", "Roboto", Arial, sans-serif';
+const TWO_PI = Math.PI * 2, HALF_PI = Math.PI / 2;
+
+const hex = n => "#" + (n & 0xFFFFFF).toString(16).padStart(6, "0");
+const dimInt = (n, f) => (Math.round(((n >> 16) & 255) * f) << 16) | (Math.round(((n >> 8) & 255) * f) << 8) | Math.round((n & 255) * f);
+const lerpCol = (c1, c2, t) => {
+  const r = Math.round(((c1 >> 16) & 255) + (((c2 >> 16) & 255) - ((c1 >> 16) & 255)) * t);
+  const g = Math.round(((c1 >> 8) & 255) + (((c2 >> 8) & 255) - ((c1 >> 8) & 255)) * t);
+  const b = Math.round((c1 & 255) + ((c2 & 255) - (c1 & 255)) * t);
+  return (r << 16) | (g << 8) | b;
+};
+
+const GLASS_BASE = 0x0D1320;
+const GLASS_TOP = 0x162033;
+const GLASS_SHADOW = 0x04060B;
+const MUTED = 0x9CB0C9;
+
+const ACCENT_PALETTE = [
+  0x00F0FF, 0xFF3DA6, 0x9E6BFF, 0x1CF2A8, 0xFF5A5F, 0xFFB830, 0x3E82FF, 0xFF70B8,
+  0xC6FF2E, 0xFF7E2E, 0x26E6D0, 0xD95CFF, 0x66C7FF, 0xF7D154, 0xFF4268, 0xF2F7FF
+];
+const SECONDARY_PALETTE = [
+  0x8A5CFF, 0xFF8C42, 0x00E5FF, 0x00D4FF, 0xFFB830, 0xFF5A79, 0x00F0FF, 0xB07CFF,
+  0x1CF2A8, 0xFF3DA6, 0x5EA8FF, 0xFF4D9E, 0x9E6BFF, 0xFF7E42, 0xFF9436, 0x66E5FF
+];
+const TERTIARY_PALETTE = [
+  0xFF3DA6, 0x00E5FF, 0xFF4BB4, 0xA66BFF, 0xFF3DA6, 0x38D9FF, 0xD95CFF, 0x4CE8FF,
+  0x00D4FF, 0xFFD452, 0xE57CFF, 0x2CE6FF, 0x40F5C4, 0x5EE8FF, 0xB56BFF, 0xE08CFF
+];
+
+function harmonicSecondary(acc) {
+  const idx = ACCENT_PALETTE.indexOf(acc & 0xFFFFFF);
+  if (idx >= 0) return SECONDARY_PALETTE[idx];
+  return 0x8A5CFF;
+}
+function harmonicTertiary(acc) {
+  const idx = ACCENT_PALETTE.indexOf(acc & 0xFFFFFF);
+  if (idx >= 0) return TERTIARY_PALETTE[idx];
+  return 0xFF3DA6;
+}
+
+const isPureBlackStyle = id => (id === 5);
+const baseLayoutStyle = id => (id === 5 ? 1 : id);
+
+const RECTS = {
+  1: [
+    [145,  60, 164, 42, 21, 1],
+    [ 44, 232, 114, 62, 14, 0],
+    [170, 232, 114, 62, 14, 0],
+    [296, 232, 114, 62, 14, 0],
+    [ 88, 306, 132, 64, 15, 0],
+    [234, 306, 132, 64, 15, 0]
+  ],
+  2: [
+    [147,  42, 160, 40, 10, 1],
+    [ 46, 132,  86, 84, 10, 2],
+    [322, 132,  86, 84, 10, 2],
+    [ 46, 238,  86, 84, 10, 2],
+    [322, 238,  86, 84, 10, 2],
+    [147, 368, 160, 40, 10, 1]
+  ],
+  3: [
+    [108,  60, 112, 44, 18, 4],
+    [234,  60, 112, 44, 18, 4],
+    [ 66, 272, 154, 52, 18, 5],
+    [234, 272, 154, 52, 18, 5],
+    [ 98, 336, 122, 52, 18, 4],
+    [234, 336, 122, 52, 18, 4]
+  ],
+  4: [
+    [149,  38, 156, 40, 10, 1],
+    [ 34, 154,  88, 92, 10, 2],
+    [332, 154,  88, 92, 10, 2],
+    [ 75, 296,  96, 62, 10, 0],
+    [179, 308,  96, 62, 10, 0],
+    [283, 296,  96, 62, 10, 0]
+  ]
+};
+
+const SAMPLE_SLOTS = [
+  { val: "86%",  lbl: "BAT",   frac: 0.86, icon: 1 },
+  { val: "8.4K", lbl: "STEPS", frac: 0.84, icon: 2 },
+  { val: "64",   lbl: "HR",    frac: 0.34, icon: 3 },
+  { val: "19°",  lbl: "TEMP",  frac: -1,   icon: 4 },
+  { val: "78",   lbl: "BODY",  frac: 0.78, icon: 5 },
+  { val: "1840", lbl: "KCAL",  frac: 0.76, icon: 6 }
+];
+
+function buildPalette(acc, dataCol, pureBlack) {
+  const sec = harmonicSecondary(acc);
+  const tert = harmonicTertiary(acc);
+  const lblCol = lerpCol(MUTED, sec, 0.24);
+  return {
+    acc, sec, tert, data: dataCol, pureBlack,
+    accBright: lerpCol(acc, 0xFFFFFF, 0.45),
+    accDim55: dimInt(acc, 0.55),
+    accDim35: dimInt(acc, 0.35),
+    accDim22: dimInt(acc, 0.22),
+    secBright: lerpCol(sec, 0xFFFFFF, 0.42),
+    secDim62: dimInt(sec, 0.62),
+    secDim38: dimInt(sec, 0.38),
+    secDim22: dimInt(sec, 0.22),
+    tertBright: lerpCol(tert, 0xFFFFFF, 0.42),
+    tertDim60: dimInt(tert, 0.60),
+    tertDim36: dimInt(tert, 0.36),
+    tertDim22: dimInt(tert, 0.22),
+    dataDim55: dimInt(dataCol, 0.55),
+    dataDim34: dimInt(dataCol, 0.34),
+    lblCol,
+    mutedDim65: dimInt(lblCol, 0.72),
+    mutedDim42: dimInt(lblCol, 0.44),
+    mutedDim24: dimInt(lblCol, 0.24),
+    bgVoid1: lerpCol(0x04060D, sec, 0.04),
+    bgVoid2: lerpCol(0x070B16, acc, 0.05),
+    bgVoid3: lerpCol(0x0A1020, sec, 0.06),
+    planeAcc: lerpCol(0x080D18, acc, 0.12),
+    planeSec: lerpCol(0x080D18, sec, 0.12),
+    planeTert: lerpCol(0x080D18, tert, 0.12),
+    stainedAcc: lerpCol(0x090E1B, acc, 0.18),
+    stainedSec: lerpCol(0x090E1B, sec, 0.18),
+    stainedTert: lerpCol(0x090E1B, tert, 0.18),
+    stainedDeep: lerpCol(0x070A14, sec, 0.08),
+    glassFillBot: lerpCol(GLASS_BASE, sec, 0.08),
+    glassFillTop: lerpCol(GLASS_TOP, acc, 0.10),
+    glassBorderOuter: lerpCol(0x2B3D59, acc, 0.36),
+    glassBorderInner: lerpCol(0x060911, sec, 0.06),
+    bevelLeft: lerpCol(acc, 0xFFFFFF, 0.36),
+    bevelRight: lerpCol(tert, 0xFFFFFF, 0.32),
+    dialBase: lerpCol(0x0A101D, sec, 0.06),
+    dialFacetA: lerpCol(0x101A2D, acc, 0.11),
+    dialFacetB: lerpCol(0x0F1729, sec, 0.10),
+    dialFacetC: lerpCol(0x101627, tert, 0.10),
+    blackBorderA: lerpCol(dimInt(acc, 0.78), sec, 0.20),
+    blackBorderB: lerpCol(tert, sec, 0.35)
+  };
+}
+
+function fillPoly(ctx, pts, col) {
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function strokePoly(ctx, pts, col, lw) {
+  ctx.strokeStyle = hex(col);
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  ctx.stroke();
+}
+
+function chamferPts(x, y, w, h, c) {
+  return [
+    [x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c],
+    [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]
+  ];
+}
+
+function regularOctPts(cx, cy, r) {
+  const pts = [], step = TWO_PI / 8, start = step * 0.5;
+  for (let i = 0; i < 8; i++) {
+    const a = start + i * step;
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function drawDiamond(ctx, cx, cy, r, col) {
+  fillPoly(ctx, [[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]], col);
+}
+
+function drawRadialBaton(ctx, cx, cy, ang, r0, r1, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa * hw, py = ca * hw;
+  const x0 = cx + ca * r0, y0 = cy + sa * r0, x1 = cx + ca * r1, y1 = cy + sa * r1;
+  fillPoly(ctx, [[x0 + px, y0 + py], [x1 + px, y1 + py], [x1 - px, y1 - py], [x0 - px, y0 - py]], col);
+}
+
+function drawMicroIcon(ctx, kind, cx, cy, s, col) {
+  ctx.strokeStyle = hex(col);
+  ctx.fillStyle = hex(col);
+  ctx.lineWidth = 1.2;
+  if (kind === 1) {
+    const bw = Math.max(6, Math.round(9 * s)), bh = Math.max(4, Math.round(5 * s));
+    ctx.beginPath(); ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 1); ctx.stroke();
+    ctx.fillRect(cx + bw / 2, cy - 1.2, 2, 2.6);
+    ctx.fillRect(cx - bw / 2 + 1.8, cy - bh / 2 + 1.2, bw * 0.55, bh - 2.4);
+  } else if (kind === 2) {
+    const dr = Math.max(1.5, 2 * s);
+    ctx.beginPath(); ctx.arc(cx - 2 * s, cy - 1 * s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 2 * s, cy + 2 * s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 3 * s, cy - 4 * s); ctx.lineTo(cx - 1 * s, cy - 4 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 1 * s, cy - 1 * s); ctx.lineTo(cx + 3 * s, cy - 1 * s); ctx.stroke();
+  } else if (kind === 3) {
+    const hr = Math.max(2, 2.2 * s);
+    ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    fillPoly(ctx, [[cx - 2 * hr + 1, cy], [cx + 2 * hr - 1, cy], [cx, cy + 4.5 * s]], col);
+  } else if (kind === 4) {
+    const br = Math.max(2, 2.3 * s);
+    ctx.beginPath(); ctx.arc(cx, cy + 2 * s, br, 0, TWO_PI); ctx.fill();
+    ctx.lineWidth = Math.max(1.4, 2 * s);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4 * s); ctx.lineTo(cx, cy + 2 * s); ctx.stroke();
+  } else if (kind === 5) {
+    ctx.lineWidth = Math.max(1.4, 1.8 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx + 1 * s, cy - 4 * s); ctx.lineTo(cx - 2 * s, cy);
+    ctx.lineTo(cx + 2 * s, cy); ctx.lineTo(cx - 1 * s, cy + 4 * s);
+    ctx.stroke();
+  } else if (kind === 6) {
+    drawDiamond(ctx, cx, cy, 4 * s, col);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(cx, cy + 0.8, 1.1, 0, TWO_PI); ctx.fill();
+  }
+}
+
+function drawDateEyebrow(ctx, y, p) {
+  ctx.font = `700 15px ${SANS}`;
+  ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
+  ctx.fillText("TUE 29 DEC", CX, y);
+  const tw = ctx.measureText("TUE 29 DEC").width;
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = hex(p.tert);
+  ctx.beginPath(); ctx.moveTo(CX - tw / 2 - 24, y); ctx.lineTo(CX - tw / 2 - 10, y); ctx.stroke();
+  ctx.strokeStyle = hex(p.acc);
+  ctx.beginPath(); ctx.moveTo(CX + tw / 2 + 10, y); ctx.lineTo(CX + tw / 2 + 24, y); ctx.stroke();
+}
+
+function drawPrismaticBezel(ctx, p, smoothSec) {
+  const rTick = 221;
+  ctx.lineWidth = 1;
+  if (p.pureBlack) {
+    ctx.strokeStyle = hex(p.accDim22);
+    ctx.beginPath(); ctx.arc(CX, CY, rTick, 0, TWO_PI); ctx.stroke();
+  } else {
+    ctx.strokeStyle = hex(lerpCol(0x1D2940, p.sec, 0.25));
+    ctx.beginPath(); ctx.arc(CX, CY, 223, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = hex(p.mutedDim24);
+    ctx.beginPath(); ctx.arc(CX, CY, 214, 0, TWO_PI); ctx.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+    if (i % 15 === 0) {
+      const cCol = i === 0 ? lerpCol(p.acc, 0xFFFFFF, 0.16) : (i === 30 ? p.tert : p.sec);
+      drawRadialBaton(ctx, CX, CY, a, rTick - 9.5, rTick - 1.0, 2.0, cCol);
+    } else if (i % 5 === 0) {
+      drawRadialBaton(ctx, CX, CY, a, rTick - 7.0, rTick - 1.5, 1.1, i % 10 === 0 ? p.secDim62 : p.mutedDim65);
+    } else if (!p.pureBlack || i % 2 === 0) {
+      ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(CX + ca * (rTick - 4.0), CY + sa * (rTick - 4.0));
+      ctx.lineTo(CX + ca * (rTick - 1.0), CY + sa * (rTick - 1.0));
+      ctx.stroke();
+    }
+  }
+  const aHead = (smoothSec / 60) * TWO_PI - HALF_PI;
+  const aMid1 = aHead - (15 * Math.PI / 180);
+  const aMid2 = aHead - (32 * Math.PI / 180);
+  const aTail = aHead - (48 * Math.PI / 180);
+  ctx.lineCap = "round";
+  if (!p.pureBlack) {
+    ctx.strokeStyle = hex(p.accDim22); ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(CX, CY, rTick, aMid2, aHead); ctx.stroke();
+  }
+  ctx.strokeStyle = hex(p.tertDim60); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(CX, CY, rTick, aTail, aMid2); ctx.stroke();
+  ctx.strokeStyle = hex(p.sec); ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(CX, CY, rTick, aMid2, aMid1); ctx.stroke();
+  ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(CX, CY, rTick, aMid1, aHead); ctx.stroke();
+  const hx = CX + Math.cos(aHead) * rTick, hy = CY + Math.sin(aHead) * rTick;
+  ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(hx, hy, 4, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(hx, hy, 2, 0, TWO_PI); ctx.fill();
+}
+
+function drawTiles(ctx, baseStyle, p, slots, chamfered) {
+  const rects = RECTS[baseStyle];
+  const sheen = 0.38;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  for (let i = 0; i < 6; i++) {
+    const [x, y, w, h, rad, variant] = rects[i];
+    const slot = slots[i];
+    const hasBar = slot.frac >= 0;
+    const iconCol = i % 3 === 0 ? p.acc : (i % 3 === 1 ? p.sec : p.tert);
+
+    if (chamfered) {
+      const ch = h < 44 ? 6 : 8;
+      const oct = chamferPts(x, y, w, h, ch);
+      if (p.pureBlack) {
+        fillPoly(ctx, oct, 0x000000);
+        strokePoly(ctx, oct, i % 2 === 0 ? p.blackBorderA : p.blackBorderB, 1.1);
+      } else {
+        fillPoly(ctx, oct, p.glassFillBot);
+        const topH = Math.round(h * 0.40);
+        fillPoly(ctx, [[x + ch + 1, y + 2], [x + w - ch - 1, y + 2], [x + w - 2, y + topH], [x + 2, y + topH]], p.glassFillTop);
+        strokePoly(ctx, oct, p.glassBorderOuter, 1.1);
+      }
+      const midX = x + w / 2;
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = hex(p.bevelLeft);
+      ctx.beginPath(); ctx.moveTo(x + ch, y + 1); ctx.lineTo(midX, y + 1); ctx.stroke();
+      ctx.strokeStyle = hex(p.bevelRight);
+      ctx.beginPath(); ctx.moveTo(midX, y + 1); ctx.lineTo(x + w - ch, y + 1); ctx.stroke();
+      const glX = x + ch + Math.round((w - ch * 2) * ((sheen + i * 0.17) % 1));
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.moveTo(glX - 3, y + 1); ctx.lineTo(glX + 3, y + 1); ctx.stroke();
+    } else if (p.pureBlack) {
+      // Exact RGB(0,0,0) interior fill + electric dual-spectrum prism border
+      ctx.fillStyle = "#000000";
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+      ctx.strokeStyle = hex(i % 2 === 0 ? p.blackBorderA : p.blackBorderB);
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+      const sp = Math.max(6, rad);
+      if (w > sp * 2 + 8) {
+        const midX = x + w / 2;
+        ctx.strokeStyle = hex(p.acc);
+        ctx.beginPath(); ctx.moveTo(x + sp, y); ctx.lineTo(midX, y); ctx.stroke();
+        ctx.strokeStyle = hex(p.tert);
+        ctx.beginPath(); ctx.moveTo(midX, y); ctx.lineTo(x + w - sp, y); ctx.stroke();
+        const glX = x + sp + Math.round((w - sp * 2) * ((sheen + i * 0.16) % 1));
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(glX - 3, y); ctx.lineTo(glX + 3, y); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = hex(GLASS_SHADOW);
+      ctx.beginPath(); ctx.roundRect(x - 1, y - 1, w + 2, h + 2, rad + 1); ctx.fill();
+      ctx.fillStyle = hex(p.glassFillBot);
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+      if (variant === 1 || variant === 5) {
+        const capInset = Math.round(rad * 0.45), topH1 = Math.round(h * 0.38);
+        ctx.fillStyle = hex(p.glassFillTop);
+        ctx.beginPath(); ctx.roundRect(x + capInset, y + 2, w - capInset * 2, topH1, topH1 / 2); ctx.fill();
+      } else {
+        const topH = Math.round(h * 0.42);
+        const shRad = Math.min(Math.max(2, rad - 2), topH / 2);
+        ctx.fillStyle = hex(p.glassFillTop);
+        ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, topH, shRad); ctx.fill();
+      }
+      ctx.strokeStyle = hex(p.glassBorderInner); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(2, rad - 1)); ctx.stroke();
+      ctx.strokeStyle = hex(p.glassBorderOuter); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+      const sp = Math.max(6, rad);
+      if (w > sp * 2 + 8) {
+        const midX = x + w / 2;
+        ctx.strokeStyle = hex(p.bevelLeft);
+        ctx.beginPath(); ctx.moveTo(x + sp, y + 1); ctx.lineTo(midX, y + 1); ctx.stroke();
+        ctx.strokeStyle = hex(p.bevelRight);
+        ctx.beginPath(); ctx.moveTo(midX, y + 1); ctx.lineTo(x + w - sp, y + 1); ctx.stroke();
+        const glX = x + sp + Math.round((w - sp * 2) * ((sheen + i * 0.17) % 1));
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(Math.max(x + sp, glX - 4), y + 1); ctx.lineTo(Math.min(x + w - sp, glX + 4), y + 1); ctx.stroke();
+      }
+    }
+
+    const isNarrow = w <= 94;
+    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 18 : 22;
+    const mcx = x + w / 2;
+
+    if (variant === 1 || variant === 5) {
+      const midY = hasBar ? (y + h * 0.43) : (y + h / 2);
+      drawMicroIcon(ctx, slot.icon, x + w * 0.15, midY, 1.0, iconCol);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, x + w * 0.35, midY);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, x + w * 0.71, midY);
+    } else if (variant === 2) {
+      drawMicroIcon(ctx, slot.icon, mcx, y + h * 0.18, 1.0, iconCol);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, y + h * (hasBar ? 0.46 : 0.48));
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, mcx, y + h * (hasBar ? 0.73 : 0.76));
+    } else {
+      const isSlim = variant === 4;
+      const valY = y + h * (hasBar ? (isSlim ? 0.31 : 0.34) : 0.39);
+      const lblY = y + h * (hasBar ? (isSlim ? 0.65 : 0.67) : 0.72);
+      ctx.fillStyle = hex(p.data);
+      ctx.font = `700 ${isSlim ? 18 : valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, valY);
+      ctx.font = `400 12px ${SANS_REG}`;
+      const lw = ctx.measureText(slot.lbl).width;
+      if (slot.icon && w >= 88) {
+        drawMicroIcon(ctx, slot.icon, mcx - lw / 2 - 5, lblY, 0.88, iconCol);
+        ctx.fillStyle = hex(p.lblCol); ctx.fillText(slot.lbl, mcx + 5, lblY);
+      } else {
+        ctx.fillStyle = hex(p.lblCol); ctx.fillText(slot.lbl, mcx, lblY);
+      }
+    }
+
+    if (hasBar) {
+      const pad = Math.round(w * ((variant === 1 || variant === 5) ? 0.15 : 0.17));
+      const barW = w - pad * 2, barY = y + h - 7;
+      ctx.fillStyle = hex(p.accDim22);
+      ctx.beginPath(); ctx.roundRect(x + pad, barY, barW, 3, 1); ctx.fill();
+      const fillW = Math.round(barW * slot.frac);
+      if (fillW > 2) {
+        ctx.fillStyle = hex(p.tert);
+        ctx.beginPath(); ctx.roundRect(x + pad, barY, fillW, 3, 1); ctx.fill();
+        const midW = fillW > 8 ? Math.round(fillW * 0.68) : fillW;
+        ctx.fillStyle = hex(p.sec);
+        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - midW), barY, midW, 3, 1); ctx.fill();
+        const headW = fillW > 6 ? Math.round(fillW * 0.38) : fillW;
+        ctx.fillStyle = hex(p.acc);
+        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - headW), barY, headW, 3, 1); ctx.fill();
+        if (fillW >= 4) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x + pad + fillW - 2, barY, 2, 3);
+        }
+      }
+    }
+  }
+}
+
+function drawFacetedCrystalHand(ctx, cx, cy, ang, len, tail, hw, colLight, colDark) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail;
+  const midX = cx + ca * (len * 0.24), midY = cy + sa * (len * 0.24);
+  const tx = cx + ca * len, ty = cy + sa * len, thw = hw * 0.42;
+  fillPoly(ctx, [[bx, by], [bx + px * thw, by + py * thw], [midX + px * hw, midY + py * hw], [tx, ty]], colLight);
+  fillPoly(ctx, [[bx, by], [tx, ty], [midX - px * hw, midY - py * hw], [bx - px * thw, by - py * thw]], colDark);
+}
+
+function drawPrismaticBladeHand(ctx, cx, cy, ang, len, tail, hw, colLight, colDark, ridgeCol, pureBlack) {
+  if (!pureBlack) {
+    drawFacetedCrystalHand(ctx, cx + 1, cy + 2, ang, len, tail, hw + 0.6, GLASS_SHADOW, GLASS_SHADOW);
+  }
+  drawFacetedCrystalHand(ctx, cx, cy, ang, len, tail, hw, colLight, colDark);
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  ctx.strokeStyle = hex(ridgeCol); ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * (len * 0.16), cy + sa * (len * 0.16));
+  ctx.lineTo(cx + ca * (len * 0.76), cy + sa * (len * 0.76));
+  ctx.stroke();
+}
+
+function drawWaveRibbon(ctx, xStart, xSpan, wy, amp, freq, phase, steps, col, glowCol, basePen, pureBlack) {
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const trace = () => {
+    ctx.beginPath();
+    ctx.moveTo(xStart, wy);
+    for (let i = 1; i <= steps; i++) {
+      const u = i / steps;
+      const env = Math.sin(u * Math.PI);
+      const x = xStart + u * xSpan;
+      const y = wy + Math.sin(u * freq * TWO_PI + phase) * amp * env;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+  if (!pureBlack) {
+    ctx.strokeStyle = hex(glowCol); ctx.lineWidth = basePen + 3;
+    trace();
+  }
+  ctx.strokeStyle = hex(col); ctx.lineWidth = basePen;
+  trace();
+}
+
+function drawFace(ctx, o) {
+  const styleId = o.style || 1;
+  const pureBlack = o.pureBlack !== undefined ? o.pureBlack : isPureBlackStyle(styleId);
+  const baseStyle = baseLayoutStyle(styleId);
+  const acc = o.acc !== undefined ? o.acc : 0x00F0FF;
+  const dataCol = o.data !== undefined ? o.data : 0xFFFFFF;
+  const p = buildPalette(acc, dataCol, pureBlack);
+  const slots = o.slots || SAMPLE_SLOTS;
+  const smoothSec = o.sec !== undefined ? o.sec : 24.0;
+  const wavePhase = o.wavePhase !== undefined ? o.wavePhase : 1.05;
+  const hour = 10, min = 9;
+
+  ctx.save();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  if (o.aod) {
+    const ax = CX + 3, ay = CY - 3;
+    ctx.fillStyle = hex(p.dataDim55); ctx.font = `700 86px ${SANS}`;
+    ctx.fillText("10:09", ax, ay - 12);
+    const divY = ay + 46, span = 54, seg = 36;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = hex(p.tertDim36); ctx.beginPath(); ctx.moveTo(ax - span, divY); ctx.lineTo(ax - span + seg, divY); ctx.stroke();
+    ctx.strokeStyle = hex(p.secDim38);  ctx.beginPath(); ctx.moveTo(ax - span + seg, divY); ctx.lineTo(ax + span - seg, divY); ctx.stroke();
+    ctx.strokeStyle = hex(p.accDim55);  ctx.beginPath(); ctx.moveTo(ax + span - seg, divY); ctx.lineTo(ax + span, divY); ctx.stroke();
+    ctx.fillStyle = hex(p.mutedDim42); ctx.font = `700 15px ${SANS}`;
+    ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 74);
+    ctx.restore();
+    return;
+  }
+
+  if (baseStyle === 1) {
+    // Style 1 (Prism Editorial) & Style 5 (AMOLED Black Prism)
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.bgVoid1); ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.bgVoid2); ctx.beginPath(); ctx.arc(CX, CY, 192, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.bgVoid3); ctx.beginPath(); ctx.arc(CX, CY, 148, 0, TWO_PI); ctx.fill();
+
+      const drift = Math.sin(wavePhase) * 8;
+      fillPoly(ctx, [[62 + drift, 98], [184 + drift, 48], [132 + drift, 222], [32 + drift, 210]], p.planeAcc);
+      fillPoly(ctx, [[176 - drift * 0.6, 56], [294 - drift * 0.6, 60], [218 - drift * 0.6, 236], [118 - drift * 0.6, 232]], p.planeSec);
+      fillPoly(ctx, [[290 + drift * 0.8, 64], [396 + drift * 0.8, 118], [348 + drift * 0.8, 226], [234 + drift * 0.8, 218]], p.planeTert);
+
+      const rDrift = Math.round(Math.cos(wavePhase * 0.7) * 10);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = hex(dimInt(p.acc, 0.44));
+      ctx.beginPath(); ctx.moveTo(82 + rDrift, 84); ctx.lineTo(208 + rDrift, 214); ctx.stroke();
+      ctx.strokeStyle = hex(dimInt(p.sec, 0.36));
+      ctx.beginPath(); ctx.moveTo(164 - rDrift / 2, 58); ctx.lineTo(286 - rDrift / 2, 216); ctx.stroke();
+      ctx.strokeStyle = hex(dimInt(p.tert, 0.40));
+      ctx.beginPath(); ctx.moveTo(254 + rDrift / 2, 62); ctx.lineTo(376 + rDrift / 2, 206); ctx.stroke();
+      ctx.strokeStyle = hex(dimInt(p.acc, 0.18));
+      ctx.beginPath(); ctx.moveTo(196, 52); ctx.lineTo(84, 218); ctx.stroke();
+    }
+
+    drawPrismaticBezel(ctx, p, smoothSec);
+    drawDateEyebrow(ctx, 42, p);
+
+    ctx.font = `700 96px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    const colonGap = 22, totalW = hhW + colonGap + mmW, startX = CX - totalW / 2, ty = 161;
+    const hhCx = startX + hhW / 2, mmCx = startX + hhW + colonGap + mmW / 2;
+
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.secDim22); ctx.fillText("10", hhCx - 2, ty + 2);
+      ctx.fillStyle = hex(p.tertDim22); ctx.fillText("09", mmCx + 2, ty + 2);
+    }
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", hhCx, ty);
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", mmCx, ty);
+
+    const colX = startX + hhW + colonGap / 2;
+    ctx.strokeStyle = hex(p.secDim62); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(colX, ty - 12); ctx.lineTo(colX, ty + 12); ctx.stroke();
+    drawDiamond(ctx, colX, ty - 17, 4.8, lerpCol(p.acc, p.accBright, 0.65));
+    drawDiamond(ctx, colX, ty + 15, 4.8, lerpCol(p.tert, p.tertBright, 0.65));
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(colX, ty - 17, 1.3, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(colX, ty + 15, 1.3, 0, TWO_PI); ctx.fill();
+
+    const sx = Math.min(startX + totalW + 24, 392);
+    const bw = 42, bh = 36, bx = sx - bw / 2, by = ty + 11 - bh / 2;
+    if (p.pureBlack) {
+      ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
+      ctx.strokeStyle = hex(p.blackBorderA); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.stroke();
+      ctx.strokeStyle = hex(p.tert);
+      ctx.beginPath(); ctx.moveTo(bx + 9, by); ctx.lineTo(bx + bw - 9, by); ctx.stroke();
+    } else {
+      ctx.fillStyle = hex(p.glassFillBot); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
+      ctx.fillStyle = hex(p.glassFillTop); ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, bw - 2, bh / 2, 8); ctx.fill();
+      ctx.strokeStyle = hex(p.glassBorderOuter); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.stroke();
+      ctx.strokeStyle = hex(p.bevelLeft);
+      ctx.beginPath(); ctx.moveTo(bx + 9, by + 1); ctx.lineTo(bx + bw / 2, by + 1); ctx.stroke();
+      ctx.strokeStyle = hex(p.bevelRight);
+      ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + 1); ctx.lineTo(bx + bw - 9, by + 1); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.43);
+    ctx.fillStyle = hex(p.accDim22); ctx.beginPath(); ctx.roundRect(bx + 6, by + bh - 5, bw - 12, 2, 1); ctx.fill();
+    const sFill = Math.round((bw - 12) * smoothSec / 60);
+    if (sFill > 2) {
+      ctx.fillStyle = hex(p.tert); ctx.beginPath(); ctx.roundRect(bx + 6, by + bh - 5, sFill, 2, 1); ctx.fill();
+      const sHead = Math.round(sFill * 0.55);
+      ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.roundRect(bx + 6 + (sFill - sHead), by + bh - 5, sHead, 2, 1); ctx.fill();
+    }
+
+    const ruleY = 216, span = 156, pHalf = 58, seg = 38;
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(CX - span, ruleY); ctx.lineTo(CX + span, ruleY); ctx.stroke();
+    drawDiamond(ctx, CX - span, ruleY, 2.8, p.tert);
+    drawDiamond(ctx, CX + span, ruleY, 2.8, p.acc);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = hex(p.tert); ctx.beginPath(); ctx.moveTo(CX - pHalf, ruleY); ctx.lineTo(CX - pHalf + seg, ruleY); ctx.stroke();
+    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX - pHalf + seg, ruleY); ctx.lineTo(CX + pHalf - seg, ruleY); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc);  ctx.beginPath(); ctx.moveTo(CX + pHalf - seg, ruleY); ctx.lineTo(CX + pHalf, ruleY); ctx.stroke();
+    drawDiamond(ctx, CX - 12, ruleY, 2.6, 0xFFFFFF);
+
+    drawTiles(ctx, 1, p, slots, false);
+  } else if (baseStyle === 2) {
+    // Style 2: Stained Glass Stack
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.bgVoid1); ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.fill();
+      fillPoly(ctx, [[54, 124], [82, 82], [126, 56], [78, 118]], p.stainedSec);
+      fillPoly(ctx, [[78, 118], [136, 64], [136, 124]], p.stainedAcc);
+      fillPoly(ctx, [[400, 124], [372, 82], [328, 56], [376, 118]], p.stainedSec);
+      fillPoly(ctx, [[376, 118], [318, 64], [318, 124]], p.stainedTert);
+      fillPoly(ctx, [[54, 330], [82, 372], [126, 398], [78, 336]], p.stainedDeep);
+      fillPoly(ctx, [[78, 336], [136, 390], [136, 330]], p.stainedTert);
+      fillPoly(ctx, [[400, 330], [372, 372], [328, 398], [376, 336]], p.stainedDeep);
+      fillPoly(ctx, [[376, 336], [318, 390], [318, 330]], p.stainedAcc);
+      ctx.fillStyle = hex(p.stainedDeep);
+      ctx.beginPath(); ctx.roundRect(144, 116, 166, 222, 12); ctx.fill();
+
+      ctx.strokeStyle = hex(GLASS_SHADOW); ctx.lineWidth = 3;
+      [[52, 124, 142, 124], [312, 124, 402, 124], [52, 330, 142, 330], [312, 330, 402, 330],
+       [44, 227, 138, 227], [316, 227, 410, 227],
+       [78, 118, 136, 64], [376, 118, 318, 64], [78, 336, 136, 390], [376, 336, 318, 390]].forEach(([x0, y0, x1, y1]) => {
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      });
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = hex(dimInt(p.acc, 0.48));
+      ctx.beginPath(); ctx.moveTo(78, 118); ctx.lineTo(136, 64); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(376, 336); ctx.lineTo(318, 390); ctx.stroke();
+      ctx.strokeStyle = hex(dimInt(p.tert, 0.48));
+      ctx.beginPath(); ctx.moveTo(376, 118); ctx.lineTo(318, 64); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(78, 336); ctx.lineTo(136, 390); ctx.stroke();
+    }
+
+    drawPrismaticBezel(ctx, p, smoothSec);
+    drawDateEyebrow(ctx, 100, p);
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = hex(p.acc);
+    ctx.beginPath(); ctx.moveTo(140, 118); ctx.lineTo(140, 211); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(314, 118); ctx.lineTo(314, 211); ctx.stroke();
+    ctx.strokeStyle = hex(p.tert);
+    ctx.beginPath(); ctx.moveTo(140, 243); ctx.lineTo(140, 336); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(314, 243); ctx.lineTo(314, 336); ctx.stroke();
+    drawDiamond(ctx, 140, 227, 3.8, p.sec); drawDiamond(ctx, 314, 227, 3.8, p.sec);
+    drawDiamond(ctx, 140, 118, 2.6, p.accBright); drawDiamond(ctx, 314, 118, 2.6, p.accBright);
+    drawDiamond(ctx, 140, 336, 2.6, p.tertBright); drawDiamond(ctx, 314, 336, 2.6, p.tertBright);
+
+    ctx.font = `700 98px ${SANS}`;
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.secDim22); ctx.fillText("10", CX + 2, 164);
+      ctx.fillStyle = hex(p.tertDim22); ctx.fillText("09", CX + 2, 292);
+    }
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", CX, 162);
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", CX, 290);
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = hex(p.tert); ctx.beginPath(); ctx.moveTo(CX - 74, 227); ctx.lineTo(CX - 53, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX - 53, 227); ctx.lineTo(CX - 32, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX + 32, 227); ctx.lineTo(CX + 53, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc);  ctx.beginPath(); ctx.moveTo(CX + 53, 227); ctx.lineTo(CX + 74, 227); ctx.stroke();
+    ctx.fillStyle = hex(p.pureBlack ? 0x000000 : p.glassFillBot);
+    ctx.beginPath(); ctx.roundRect(CX - 26, 214, 52, 26, 8); ctx.fill();
+    ctx.strokeStyle = hex(p.pureBlack ? p.blackBorderA : p.glassBorderOuter); ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(CX - 26, 214, 52, 26, 8); ctx.stroke();
+    ctx.fillStyle = hex(p.accBright); ctx.font = `700 20px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, 227);
+
+    drawTiles(ctx, 2, p, slots, false);
+  } else if (baseStyle === 3) {
+    // Style 3: Spectral Wave
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.bgVoid1); ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.bgVoid2); ctx.beginPath(); ctx.arc(CX, CY, 186, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(lerpCol(0x090F1E, p.sec, 0.09));
+      ctx.beginPath(); ctx.roundRect(28, 208, 398, 52, 26); ctx.fill();
+    }
+
+    drawPrismaticBezel(ctx, p, smoothSec);
+    drawDateEyebrow(ctx, 40, p);
+
+    ctx.font = `700 86px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    ctx.font = `700 20px ${SANS}`;
+    const secW = ctx.measureText("32").width + 12;
+    const colonGap = 18, totalW = hhW + colonGap + mmW + secW, startX = CX - totalW / 2, ty = 152;
+    ctx.font = `700 86px ${SANS}`;
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, ty);
+    const colX = startX + hhW + colonGap / 2;
+    drawDiamond(ctx, colX, ty - 15, 4.2, lerpCol(p.acc, p.accBright, 0.6));
+    drawDiamond(ctx, colX, ty + 13, 4.2, lerpCol(p.tert, p.tertBright, 0.6));
+    ctx.fillStyle = "#FFFFFF"; ctx.fillText("09", startX + hhW + colonGap + mmW / 2, ty);
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), startX + hhW + colonGap + mmW + secW / 2 + 2, ty + 14);
+
+    // 3-ribbon iridescent sine wave band + traveling seconds photon
+    const wy = 234, xStart = 32, xSpan = 390;
+    ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(36, wy); ctx.lineTo(418, wy); ctx.stroke();
+
+    drawWaveRibbon(ctx, xStart, xSpan, wy, 20, 2.0, -wavePhase * 1.1 + 0.8, 36, p.tert, p.tertDim22, 2.2, p.pureBlack);
+    drawWaveRibbon(ctx, xStart, xSpan, wy, 17, 2.35, wavePhase * 1.4 + 2.1, 36, p.sec, p.secDim22, 2.2, p.pureBlack);
+    drawWaveRibbon(ctx, xStart, xSpan, wy, 14, 1.75, wavePhase * 1.85, 36, p.acc, p.accDim22, 3.0, p.pureBlack);
+
+    const uSec = 0.05 + 0.90 * (smoothSec / 60);
+    ctx.strokeStyle = hex(p.accBright); ctx.lineWidth = 3.2; ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let k = 0; k <= 5; k++) {
+      const uk = Math.max(0.02, uSec - (5 - k) * 0.018);
+      const px = xStart + uk * xSpan;
+      const py = wy + Math.sin(uk * 1.75 * TWO_PI + wavePhase * 1.85) * 14 * Math.sin(uk * Math.PI);
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const phX = xStart + uSec * xSpan;
+    const phY = wy + Math.sin(uSec * 1.75 * TWO_PI + wavePhase * 1.85) * 14 * Math.sin(uSec * Math.PI);
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.accDim35); ctx.beginPath(); ctx.arc(phX, phY, 9, 0, TWO_PI); ctx.fill();
+    }
+    ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(phX, phY, 5, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(phX, phY, 2.3, 0, TWO_PI); ctx.fill();
+
+    drawTiles(ctx, 3, p, slots, false);
+  } else {
+    // Style 4: Facet Chrono
+    const dcy = 198, rDial = 84, rOct = 86;
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.bgVoid1); ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.bgVoid2); ctx.beginPath(); ctx.arc(CX, CY, 182, 0, TWO_PI); ctx.fill();
+      const dyRay = dcy - CY, rLim = 211, cTerm = dyRay * dyRay - rLim * rLim;
+      ctx.lineWidth = 1;
+      for (let r = 0; r < 12; r++) {
+        const ra = (r / 12) * TWO_PI, rca = Math.cos(ra), rsa = Math.sin(ra);
+        const bTerm = dyRay * rsa;
+        const tMax = -bTerm + Math.sqrt(bTerm * bTerm - cTerm);
+        ctx.strokeStyle = hex(r % 3 === 0 ? p.accDim22 : (r % 3 === 1 ? p.secDim22 : p.tertDim22));
+        ctx.beginPath();
+        ctx.moveTo(CX + rca * (rDial + 4), dcy + rsa * (rDial + 4));
+        ctx.lineTo(CX + rca * tMax, dcy + rsa * tMax);
+        ctx.stroke();
+      }
+    }
+
+    drawPrismaticBezel(ctx, p, smoothSec);
+    drawDateEyebrow(ctx, 95, p);
+    drawTiles(ctx, 4, p, slots, true);
+
+    const oct = regularOctPts(CX, dcy, rOct);
+    if (p.pureBlack) {
+      fillPoly(ctx, oct, 0x000000);
+      strokePoly(ctx, oct, p.blackBorderA, 2);
+      ctx.strokeStyle = hex(p.accDim35); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial - 6, 0, TWO_PI); ctx.stroke();
+    } else {
+      ctx.strokeStyle = hex(p.accDim22); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial + 3, 0, TWO_PI); ctx.stroke();
+      fillPoly(ctx, oct, p.dialBase);
+      for (let f = 0; f < 8; f++) {
+        const fCol = f % 3 === 0 ? p.dialFacetA : (f % 3 === 1 ? p.dialFacetB : p.dialFacetC);
+        fillPoly(ctx, [[CX, dcy], oct[f], oct[(f + 1) % 8]], fCol);
+      }
+      ctx.lineWidth = 1;
+      for (let f = 0; f < 8; f++) {
+        ctx.strokeStyle = hex(f % 2 === 0 ? p.accDim22 : p.secDim22);
+        ctx.beginPath(); ctx.moveTo(CX, dcy); ctx.lineTo(oct[f][0], oct[f][1]); ctx.stroke();
+      }
+      ctx.strokeStyle = hex(lerpCol(p.dialBase, p.sec, 0.28));
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial * 0.68, 0, TWO_PI); ctx.stroke();
+      strokePoly(ctx, oct, p.glassBorderOuter, 2);
+      ctx.strokeStyle = hex(p.bevelLeft); ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(oct[5][0], oct[5][1]); ctx.lineTo(oct[6][0], oct[6][1]); ctx.stroke();
+    }
+
+    const rMark = rDial - 6;
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+      if (i % 5 === 0) {
+        if (i === 0) {
+          const c12 = lerpCol(p.acc, 0xFFFFFF, 0.22);
+          drawRadialBaton(ctx, CX, dcy, a - 0.036, rMark - 12, rMark, 1.6, c12);
+          drawRadialBaton(ctx, CX, dcy, a + 0.036, rMark - 12, rMark, 1.6, c12);
+        } else if (i % 15 === 0) {
+          drawDiamond(ctx, CX + ca * (rMark - 6), dcy + sa * (rMark - 6), 3.6, i === 30 ? p.tert : p.sec);
+        } else {
+          drawRadialBaton(ctx, CX, dcy, a, rMark - 8, rMark, 1.3, p.data);
+        }
+      } else {
+        ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(CX + ca * (rMark - 4), dcy + sa * (rMark - 4));
+        ctx.lineTo(CX + ca * rMark, dcy + sa * rMark);
+        ctx.stroke();
+      }
+    }
+
+    const insetY = dcy + 36;
+    if (!p.pureBlack) {
+      const iOct = chamferPts(CX - 42, insetY - 12, 84, 25, 6);
+      fillPoly(ctx, iOct, 0x060A13);
+      strokePoly(ctx, iOct, lerpCol(p.glassBorderOuter, p.sec, 0.30), 1);
+    } else {
+      ctx.strokeStyle = hex(p.accDim55); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(CX - 28, insetY - 14); ctx.lineTo(CX + 28, insetY - 14); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.data); ctx.font = `700 26px ${SANS}`;
+    ctx.fillText("10:09", CX, insetY);
+
+    const secF = smoothSec / 60, minF = (min + secF) / 60, hrF = (hour + minF) / 12;
+    const sHead = secF * TWO_PI - HALF_PI;
+    const sMid = sHead - (15 * Math.PI / 180);
+    const sTail = sHead - (32 * Math.PI / 180);
+    ctx.lineCap = "round"; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = hex(p.tertDim60); ctx.beginPath(); ctx.arc(CX, dcy, rMark - 2, sTail, sMid); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc); ctx.beginPath(); ctx.arc(CX, dcy, rMark - 2, sMid, sHead); ctx.stroke();
+
+    drawPrismaticBladeHand(ctx, CX, dcy, hrF * TWO_PI - HALF_PI, rDial * 0.56, 12, 5.4, p.data, p.secDim62, p.acc, p.pureBlack);
+    drawPrismaticBladeHand(ctx, CX, dcy, minF * TWO_PI - HALF_PI, rDial * 0.80, 14, 4.0, 0xFFFFFF, p.acc, p.accBright, p.pureBlack);
+
+    const ca = Math.cos(sHead), sa = Math.sin(sHead);
+    const tx = CX + ca * (rDial * 0.86), ty = dcy + sa * (rDial * 0.86);
+    const bx = CX - ca * 18, by = dcy - sa * 18;
+    if (!p.pureBlack) {
+      ctx.strokeStyle = hex(p.accDim22); ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+    drawDiamond(ctx, CX - ca * 12.6, dcy - sa * 12.6, 4.2, p.tert);
+    drawDiamond(ctx, CX - ca * 12.6, dcy - sa * 12.6, 2.0, 0x000000);
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(tx, ty, 2.5, 0, TWO_PI); ctx.fill();
+
+    drawDiamond(ctx, CX, dcy, 6.2, p.sec);
+    drawDiamond(ctx, CX, dcy, 4.0, p.acc);
+    drawDiamond(ctx, CX, dcy, 1.8, 0xFFFFFF);
+  }
+  ctx.restore();
+}
+
+const PANELS = [
+  { title: "Style 1: Prism Editorial — Prism Cyan (Default)", desc: "Bold editorial digital clock over layered diagonal crystal refraction planes, caustic tri-spectral rays, and 6 frosted cut-crystal cards.", o: { style: 1, acc: 0x00F0FF, data: 0xFFFFFF, sec: 26.0, wavePhase: 1.05 } },
+  { title: "Style 2: Stained Glass Stack — Spectral Magenta", desc: "Monumental stacked hours over minutes framed by stained-glass corner spandrel mosaics, vertical spectral rails, and 6 symmetrical flank bays.", o: { style: 2, acc: 0xFF3DA6, data: 0xFFFFFF, sec: 18.0 } },
+  { title: "Style 3: Spectral Wave — Ultraviolet", desc: "Flowing 3-ribbon iridescent dispersion sine waves with traveling seconds wave photon beneath a sleek floating clock and 6 glass pods.", o: { style: 3, acc: 0x9E6BFF, data: 0xFFFFFF, sec: 34.0, wavePhase: 1.25 } },
+  { title: "Style 4: Facet Chrono — Solar Amber", desc: "Sculpted octagonal crystal prism dial with refracting faceted wedges, luminous prismatic blade hands, spectral comet sweep, and 6 chamfered tiles.", o: { style: 4, acc: 0xFFB830, data: 0xFFF0C7, sec: 38.0 } },
+  { title: "Style 5: AMOLED Black Prism — Prism Cyan (#000000)", desc: "Pure #000000 OLED canvas and #000000 card interiors with electric dual-spectrum neon prism borders and traveling outer rim spectral pulse.", o: { style: 5, acc: 0x00F0FF, data: 0xFFFFFF, sec: 26.0 } },
+  { title: "Style 1: Prism Editorial — Aurora Mint", desc: "Prism Editorial showcasing Aurora Mint + Glacier Cyan + Violet Aurora tri-spectral crystal dispersion and frosted luminous cards.", o: { style: 1, acc: 0x1CF2A8, data: 0xEDF5FF, sec: 42.0, wavePhase: 2.15 } },
+  { title: "Always-On Display (Pure #000000)", desc: "Burn-in-shifted dimmed editorial clock with hairline tri-spectral divider, date, and battery on pure #000000 OLED black.", o: { style: 1, acc: 0x00F0FF, data: 0xFFFFFF, aod: true } }
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `<div class="t">${p.title}</div><div class="d">${p.desc}</div>`;
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
