@@ -46,7 +46,7 @@ module Cfg {
     const POD_BG_ALT = 0x121822;       // Highlighted pod fill
     const REDLINE_COL = 0xFF333D;      // Motorsport redline crimson
     const LOW_BATT_RED = 0xFF333D;
-    const MUTED_LABEL = 0x94A3B8;
+    const MUTED_LABEL = 0xB8C7DA;
 
     // Shift-light LED tier colors (F1 steering-wheel progression)
     const LED_GREEN = 0x1ED760;

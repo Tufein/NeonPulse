@@ -292,3 +292,40 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
     view.cleanup();
     return true;
 }
+
+(:test)
+function testAmoledReadabilityLabelContrast(logger as Test.Logger) as Boolean {
+    var base = Cfg.MUTED_LABEL;
+    var baseLum = ((base >> 16) & 0xFF) * 0.299 + ((base >> 8) & 0xFF) * 0.587 + (base & 0xFF) * 0.114;
+    if (baseLum < 180.0) {
+        logger.error("MUTED_LABEL luminance too low for 454x454 AMOLED: " + baseLum);
+        return false;
+    }
+
+    for (var i = 0; i < Cfg.ACCENT_PALETTE.size(); i++) {
+        var acc = Cfg.ACCENT_PALETTE[i] as Number;
+        var sec = Cfg.harmonicSecondary(acc);
+
+        var lblCarbon = Cfg.lerp(base, sec, 0.18);
+        var lumC = ((lblCarbon >> 16) & 0xFF) * 0.299 + ((lblCarbon >> 8) & 0xFF) * 0.587 + (lblCarbon & 0xFF) * 0.114;
+        if (lumC < 150.0) {
+            logger.error("Carbon label luminance too low for palette " + i + ": " + lumC);
+            return false;
+        }
+
+        var lblBlack = Cfg.lerp(Cfg.lerp(base, 0xFFFFFF, 0.16), sec, 0.14);
+        var lumB = ((lblBlack >> 16) & 0xFF) * 0.299 + ((lblBlack >> 8) & 0xFF) * 0.587 + (lblBlack & 0xFF) * 0.114;
+        if (lumB < 165.0) {
+            logger.error("Pure-black label luminance too low for palette " + i + ": " + lumB);
+            return false;
+        }
+
+        var muted68 = Cfg.dim(lblBlack, 0.80);
+        var lumM = ((muted68 >> 16) & 0xFF) * 0.299 + ((muted68 >> 8) & 0xFF) * 0.587 + (muted68 & 0xFF) * 0.114;
+        if (lumM < 130.0) {
+            logger.error("Secondary micro-label luminance too low for palette " + i + ": " + lumM);
+            return false;
+        }
+    }
+    return true;
+}

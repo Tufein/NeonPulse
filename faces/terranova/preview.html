@@ -47,7 +47,17 @@ const lerpCol = (c1, c2, t) => {
 
 const BAY_BG = 0x10161B;
 const BAY_BG_TOP = 0x182128;
-const MUTED = 0x9BA6AE;
+const MUTED = 0xB4C0C8;
+
+// Readability-calibrated vector font sizes matching Cfg.mc / FaceView.mc
+const FONT_BAY_LBL = 14.5;
+const FONT_BAY_VAL = 26.0;
+const FONT_BAY_VAL_COMPACT = 20.5;
+const FONT_DEG = 13.5;
+const FONT_CARDINAL = 18.0;
+const FONT_DATE = 17.5;
+const FONT_SEC = 21.5;
+const FONT_INSET_TIME = 29.0;
 
 const ACCENT_PALETTE = [
   0xE88B48, 0x5BD97A, 0xF0C24B, 0x4DD6E8, 0xE86343, 0xA8C952, 0x26C485, 0x66AEFF,
@@ -144,39 +154,39 @@ const TOPO_RINGS = (function buildTopo() {
 
 function buildPalette(acc, dataCol, pureBlack) {
   const sec = harmonicSecondary(acc);
-  const lblCol = lerpCol(MUTED, sec, 0.22);
+  const lblCol = lerpCol(MUTED, sec, 0.20);
   return {
     acc, sec, data: dataCol, pureBlack,
     accBright: lerpCol(acc, 0xFFFFFF, 0.40),
     accDim55: dimInt(acc, 0.55),
     accDim32: dimInt(acc, 0.32),
-    secDim68: dimInt(sec, 0.68),
-    secDim40: dimInt(sec, 0.40),
+    secDim68: dimInt(sec, 0.78),
+    secDim40: dimInt(sec, 0.44),
     secDim22: dimInt(sec, 0.22),
     dataDim55: dimInt(dataCol, 0.55),
     dataDim34: dimInt(dataCol, 0.34),
     lblCol,
-    mutedDim68: dimInt(lblCol, 0.72),
-    mutedDim44: dimInt(lblCol, 0.44),
-    mutedDim24: dimInt(lblCol, 0.24),
+    mutedDim68: dimInt(lblCol, 0.84),
+    mutedDim44: dimInt(lblCol, 0.56),
+    mutedDim24: dimInt(lblCol, 0.32),
     bgRing1: lerpCol(0x05080A, sec, 0.03),
     bgRing2: lerpCol(0x080D10, sec, 0.04),
     bgRing3: lerpCol(0x0C1317, acc, 0.04),
     bgRing4: lerpCol(0x10181D, acc, 0.05),
     bgRing5: lerpCol(0x141E24, acc, 0.06),
-    topoBase: lerpCol(0x1B262C, sec, 0.14),
-    topoPulse: lerpCol(0x27353C, acc, 0.34),
+    topoBase: lerpCol(0x182228, sec, 0.12),
+    topoPulse: lerpCol(0x243138, acc, 0.30),
     bayFillBot: lerpCol(BAY_BG, sec, 0.05),
     bayFillTop: lerpCol(BAY_BG_TOP, acc, 0.07),
-    bayBorderOuter: lerpCol(0x34434C, acc, 0.34),
+    bayBorderOuter: lerpCol(0x3B4C56, acc, 0.36),
     bayBorderInner: lerpCol(0x070B0E, sec, 0.04),
-    baySpec: lerpCol(sec, 0xFFFFFF, 0.38),
-    bezelRim: lerpCol(0x374750, sec, 0.28),
+    baySpec: lerpCol(sec, 0xFFFFFF, 0.42),
+    bezelRim: lerpCol(0x41535D, sec, 0.30),
     ridgeFar: lerpCol(0x131D22, sec, 0.12),
     ridgeMid: lerpCol(0x1B262D, acc, 0.14),
     ridgeNear: lerpCol(0x0A1014, acc, 0.05),
-    blackBayBorder: lerpCol(dimInt(acc, 0.64), sec, 0.25),
-    blackBaySpec: lerpCol(acc, 0xFFFFFF, 0.44)
+    blackBayBorder: lerpCol(dimInt(acc, 0.72), sec, 0.28),
+    blackBaySpec: lerpCol(acc, 0xFFFFFF, 0.48)
   };
 }
 
@@ -241,7 +251,7 @@ function drawMicroIcon(ctx, kind, cx, cy, s, col) {
     ctx.lineTo(cx + 1.0*s, cy - 1.5*s);
     ctx.stroke();
   } else if (kind === 3) {
-    const br = Math.max(2, 2.2 * s);
+    const br = Math.max(2, Math.round(2.2 * s));
     ctx.beginPath(); ctx.arc(cx, cy + 2*s, br, 0, TWO_PI); ctx.fill();
     ctx.lineWidth = Math.max(1.4, 2 * s);
     ctx.beginPath(); ctx.moveTo(cx, cy - 4*s); ctx.lineTo(cx, cy + 2*s); ctx.stroke();
@@ -252,7 +262,7 @@ function drawMicroIcon(ctx, kind, cx, cy, s, col) {
     ctx.beginPath(); ctx.moveTo(cx - 3*s, cy - 4*s); ctx.lineTo(cx - 1*s, cy - 4*s); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx + 1*s, cy - 1*s); ctx.lineTo(cx + 3*s, cy - 1*s); ctx.stroke();
   } else if (kind === 5) {
-    const hr = Math.max(2, 2.2 * s);
+    const hr = Math.max(2, Math.round(2.2 * s));
     ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
     ctx.beginPath();
@@ -292,7 +302,7 @@ function drawCompassBezel(ctx, p, showDegrees) {
   const rOut = 223, rIn = 207;
   ctx.lineWidth = 1;
   if (p.pureBlack) {
-    ctx.strokeStyle = hex(p.accDim32); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = hex(p.accDim55); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
   } else {
     ctx.strokeStyle = hex(p.bezelRim); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
     ctx.strokeStyle = hex(p.mutedDim24); ctx.beginPath(); ctx.arc(CX, CY, rIn, 0, TWO_PI); ctx.stroke();
@@ -303,17 +313,17 @@ function drawCompassBezel(ctx, p, showDegrees) {
     if (deg === 0 || deg === 90 || deg === 180 || deg === 270) continue;
     const a = (deg / 360) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
     if (deg % 30 === 0) {
-      drawRadialBaton(ctx, CX, CY, a, rOut - 12, rOut - 2, 1.5, p.data);
+      drawRadialBaton(ctx, CX, CY, a, rOut - 13, rOut - 2, 1.7, p.data);
     } else if (deg % 15 === 0) {
-      ctx.strokeStyle = hex(p.secDim68); ctx.lineWidth = 1.8;
+      ctx.strokeStyle = hex(p.secDim68); ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(CX + ca * (rOut - 9), CY + sa * (rOut - 9));
+      ctx.moveTo(CX + ca * (rOut - 10), CY + sa * (rOut - 10));
       ctx.lineTo(CX + ca * (rOut - 2), CY + sa * (rOut - 2));
       ctx.stroke();
     } else {
       ctx.strokeStyle = hex(p.pureBlack ? p.mutedDim44 : p.mutedDim24); ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(CX + ca * (rOut - 5.5), CY + sa * (rOut - 5.5));
+      ctx.moveTo(CX + ca * (rOut - 6), CY + sa * (rOut - 6));
       ctx.lineTo(CX + ca * (rOut - 1.5), CY + sa * (rOut - 1.5));
       ctx.stroke();
     }
@@ -324,29 +334,29 @@ function drawCompassBezel(ctx, p, showDegrees) {
   ctx.beginPath(); ctx.moveTo(CX, 12); ctx.lineTo(CX - 8, 26); ctx.lineTo(CX + 8, 26); ctx.closePath(); ctx.fill();
 
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = `700 15px ${SANS}`;
+  ctx.font = `700 ${FONT_CARDINAL}px ${SANS}`;
   ctx.fillStyle = hex(nCol);
-  ctx.fillText("N", CX, 36);
+  ctx.fillText("N", CX, 37);
   ctx.fillStyle = hex(p.pureBlack ? p.data : p.sec);
-  ctx.fillText("E", CX + 208, CY);
-  ctx.fillText("S", CX, CY + 208);
-  ctx.fillText("W", CX - 208, CY);
+  ctx.fillText("E", CX + 206, CY);
+  ctx.fillText("S", CX, CY + 206);
+  ctx.fillText("W", CX - 206, CY);
 
   if (showDegrees) {
-    ctx.font = `400 11px ${SANS_REG}`;
-    ctx.fillStyle = hex(p.mutedDim68);
+    ctx.font = `700 ${FONT_DEG}px ${SANS}`;
+    ctx.fillStyle = hex(p.pureBlack ? p.lblCol : p.mutedDim68);
     const degs = [30, 150, 210, 330];
     const lbls = ["030", "150", "210", "330"];
     for (let d = 0; d < 4; d++) {
       const da = (degs[d] / 360) * TWO_PI - HALF_PI;
-      ctx.fillText(lbls[d], CX + Math.cos(da) * 197, CY + Math.sin(da) * 197);
+      ctx.fillText(lbls[d], CX + Math.cos(da) * 195, CY + Math.sin(da) * 195);
     }
   }
 }
 
 function drawDateEyebrow(ctx, y, p) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = `700 15px ${SANS}`;
+  ctx.font = `700 ${FONT_DATE}px ${SANS}`;
   ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
   ctx.fillText("TUE 29 DEC", CX, y);
   const tw = ctx.measureText("TUE 29 DEC").width;
@@ -397,37 +407,46 @@ function drawBays(ctx, baseStyle, p, slots) {
     }
 
     const isNarrow = w <= 96;
-    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 17 : 22;
+    const isCompact = (slot.val.length >= 5 && (isNarrow || variant === 1)) || slot.val.length >= 6;
+    const valSize = isCompact ? FONT_BAY_VAL_COMPACT : FONT_BAY_VAL;
     const mcx = x + w / 2;
 
     if (variant === 1) {
       const midY = hasBar ? (y + h * 0.43) : (y + h / 2);
-      drawMicroIcon(ctx, slot.icon, x + w * 0.16, midY, 1.0, iconCol);
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
-      ctx.fillText(slot.lbl, x + w * 0.36, midY);
+      if (slot.icon) {
+        drawMicroIcon(ctx, slot.icon, x + w * 0.15, midY, 1.22, iconCol);
+        ctx.fillStyle = hex(p.lblCol); ctx.font = `700 ${FONT_BAY_LBL}px ${SANS}`;
+        ctx.fillText(slot.lbl, x + w * 0.36, midY);
+      } else {
+        ctx.fillStyle = hex(p.lblCol); ctx.font = `700 ${FONT_BAY_LBL}px ${SANS}`;
+        ctx.fillText(slot.lbl, x + w * 0.29, midY);
+      }
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
-      ctx.fillText(slot.val, x + w * 0.72, midY);
+      ctx.fillText(slot.val, x + w * 0.73, midY);
     } else if (variant === 2) {
-      const icY = y + h * 0.20;
+      const icY = y + h * 0.19;
       const valY = y + h * (hasBar ? 0.49 : 0.52);
-      const lblY = y + h * (hasBar ? 0.76 : 0.80);
-      drawMicroIcon(ctx, slot.icon, mcx, icY, 1.0, iconCol);
+      const lblY = y + h * (hasBar ? 0.78 : 0.81);
+      drawMicroIcon(ctx, slot.icon, mcx, icY, 1.24, iconCol);
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
       ctx.fillText(slot.val, mcx, valY);
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `700 ${FONT_BAY_LBL}px ${SANS}`;
       ctx.fillText(slot.lbl, mcx, lblY);
     } else {
       const isCompactH = h <= 54;
-      const valY = y + h * (hasBar ? (isCompactH ? 0.34 : 0.36) : 0.40);
-      const lblY = y + h * (hasBar ? (isCompactH ? 0.68 : 0.69) : 0.74);
+      const valY = y + h * (hasBar ? (isCompactH ? 0.32 : 0.33) : 0.38);
+      const lblY = y + h * (hasBar ? (isCompactH ? 0.71 : 0.70) : 0.74);
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
       ctx.fillText(slot.val, mcx, valY);
-      ctx.font = `400 12px ${SANS_REG}`;
+      ctx.font = `700 ${FONT_BAY_LBL}px ${SANS}`;
       const lw = ctx.measureText(slot.lbl).width;
       if (slot.icon && w >= 88) {
-        drawMicroIcon(ctx, slot.icon, mcx - lw / 2 - 6, lblY, 0.88, iconCol);
+        const icW = 11.0, icGap = 4.5;
+        const icX = mcx - (icGap + lw) * 0.5;
+        const tx = mcx + (icW + icGap) * 0.5;
+        drawMicroIcon(ctx, slot.icon, icX, lblY, 1.12, iconCol);
         ctx.fillStyle = hex(p.lblCol);
-        ctx.fillText(slot.lbl, mcx + 5, lblY);
+        ctx.fillText(slot.lbl, tx, lblY);
       } else {
         ctx.fillStyle = hex(p.lblCol);
         ctx.fillText(slot.lbl, mcx, lblY);
@@ -436,7 +455,7 @@ function drawBays(ctx, baseStyle, p, slots) {
 
     if (hasBar) {
       const pad = Math.round(w * (variant === 1 ? 0.14 : 0.15));
-      const barW = w - pad * 2, barY = y + h - 6;
+      const barW = w - pad * 2, barY = y + h - (h <= 54 ? 5 : 6);
       ctx.fillStyle = hex(p.accDim32);
       ctx.fillRect(x + pad, barY, barW, 3);
       const fillW = Math.round(barW * slot.frac);
@@ -595,7 +614,7 @@ function drawCenterPinion(ctx, cx, cy, capR, p) {
 
 function drawSecondsBadge(ctx, sxIn, sy, smoothSec, p) {
   const sx = Math.min(sxIn, 394);
-  const bw = 40, bh = 32, bx = sx - bw/2, by = sy - bh/2, ch = 6;
+  const bw = 44, bh = 35, bx = sx - bw/2, by = sy - bh/2, ch = 6;
   if (p.pureBlack) {
     ctx.fillStyle = "#000000"; chamferPath(ctx, bx, by, bw, bh, ch); ctx.fill();
     ctx.strokeStyle = hex(p.blackBayBorder); ctx.lineWidth = 1.1; chamferPath(ctx, bx, by, bw, bh, ch); ctx.stroke();
@@ -604,8 +623,8 @@ function drawSecondsBadge(ctx, sxIn, sy, smoothSec, p) {
     ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1; chamferPath(ctx, bx, by, bw, bh, ch); ctx.stroke();
   }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = hex(p.acc); ctx.font = `700 19px ${SANS}`;
-  ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.44);
+  ctx.fillStyle = hex(p.acc); ctx.font = `700 ${FONT_SEC}px ${SANS}`;
+  ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.43);
   ctx.fillStyle = hex(p.accDim32); ctx.fillRect(bx + 6, by + bh - 5, bw - 12, 2);
   ctx.fillStyle = hex(p.sec); ctx.fillRect(bx + 6, by + bh - 5, Math.round((bw - 12) * smoothSec / 60), 2);
 }
@@ -656,7 +675,7 @@ function drawFace(ctx, o) {
     drawFacetedHand(ctx, ax, ay, minF * TWO_PI - HALF_PI, rDial * 0.84, 14, 3.8, hex(p.accDim55), hex(p.secDim22));
     ctx.fillStyle = hex(p.accDim55); ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TWO_PI); ctx.fill();
     ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(ax, ay, 2, 0, TWO_PI); ctx.fill();
-    ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 15px ${SANS}`;
+    ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 ${FONT_DATE}px ${SANS}`;
     ctx.fillText("TUE 29 DEC  \u00B7  88%", ax, ay + 168);
     ctx.restore();
     return;
@@ -706,7 +725,7 @@ function drawFace(ctx, o) {
   } else if (baseStyle === 2) {
     // Style 2: Topo Digital
     drawAlpineBackdrop(ctx, p, 0.42);
-    ctx.strokeStyle = hex(p.pureBlack ? p.accDim32 : p.bezelRim); ctx.lineWidth = 1;
+    ctx.strokeStyle = hex(p.pureBlack ? p.accDim55 : p.bezelRim); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.stroke();
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TWO_PI - HALF_PI;
@@ -736,11 +755,11 @@ function drawFace(ctx, o) {
       const th = isCard ? 7 : (is30 ? 5.5 : 3.5);
       ctx.beginPath(); ctx.moveTo(tx, hy + 10 - th); ctx.lineTo(tx, hy + 10); ctx.stroke();
       if (isCard) {
-        ctx.fillStyle = hex(p.acc); ctx.font = `700 15px ${SANS}`;
-        ctx.fillText(norm === 0 ? "N" : (norm === 90 ? "E" : (norm === 180 ? "S" : "W")), tx, hy - 3);
+        ctx.fillStyle = hex(p.acc); ctx.font = `700 ${FONT_CARDINAL}px ${SANS}`;
+        ctx.fillText(norm === 0 ? "N" : (norm === 90 ? "E" : (norm === 180 ? "S" : "W")), tx, hy - 8);
       } else if (is30) {
-        ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11px ${SANS_REG}`;
-        ctx.fillText(String(norm).padStart(3, "0"), tx, hy - 3);
+        ctx.fillStyle = hex(p.lblCol); ctx.font = `700 ${FONT_DEG}px ${SANS}`;
+        ctx.fillText(String(norm).padStart(3, "0"), tx, hy - 6);
       }
     }
 
@@ -791,8 +810,8 @@ function drawFace(ctx, o) {
     ctx.moveTo(CX + 54, sy - 3); ctx.lineTo(CX + 54, sy + 3);
     ctx.stroke();
     ctx.fillStyle = hex(p.acc); ctx.fillRect(CX - 54, sy - 1, 54, 2);
-    ctx.fillStyle = hex(p.mutedDim68); ctx.font = `400 11px ${SANS_REG}`;
-    ctx.fillText("TERRANOVA  \u00B7  1:25K", CX, sy + 12);
+    ctx.fillStyle = hex(p.pureBlack ? p.lblCol : p.mutedDim68); ctx.font = `700 ${FONT_DEG}px ${SANS}`;
+    ctx.fillText("TERRANOVA  \u00B7  1:25K", CX, sy + 14);
   } else if (baseStyle === 3) {
     // Style 3: Compass Rose Hybrid
     drawAlpineBackdrop(ctx, p, 0.25);
@@ -816,15 +835,20 @@ function drawFace(ctx, o) {
     drawBays(ctx, 3, p, slots);
 
     // 6 o'clock digital time aperture
-    const apX = CX - 56, apY = 346, apW = 112, apH = 32, apCh = 7;
-    ctx.fillStyle = hex(p.bayFillBot); chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.fill();
-    ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1; chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.stroke();
-    ctx.strokeStyle = dim(p.baySpec, 0.72); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(apX + apCh, apY + 1); ctx.lineTo(apX + apW - apCh, apY + 1); ctx.stroke();
-    ctx.fillStyle = hex(p.data); ctx.font = `700 26px ${SANS}`;
+    const apW = 118, apH = 36, apX = CX - apW / 2, apY = 344, apCh = 7;
+    if (p.pureBlack) {
+      ctx.fillStyle = "#000000"; chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.fill();
+      ctx.strokeStyle = hex(p.blackBayBorder); ctx.lineWidth = 1.1; chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.stroke();
+    } else {
+      ctx.fillStyle = hex(p.bayFillBot); chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.fill();
+      ctx.strokeStyle = hex(p.bayBorderOuter); ctx.lineWidth = 1.1; chamferPath(ctx, apX, apY, apW, apH, apCh); ctx.stroke();
+      ctx.strokeStyle = dim(p.baySpec, 0.72); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(apX + apCh, apY + 1); ctx.lineTo(apX + apW - apCh, apY + 1); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.data); ctx.font = `700 ${FONT_INSET_TIME}px ${SANS}`;
     ctx.fillText("10:09", CX, apY + apH / 2);
-    ctx.fillStyle = hex(p.acc); ctx.font = `400 12px ${SANS_REG}`;
-    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, apY + apH + 11);
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 ${FONT_BAY_LBL}px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, apY + apH + 14);
 
     const secF = smoothSec / 60, minF = (min + secF) / 60, hrF = (hour + minF) / 12;
     drawExpeditionHourHand(ctx, CX, CY, hrF * TWO_PI - HALF_PI, 102, 20, 6.8, p, true);
@@ -834,7 +858,7 @@ function drawFace(ctx, o) {
   } else {
     // Style 4: Summit Horizon
     drawAlpineBackdrop(ctx, p, 0.55);
-    ctx.strokeStyle = hex(p.bezelRim); ctx.lineWidth = 1;
+    ctx.strokeStyle = hex(p.pureBlack ? p.accDim55 : p.bezelRim); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(CX, CY, 222, 0, TWO_PI); ctx.stroke();
 
     // Sweeping Golden-Hour Solar Daylight Arc (acy=196, r=168, 144 deg -> 36 deg in math CCW => -144 -> -36 in canvas)

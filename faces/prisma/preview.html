@@ -47,7 +47,7 @@ const lerpCol = (c1, c2, t) => {
 const GLASS_BASE = 0x0D1320;
 const GLASS_TOP = 0x162033;
 const GLASS_SHADOW = 0x04060B;
-const MUTED = 0x9CB0C9;
+const MUTED = 0xC6D6E8;
 
 const ACCENT_PALETTE = [
   0x00F0FF, 0xFF3DA6, 0x9E6BFF, 0x1CF2A8, 0xFF5A5F, 0xFFB830, 0x3E82FF, 0xFF70B8,
@@ -123,7 +123,7 @@ const SAMPLE_SLOTS = [
 function buildPalette(acc, dataCol, pureBlack) {
   const sec = harmonicSecondary(acc);
   const tert = harmonicTertiary(acc);
-  const lblCol = lerpCol(MUTED, sec, 0.24);
+  const lblCol = pureBlack ? lerpCol(MUTED, 0xFFFFFF, 0.25) : lerpCol(MUTED, sec, 0.18);
   return {
     acc, sec, tert, data: dataCol, pureBlack,
     accBright: lerpCol(acc, 0xFFFFFF, 0.45),
@@ -141,9 +141,9 @@ function buildPalette(acc, dataCol, pureBlack) {
     dataDim55: dimInt(dataCol, 0.55),
     dataDim34: dimInt(dataCol, 0.34),
     lblCol,
-    mutedDim65: dimInt(lblCol, 0.72),
-    mutedDim42: dimInt(lblCol, 0.44),
-    mutedDim24: dimInt(lblCol, 0.24),
+    mutedDim65: dimInt(lblCol, 0.80),
+    mutedDim42: dimInt(lblCol, 0.56),
+    mutedDim24: dimInt(lblCol, 0.30),
     bgVoid1: lerpCol(0x04060D, sec, 0.04),
     bgVoid2: lerpCol(0x070B16, acc, 0.05),
     bgVoid3: lerpCol(0x0A1020, sec, 0.06),
@@ -215,45 +215,46 @@ function drawRadialBaton(ctx, cx, cy, ang, r0, r1, hw, col) {
 }
 
 function drawMicroIcon(ctx, kind, cx, cy, s, col) {
+  const m = s * 1.25;
   ctx.strokeStyle = hex(col);
   ctx.fillStyle = hex(col);
   ctx.lineWidth = 1.2;
   if (kind === 1) {
-    const bw = Math.max(6, Math.round(9 * s)), bh = Math.max(4, Math.round(5 * s));
+    const bw = Math.max(8, Math.round(9 * m)), bh = Math.max(5, Math.round(5.5 * m));
     ctx.beginPath(); ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 1); ctx.stroke();
-    ctx.fillRect(cx + bw / 2, cy - 1.2, 2, 2.6);
-    ctx.fillRect(cx - bw / 2 + 1.8, cy - bh / 2 + 1.2, bw * 0.55, bh - 2.4);
+    ctx.fillRect(cx + bw / 2, cy - 1.2, 2, 2.8);
+    ctx.fillRect(cx - bw / 2 + 2, cy - bh / 2 + 1, bw * 0.55, bh - 2);
   } else if (kind === 2) {
-    const dr = Math.max(1.5, 2 * s);
-    ctx.beginPath(); ctx.arc(cx - 2 * s, cy - 1 * s, dr, 0, TWO_PI); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 2 * s, cy + 2 * s, dr, 0, TWO_PI); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx - 3 * s, cy - 4 * s); ctx.lineTo(cx - 1 * s, cy - 4 * s); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 1 * s, cy - 1 * s); ctx.lineTo(cx + 3 * s, cy - 1 * s); ctx.stroke();
+    const dr = Math.max(2, 2 * m);
+    ctx.beginPath(); ctx.arc(cx - 2 * m, cy - 1 * m, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 2 * m, cy + 2 * m, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 3 * m, cy - 4 * m); ctx.lineTo(cx - 1 * m, cy - 4 * m); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 1 * m, cy - 1 * m); ctx.lineTo(cx + 3 * m, cy - 1 * m); ctx.stroke();
   } else if (kind === 3) {
-    const hr = Math.max(2, 2.2 * s);
+    const hr = Math.max(2, 2.2 * m);
     ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
-    fillPoly(ctx, [[cx - 2 * hr + 1, cy], [cx + 2 * hr - 1, cy], [cx, cy + 4.5 * s]], col);
+    fillPoly(ctx, [[cx - 2 * hr + 1, cy], [cx + 2 * hr - 1, cy], [cx, cy + 4.5 * m]], col);
   } else if (kind === 4) {
-    const br = Math.max(2, 2.3 * s);
-    ctx.beginPath(); ctx.arc(cx, cy + 2 * s, br, 0, TWO_PI); ctx.fill();
-    ctx.lineWidth = Math.max(1.4, 2 * s);
-    ctx.beginPath(); ctx.moveTo(cx, cy - 4 * s); ctx.lineTo(cx, cy + 2 * s); ctx.stroke();
+    const br = Math.max(2, 2.3 * m);
+    ctx.beginPath(); ctx.arc(cx, cy + 2 * m, br, 0, TWO_PI); ctx.fill();
+    ctx.lineWidth = Math.max(2, 2 * s);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4 * m); ctx.lineTo(cx, cy + 2 * m); ctx.stroke();
   } else if (kind === 5) {
-    ctx.lineWidth = Math.max(1.4, 1.8 * s);
+    ctx.lineWidth = Math.max(2, 2 * s);
     ctx.beginPath();
-    ctx.moveTo(cx + 1 * s, cy - 4 * s); ctx.lineTo(cx - 2 * s, cy);
-    ctx.lineTo(cx + 2 * s, cy); ctx.lineTo(cx - 1 * s, cy + 4 * s);
+    ctx.moveTo(cx + 1 * m, cy - 4 * m); ctx.lineTo(cx - 2 * m, cy);
+    ctx.lineTo(cx + 2 * m, cy); ctx.lineTo(cx - 1 * m, cy + 4 * m);
     ctx.stroke();
   } else if (kind === 6) {
-    drawDiamond(ctx, cx, cy, 4 * s, col);
+    drawDiamond(ctx, cx, cy, 4 * m, col);
     ctx.fillStyle = "#FFFFFF";
     ctx.beginPath(); ctx.arc(cx, cy + 0.8, 1.1, 0, TWO_PI); ctx.fill();
   }
 }
 
 function drawDateEyebrow(ctx, y, p) {
-  ctx.font = `700 15px ${SANS}`;
+  ctx.font = `700 17.5px ${SANS}`;
   ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
   ctx.fillText("TUE 29 DEC", CX, y);
   const tw = ctx.measureText("TUE 29 DEC").width;
@@ -393,58 +394,68 @@ function drawTiles(ctx, baseStyle, p, slots, chamfered) {
       }
     }
 
-    const isNarrow = w <= 94;
-    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 18 : 22;
+    const isNarrow = w <= 104;
+    const isWide = variant === 1 || variant === 5;
+    const valSize = ((slot.val.length >= 5 && (isNarrow || isWide)) || slot.val.length >= 6) ? 21 : 26;
     const mcx = x + w / 2;
 
-    if (variant === 1 || variant === 5) {
-      const midY = hasBar ? (y + h * 0.43) : (y + h / 2);
-      drawMicroIcon(ctx, slot.icon, x + w * 0.15, midY, 1.0, iconCol);
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
-      ctx.fillText(slot.lbl, x + w * 0.35, midY);
+    if (isWide) {
+      const midY = hasBar ? (y + h * 0.41) : (y + h / 2);
+      const icX = x + Math.round(w * 0.14);
+      if (slot.icon) drawMicroIcon(ctx, slot.icon, icX, midY, 1.0, iconCol);
+      const lblX = slot.icon ? (icX + 11) : (x + 15);
+      const valX = x + w - (variant === 1 ? 16 : 14);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `700 14.5px ${SANS}`;
+      ctx.textAlign = "left"; ctx.fillText(slot.lbl, lblX, midY);
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
-      ctx.fillText(slot.val, x + w * 0.71, midY);
+      ctx.textAlign = "right"; ctx.fillText(slot.val, valX, midY);
+      ctx.textAlign = "center";
     } else if (variant === 2) {
       drawMicroIcon(ctx, slot.icon, mcx, y + h * 0.18, 1.0, iconCol);
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
-      ctx.fillText(slot.val, mcx, y + h * (hasBar ? 0.46 : 0.48));
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 12px ${SANS_REG}`;
+      ctx.fillText(slot.val, mcx, y + h * (hasBar ? 0.45 : 0.48));
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `700 14.5px ${SANS}`;
       ctx.fillText(slot.lbl, mcx, y + h * (hasBar ? 0.73 : 0.76));
     } else {
-      const isSlim = variant === 4;
-      const valY = y + h * (hasBar ? (isSlim ? 0.31 : 0.34) : 0.39);
-      const lblY = y + h * (hasBar ? (isSlim ? 0.65 : 0.67) : 0.72);
+      const isSlim = variant === 4 && h <= 46;
+      const valY = y + h * (hasBar ? (isSlim ? 0.29 : 0.32) : 0.37);
+      const lblY = y + h * (hasBar ? (isSlim ? 0.65 : 0.68) : 0.72);
       ctx.fillStyle = hex(p.data);
-      ctx.font = `700 ${isSlim ? 18 : valSize}px ${SANS}`;
+      ctx.font = `700 ${isSlim ? 21 : valSize}px ${SANS}`;
       ctx.fillText(slot.val, mcx, valY);
-      ctx.font = `400 12px ${SANS_REG}`;
+      ctx.font = `700 14.5px ${SANS}`;
       const lw = ctx.measureText(slot.lbl).width;
       if (slot.icon && w >= 88) {
-        drawMicroIcon(ctx, slot.icon, mcx - lw / 2 - 5, lblY, 0.88, iconCol);
-        ctx.fillStyle = hex(p.lblCol); ctx.fillText(slot.lbl, mcx + 5, lblY);
+        const icW = 13, icGap = 5;
+        const totalLW = icW + icGap + lw;
+        const leftEdge = mcx - totalLW / 2;
+        drawMicroIcon(ctx, slot.icon, leftEdge + icW / 2, lblY, 0.90, iconCol);
+        ctx.fillStyle = hex(p.lblCol); ctx.fillText(slot.lbl, leftEdge + icW + icGap + lw / 2, lblY);
       } else {
         ctx.fillStyle = hex(p.lblCol); ctx.fillText(slot.lbl, mcx, lblY);
       }
     }
 
     if (hasBar) {
-      const pad = Math.round(w * ((variant === 1 || variant === 5) ? 0.15 : 0.17));
-      const barW = w - pad * 2, barY = y + h - 7;
+      const pad = Math.round(w * (isWide ? 0.15 : 0.17));
+      const isShortCard = h <= 46;
+      const barH = isShortCard ? 2 : 3;
+      const barW = w - pad * 2, barY = y + h - (isShortCard ? 6 : 7);
       ctx.fillStyle = hex(p.accDim22);
-      ctx.beginPath(); ctx.roundRect(x + pad, barY, barW, 3, 1); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x + pad, barY, barW, barH, 1); ctx.fill();
       const fillW = Math.round(barW * slot.frac);
       if (fillW > 2) {
         ctx.fillStyle = hex(p.tert);
-        ctx.beginPath(); ctx.roundRect(x + pad, barY, fillW, 3, 1); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + pad, barY, fillW, barH, 1); ctx.fill();
         const midW = fillW > 8 ? Math.round(fillW * 0.68) : fillW;
         ctx.fillStyle = hex(p.sec);
-        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - midW), barY, midW, 3, 1); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - midW), barY, midW, barH, 1); ctx.fill();
         const headW = fillW > 6 ? Math.round(fillW * 0.38) : fillW;
         ctx.fillStyle = hex(p.acc);
-        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - headW), barY, headW, 3, 1); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x + pad + (fillW - headW), barY, headW, barH, 1); ctx.fill();
         if (fillW >= 4) {
           ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(x + pad + fillW - 2, barY, 2, 3);
+          ctx.fillRect(x + pad + fillW - 2, barY, 2, barH);
         }
       }
     }
@@ -521,8 +532,8 @@ function drawFace(ctx, o) {
     ctx.strokeStyle = hex(p.tertDim36); ctx.beginPath(); ctx.moveTo(ax - span, divY); ctx.lineTo(ax - span + seg, divY); ctx.stroke();
     ctx.strokeStyle = hex(p.secDim38);  ctx.beginPath(); ctx.moveTo(ax - span + seg, divY); ctx.lineTo(ax + span - seg, divY); ctx.stroke();
     ctx.strokeStyle = hex(p.accDim55);  ctx.beginPath(); ctx.moveTo(ax + span - seg, divY); ctx.lineTo(ax + span, divY); ctx.stroke();
-    ctx.fillStyle = hex(p.mutedDim42); ctx.font = `700 15px ${SANS}`;
-    ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 74);
+    ctx.fillStyle = hex(p.mutedDim42); ctx.font = `700 17.5px ${SANS}`;
+    ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 76);
     ctx.restore();
     return;
   }
@@ -575,26 +586,26 @@ function drawFace(ctx, o) {
     ctx.beginPath(); ctx.arc(colX, ty - 17, 1.3, 0, TWO_PI); ctx.fill();
     ctx.beginPath(); ctx.arc(colX, ty + 15, 1.3, 0, TWO_PI); ctx.fill();
 
-    const sx = Math.min(startX + totalW + 24, 392);
-    const bw = 42, bh = 36, bx = sx - bw / 2, by = ty + 11 - bh / 2;
+    const sx = Math.min(startX + totalW + 26, 390);
+    const bw = 48, bh = 40, bx = sx - bw / 2, by = ty + 11 - bh / 2;
     if (p.pureBlack) {
-      ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
+      ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();
       ctx.strokeStyle = hex(p.blackBorderA); ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.stroke();
       ctx.strokeStyle = hex(p.tert);
-      ctx.beginPath(); ctx.moveTo(bx + 9, by); ctx.lineTo(bx + bw - 9, by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + 10, by); ctx.lineTo(bx + bw - 10, by); ctx.stroke();
     } else {
-      ctx.fillStyle = hex(p.glassFillBot); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();
-      ctx.fillStyle = hex(p.glassFillTop); ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, bw - 2, bh / 2, 8); ctx.fill();
+      ctx.fillStyle = hex(p.glassFillBot); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();
+      ctx.fillStyle = hex(p.glassFillTop); ctx.beginPath(); ctx.roundRect(bx + 1, by + 1, bw - 2, bh / 2, 9); ctx.fill();
       ctx.strokeStyle = hex(p.glassBorderOuter); ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.stroke();
       ctx.strokeStyle = hex(p.bevelLeft);
-      ctx.beginPath(); ctx.moveTo(bx + 9, by + 1); ctx.lineTo(bx + bw / 2, by + 1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + 10, by + 1); ctx.lineTo(bx + bw / 2, by + 1); ctx.stroke();
       ctx.strokeStyle = hex(p.bevelRight);
-      ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + 1); ctx.lineTo(bx + bw - 9, by + 1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + bw / 2, by + 1); ctx.lineTo(bx + bw - 10, by + 1); ctx.stroke();
     }
-    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
-    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.43);
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 22.5px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.42);
     ctx.fillStyle = hex(p.accDim22); ctx.beginPath(); ctx.roundRect(bx + 6, by + bh - 5, bw - 12, 2, 1); ctx.fill();
     const sFill = Math.round((bw - 12) * smoothSec / 60);
     if (sFill > 2) {
@@ -668,15 +679,15 @@ function drawFace(ctx, o) {
     ctx.fillStyle = hex(p.acc); ctx.fillText("09", CX, 290);
 
     ctx.lineWidth = 2;
-    ctx.strokeStyle = hex(p.tert); ctx.beginPath(); ctx.moveTo(CX - 74, 227); ctx.lineTo(CX - 53, 227); ctx.stroke();
-    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX - 53, 227); ctx.lineTo(CX - 32, 227); ctx.stroke();
-    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX + 32, 227); ctx.lineTo(CX + 53, 227); ctx.stroke();
-    ctx.strokeStyle = hex(p.acc);  ctx.beginPath(); ctx.moveTo(CX + 53, 227); ctx.lineTo(CX + 74, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.tert); ctx.beginPath(); ctx.moveTo(CX - 76, 227); ctx.lineTo(CX - 55, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX - 55, 227); ctx.lineTo(CX - 34, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.sec);  ctx.beginPath(); ctx.moveTo(CX + 34, 227); ctx.lineTo(CX + 55, 227); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc);  ctx.beginPath(); ctx.moveTo(CX + 55, 227); ctx.lineTo(CX + 76, 227); ctx.stroke();
     ctx.fillStyle = hex(p.pureBlack ? 0x000000 : p.glassFillBot);
-    ctx.beginPath(); ctx.roundRect(CX - 26, 214, 52, 26, 8); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(CX - 28, 212, 56, 30, 9); ctx.fill();
     ctx.strokeStyle = hex(p.pureBlack ? p.blackBorderA : p.glassBorderOuter); ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.roundRect(CX - 26, 214, 52, 26, 8); ctx.stroke();
-    ctx.fillStyle = hex(p.accBright); ctx.font = `700 20px ${SANS}`;
+    ctx.beginPath(); ctx.roundRect(CX - 28, 212, 56, 30, 9); ctx.stroke();
+    ctx.fillStyle = hex(p.accBright); ctx.font = `700 22.5px ${SANS}`;
     ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, 227);
 
     drawTiles(ctx, 2, p, slots, false);
@@ -694,8 +705,8 @@ function drawFace(ctx, o) {
 
     ctx.font = `700 86px ${SANS}`;
     const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
-    ctx.font = `700 20px ${SANS}`;
-    const secW = ctx.measureText("32").width + 12;
+    ctx.font = `700 22.5px ${SANS}`;
+    const secW = ctx.measureText("32").width + 14;
     const colonGap = 18, totalW = hhW + colonGap + mmW + secW, startX = CX - totalW / 2, ty = 152;
     ctx.font = `700 86px ${SANS}`;
     ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, ty);
@@ -703,7 +714,7 @@ function drawFace(ctx, o) {
     drawDiamond(ctx, colX, ty - 15, 4.2, lerpCol(p.acc, p.accBright, 0.6));
     drawDiamond(ctx, colX, ty + 13, 4.2, lerpCol(p.tert, p.tertBright, 0.6));
     ctx.fillStyle = "#FFFFFF"; ctx.fillText("09", startX + hhW + colonGap + mmW / 2, ty);
-    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 22.5px ${SANS}`;
     ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), startX + hhW + colonGap + mmW + secW / 2 + 2, ty + 14);
 
     // 3-ribbon iridescent sine wave band + traveling seconds photon
@@ -807,16 +818,16 @@ function drawFace(ctx, o) {
       }
     }
 
-    const insetY = dcy + 36;
+    const insetY = dcy + 38;
     if (!p.pureBlack) {
-      const iOct = chamferPts(CX - 42, insetY - 12, 84, 25, 6);
+      const iOct = chamferPts(CX - 47, insetY - 15, 94, 30, 7);
       fillPoly(ctx, iOct, 0x060A13);
       strokePoly(ctx, iOct, lerpCol(p.glassBorderOuter, p.sec, 0.30), 1);
     } else {
       ctx.strokeStyle = hex(p.accDim55); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(CX - 28, insetY - 14); ctx.lineTo(CX + 28, insetY - 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(CX - 30, insetY - 16); ctx.lineTo(CX + 30, insetY - 16); ctx.stroke();
     }
-    ctx.fillStyle = hex(p.data); ctx.font = `700 26px ${SANS}`;
+    ctx.fillStyle = hex(p.data); ctx.font = `700 29px ${SANS}`;
     ctx.fillText("10:09", CX, insetY);
 
     const secF = smoothSec / 60, minF = (min + secF) / 60, hrF = (hour + minF) / 12;

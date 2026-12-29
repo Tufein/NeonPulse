@@ -338,3 +338,48 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
     view.cleanup();
     return true;
 }
+
+(:test)
+function testReadabilityFontsContrastAndTileClearance(logger as Test.Logger) as Boolean {
+    // Verify readability font floor for 454x454 AMOLED wrist legibility
+    if (Cfg.FONT_TILE_LBL < 14.5 || Cfg.FONT_TILE_VAL < 26.0 ||
+        Cfg.FONT_TILE_VAL_COMPACT < 21.0 || Cfg.FONT_DATE < 18.0 ||
+        Cfg.FONT_SEC < 22.0 || Cfg.FONT_INSET_TIME < 31.0) {
+        logger.error("Readability font size fell below 454x454 AMOLED floor");
+        return false;
+    }
+
+    // Verify MUTED_LABEL brightness stays crisp against both #000000 and rich tile fill
+    var mr = (Cfg.MUTED_LABEL >> 16) & 0xFF;
+    var mg = (Cfg.MUTED_LABEL >> 8) & 0xFF;
+    var mb = Cfg.MUTED_LABEL & 0xFF;
+    var avg = (mr + mg + mb) / 3;
+    if (avg < 175) {
+        logger.error("MUTED_LABEL average channel brightness too low: " + avg);
+        return false;
+    }
+
+    // Verify every tile in all 7 styles has sufficient height for font + bar clearance
+    var styles = [
+        Cfg.STYLE_STUDIO, Cfg.STYLE_GRID, Cfg.STYLE_CHRONO, Cfg.STYLE_MINIMAL,
+        Cfg.STYLE_BLACK_STUDIO, Cfg.STYLE_BLACK_GRID, Cfg.STYLE_BLACK_CHRONO
+    ];
+    var rects = [
+        [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]
+    ];
+    for (var s = 0; s < styles.size(); s++) {
+        TileLayout.fillScaled(styles[s], 454, rects);
+        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
+            var r = rects[i];
+            var h = r[3];
+            var variant = r[5];
+            var minH = (variant == 1) ? 38 : ((variant == 4) ? 46 : 56);
+            if (h < minH) {
+                logger.error("Style " + styles[s] + " slot " + (i + 1) + " height too cramped: " + h);
+                return false;
+            }
+        }
+    }
+    return true;
+}

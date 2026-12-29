@@ -44,7 +44,7 @@ module Cfg {
     const CERAMIC_TOP = 0x171B23;
     const CERAMIC_ALT = 0x13171F;
     const LOW_BATT_RED = 0xF04E62;
-    const MUTED_LABEL = 0x9C9EA8;
+    const MUTED_LABEL = 0xB4B8C4;
     const RUBY_DEEP = 0xC41645;
     const RUBY_BRIGHT = 0xFF3E6C;
     const BLUED_STEEL = 0x3C7CE8;

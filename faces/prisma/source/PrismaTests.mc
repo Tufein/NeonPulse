@@ -286,3 +286,50 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
     view.cleanup();
     return true;
 }
+
+(:test)
+function testReadabilityConstantsAndLabelContrast(logger as Test.Logger) as Boolean {
+    if (Cfg.FONT_TILE_LBL < 14.0 || Cfg.FONT_TILE_VAL < 25.0 || Cfg.FONT_TILE_VAL_COMPACT < 20.0 ||
+        Cfg.FONT_DATE < 17.0 || Cfg.FONT_SEC < 22.0 || Cfg.FONT_INSET_TIME < 28.0) {
+        logger.error("Readability font constant below AMOLED threshold");
+        return false;
+    }
+
+    var mr = (Cfg.MUTED_LABEL >> 16) & 0xFF;
+    var mg = (Cfg.MUTED_LABEL >> 8) & 0xFF;
+    var mb = Cfg.MUTED_LABEL & 0xFF;
+    if ((mr + mg + mb) / 3 < 0xC0) {
+        logger.error("MUTED_LABEL contrast too dim for AMOLED legibility");
+        return false;
+    }
+
+    var view = new FaceView(true, null);
+    var cfg = new WatchFaceConfig.Settings();
+    var accCol = new WatchFaceConfig.Color();
+    accCol.color = 0x00F0FF;
+    var dataCol = new WatchFaceConfig.Color();
+    dataCol.color = 0xFFFFFF;
+    cfg.accentColor = accCol;
+    cfg.complicationColor = dataCol;
+
+    cfg.styleId = Cfg.STYLE_EDITORIAL;
+    view.applyWatchFaceConfig(cfg, null);
+    var richLbl = view.getLabelColor();
+    var richSum = ((richLbl >> 16) & 0xFF) + ((richLbl >> 8) & 0xFF) + (richLbl & 0xFF);
+    if (richSum <= 0 || view.getMutedDim65() <= 0) {
+        logger.error("Rich style label/muted colors invalid");
+        return false;
+    }
+
+    cfg.styleId = Cfg.STYLE_BLACK_PRISM;
+    view.applyWatchFaceConfig(cfg, null);
+    var blkLbl = view.getLabelColor();
+    var blkSum = ((blkLbl >> 16) & 0xFF) + ((blkLbl >> 8) & 0xFF) + (blkLbl & 0xFF);
+    if (blkSum < richSum) {
+        logger.error("Pure black mode label color should stay at least as bright as rich mode");
+        return false;
+    }
+
+    view.cleanup();
+    return true;
+}

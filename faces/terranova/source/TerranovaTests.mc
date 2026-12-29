@@ -276,3 +276,25 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
     view.cleanup();
     return true;
 }
+
+(:test)
+function testReadabilityConstantsAndLabelContrast(logger as Test.Logger) as Boolean {
+    if (Cfg.FONT_BAY_LBL < 14.0 || Cfg.FONT_BAY_VAL < 25.0 || Cfg.FONT_BAY_VAL_COMPACT < 20.0) {
+        logger.error("Bay readability fonts below AMOLED target minimums");
+        return false;
+    }
+    if (Cfg.FONT_DEG < 13.0 || Cfg.FONT_CARDINAL < 17.5 || Cfg.FONT_DATE < 17.0 ||
+        Cfg.FONT_SEC < 21.0 || Cfg.FONT_INSET_TIME < 28.0) {
+        logger.error("Compass/date/time readability fonts below AMOLED target minimums");
+        return false;
+    }
+    // Verify MUTED_LABEL brightness stays well above legacy dim slate (0x9BA6AE)
+    var r = (Cfg.MUTED_LABEL >> 16) & 0xFF;
+    var g = (Cfg.MUTED_LABEL >> 8) & 0xFF;
+    var b = Cfg.MUTED_LABEL & 0xFF;
+    if ((r + g + b) < 540) {
+        logger.error("MUTED_LABEL contrast too dim for 454x454 AMOLED");
+        return false;
+    }
+    return true;
+}

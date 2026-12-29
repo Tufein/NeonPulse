@@ -47,7 +47,7 @@ const lerpCol = (c1, c2, t) => {
 
 const CERAMIC_BG = 0x0E1015;
 const CERAMIC_TOP = 0x171B23;
-const MUTED = 0x9C9EA8;
+const MUTED = 0xB4B8C4;
 const RUBY_DEEP = 0xC41645;
 const RUBY_BRIGHT = 0xFF3E6C;
 const BLUED_STEEL = 0x3C7CE8;
@@ -118,22 +118,22 @@ const SAMPLE_SLOTS = [
 
 function buildPalette(acc, dataCol, pureBlack) {
   const sec = harmonicSecondary(acc);
-  const lblCol = lerpCol(MUTED, sec, 0.20);
+  const lblCol = lerpCol(MUTED, sec, 0.22);
   return {
     acc, sec, data: dataCol, pureBlack,
     accBright: lerpCol(acc, 0xFFFFFF, 0.44),
     accDim65: dimInt(acc, 0.65),
-    accDim48: dimInt(acc, 0.48),
+    accDim48: dimInt(acc, 0.54),
     accDim28: dimInt(acc, 0.28),
     secDim65: dimInt(sec, 0.65),
     secDim40: dimInt(sec, 0.40),
-    secDim22: dimInt(sec, 0.22),
-    dataDim55: dimInt(dataCol, 0.55),
+    secDim22: dimInt(sec, 0.26),
+    dataDim55: dimInt(dataCol, 0.58),
     dataDim34: dimInt(dataCol, 0.34),
     lblCol,
-    mutedDim65: dimInt(lblCol, 0.72),
-    mutedDim42: dimInt(lblCol, 0.44),
-    mutedDim24: dimInt(lblCol, 0.24),
+    mutedDim65: dimInt(lblCol, 0.80),
+    mutedDim42: dimInt(lblCol, 0.58),
+    mutedDim24: dimInt(lblCol, 0.38),
     bgRing1: lerpCol(0x040507, acc, 0.02),
     bgRing2: lerpCol(0x080A0E, acc, 0.03),
     bgRing3: lerpCol(0x0C0E14, acc, 0.04),
@@ -147,7 +147,7 @@ function buildPalette(acc, dataCol, pureBlack) {
     dialPlateInner: lerpCol(0x141821, sec, 0.06),
     tileFillBottom: lerpCol(CERAMIC_BG, acc, 0.04),
     tileFillTop: lerpCol(CERAMIC_TOP, acc, 0.07),
-    tileBorderOuter: lerpCol(0x383B45, acc, 0.42),
+    tileBorderOuter: lerpCol(0x464B58, acc, 0.46),
     tileBorderInner: lerpCol(0x050609, acc, 0.03),
     tileSpec: lerpCol(acc, 0xFFFFFF, 0.46),
     saphFill: lerpCol(0x090C12, sec, 0.05),
@@ -155,7 +155,7 @@ function buildPalette(acc, dataCol, pureBlack) {
     bridgeMetal: lerpCol(0x1E222B, acc, 0.12),
     bridgeEdge: lerpCol(0x4D5361, acc, 0.35),
     gearMetal: lerpCol(0x282A31, acc, 0.24),
-    blackTileBorder: lerpCol(dimInt(acc, 0.68), sec, 0.22),
+    blackTileBorder: lerpCol(dimInt(acc, 0.78), sec, 0.24),
     blackTileSpec: lerpCol(acc, 0xFFFFFF, 0.50)
   };
 }
@@ -172,42 +172,44 @@ function drawDiamond(ctx, cx, cy, r, col) {
 }
 
 function drawMicroIcon(ctx, kind, cx, cy, s, col) {
+  const u = s * 1.25;
+  const pen2 = Math.max(2, Math.round(2 * s));
   ctx.strokeStyle = hex(col);
   ctx.fillStyle = hex(col);
   ctx.lineWidth = 1.2;
   if (kind === 1) {
-    const bw = Math.max(6, Math.round(9 * s)), bh = Math.max(4, Math.round(5 * s));
+    const bw = Math.max(8, Math.round(9 * u)), bh = Math.max(5, Math.round(5 * u));
     ctx.beginPath(); ctx.roundRect(cx - bw/2, cy - bh/2, bw, bh, 1); ctx.stroke();
-    ctx.fillRect(cx + bw/2, cy - 1.2, 2, 2.6);
-    ctx.fillRect(cx - bw/2 + 1.8, cy - bh/2 + 1.2, bw * 0.55, bh - 2.4);
+    ctx.fillRect(cx + bw/2, cy - 1.2, 2, 2.8);
+    ctx.fillRect(cx - bw/2 + 2, cy - bh/2 + 1.2, bw * 0.55, bh - 2.4);
   } else if (kind === 2) {
-    const dr = Math.max(1.5, 2 * s);
-    ctx.beginPath(); ctx.arc(cx - 2*s, cy - 1*s, dr, 0, TWO_PI); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 2*s, cy + 2*s, dr, 0, TWO_PI); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx - 3*s, cy - 4*s); ctx.lineTo(cx - 1*s, cy - 4*s); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx + 1*s, cy - 1*s); ctx.lineTo(cx + 3*s, cy - 1*s); ctx.stroke();
+    const dr = Math.max(2, 2 * u);
+    ctx.beginPath(); ctx.arc(cx - 2*u, cy - 1*u, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 2*u, cy + 2*u, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 3*u, cy - 4*u); ctx.lineTo(cx - 1*u, cy - 4*u); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 1*u, cy - 1*u); ctx.lineTo(cx + 3*u, cy - 1*u); ctx.stroke();
   } else if (kind === 3) {
-    const hr = Math.max(2, 2.2 * s);
+    const hr = Math.max(2, Math.round(2.2 * u));
     ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
     ctx.beginPath();
     ctx.moveTo(cx - 2*hr + 1, cy);
     ctx.lineTo(cx + 2*hr - 1, cy);
-    ctx.lineTo(cx, cy + 4.5*s);
+    ctx.lineTo(cx, cy + 4.5*u);
     ctx.closePath();
     ctx.fill();
   } else if (kind === 4) {
-    const br = Math.max(2, 2.3 * s);
-    ctx.beginPath(); ctx.arc(cx, cy + 2*s, br, 0, TWO_PI); ctx.fill();
-    ctx.lineWidth = Math.max(1.4, 2 * s);
-    ctx.beginPath(); ctx.moveTo(cx, cy - 4*s); ctx.lineTo(cx, cy + 2*s); ctx.stroke();
+    const br = Math.max(2, 2.3 * u);
+    ctx.beginPath(); ctx.arc(cx, cy + 2*u, br, 0, TWO_PI); ctx.fill();
+    ctx.lineWidth = pen2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4*u); ctx.lineTo(cx, cy + 2*u); ctx.stroke();
   } else if (kind === 5) {
-    ctx.lineWidth = Math.max(1.4, 1.8 * s);
+    ctx.lineWidth = pen2;
     ctx.beginPath();
-    ctx.moveTo(cx + 1*s, cy - 4*s);
-    ctx.lineTo(cx - 2*s, cy);
-    ctx.lineTo(cx + 2*s, cy);
-    ctx.lineTo(cx - 1*s, cy + 4*s);
+    ctx.moveTo(cx + 1*u, cy - 4*u);
+    ctx.lineTo(cx - 2*u, cy);
+    ctx.lineTo(cx + 2*u, cy);
+    ctx.lineTo(cx - 1*u, cy + 4*u);
     ctx.stroke();
   }
 }
@@ -481,7 +483,7 @@ function drawObsidianBackdrop(ctx, p, rOuter, rInner, withGuilloche) {
 }
 
 function drawDateEyebrow(ctx, y, p) {
-  ctx.font = `700 14px ${SANS}`;
+  ctx.font = `700 16.5px ${SANS}`;
   ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
   ctx.fillText("TUE 29 DEC", CX, y);
   const tw = ctx.measureText("TUE 29 DEC").width;
@@ -505,7 +507,7 @@ function drawDateCartouche(ctx, y, w, h, p) {
     ctx.strokeStyle = hex(p.tileSpec); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x + rad, top + 1); ctx.lineTo(x + w - rad, top + 1); ctx.stroke();
   }
-  ctx.fillStyle = hex(p.data); ctx.font = `700 14px ${SANS}`;
+  ctx.fillStyle = hex(p.data); ctx.font = `700 16.5px ${SANS}`;
   ctx.fillText("TUE 29 DEC", CX, y);
 }
 
@@ -534,7 +536,7 @@ function drawOrbitalChapterRing(ctx, p, smoothSec, accentHours) {
     } else {
       ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(CX + ca * (rOut - 4.5), CY + sa * (rOut - 4.5));
+      ctx.moveTo(CX + ca * (rOut - 5.5), CY + sa * (rOut - 5.5));
       ctx.lineTo(CX + ca * (rOut - 1.0), CY + sa * (rOut - 1.0));
       ctx.stroke();
     }
@@ -613,37 +615,54 @@ function drawTiles(ctx, baseStyle, p, slots) {
       }
     }
 
-    const isNarrow = w <= 94;
-    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 17 : 22;
+    const isNarrow = w <= 96;
+    let valSize = ((slot.val.length >= 5 && (isNarrow || variant === 1)) || slot.val.length >= 6) ? 20.5 : 26;
     const mcx = x + w / 2;
 
     if (variant === 1) {
-      const midY = hasBar ? (y + h * 0.43) : (y + h / 2);
-      drawMicroIcon(ctx, slot.icon, x + w * 0.16, midY, 1.0, iconCol);
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11.5px ${SANS_REG}`;
-      ctx.fillText(slot.lbl, x + w * 0.37, midY);
+      const midY = hasBar ? (y + h * 0.42) : (y + h / 2);
+      const icX = x + w * 0.14;
+      if (slot.icon) drawMicroIcon(ctx, slot.icon, icX, midY, 1.0, iconCol);
+      const lblX = slot.icon ? (icX + 11) : (x + 13);
+      const valX = x + w - 13;
+      ctx.font = `700 14.5px ${SANS}`;
+      const lw1 = ctx.measureText(slot.lbl).width;
+      ctx.font = `700 ${valSize}px ${SANS}`;
+      const vw1 = ctx.measureText(slot.val).width;
+      if (valSize !== 20.5 && (lw1 + vw1 + 6) > (valX - lblX)) valSize = 20.5;
+      ctx.textAlign = "left";
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `700 14.5px ${SANS}`;
+      ctx.fillText(slot.lbl, lblX, midY);
+      ctx.textAlign = "right";
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
-      ctx.fillText(slot.val, x + w * 0.72, midY);
+      ctx.fillText(slot.val, valX, midY);
+      ctx.textAlign = "center";
     } else if (variant === 2) {
       const icY = y + h * 0.18;
       const valY = y + h * (hasBar ? 0.46 : 0.48);
       const lblY = y + h * (hasBar ? 0.73 : 0.76);
+      ctx.font = `700 ${valSize}px ${SANS}`;
+      if (valSize !== 20.5 && ctx.measureText(slot.val).width > (w - 14)) valSize = 20.5;
       drawMicroIcon(ctx, slot.icon, mcx, icY, 1.0, iconCol);
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
       ctx.fillText(slot.val, mcx, valY);
-      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11.5px ${SANS_REG}`;
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `700 14.5px ${SANS}`;
       ctx.fillText(slot.lbl, mcx, lblY);
     } else {
-      const valY = y + h * (hasBar ? 0.34 : 0.39);
-      const lblY = y + h * (hasBar ? 0.67 : 0.72);
+      const valY = y + h * (hasBar ? 0.32 : 0.38);
+      const lblY = y + h * (hasBar ? 0.68 : 0.72);
+      ctx.font = `700 ${valSize}px ${SANS}`;
+      if (valSize !== 20.5 && ctx.measureText(slot.val).width > (w - 12)) valSize = 20.5;
       ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
       ctx.fillText(slot.val, mcx, valY);
-      ctx.font = `400 11.5px ${SANS_REG}`;
+      ctx.font = `700 14.5px ${SANS}`;
       const lw = ctx.measureText(slot.lbl).width;
       if (slot.icon && w >= 84) {
-        drawMicroIcon(ctx, slot.icon, mcx - lw/2 - 5, lblY, 0.86, iconCol);
+        const icW = 12, gap = 4, totalW = icW + gap + lw;
+        const leftX = mcx - totalW / 2;
+        drawMicroIcon(ctx, slot.icon, leftX + icW / 2, lblY, 0.88, iconCol);
         ctx.fillStyle = hex(p.lblCol);
-        ctx.fillText(slot.lbl, mcx + 5, lblY);
+        ctx.fillText(slot.lbl, leftX + icW + gap + lw / 2, lblY);
       } else {
         ctx.fillStyle = hex(p.lblCol);
         ctx.fillText(slot.lbl, mcx, lblY);
@@ -722,7 +741,7 @@ function drawFace(ctx, o) {
     drawFacetedHand(ctx, ax, ay, minF * TWO_PI - HALF_PI, rDial * 0.84, 14, 4.0, hex(p.accDim48), hex(p.secDim22));
     ctx.fillStyle = hex(p.accDim48); ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TWO_PI); ctx.fill();
     ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(ax, ay, 2, 0, TWO_PI); ctx.fill();
-    ctx.fillStyle = hex(p.mutedDim42); ctx.font = `700 14px ${SANS}`;
+    ctx.fillStyle = hex(p.mutedDim42); ctx.font = `700 16.5px ${SANS}`;
     ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 168);
     ctx.restore();
     return;
@@ -762,18 +781,18 @@ function drawFace(ctx, o) {
         } else {
           const len = isCard ? 21 : 15, hw = isCard ? 2.8 : 2.0;
           drawRadialBaton(ctx, CX, CY, a, rOut - len, rOut - 4, hw, isCard ? p.acc : p.data);
-          drawRadialBaton(ctx, CX, CY, a, rOut - len + 2.5, rOut - 7, isCard ? 1.1 : 0.8, isCard ? 0xFFFFFF : p.sec);
+          drawRadialBaton(ctx, CX, CY, a, rOut - len + 2.5, rOut - 7, isCard ? 1.2 : 0.9, isCard ? 0xFFFFFF : p.sec);
         }
       } else {
         ctx.strokeStyle = hex(p.mutedDim42); ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(CX + ca * (rOut - 7), CY + sa * (rOut - 7));
+        ctx.moveTo(CX + ca * (rOut - 8), CY + sa * (rOut - 8));
         ctx.lineTo(CX + ca * (rOut - 2), CY + sa * (rOut - 2));
         ctx.stroke();
       }
     }
 
-    drawDateCartouche(ctx, 124, 110, 22, p);
+    drawDateCartouche(ctx, 124, 126, 26, p);
     drawTiles(ctx, 1, p, slots);
     drawTourbillon(ctx, CX, 328, 46, p, tourbAng, balAng, true);
 
@@ -786,7 +805,7 @@ function drawFace(ctx, o) {
     // Style 2: Obsidian Ceramic Hybrid
     drawObsidianBackdrop(ctx, p, 223, 213, false);
     drawOrbitalChapterRing(ctx, p, smoothSec, true);
-    drawDateEyebrow(ctx, 82, p);
+    drawDateEyebrow(ctx, 83, p);
     drawTiles(ctx, 2, p, slots);
 
     const dcy = 174, rDial = 78;
@@ -822,7 +841,7 @@ function drawFace(ctx, o) {
       } else {
         ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(CX + ca * (rDial - 4.5), dcy + sa * (rDial - 4.5));
+        ctx.moveTo(CX + ca * (rDial - 5.2), dcy + sa * (rDial - 5.2));
         ctx.lineTo(CX + ca * (rDial - 2), dcy + sa * (rDial - 2));
         ctx.stroke();
       }
@@ -835,7 +854,7 @@ function drawFace(ctx, o) {
     drawBreguetSecondHand(ctx, CX, dcy, secF * TWO_PI - HALF_PI, rDial * 0.85, 18, p);
     drawCenterPinion(ctx, CX, dcy, 6, p, false);
 
-    const apY = 286, apW = 164, apH = 44, apX = CX - apW/2, apTop = apY - apH/2, apRad = 14;
+    const apY = 286, apW = 172, apH = 46, apX = CX - apW/2, apTop = apY - apH/2, apRad = 14;
     ctx.fillStyle = "#030406"; ctx.beginPath(); ctx.roundRect(apX - 1, apTop - 1, apW + 2, apH + 2, apRad + 1); ctx.fill();
     ctx.fillStyle = hex(p.tileFillBottom); ctx.beginPath(); ctx.roundRect(apX, apTop, apW, apH, apRad); ctx.fill();
     ctx.fillStyle = hex(p.tileFillTop); ctx.beginPath(); ctx.roundRect(apX + 2, apTop + 2, apW - 4, apH * 0.42, apRad - 2); ctx.fill();
@@ -844,17 +863,17 @@ function drawFace(ctx, o) {
     ctx.strokeStyle = hex(p.tileSpec); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(apX + apRad, apTop + 1); ctx.lineTo(apX + apW - apRad, apTop + 1); ctx.stroke();
 
-    ctx.fillStyle = hex(p.data); ctx.font = `700 30px ${SANS}`;
-    ctx.fillText("10:09", CX - 20, apY);
+    ctx.fillStyle = hex(p.data); ctx.font = `700 32px ${SANS}`;
+    ctx.fillText("10:09", CX - 22, apY);
     ctx.strokeStyle = hex(p.accDim48); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(CX + 26, apTop + 10); ctx.lineTo(CX + 26, apTop + apH - 10); ctx.stroke();
-    ctx.fillStyle = hex(p.acc); ctx.font = `700 18px ${SANS}`;
-    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX + 48, apY);
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20.5px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX + 52, apY);
   } else if (baseStyle === 3) {
     // Style 3: Grand Complication Digital
     drawObsidianBackdrop(ctx, p, 223, 213, false);
     drawOrbitalChapterRing(ctx, p, smoothSec, false);
-    drawDateCartouche(ctx, 98, 116, 22, p);
+    drawDateCartouche(ctx, 99, 132, 26, p);
 
     const midY = 166;
     drawTourbillon(ctx, 82, midY, 24, p, tourbAng, balAng, false);
@@ -866,7 +885,7 @@ function drawFace(ctx, o) {
     ctx.beginPath(); ctx.arc(sx, midY, sr, 0, TWO_PI); ctx.stroke();
     ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(sx, midY, sr - 2, -HALF_PI, -HALF_PI + (smoothSec / 60) * TWO_PI); ctx.stroke();
-    ctx.fillStyle = hex(p.acc); ctx.font = `700 18px ${SANS}`;
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20.5px ${SANS}`;
     ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, midY);
 
     ctx.font = `700 88px ${SANS}`;
@@ -932,22 +951,22 @@ function drawFace(ctx, o) {
       if (i % 5 === 0) {
         if (i % 15 !== 0) {
           drawRadialBaton(ctx, CX, CY, a, rTrack - 8, rOut - 3, 1.8, p.data);
-          drawRadialBaton(ctx, CX, CY, a, rTrack - 6, rOut - 6, 0.8, p.acc);
+          drawRadialBaton(ctx, CX, CY, a, rTrack - 6, rOut - 6, 0.9, p.acc);
         } else {
           drawRadialBaton(ctx, CX, CY, a, rTrack + 1, rOut - 2, 2.0, p.acc);
         }
       } else {
         ctx.strokeStyle = hex(p.mutedDim42); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(CX + ca * (rOut - 6), CY + sa * (rOut - 6)); ctx.lineTo(CX + ca * (rOut - 2), CY + sa * (rOut - 2)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(CX + ca * (rOut - 7), CY + sa * (rOut - 7)); ctx.lineTo(CX + ca * (rOut - 2), CY + sa * (rOut - 2)); ctx.stroke();
       }
     }
 
-    ctx.font = `700 20px ${SANS}`;
-    ctx.fillStyle = hex(lerpCol(p.acc, 0xFFFFFF, 0.14)); ctx.fillText("12", CX, CY - 196);
+    ctx.font = `700 23px ${SANS}`;
+    ctx.fillStyle = hex(lerpCol(p.acc, 0xFFFFFF, 0.14)); ctx.fillText("12", CX, CY - 194);
     ctx.fillStyle = hex(p.data);
-    ctx.fillText("3", CX + 196, CY);
-    ctx.fillText("6", CX, CY + 196);
-    ctx.fillText("9", CX - 196, CY);
+    ctx.fillText("3", CX + 194, CY);
+    ctx.fillText("6", CX, CY + 194);
+    ctx.fillText("9", CX - 194, CY);
 
     drawDateEyebrow(ctx, 118, p);
     drawTiles(ctx, 4, p, slots);

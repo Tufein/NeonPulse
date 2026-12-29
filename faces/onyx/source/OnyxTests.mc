@@ -256,3 +256,51 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
     view.cleanup();
     return true;
 }
+
+(:test)
+function testReadabilityContrastAcrossAllStylesAndPalettes(logger as Test.Logger) as Boolean {
+    // Verify raised label base stays bright enough for 454x454 AMOLED legibility
+    var mr = (Cfg.MUTED_LABEL >> 16) & 0xFF;
+    var mg = (Cfg.MUTED_LABEL >> 8) & 0xFF;
+    var mb = Cfg.MUTED_LABEL & 0xFF;
+    var mAvg = (mr + mg + mb) / 3;
+    if (mAvg < 175) {
+        logger.error("MUTED_LABEL too dim for AMOLED legibility: avg=" + mAvg);
+        return false;
+    }
+
+    var styles = [
+        Cfg.STYLE_TOURBILLON,
+        Cfg.STYLE_CERAMIC,
+        Cfg.STYLE_GRAND_DIGITAL,
+        Cfg.STYLE_SKELETON,
+        Cfg.STYLE_BLACK_TOURBILLON
+    ];
+    var view = new FaceView(true, null);
+    var cfg = new WatchFaceConfig.Settings();
+    var dataCol = new WatchFaceConfig.Color();
+    dataCol.color = Cfg.DEFAULT_DATA;
+    cfg.complicationColor = dataCol;
+
+    for (var s = 0; s < styles.size(); s++) {
+        cfg.styleId = styles[s];
+        for (var i = 0; i < Cfg.ACCENT_PALETTE.size(); i++) {
+            var accCol = new WatchFaceConfig.Color();
+            accCol.color = Cfg.ACCENT_PALETTE[i] as Number;
+            cfg.accentColor = accCol;
+            view.applyWatchFaceConfig(cfg, null);
+            var lbl = view.getLabelColor();
+            var lr = (lbl >> 16) & 0xFF;
+            var lg = (lbl >> 8) & 0xFF;
+            var lb = lbl & 0xFF;
+            var lAvg = (lr + lg + lb) / 3;
+            if (lAvg < 170) {
+                logger.error("Label color too dim for style " + styles[s] + " accent idx " + i + ": avg=" + lAvg);
+                view.cleanup();
+                return false;
+            }
+        }
+    }
+    view.cleanup();
+    return true;
+}

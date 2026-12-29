@@ -230,19 +230,21 @@ class FaceView extends WatchUi.WatchFace {
 
         _accBright = Cfg.lerp(_effAcc, WHITE, 0.42);
         _accDim55 = Cfg.dim(_effAcc, 0.55);
-        _accDim30 = Cfg.dim(_effAcc, 0.30);
+        _accDim30 = Cfg.dim(_effAcc, 0.34);
 
-        _secDim65 = Cfg.dim(_effSec, 0.65);
-        _secDim40 = Cfg.dim(_effSec, 0.40);
-        _secDim22 = Cfg.dim(_effSec, 0.22);
+        _secDim65 = Cfg.dim(_effSec, 0.72);
+        _secDim40 = Cfg.dim(_effSec, 0.48);
+        _secDim22 = Cfg.dim(_effSec, 0.26);
 
         _dataDim55 = Cfg.dim(_effData, 0.55);
         _dataDim34 = Cfg.dim(_effData, 0.34);
 
-        _lblCol = Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.18);
-        _mutedDim68 = Cfg.dim(_lblCol, 0.68);
-        _mutedDim44 = Cfg.dim(_lblCol, 0.44);
-        _mutedDim24 = Cfg.dim(_lblCol, 0.24);
+        _lblCol = _pureBlack
+            ? Cfg.lerp(Cfg.lerp(Cfg.MUTED_LABEL, WHITE, 0.16), _effSec, 0.14)
+            : Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.18);
+        _mutedDim68 = Cfg.dim(_lblCol, 0.80);
+        _mutedDim44 = Cfg.dim(_lblCol, 0.56);
+        _mutedDim24 = Cfg.dim(_lblCol, 0.32);
         _lowDim25 = Cfg.dim(Cfg.LOW_BATT_RED, 0.25);
 
         // Dark motorsport woven carbon & anodized gunmetal surfaces (skipped in pure black mode)
@@ -259,15 +261,15 @@ class FaceView extends WatchUi.WatchFace {
 
         _podFillBot = Cfg.lerp(Cfg.POD_BG, _effSec, 0.04);
         _podFillTop = Cfg.lerp(Cfg.POD_BG_TOP, _effAcc, 0.06);
-        _podBorderOuter = Cfg.lerp(0x2B3647, _effAcc, 0.36);
+        _podBorderOuter = Cfg.lerp(0x364458, _effAcc, 0.40);
         _podBorderInner = 0x06080D;
-        _podSpec = Cfg.lerp(_effSec, WHITE, 0.40);
+        _podSpec = Cfg.lerp(_effSec, WHITE, 0.46);
 
         _bezelRingFill = 0x10151F;
-        _bezelRimBright = Cfg.lerp(0x344256, _effSec, 0.26);
+        _bezelRimBright = Cfg.lerp(0x3E4F66, _effSec, 0.30);
 
-        _blackPodBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.66), _effSec, 0.24);
-        _blackPodSpec = Cfg.lerp(_effAcc, WHITE, 0.46);
+        _blackPodBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.78), _effSec, 0.26);
+        _blackPodSpec = Cfg.lerp(_effAcc, WHITE, 0.52);
         _ledOffFill = 0x171D28;
     }
 
@@ -483,8 +485,8 @@ class FaceView extends WatchUi.WatchFace {
         var val = _slotVals[slotIdx];
         var lbl = _slotLbls[slotIdx];
         var frac = _slotFracs[slotIdx];
-        var isNarrow = (rect[2] <= (92 * _screenW / 454));
-        var vf = (val.length() >= 5 && isNarrow)
+        var isNarrow = (rect[2] <= (96 * _screenW / 454));
+        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6 || (rect[2] <= (82 * _screenW / 454) && val.length() >= 4))
             ? pick(_podValCompactFont, Graphics.FONT_XTINY)
             : pick(_podValFont, Graphics.FONT_SMALL);
         var lf = pick(_podLblFont, Graphics.FONT_XTINY);
@@ -644,13 +646,13 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _heroTimeFont = vfont(true, 94.0, w);
         _hudTimeFont = vfont(true, 88.0, w);
-        _insetTimeFont = vfont(true, 27.0, w);
-        _secFont = vfont(true, 20.0, w);
-        _dateFont = vfont(true, 15.0, w);
-        _podValFont = vfont(true, 22.0, w);
-        _podValCompactFont = vfont(true, 17.0, w);
-        _podLblFont = vfont(false, 11.5, w);
-        _microFont = vfont(true, 10.5, w);
+        _insetTimeFont = vfont(true, 30.0, w);
+        _secFont = vfont(true, 22.5, w);
+        _dateFont = vfont(true, 17.5, w);
+        _podValFont = vfont(true, 26.0, w);
+        _podValCompactFont = vfont(true, 20.5, w);
+        _podLblFont = vfont(true, 14.5, w);
+        _microFont = vfont(true, 13.5, w);
         _aodTimeFont = vfont(true, 84.0, w);
     }
 
@@ -896,18 +898,18 @@ class FaceView extends WatchUi.WatchFace {
             var isRedline = (u >= 0.74);
             if (isMajor) {
                 var col = isRedline ? _effAcc : ((i == 0 || i == 25) ? _effData : _mutedDim68);
-                drawRadialBaton(dc, cx, cy, rad, rIn, rOut, isRedline ? 2.0 * s : 1.6 * s, col);
+                drawRadialBaton(dc, cx, cy, rad, rIn, rOut, isRedline ? 2.2 * s : 1.8 * s, col);
             } else {
                 dc.setPenWidth(1);
-                dc.setColor(isRedline ? _accDim55 : _mutedDim24, CLEAR);
-                dc.drawLine((cx + ca * (rOut - 6.0 * s)).toNumber(), (cy + sa * (rOut - 6.0 * s)).toNumber(),
+                dc.setColor(isRedline ? _accDim55 : _mutedDim44, CLEAR);
+                dc.drawLine((cx + ca * (rOut - 7.0 * s)).toNumber(), (cy + sa * (rOut - 7.0 * s)).toNumber(),
                             (cx + ca * rOut).toNumber(), (cy + sa * rOut).toNumber());
             }
         }
 
         // Bottom rim micro badge between 7:30 and 4:30 tach endpoints
-        dc.setColor(_mutedDim44, CLEAR);
-        dc.drawText(cx, (400 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "RPM x1000", JUST);
+        dc.setColor(_mutedDim68, CLEAR);
+        dc.drawText(cx, (398 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "RPM x1000", JUST);
 
         // Animated 10-LED F1 shift-light arc across the upper brow (r = 197, 128 deg -> 52 deg)
         if (_shiftLights) {
@@ -917,7 +919,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Crisp date readout tucked cleanly between Slot 1 capsule and central dial
         if (_showDate) {
-            drawDateEyebrow(dc, cx, (102 * s).toNumber(), s);
+            drawDateEyebrow(dc, cx, (103 * s).toNumber(), s);
         }
 
         // All 6 chamfered cockpit telemetry pods
@@ -993,30 +995,30 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         // Recessed chamfered digital time/seconds inset at 6 o'clock inside the dial
-        var insetY = dcy + (34 * s).toNumber();
-        var pillW = (92 * s).toNumber();
-        var pillH = (26 * s).toNumber();
+        var insetY = dcy + (33 * s).toNumber();
+        var pillW = (98 * s).toNumber();
+        var pillH = (30 * s).toNumber();
         var ix = cx - pillW / 2;
         var iy = insetY - pillH / 2;
-        var ic = (6 * s).toNumber();
+        var ic = (7 * s).toNumber();
         if (!_pureBlack) {
             setChamferPts(ix, iy, pillW, pillH, ic);
             dc.setColor(0x06090F, CLEAR);
             dc.fillPolygon(_chamferPts as Array<Point2D>);
             dc.setPenWidth(1);
-            dc.setColor(Cfg.lerp(_podBorderOuter, _effSec, 0.25), CLEAR);
+            dc.setColor(Cfg.lerp(_podBorderOuter, _effSec, 0.28), CLEAR);
             drawChamferOutline(dc);
         } else {
             dc.setPenWidth(1);
             dc.setColor(_accDim55, CLEAR);
-            dc.drawLine(cx - (30 * s).toNumber(), iy - 2, cx + (30 * s).toNumber(), iy - 2);
+            dc.drawLine(cx - (32 * s).toNumber(), iy - 2, cx + (32 * s).toNumber(), iy - 2);
         }
         dc.setColor(_effData, CLEAR);
         dc.drawText(cx, insetY, pick(_insetTimeFont, Graphics.FONT_SMALL), _timeStr, JUST);
 
         if (_showSeconds) {
             dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
-            dc.drawText(cx, dcy + (56 * s).toNumber(), pick(_podLblFont, Graphics.FONT_XTINY), _secStr, JUST);
+            dc.drawText(cx, dcy + (60 * s).toNumber(), pick(_podLblFont, Graphics.FONT_XTINY), _secStr, JUST);
         }
 
         // Sharp redline-tipped cockpit instrument hands + sweeping chrono seconds needle
@@ -1081,10 +1083,10 @@ class FaceView extends WatchUi.WatchFace {
         // Glowing chamfered seconds chrono box
         if (_showSeconds) {
             var sx = startX + totalW + (30 * s).toNumber();
-            var maxSx = (394 * s).toNumber();
+            var maxSx = (392 * s).toNumber();
             if (sx > maxSx) { sx = maxSx; }
-            var bw = (46 * s).toNumber();
-            var bh = (40 * s).toNumber();
+            var bw = (50 * s).toNumber();
+            var bh = (44 * s).toNumber();
             var bx = sx - bw / 2;
             var by = ty + (6 * s).toNumber() - bh / 2;
             var bc = (7 * s).toNumber();
@@ -1109,12 +1111,12 @@ class FaceView extends WatchUi.WatchFace {
             }
 
             dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.38 * secPulse), CLEAR);
-            dc.drawText(sx, by + (bh * 41) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
+            dc.drawText(sx, by + (bh * 43) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
 
             // Live 60s micro chrono bar inside seconds box
             var sBarW = bw - (12 * s).toNumber();
             var sBarX = bx + (6 * s).toNumber();
-            var sBarY = by + bh - (7 * s).toNumber();
+            var sBarY = by + bh - (6 * s).toNumber();
             dc.setColor(_accDim30, CLEAR);
             dc.fillRectangle(sBarX, sBarY, sBarW, 2);
             var sFill = (sBarW.toFloat() * secFrac).toNumber();
@@ -1162,7 +1164,7 @@ class FaceView extends WatchUi.WatchFace {
                             (cx + ca * rOut).toNumber(), (cy + sa * rOut).toNumber());
             } else {
                 dc.setPenWidth(1);
-                dc.setColor(_mutedDim24, CLEAR);
+                dc.setColor(_mutedDim44, CLEAR);
                 dc.drawLine((cx + ca * (rOut - 4.5 * s)).toNumber(), (cy + sa * (rOut - 4.5 * s)).toNumber(),
                             (cx + ca * rOut).toNumber(), (cy + sa * rOut).toNumber());
             }
@@ -1170,9 +1172,9 @@ class FaceView extends WatchUi.WatchFace {
 
         // Top & bottom digital compass heading indices ("HDG 360" / "180")
         dc.setColor(_effSec, CLEAR);
-        dc.drawText(cx, (34 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "360", JUST);
+        dc.drawText(cx, (36 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "360", JUST);
         dc.setColor(_mutedDim68, CLEAR);
-        dc.drawText(cx, (418 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "180", JUST);
+        dc.drawText(cx, (416 * s).toNumber(), pick(_microFont, Graphics.FONT_XTINY), "180", JUST);
 
         // Live sweeping triangular fighter heading bug driven by smoothSec
         if (_showSeconds) {
@@ -1239,7 +1241,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Date / Zulu flight stamp header above clock
         if (_showDate) {
-            drawDateEyebrow(dc, cx, (132 * s).toNumber(), s);
+            drawDateEyebrow(dc, cx, (134 * s).toNumber(), s);
         }
 
         // High-contrast HUD digital clock with dark contrast window + fighter boresight brackets
@@ -1292,12 +1294,12 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawLine(cx, datumY + (6 * s).toNumber(), cx + (10 * s).toNumber(), datumY);
 
         if (_showSeconds) {
-            var secY = (276 * s).toNumber();
-            var sw = (78 * s).toNumber();
-            var sh = (26 * s).toNumber();
+            var secY = (277 * s).toNumber();
+            var sw = (92 * s).toNumber();
+            var sh = (30 * s).toNumber();
             var sx0 = cx - sw / 2;
             var sy0 = secY - sh / 2;
-            setChamferPts(sx0, sy0, sw, sh, (5 * s).toNumber());
+            setChamferPts(sx0, sy0, sw, sh, (6 * s).toNumber());
             dc.setColor(_pureBlack ? BLACK : _podFillBot, CLEAR);
             dc.fillPolygon(_chamferPts as Array<Point2D>);
             dc.setPenWidth(1);
@@ -1350,9 +1352,9 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_effAcc, CLEAR);
         dc.drawArc(cx, cy, (220 * s).toNumber(), Graphics.ARC_CLOCKWISE, 36, 342);
 
-        // Authentic tachymeter speed numerals (60..400) along outer bezel (r = 207*s)
+        // Authentic tachymeter speed numerals (60..400) along outer bezel (r = 205.5*s)
         var mf = pick(_microFont, Graphics.FONT_XTINY);
-        var rTachyTxt = 207.0 * s;
+        var rTachyTxt = 205.5 * s;
         for (var t = 0; t < TACHY_LABELS.size(); t++) {
             var secPos = TACHY_SECS[t] as Float;
             var ta = (secPos / 60.0) * TWO_PI - HALF_PI;
@@ -1391,8 +1393,8 @@ class FaceView extends WatchUi.WatchFace {
 
         // Framed GT calendar aperture tucked cleanly below 12 o'clock subdial
         if (_showDate) {
-            var dw = (108 * s).toNumber();
-            var dh = (22 * s).toNumber();
+            var dw = (116 * s).toNumber();
+            var dh = (26 * s).toNumber();
             var dy = (130 * s).toNumber();
             var dcCham = (6 * s).toNumber();
             setChamferPts(cx - dw / 2, dy - dh / 2, dw, dh, dcCham);
@@ -1568,13 +1570,13 @@ class FaceView extends WatchUi.WatchFace {
             var isHr = (i % 5 == 0);
             if (isCard) {
                 var col = (i == 0) ? Cfg.lerp(_effAcc, WHITE, 0.30 * breath) : _effAcc;
-                drawRadialBaton(dc, cx, cy, a, rOut - 9.0 * s, rOut - 1.0 * s, 1.8 * s, col);
+                drawRadialBaton(dc, cx, cy, a, rOut - 9.5 * s, rOut - 1.0 * s, 2.0 * s, col);
             } else if (isHr) {
-                drawRadialBaton(dc, cx, cy, a, rOut - 6.5 * s, rOut - 1.0 * s, 1.2 * s, _mutedDim68);
+                drawRadialBaton(dc, cx, cy, a, rOut - 7.0 * s, rOut - 1.0 * s, 1.5 * s, _mutedDim68);
             } else {
                 dc.setPenWidth(1);
-                dc.setColor(_mutedDim24, CLEAR);
-                dc.drawLine((cx + ca * (rOut - 4.0 * s)).toNumber(), (cy + sa * (rOut - 4.0 * s)).toNumber(),
+                dc.setColor(_mutedDim44, CLEAR);
+                dc.drawLine((cx + ca * (rOut - 4.5 * s)).toNumber(), (cy + sa * (rOut - 4.5 * s)).toNumber(),
                             (cx + ca * (rOut - 1.0 * s)).toNumber(), (cy + sa * (rOut - 1.0 * s)).toNumber());
             }
         }
@@ -1693,7 +1695,7 @@ class FaceView extends WatchUi.WatchFace {
                     }
                     var sp3 = (rad > 6) ? rad : 6;
                     if (w > sp3 * 2 + 8) {
-                        dc.setColor(isLow ? Cfg.LOW_BATT_RED : Cfg.dim(_podSpec, 0.65), CLEAR);
+                        dc.setColor(isLow ? Cfg.LOW_BATT_RED : Cfg.dim(_podSpec, 0.78), CLEAR);
                         dc.drawLine(x + sp3, y + 1, x + w - sp3, y + 1);
                     }
                 }
@@ -1732,7 +1734,7 @@ class FaceView extends WatchUi.WatchFace {
                     drawChamferOutline(dc);
 
                     if (w > c * 2 + 8) {
-                        dc.setColor(isLow ? Cfg.LOW_BATT_RED : Cfg.dim(_podSpec, 0.70), CLEAR);
+                        dc.setColor(isLow ? Cfg.LOW_BATT_RED : Cfg.dim(_podSpec, 0.82), CLEAR);
                         dc.drawLine(x + c, y + 1, x + w - c, y + 1);
                     }
                 }
@@ -1751,26 +1753,37 @@ class FaceView extends WatchUi.WatchFace {
             }
         }
 
-        var isNarrow = (w <= (92 * s).toNumber());
-        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6)
+        var isNarrow = (w <= (96 * s).toNumber());
+        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6 || (w <= (82 * s).toNumber() && val.length() >= 4))
             ? pick(_podValCompactFont, Graphics.FONT_XTINY)
             : pick(_podValFont, Graphics.FONT_SMALL);
         var lf = pick(_podLblFont, Graphics.FONT_XTINY);
         var mcx = x + w / 2;
 
         if (variant == 1) {
-            var midY = hasBar ? (y + (h * 41) / 100) : (y + h / 2);
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, x + (w * 15) / 100, midY, s, iconCol);
+            var midY = hasBar ? (y + (h * 40) / 100) : (y + h / 2);
+            var useVf1 = (val.length() >= 5 && w <= (152 * s).toNumber())
+                ? pick(_podValCompactFont, Graphics.FONT_XTINY)
+                : vf;
+            var lw1 = dc.getTextWidthInPixels(lbl, lf);
+            var vw1 = dc.getTextWidthInPixels(val, useVf1);
+            var iconW1 = (icon != Cfg.ICON_NONE) ? (14 * s).toNumber() : 0;
+            var icGap1 = (iconW1 > 0) ? (5 * s).toNumber() : 0;
+            var midGap1 = (8 * s).toNumber();
+            var leftSpan = iconW1 + icGap1 + lw1;
+            var totalSpan = leftSpan + midGap1 + vw1;
+            var startX = mcx - totalSpan / 2;
+            if (iconW1 > 0) {
+                drawMicroIcon(dc, icon, startX + iconW1 / 2, midY, s, iconCol);
             }
             dc.setColor(_lblCol, CLEAR);
-            dc.drawText(x + (w * 35) / 100, midY, lf, lbl, JUST);
+            dc.drawText(startX + iconW1 + icGap1 + lw1 / 2, midY, lf, lbl, JUST);
             dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 72) / 100, midY, vf, val, JUST);
+            dc.drawText(startX + leftSpan + midGap1 + vw1 / 2, midY, useVf1, val, JUST);
         } else if (variant == 2) {
-            var icY = y + (h * 18) / 100;
-            var valY = y + (h * 46) / 100;
-            var lblY = y + (h * 73) / 100;
+            var icY = y + (h * 19) / 100;
+            var valY = y + (h * 47) / 100;
+            var lblY = y + (h * 74) / 100;
             if (icon != Cfg.ICON_NONE) {
                 drawMicroIcon(dc, icon, mcx, icY, s, iconCol);
             }
@@ -1780,20 +1793,23 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawText(mcx, lblY, lf, lbl, JUST);
         } else {
             var isCompact = (variant == 4);
-            var valY = hasBar ? (y + (h * (isCompact ? 31 : 34)) / 100) : (y + (h * 39) / 100);
-            var lblY = hasBar ? (y + (h * (isCompact ? 65 : 67)) / 100) : (y + (h * 72) / 100);
+            var valY = hasBar ? (y + (h * (isCompact ? 30 : (variant == 3 ? 31 : 32))) / 100)
+                              : (y + (h * (isCompact ? 36 : 38)) / 100);
+            var lblY = hasBar ? (y + (h * (isCompact ? 64 : (variant == 3 ? 66 : 68))) / 100)
+                              : (y + (h * 72) / 100);
             var useVf = isCompact ? pick(_podValCompactFont, Graphics.FONT_XTINY) : vf;
             dc.setColor(valCol, CLEAR);
             dc.drawText(mcx, valY, useVf, val, JUST);
 
             var lw = dc.getTextWidthInPixels(lbl, lf);
-            var iconSpan = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber()) ? (11 * s).toNumber() : 0;
-            if (iconSpan > 0) {
-                var icX = mcx - (lw / 2) - (5 * s).toNumber();
-                var tx = mcx + (5 * s).toNumber();
-                drawMicroIcon(dc, icon, icX, lblY, s * 0.88, iconCol);
+            var iconW = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber()) ? (11 * s).toNumber() : 0;
+            if (iconW > 0) {
+                var icGap = (4 * s).toNumber();
+                var totalLbl = iconW + icGap + lw;
+                var startLbl = mcx - totalLbl / 2;
+                drawMicroIcon(dc, icon, startLbl + iconW / 2, lblY, s * 0.88, iconCol);
                 dc.setColor(_lblCol, CLEAR);
-                dc.drawText(tx, lblY, lf, lbl, JUST);
+                dc.drawText(startLbl + iconW + icGap + lw / 2, lblY, lf, lbl, JUST);
             } else {
                 dc.setColor(_lblCol, CLEAR);
                 dc.drawText(mcx, lblY, lf, lbl, JUST);
@@ -1829,69 +1845,70 @@ class FaceView extends WatchUi.WatchFace {
 
     // Crisp vector cockpit micro-icons (zero bitmaps, zero heap allocations)
     private function drawMicroIcon(dc as Dc, kind as Number, cx as Number, cy as Number, s as Float, col as Number) as Void {
-        var r = 4.0 * s;
+        var ms = s * 1.25;
+        var r = 4.0 * ms;
         dc.setColor(col, CLEAR);
         dc.setPenWidth(1);
 
         if (kind == Cfg.ICON_BATT) {
-            var bw = (9 * s).toNumber();
-            var bh = (5 * s).toNumber();
-            if (bw < 6) { bw = 6; }
-            if (bh < 4) { bh = 4; }
+            var bw = (9 * ms).toNumber();
+            var bh = (5 * ms).toNumber();
+            if (bw < 8) { bw = 8; }
+            if (bh < 5) { bh = 5; }
             dc.drawRectangle(cx - bw / 2, cy - bh / 2, bw, bh);
             dc.fillRectangle(cx + bw / 2, cy - 1, 2, 3);
             dc.fillRectangle(cx - bw / 2 + 2, cy - bh / 2 + 1, (bw * 55) / 100, bh - 2);
         } else if (kind == Cfg.ICON_STEPS) {
-            var dr = (2 * s).toNumber();
-            if (dr < 1) { dr = 1; }
-            dc.fillCircle(cx - (2 * s).toNumber(), cy - (1 * s).toNumber(), dr);
-            dc.fillCircle(cx + (2 * s).toNumber(), cy + (2 * s).toNumber(), dr);
-            dc.drawLine(cx - (3 * s).toNumber(), cy - (4 * s).toNumber(), cx - (1 * s).toNumber(), cy - (4 * s).toNumber());
-            dc.drawLine(cx + (1 * s).toNumber(), cy - (1 * s).toNumber(), cx + (3 * s).toNumber(), cy - (1 * s).toNumber());
+            var dr = (2 * ms).toNumber();
+            if (dr < 2) { dr = 2; }
+            dc.fillCircle(cx - (2 * ms).toNumber(), cy - (1 * ms).toNumber(), dr);
+            dc.fillCircle(cx + (2 * ms).toNumber(), cy + (2 * ms).toNumber(), dr);
+            dc.drawLine(cx - (3 * ms).toNumber(), cy - (4 * ms).toNumber(), cx - (1 * ms).toNumber(), cy - (4 * ms).toNumber());
+            dc.drawLine(cx + (1 * ms).toNumber(), cy - (1 * ms).toNumber(), cx + (3 * ms).toNumber(), cy - (1 * ms).toNumber());
         } else if (kind == Cfg.ICON_HR) {
-            var hr = (2.2 * s).toNumber();
+            var hr = (2.2 * ms).toNumber();
             if (hr < 2) { hr = 2; }
             dc.fillCircle(cx - hr + 1, cy - 1, hr);
             dc.fillCircle(cx + hr - 1, cy - 1, hr);
             var t0 = _triPts[0]; t0[0] = (cx - 2 * hr + 1).toFloat(); t0[1] = cy.toFloat();
             var t1 = _triPts[1]; t1[0] = (cx + 2 * hr - 1).toFloat(); t1[1] = cy.toFloat();
-            var t2 = _triPts[2]; t2[0] = cx.toFloat(); t2[1] = (cy + (4.5 * s)).toFloat();
+            var t2 = _triPts[2]; t2[0] = cx.toFloat(); t2[1] = (cy + (4.5 * ms)).toFloat();
             dc.fillPolygon(_triPts as Array<Point2D>);
         } else if (kind == Cfg.ICON_TEMP) {
-            var br = (2.3 * s).toNumber();
+            var br = (2.3 * ms).toNumber();
             if (br < 2) { br = 2; }
-            dc.fillCircle(cx, cy + (2 * s).toNumber(), br);
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.drawLine(cx, cy - (4 * s).toNumber(), cx, cy + (2 * s).toNumber());
+            dc.fillCircle(cx, cy + (2 * ms).toNumber(), br);
+            dc.setPenWidth((2 * ms).toNumber() < 1 ? 1 : (2 * ms).toNumber());
+            dc.drawLine(cx, cy - (4 * ms).toNumber(), cx, cy + (2 * ms).toNumber());
         } else if (kind == Cfg.ICON_BODY) {
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.drawLine(cx + (1 * s).toNumber(), cy - (4 * s).toNumber(), cx - (2 * s).toNumber(), cy);
-            dc.drawLine(cx - (2 * s).toNumber(), cy, cx + (2 * s).toNumber(), cy);
-            dc.drawLine(cx + (2 * s).toNumber(), cy, cx - (1 * s).toNumber(), cy + (4 * s).toNumber());
+            dc.setPenWidth((2 * ms).toNumber() < 1 ? 1 : (2 * ms).toNumber());
+            dc.drawLine(cx + (1 * ms).toNumber(), cy - (4 * ms).toNumber(), cx - (2 * ms).toNumber(), cy);
+            dc.drawLine(cx - (2 * ms).toNumber(), cy, cx + (2 * ms).toNumber(), cy);
+            dc.drawLine(cx + (2 * ms).toNumber(), cy, cx - (1 * ms).toNumber(), cy + (4 * ms).toNumber());
         } else if (kind == Cfg.ICON_CAL) {
             drawDiamond(dc, cx, cy, r, col);
             dc.setColor(WHITE, CLEAR);
             dc.fillCircle(cx, cy + 1, 1);
         } else if (kind == Cfg.ICON_WEATHER) {
-            var sr = (2 * s).toNumber();
+            var sr = (2 * ms).toNumber();
             if (sr < 2) { sr = 2; }
             dc.fillCircle(cx, cy, sr);
-            var d = (4.5 * s).toNumber();
+            var d = (4.5 * ms).toNumber();
             dc.drawLine(cx - d, cy, cx - sr - 1, cy);
             dc.drawLine(cx + sr + 1, cy, cx + d, cy);
             dc.drawLine(cx, cy - d, cx, cy - sr - 1);
             dc.drawLine(cx, cy + sr + 1, cx, cy + d);
         } else if (kind == Cfg.ICON_TIME) {
-            dc.drawLine(cx - (4 * s).toNumber(), cy + (2 * s).toNumber(), cx + (4 * s).toNumber(), cy + (2 * s).toNumber());
-            dc.drawArc(cx, cy + (2 * s).toNumber(), (3 * s).toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+            dc.drawLine(cx - (4 * ms).toNumber(), cy + (2 * ms).toNumber(), cx + (4 * ms).toNumber(), cy + (2 * ms).toNumber());
+            dc.drawArc(cx, cy + (2 * ms).toNumber(), (3 * ms).toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
         } else if (kind == Cfg.ICON_MSG) {
-            dc.drawRectangle(cx - (4 * s).toNumber(), cy - (3 * s).toNumber(), (8 * s).toNumber(), (6 * s).toNumber());
+            dc.drawRectangle(cx - (4 * ms).toNumber(), cy - (3 * ms).toNumber(), (8 * ms).toNumber(), (6 * ms).toNumber());
             dc.fillCircle(cx, cy, 1);
         } else if (kind == Cfg.ICON_TREND) {
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.drawLine(cx - (3 * s).toNumber(), cy + (3 * s).toNumber(), cx - (3 * s).toNumber(), cy + (1 * s).toNumber());
-            dc.drawLine(cx, cy + (3 * s).toNumber(), cx, cy - (1 * s).toNumber());
-            dc.drawLine(cx + (3 * s).toNumber(), cy + (3 * s).toNumber(), cx + (3 * s).toNumber(), cy - (3 * s).toNumber());
+            dc.setPenWidth((2 * ms).toNumber() < 1 ? 1 : (2 * ms).toNumber());
+            dc.drawLine(cx - (3 * ms).toNumber(), cy + (3 * ms).toNumber(), cx - (3 * ms).toNumber(), cy + (1 * ms).toNumber());
+            dc.drawLine(cx, cy + (3 * ms).toNumber(), cx, cy - (1 * ms).toNumber());
+            dc.drawLine(cx + (3 * ms).toNumber(), cy + (3 * ms).toNumber(), cx + (3 * ms).toNumber(), cy - (3 * ms).toNumber());
         }
     }
 

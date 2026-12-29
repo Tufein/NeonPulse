@@ -296,17 +296,17 @@ class FaceView extends WatchUi.WatchFace {
         _accDim55 = Cfg.dim(_effAcc, 0.55);
         _accDim32 = Cfg.dim(_effAcc, 0.32);
 
-        _secDim68 = Cfg.dim(_effSec, 0.68);
-        _secDim40 = Cfg.dim(_effSec, 0.40);
+        _secDim68 = Cfg.dim(_effSec, 0.78);
+        _secDim40 = Cfg.dim(_effSec, 0.44);
         _secDim22 = Cfg.dim(_effSec, 0.22);
 
         _dataDim55 = Cfg.dim(_effData, 0.55);
         _dataDim34 = Cfg.dim(_effData, 0.34);
 
-        _lblCol = Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.22);
-        _mutedDim68 = Cfg.dim(_lblCol, 0.72);
-        _mutedDim44 = Cfg.dim(_lblCol, 0.44);
-        _mutedDim24 = Cfg.dim(_lblCol, 0.24);
+        _lblCol = Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.20);
+        _mutedDim68 = Cfg.dim(_lblCol, 0.84);
+        _mutedDim44 = Cfg.dim(_lblCol, 0.56);
+        _mutedDim24 = Cfg.dim(_lblCol, 0.32);
         _lowDim25 = Cfg.dim(Cfg.LOW_BATT_RED, 0.25);
 
         // Rich alpine-obsidian & brushed titanium surfaces (never drawn when _pureBlack is true)
@@ -316,23 +316,24 @@ class FaceView extends WatchUi.WatchFace {
         _bgRing4 = Cfg.lerp(0x10181D, _effAcc, 0.05);
         _bgRing5 = Cfg.lerp(0x141E24, _effAcc, 0.06);
 
-        _topoBase = Cfg.lerp(0x1B262C, _effSec, 0.14);
-        _topoPulse = Cfg.lerp(0x27353C, _effAcc, 0.34);
+        // Keep engraved topographic contours subtle behind text so legibility always wins
+        _topoBase = Cfg.lerp(0x182228, _effSec, 0.12);
+        _topoPulse = Cfg.lerp(0x243138, _effAcc, 0.30);
 
         _bayFillBot = Cfg.lerp(Cfg.BAY_BG, _effSec, 0.05);
         _bayFillTop = Cfg.lerp(Cfg.BAY_BG_TOP, _effAcc, 0.07);
-        _bayBorderOuter = Cfg.lerp(0x34434C, _effAcc, 0.34);
+        _bayBorderOuter = Cfg.lerp(0x3B4C56, _effAcc, 0.36);
         _bayBorderInner = Cfg.lerp(0x070B0E, _effSec, 0.04);
-        _baySpec = Cfg.lerp(_effSec, WHITE, 0.38);
-        _bezelRim = Cfg.lerp(0x374750, _effSec, 0.28);
+        _baySpec = Cfg.lerp(_effSec, WHITE, 0.42);
+        _bezelRim = Cfg.lerp(0x41535D, _effSec, 0.30);
 
         _ridgeFar = Cfg.lerp(0x131D22, _effSec, 0.12);
         _ridgeMid = Cfg.lerp(0x1B262D, _effAcc, 0.14);
         _ridgeNear = Cfg.lerp(0x0A1014, _effAcc, 0.05);
 
         // Ultra-crisp hairlines for Full AMOLED Black Field (exact #000000 canvas + bay interiors)
-        _blackBayBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.64), _effSec, 0.25);
-        _blackBaySpec = Cfg.lerp(_effAcc, WHITE, 0.44);
+        _blackBayBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.72), _effSec, 0.28);
+        _blackBaySpec = Cfg.lerp(_effAcc, WHITE, 0.48);
     }
 
     public function refreshAppSettings() as Void {
@@ -551,7 +552,8 @@ class FaceView extends WatchUi.WatchFace {
         var lbl = _slotLbls[slotIdx];
         var frac = _slotFracs[slotIdx];
         var isNarrow = (rect[2] <= (96 * _screenW / 454));
-        var vf = (val.length() >= 5 && isNarrow)
+        var isCompact = ((val.length() >= 5 && (isNarrow || rect[5] == 1)) || val.length() >= 6);
+        var vf = isCompact
             ? pick(_bayValCompactFont, Graphics.FONT_XTINY)
             : pick(_bayValFont, Graphics.FONT_SMALL);
         var lf = pick(_bayLblFont, Graphics.FONT_XTINY);
@@ -723,14 +725,14 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _heroTimeFont = vfont(true, 88.0, w);
         _summitTimeFont = vfont(true, 82.0, w);
-        _insetTimeFont = vfont(true, 26.0, w);
-        _secFont = vfont(true, 19.0, w);
-        _dateFont = vfont(true, 15.0, w);
-        _cardinalFont = vfont(true, 15.0, w);
-        _degFont = vfont(false, 11.0, w);
-        _bayValFont = vfont(true, 22.0, w);
-        _bayValCompactFont = vfont(true, 17.0, w);
-        _bayLblFont = vfont(false, 12.0, w);
+        _insetTimeFont = vfont(true, Cfg.FONT_INSET_TIME, w);
+        _secFont = vfont(true, Cfg.FONT_SEC, w);
+        _dateFont = vfont(true, Cfg.FONT_DATE, w);
+        _cardinalFont = vfont(true, Cfg.FONT_CARDINAL, w);
+        _degFont = vfont(true, Cfg.FONT_DEG, w);
+        _bayValFont = vfont(true, Cfg.FONT_BAY_VAL, w);
+        _bayValCompactFont = vfont(true, Cfg.FONT_BAY_VAL_COMPACT, w);
+        _bayLblFont = vfont(true, Cfg.FONT_BAY_LBL, w);
         _aodTimeFont = vfont(true, 84.0, w);
     }
 
@@ -919,7 +921,7 @@ class FaceView extends WatchUi.WatchFace {
 
         if (_pureBlack) {
             dc.setPenWidth(1);
-            dc.setColor(_accDim32, CLEAR);
+            dc.setColor(_accDim55, CLEAR);
             dc.drawCircle(cx, cy, rOut.toNumber());
         } else {
             dc.setPenWidth(1);
@@ -934,8 +936,8 @@ class FaceView extends WatchUi.WatchFace {
             for (var h = 0; h < 12; h++) {
                 var ha = (h.toFloat() / 12.0) * TWO_PI - HALF_PI;
                 var isCard = (h % 3 == 0);
-                drawRadialBaton(dc, cx, cy, ha, rOut - (isCard ? 12.0 : 8.0) * s, rOut - 2.0 * s,
-                                (isCard ? 2.0 : 1.2) * s, (h == 0) ? _effAcc : (isCard ? _effData : _mutedDim68));
+                drawRadialBaton(dc, cx, cy, ha, rOut - (isCard ? 13.0 : 8.5) * s, rOut - 2.0 * s,
+                                (isCard ? 2.1 : 1.3) * s, (h == 0) ? _effAcc : (isCard ? _effData : _mutedDim68));
             }
             return;
         }
@@ -954,16 +956,16 @@ class FaceView extends WatchUi.WatchFace {
             var is15 = (deg % 15 == 0);
 
             if (is30) {
-                drawRadialBaton(dc, cx, cy, a, rOut - 12.0 * s, rOut - 2.0 * s, 1.5 * s, _effData);
+                drawRadialBaton(dc, cx, cy, a, rOut - 13.0 * s, rOut - 2.0 * s, 1.7 * s, _effData);
             } else if (is15) {
                 dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
                 dc.setColor(_secDim68, CLEAR);
-                dc.drawLine((cx + ca * (rOut - 9.0 * s)).toNumber(), (cy + sa * (rOut - 9.0 * s)).toNumber(),
+                dc.drawLine((cx + ca * (rOut - 10.0 * s)).toNumber(), (cy + sa * (rOut - 10.0 * s)).toNumber(),
                             (cx + ca * (rOut - 2.0 * s)).toNumber(), (cy + sa * (rOut - 2.0 * s)).toNumber());
             } else {
                 dc.setPenWidth(1);
                 dc.setColor(_pureBlack ? _mutedDim44 : _mutedDim24, CLEAR);
-                dc.drawLine((cx + ca * (rOut - 5.5 * s)).toNumber(), (cy + sa * (rOut - 5.5 * s)).toNumber(),
+                dc.drawLine((cx + ca * (rOut - 6.0 * s)).toNumber(), (cy + sa * (rOut - 6.0 * s)).toNumber(),
                             (cx + ca * (rOut - 1.5 * s)).toNumber(), (cy + sa * (rOut - 1.5 * s)).toNumber());
             }
         }
@@ -978,21 +980,21 @@ class FaceView extends WatchUi.WatchFace {
 
         var cf = pick(_cardinalFont, Graphics.FONT_XTINY);
         dc.setColor(nCol, CLEAR);
-        dc.drawText(cx, (36 * s).toNumber(), cf, "N", JUST);
+        dc.drawText(cx, (37 * s).toNumber(), cf, "N", JUST);
 
         // E / S / W crisp cardinal bezel markers
         var cardCol = _pureBlack ? _effData : _effSec;
         dc.setColor(cardCol, CLEAR);
-        dc.drawText(cx + (208 * s).toNumber(), cy, cf, "E", JUST);
-        dc.drawText(cx, cy + (208 * s).toNumber(), cf, "S", JUST);
-        dc.drawText(cx - (208 * s).toNumber(), cy, cf, "W", JUST);
+        dc.drawText(cx + (206 * s).toNumber(), cy, cf, "E", JUST);
+        dc.drawText(cx, cy + (206 * s).toNumber(), cf, "S", JUST);
+        dc.drawText(cx - (206 * s).toNumber(), cy, cf, "W", JUST);
 
         if (showDegrees) {
             var df = pick(_degFont, Graphics.FONT_XTINY);
-            var rTxt = 197.0 * s;
+            var rTxt = 195.0 * s;
             // Place degree markers in the 4 open diagonal azimuth bays (030, 150, 210, 330)
             // so zero labels collide with the 4 navigator complication pods at 60/120/240/300 deg.
-            dc.setColor(_mutedDim68, CLEAR);
+            dc.setColor(_pureBlack ? _lblCol : _mutedDim68, CLEAR);
             dc.drawText((cx + 0.5000 * rTxt).toNumber(), (cy - 0.8660 * rTxt).toNumber(), df, "030", JUST);
             dc.drawText((cx + 0.5000 * rTxt).toNumber(), (cy + 0.8660 * rTxt).toNumber(), df, "150", JUST);
             dc.drawText((cx - 0.5000 * rTxt).toNumber(), (cy + 0.8660 * rTxt).toNumber(), df, "210", JUST);
@@ -1104,7 +1106,7 @@ class FaceView extends WatchUi.WatchFace {
         // Crisp outer instrument bezel hairline + 12 perimeter ticks + gliding seconds jewel
         var rOut = 222.0 * s;
         dc.setPenWidth(1);
-        dc.setColor(_pureBlack ? _accDim32 : _bezelRim, CLEAR);
+        dc.setColor(_pureBlack ? _accDim55 : _bezelRim, CLEAR);
         dc.drawCircle(cx, cy, rOut.toNumber());
         for (var i = 0; i < 12; i++) {
             var a = (i.toFloat() / 12.0) * TWO_PI - HALF_PI;
@@ -1178,8 +1180,8 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawLine(cx + hw, sy - (3 * s).toNumber(), cx + hw, sy + (3 * s).toNumber());
         dc.setColor(_effAcc, CLEAR);
         dc.fillRectangle(cx - hw, sy - 1, hw, 2);
-        dc.setColor(_mutedDim68, CLEAR);
-        dc.drawText(cx, sy + (12 * s).toNumber(), pick(_degFont, Graphics.FONT_XTINY), "TERRANOVA  ·  1:25K", JUST);
+        dc.setColor(_pureBlack ? _lblCol : _mutedDim68, CLEAR);
+        dc.drawText(cx, sy + (14 * s).toNumber(), pick(_degFont, Graphics.FONT_XTINY), "TERRANOVA  ·  1:25K", JUST);
     }
 
     private function drawHeadingTape(dc as Dc, cx as Number, y as Number, s as Float, headingDeg as Float) as Void {
@@ -1224,10 +1226,10 @@ class FaceView extends WatchUi.WatchFace {
             if (isCard) {
                 var cLbl = (normDeg == 0) ? "N" : ((normDeg == 90) ? "E" : ((normDeg == 180) ? "S" : "W"));
                 dc.setColor(_effAcc, CLEAR);
-                dc.drawText(tx.toNumber(), (y - 3.0 * s).toNumber(), cf, cLbl, JUST);
+                dc.drawText(tx.toNumber(), (y - 8.0 * s).toNumber(), cf, cLbl, JUST);
             } else if (is30) {
                 dc.setColor(_lblCol, CLEAR);
-                dc.drawText(tx.toNumber(), (y - 3.0 * s).toNumber(), df, normDeg.format("%03d"), JUST);
+                dc.drawText(tx.toNumber(), (y - 6.0 * s).toNumber(), df, normDeg.format("%03d"), JUST);
             }
         }
     }
@@ -1290,10 +1292,10 @@ class FaceView extends WatchUi.WatchFace {
         drawAllBays(dc, s);
 
         // Framed digital time readout at 6 o'clock (y = 362*s)
-        var apW = (112 * s).toNumber();
-        var apH = (32 * s).toNumber();
+        var apW = (118 * s).toNumber();
+        var apH = (36 * s).toNumber();
         var apX = cx - apW / 2;
-        var apY = (346 * s).toNumber();
+        var apY = (344 * s).toNumber();
         var apCh = (7 * s).toNumber();
         if (_pureBlack) {
             dc.setColor(BLACK, CLEAR);
@@ -1315,7 +1317,7 @@ class FaceView extends WatchUi.WatchFace {
 
         if (_showSeconds) {
             dc.setColor(_effAcc, CLEAR);
-            dc.drawText(cx, apY + apH + (11 * s).toNumber(), pick(_bayLblFont, Graphics.FONT_XTINY), _secStr, JUST);
+            dc.drawText(cx, apY + apH + (14 * s).toNumber(), pick(_bayLblFont, Graphics.FONT_XTINY), _secStr, JUST);
         }
 
         // Open-worked skeletonized luminous expedition analog hands
@@ -1401,7 +1403,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Delicate outer rim
         dc.setPenWidth(1);
-        dc.setColor(_pureBlack ? _accDim32 : _bezelRim, CLEAR);
+        dc.setColor(_pureBlack ? _accDim55 : _bezelRim, CLEAR);
         dc.drawCircle(cx, cy, (222 * s).toNumber());
 
         // Sweeping Golden-Hour Solar Daylight Arc tracking time-of-day across upper horizon dome
@@ -1591,8 +1593,8 @@ class FaceView extends WatchUi.WatchFace {
         var sx = sxIn;
         var maxSx = (394 * s).toNumber();
         if (sx > maxSx) { sx = maxSx; }
-        var bw = (40 * s).toNumber();
-        var bh = (32 * s).toNumber();
+        var bw = (44 * s).toNumber();
+        var bh = (35 * s).toNumber();
         var bx = sx - bw / 2;
         var by = sy - bh / 2;
         var ch = (6 * s).toNumber();
@@ -1611,7 +1613,7 @@ class FaceView extends WatchUi.WatchFace {
             strokeChamfer(dc, bx, by, bw, bh, ch);
         }
         dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
-        dc.drawText(sx, by + (bh * 44) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
+        dc.drawText(sx, by + (bh * 43) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
 
         var sBarW = bw - (12 * s).toNumber();
         var sBarX = bx + (6 * s).toNumber();
@@ -1732,7 +1734,8 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var isNarrow = (w <= (96 * s).toNumber());
-        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6)
+        var isCompact = ((val.length() >= 5 && (isNarrow || variant == 1)) || val.length() >= 6);
+        var vf = isCompact
             ? pick(_bayValCompactFont, Graphics.FONT_XTINY)
             : pick(_bayValFont, Graphics.FONT_SMALL);
         var lf = pick(_bayLblFont, Graphics.FONT_XTINY);
@@ -1742,19 +1745,22 @@ class FaceView extends WatchUi.WatchFace {
             // Horizontal crown bay: [icon] [LABEL] ... [VALUE] + bottom bar
             var midY = hasBar ? (y + (h * 43) / 100) : (y + h / 2);
             if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, x + (w * 16) / 100, midY, s, iconCol);
+                drawMicroIcon(dc, icon, x + (w * 15) / 100, midY, s * 1.22, iconCol);
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(x + (w * 36) / 100, midY, lf, lbl, JUST);
+            } else {
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(x + (w * 29) / 100, midY, lf, lbl, JUST);
             }
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(x + (w * 36) / 100, midY, lf, lbl, JUST);
             dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 72) / 100, midY, vf, val, JUST);
+            dc.drawText(x + (w * 73) / 100, midY, vf, val, JUST);
         } else if (variant == 2) {
             // Rugged mid-flank pod: [icon] top, bold [VALUE] center, [LABEL] bottom
-            var icY = y + (h * 20) / 100;
+            var icY = y + (h * 19) / 100;
             var valY = hasBar ? (y + (h * 49) / 100) : (y + (h * 52) / 100);
-            var lblY = hasBar ? (y + (h * 76) / 100) : (y + (h * 80) / 100);
+            var lblY = hasBar ? (y + (h * 78) / 100) : (y + (h * 81) / 100);
             if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, mcx, icY, s, iconCol);
+                drawMicroIcon(dc, icon, mcx, icY, s * 1.24, iconCol);
             }
             dc.setColor(valCol, CLEAR);
             dc.drawText(mcx, valY, vf, val, JUST);
@@ -1763,17 +1769,19 @@ class FaceView extends WatchUi.WatchFace {
         } else {
             // Standard chamfered expedition card (0) or Compass Rose navigator bay (3)
             var isCompactH = (h <= (54 * s).toNumber());
-            var valY = hasBar ? (y + (h * (isCompactH ? 34 : 36)) / 100) : (y + (h * 40) / 100);
-            var lblY = hasBar ? (y + (h * (isCompactH ? 68 : 69)) / 100) : (y + (h * 74) / 100);
+            var valY = hasBar ? (y + (h * (isCompactH ? 32 : 33)) / 100) : (y + (h * 38) / 100);
+            var lblY = hasBar ? (y + (h * (isCompactH ? 71 : 70)) / 100) : (y + (h * 74) / 100);
             dc.setColor(valCol, CLEAR);
             dc.drawText(mcx, valY, vf, val, JUST);
 
             var lw = dc.getTextWidthInPixels(lbl, lf);
             var showInlineIcon = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber());
             if (showInlineIcon) {
-                var icX = mcx - (lw / 2) - (6 * s).toNumber();
-                var tx = mcx + (5 * s).toNumber();
-                drawMicroIcon(dc, icon, icX, lblY, s * 0.88, iconCol);
+                var icW = 11.0 * s;
+                var icGap = 4.5 * s;
+                var icX = (mcx.toFloat() - (icGap + lw.toFloat()) * 0.5).toNumber();
+                var tx = (mcx.toFloat() + (icW + icGap) * 0.5).toNumber();
+                drawMicroIcon(dc, icon, icX, lblY, s * 1.12, iconCol);
                 dc.setColor(_lblCol, CLEAR);
                 dc.drawText(tx, lblY, lf, lbl, JUST);
             } else {
@@ -1788,7 +1796,8 @@ class FaceView extends WatchUi.WatchFace {
             var barW = w - pad * 2;
             var barH = (3 * s).toNumber();
             if (barH < 2) { barH = 2; }
-            var barY = y + h - (6 * s).toNumber();
+            var compactBar = (h <= (54 * s).toNumber());
+            var barY = y + h - ((compactBar ? 5 : 6) * s).toNumber();
             if (barW > 8) {
                 dc.setColor(trackCol, CLEAR);
                 dc.fillRectangle(x + pad, barY, barW, barH);
@@ -1834,7 +1843,7 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine((cx - 0.5 * s).toNumber(), (cy - 3.5 * s).toNumber(),
                         (cx + 1.0 * s).toNumber(), (cy - 1.5 * s).toNumber());
         } else if (kind == Cfg.ICON_TEMP) {
-            var br = (2.2 * s).toNumber();
+            var br = (2.2 * s + 0.5).toNumber();
             if (br < 2) { br = 2; }
             dc.fillCircle(cx, cy + (2 * s).toNumber(), br);
             dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
@@ -1847,7 +1856,7 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(cx - (3 * s).toNumber(), cy - (4 * s).toNumber(), cx - (1 * s).toNumber(), cy - (4 * s).toNumber());
             dc.drawLine(cx + (1 * s).toNumber(), cy - (1 * s).toNumber(), cx + (3 * s).toNumber(), cy - (1 * s).toNumber());
         } else if (kind == Cfg.ICON_HR) {
-            var hr = (2.2 * s).toNumber();
+            var hr = (2.2 * s + 0.5).toNumber();
             if (hr < 2) { hr = 2; }
             dc.fillCircle(cx - hr + 1, cy - 1, hr);
             dc.fillCircle(cx + hr - 1, cy - 1, hr);

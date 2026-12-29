@@ -47,7 +47,18 @@ module Cfg {
     const TILE_BG_TOP = 0x192334;
     const TILE_BG_ALT = 0x152030;
     const LOW_BATT_RED = 0xFF4557;
-    const MUTED_LABEL = 0x9AA9BD;
+    const MUTED_LABEL = 0xB2C0D4;
+
+    // Typography sizes (454x454 baseline, scaled proportionally for other screen widths)
+    const FONT_HERO_TIME = 96.0;
+    const FONT_MIN_TIME = 104.0;
+    const FONT_INSET_TIME = 31.0;
+    const FONT_SEC = 22.0;
+    const FONT_DATE = 18.0;
+    const FONT_TILE_VAL = 26.0;
+    const FONT_TILE_VAL_COMPACT = 21.0;
+    const FONT_TILE_LBL = 15.0;
+    const FONT_AOD_TIME = 86.0;
 
     // Curated 18-color accent table (must match watchface.xml accentColors)
     // and paired harmonic secondary accent for rich dual-tone AMOLED depth.
