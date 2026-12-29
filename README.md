@@ -43,14 +43,16 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
-## Watchface collection (14 faces)
-This repository ships **14 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**), **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**), plus the flagship **Mosaic** watchface with native fēnix 8 on-watch editor (`WatchFaceConfig`, API 5.1.0) and Hold-to-Launch complications (`Complications.exitTo`). **Lumen**, **Helio**, and **Eclipse** have been removed.
+## Watchface collection (18 faces)
+This repository ships **18 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**), **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**), the modular flagship **Mosaic**, plus **4 new Premium Collection flagships** (**Onyx**, **Prisma**, **Terranova**, **Velocita**) built with the full native fēnix 8 on-watch editor (`WatchFaceConfig`, API 5.1.0), Full AMOLED Black (`#000000`) styles, and Hold-to-Launch complications (`Complications.exitTo`). **Lumen**, **Helio**, and **Eclipse** have been removed.
 
-**Flagship Mosaic (v1):** Seven distinct on-watch styles—four rich architectural designs (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**) with radial guilloché, beveled glass-ceramic tiles, and micro-icons, plus three dedicated **Full AMOLED Black (`#000000`)** editions (**AMOLED Black Studio**, **AMOLED Black Grid**, **AMOLED Black Chrono**)—six tap-to-configure complication tiles (crown slot accepts any native or Connect IQ complication; 5 metric slots ship with distinct defaults across 26 Garmin complications), 18 harmonic on-watch accent palettes, 12 on-watch data colors, companion palette presets, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
+**Premium Collection Flagships (v1 — Onyx, Prisma, Terranova, Velocita):** Four boutique API 5.1.0 watch faces, each offering 5 distinct on-watch styles including a verified Full AMOLED Black (`#000000`) edition, 5–6 tap-to-configure and Hold-to-Launch complication slots (with an `allowAny` crown slot for third-party complications), 16 curated accent palettes, 10 data colors, bespoke 15 fps High-Power animations (open-heart tourbillon, prismatic dispersion waves, topographic elevation contours, live RPM shift-light LEDs), and burn-in-safe 0-px-diff Always-On displays.
 
-**Version 2 (Analog & Digital Choice on All 13 Faces):** All **13 standalone v2 watch faces** offer an explicit **Analog** / **Digital** choice (`Settings - Dial style`). The 11 previously digital faces ship bespoke Analog defaults while keeping Digital; **Solstice** and **Chrono** keep their Analog defaults and add dedicated Digital modes. **Mosaic** already ships native analog and digital styles on the watch.
+**Flagship Mosaic (v1):** Seven distinct on-watch styles—four rich architectural designs (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**) with radial guilloché, beveled glass-ceramic tiles, and micro-icons, plus three dedicated **Full AMOLED Black (`#000000`)** editions (**AMOLED Black Studio**, **AMOLED Black Grid**, **AMOLED Black Chrono**)—six tap-to-configure complication tiles, 18 harmonic on-watch accent palettes, 12 on-watch data colors, companion palette presets, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
 
-See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 14-face table, design DNA, and Connect IQ demand rationale.
+**Version 2 (Analog & Digital Choice on All 13 Faces):** All **13 standalone v2 watch faces** offer an explicit **Analog** / **Digital** choice (`Settings - Dial style`). The 11 previously digital faces ship bespoke Analog defaults while keeping Digital; **Solstice** and **Chrono** keep their Analog defaults and add dedicated Digital modes. **Mosaic**, **Onyx**, **Prisma**, **Terranova**, and **Velocita** ship native analog and digital styles directly on the watch.
+
+See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 18-face table, design DNA, and Connect IQ demand rationale.
 
 | Face | Version | Style | App ID | Path | Preview |
 | --- | --- | --- | --- | --- | --- |
@@ -68,8 +70,12 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 14-face table, des
 | **Luna** | v2 | Celestial moon orrery + Breguet-ring analog (digital kept) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | [faces/luna/preview.html](faces/luna/preview.html) |
 | **Ember** | v2 | Retro quartz ana-digi + 7-seg LCD sub-window (digital kept) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | [faces/ember/preview.html](faces/ember/preview.html) |
 | **Mosaic** | v1 | Flagship: 7 on-watch styles (incl. 3 Full AMOLED Black `#000000`), 18+12 colors, 6 Hold-to-Launch tiles | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | [faces/mosaic/preview.html](faces/mosaic/preview.html) |
+| **Onyx** | v1 | Premium flagship: haute horlogerie obsidian/ceramic, open-heart tourbillon, 5 styles (incl. `#000000`), 5 Hold-to-Launch registers | `5dec93ea-cf13-4038-ba17-80237e09dedc` | `faces/onyx/` | [faces/onyx/preview.html](faces/onyx/preview.html) |
+| **Prisma** | v1 | Premium flagship: kinetic glass & prismatic refraction waves, 5 styles (incl. `#000000`), 6 Hold-to-Launch crystal tiles | `5e994fc1-52ff-48c7-b3c9-419a1bf57903` | `faces/prisma/` | [faces/prisma/preview.html](faces/prisma/preview.html) |
+| **Terranova** | v1 | Premium flagship: luxury alpine expedition, topo contours & 360° compass, 5 styles (incl. `#000000`), 5 Hold-to-Launch bays | `2c633c29-a014-4982-81b6-4c35d5710602` | `faces/terranova/` | [faces/terranova/preview.html](faces/terranova/preview.html) |
+| **Velocita** | v1 | Premium flagship: motorsport/avionics cockpit, 270° tachometer & RPM LEDs, 5 styles (incl. `#000000`), 6 Hold-to-Launch pods | `f4c7777a-18a2-4991-8c8c-25ec91caf3d9` | `faces/velocita/` | [faces/velocita/preview.html](faces/velocita/preview.html) |
 
-Build all 14 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
+Build all 18 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 
     ./tools/build-all.sh
 

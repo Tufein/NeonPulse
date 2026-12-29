@@ -1,11 +1,11 @@
-# Vesper Collection (v2 + Mosaic Flagship) — Garmin Connect IQ Store invulvelden
+# Vesper Collection (18 Watch Faces: v2 + Mosaic + 4 Premium Flagships) — Garmin Connect IQ Store invulvelden
 
-Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**14 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **1 flagship v1-face Mosaic** met native analoge en digitale stijlen; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
+Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**18 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **flagship Mosaic** + **4 nieuwe Premium Collection flagships: Onyx, Prisma, Terranova en Velocita** met native fēnix 8 on-watch editor, Full AMOLED Black `#000000` en Hold-to-Launch; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
 
 > **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen `<` of `>`, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
-## Vaste antwoorden voor alle 14 faces
-- **Version:** **`2`** voor alle 13 losse v2-faces (Vesper, Solstice, Meridian, Atlas, Aurora, Pulse, Tempo, Chrono, Duo, Vantage, Tide, Luna, Ember); **`1`** voor de flagship **Mosaic**.
+## Vaste antwoorden voor alle 18 faces
+- **Version:** **`2`** voor alle 13 losse v2-faces (Vesper, Solstice, Meridian, Atlas, Aurora, Pulse, Tempo, Chrono, Duo, Vantage, Tide, Luna, Ember); **`1`** voor **Mosaic** en de 4 nieuwe Premium Collection flagships (**Onyx**, **Prisma**, **Terranova**, **Velocita**).
 - **Beta App:** aangevinkt (privé beta, update op bestaande app met dezelfde app-ID en developer key)
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
@@ -596,3 +596,179 @@ Mosaic is de flagship modulaire wijzerplaat van de Vesper Collection voor de Gar
 ```
 
 **Afbeeldingen (`docs/assets/`):** `mosaic-hero-1440x720.png` (779.2 KB) · `mosaic-cover-500x500.png` (107.9 KB) · `mosaic-screen-01.png` (92.6 KB — Studio Hybrid, Luminous Teal) · `mosaic-screen-02.png` (33.7 KB — AMOLED Black Grid, Full #000000) · `mosaic-screen-03.png` (85.1 KB — Chrono Analog, Solar Gold)
+
+---
+
+## 15. Onyx — Version 1 (Premium Flagship Haute Horlogerie & Tourbillon)
+- **Bestand:** `bin/Onyx.iq` (`upload/Onyx.iq`)
+- **Manifest AppID:** `5dec93ea-cf13-4038-ba17-80237e09dedc`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Analog` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Onyx
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Onyx is a haute horlogerie obsidian and black ceramic flagship watch face crafted for the Garmin fenix 8 AMOLED (454x454), blending Swiss mechanical craftsmanship with full native on-watch customization and Hold-to-Launch complications.
+
+Five distinct on-watch styles showcase deep obsidian ceramic architecture, engine-turned radial and concentric guilloche dial engraving, an animated 6 o'clock open-heart tourbillon escapement with oscillating balance wheel and ruby jewel center, faceted lumed hands with Breguet crescent counterweight sweep seconds, and five sculpted bevelled ceramic registers. Choose from Tourbillon Open-Heart, Obsidian Ceramic Hybrid, Grand Complication Digital, Skeleton Noir, or the dedicated AMOLED Black Tourbillon style engineered with an exact #000000 canvas and pure-black register interiors for maximum OLED depth and efficiency.
+
+Press and hold a register to open its app on the watch; tap a register in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 luxury styles (including Full AMOLED Black #000000), 5 configurable complication registers, 16 precious-metal and enamel accent palettes (Champagne Gold, Rose Gold, Brushed Platinum, Royal Sapphire, Emerald Enamel, Ruby Crimson, and more), and 10 high-contrast data colors, with up to 4 saved presets
+- Official Hold-to-Launch navigation on all 5 registers across all 5 styles: press and hold any register to open its Garmin widget or Connect IQ publisher app
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run/bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, training status, plus any native or third-party Connect IQ complication in the top crown aperture
+- Living mechanical High-Power motion at 15 fps: rotating 3-arm tourbillon carriage, oscillating hairspring balance wheel, smooth sweeping seconds, subtle ceramic bezel sheen, and cubic-eased reserve bars that pause automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), guilloche detail, time format, seconds toggle, date format, tourbillon motion toggle, register frames, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display matching your chosen analog or digital style with optional burn-in shift
+
+Onyx is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Onyx: 5 haute horlogerie on-watch styles (Tourbillon Open-Heart, Obsidian Ceramic Hybrid, Grand Complication Digital, Skeleton Noir, and Full AMOLED Black Tourbillon #000000), animated open-heart tourbillon escapement, 5 tap-to-configure and hold-to-launch ceramic registers, 16 precious-metal accent palettes, 10 data colors, smooth High-Power motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Onyx is een haute horlogerie obsidiaan- en keramiek-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 luxe stijlen (Tourbillon Open-Heart, Obsidian Ceramic Hybrid, Grand Complication Digital, Skeleton Noir en Full AMOLED Black Tourbillon #000000), 5 aanpasbare keramische registers met micro-iconen, 16 edelmetaal- en emaille-accentkleuren en 10 datakleuren. Met gegraveerde guilloche, een levend open-heart tourbillon-echappement met robijnlager, gelumde wijzers, vloeiende 15 fps High-Power beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `onyx-hero-1440x720.png` (823.6 KB) · `onyx-cover-500x500.png` (131.4 KB) · `onyx-screen-01.png` (115.4 KB — Tourbillon Open-Heart, Champagne Gold) · `onyx-screen-02.png` (69.9 KB — AMOLED Black Tourbillon, Full #000000) · `onyx-screen-03.png` (98.5 KB — Skeleton Noir, Royal Sapphire)
+
+---
+
+## 16. Prisma — Version 1 (Premium Flagship Kinetic Glass & Light Refraction)
+- **Bestand:** `bin/Prisma.iq` (`upload/Prisma.iq`)
+- **Manifest AppID:** `5e994fc1-52ff-48c7-b3c9-419a1bf57903`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Stylish` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Prisma
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Prisma is a kinetic glass and prismatic light refraction flagship watch face designed for the Garmin fenix 8 AMOLED (454x454), pairing bold contemporary editorial typography with iridescent dispersion waves, native on-watch customization, and Hold-to-Launch complications.
+
+Five distinct on-watch styles bring optical crystal depth to life across every glance: Prism Editorial with sweeping angled crystal planes and frosted cut-crystal tiles, Stained Glass Stack with monumental stacked hours over minutes and architectural stained-glass flanks, Spectral Wave with flowing three-band iridescent dispersion sine waves, Facet Chrono with an octagonal refracting crystal analog-hybrid dial, and AMOLED Black Prism built on an exact #000000 canvas and pure-black crystal card interiors with luminous dual-spectrum borders.
+
+Press and hold any crystal tile to open its app on the watch; tap a tile in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 kinetic styles (including Full AMOLED Black #000000), 6 customizable complication tiles, 16 curated spectral accent palettes (each generating a tri-spectral light harmony), and 10 high-contrast crystal data colors, with up to 4 saved presets
+- Official Hold-to-Launch navigation on all 6 tiles across all 5 styles: press and hold any card to launch its Garmin widget or Connect IQ publisher app
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run/bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, training status, plus any native or third-party Connect IQ complication in the top crown capsule
+- Fluid 15 fps High-Power light animations: drifting caustic refraction planes, undulating tri-spectral dispersion waves, orbiting spectral bezel light trail, shimmering crystal top bevels, and smooth bar easing that pause automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), glass refraction intensity, time format, seconds toggle, date format, crystal card frames, ambient glow, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display matching your chosen digital or analog style with optional burn-in shift
+
+Prisma is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Prisma: 5 kinetic glass on-watch styles (Prism Editorial, Stained Glass Stack, Spectral Wave, Facet Chrono, and Full AMOLED Black Prism #000000), 6 tap-to-configure and hold-to-launch cut-crystal complication tiles, 16 tri-spectral accent palettes, 10 crystal data colors, living prismatic light animations, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Prisma is een kinetische glas- en prismalicht-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454), met iriserende lichtbreking, gedurfde editorial typografie, volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 stijlen (Prism Editorial, Stained Glass Stack, Spectral Wave, Facet Chrono en Full AMOLED Black Prism #000000), 6 aanpasbare kristalvlakken met micro-iconen en tweekleurige spectrumbalken, 16 tri-spectrale accentpaletten en 10 datakleuren. Inclusief vloeiende 15 fps lichtanimaties en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `prisma-hero-1440x720.png` (707.5 KB) · `prisma-cover-500x500.png` (78.7 KB) · `prisma-screen-01.png` (63.1 KB — Prism Editorial, Prism Cyan) · `prisma-screen-02.png` (35.3 KB — AMOLED Black Prism, Full #000000) · `prisma-screen-03.png` (63.9 KB — Spectral Wave, Ultraviolet)
+
+---
+
+## 17. Terranova — Version 1 (Premium Flagship Luxury Expedition & Topography)
+- **Bestand:** `bin/Terranova.iq` (`upload/Terranova.iq`)
+- **Manifest AppID:** `2c633c29-a014-4982-81b6-4c35d5710602`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Nature` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Terranova
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Terranova is a luxury alpine expedition and topographic cartography flagship watch face for the Garmin fenix 8 AMOLED (454x454), combining tactile outdoor instrument craft with native on-watch customization and Hold-to-Launch complications.
+
+Five purpose-built on-watch styles adapt seamlessly from summit climbs to everyday wear: Alpine Expedition with engraved multi-peak topographic contour isolines, 360 degree compass bezel, glowing North chevron, broad-arrow expedition hands, and lower alpine elevation ridge; Topo Digital with a sliding upper compass heading tape and animated terrain waves; Compass Rose Hybrid featuring an etched 8-point navigator compass rose and framed 6 o'clock digital readout; Summit Horizon with a sweeping golden-hour daylight arc over a three-layer parallax mountain range; and AMOLED Black Field crafted on an exact #000000 canvas and pure-black chamfered bay interiors for crisp night-expedition clarity.
+
+Press and hold any expedition bay to open its app on the watch; tap a bay in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 expedition styles (including Full AMOLED Black #000000), 5 configurable chamfered titanium bays (defaulting to battery, altitude, temperature, steps, and heart rate), 16 earthy outdoor accent palettes (Expedition Copper, Alpine Moss, Summit Gold, Glacier Cyan, Canyon Terracotta, Night Ops Red, and more), and 10 high-contrast data colors, with up to 4 saved presets
+- Official Hold-to-Launch navigation on all 5 bays across all 5 styles: press and hold any bay to open its Garmin widget or Connect IQ publisher app
+- Broad outdoor and health complication support: altitude, sea-level pressure, temperature, current weather, high/low temperature, sunrise, sunset, battery, steps, heart rate, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, weekly run/bike distance, recovery time, Pulse Ox, VO2 max, respiration rate, training status, plus any native or third-party Connect IQ complication in the top crown bay
+- Living 15 fps High-Power expedition motion: subtly breathing topographic contours, drifting alpine ridge shimmer, smooth compass-tip sweep seconds, solar horizon marker, and eased metric bars that pause automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), topographic contour detail, time format, seconds toggle, date format, compass bezel toggle, bay frames, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display matching your chosen analog or digital style with optional burn-in shift
+
+Terranova is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Terranova: 5 luxury expedition on-watch styles (Alpine Expedition, Topo Digital, Compass Rose Hybrid, Summit Horizon, and Full AMOLED Black Field #000000), engraved topographic contours, 360 degree compass bezel, parallax mountain horizon, 5 tap-to-configure and hold-to-launch chamfered bays, 16 earthy accent palettes, 10 data colors, smooth High-Power motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Terranova is een luxe expeditie- en topografie-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 stijlen (Alpine Expedition, Topo Digital, Compass Rose Hybrid, Summit Horizon en Full AMOLED Black Field #000000), 5 afgeschuinde expeditie-vlakken (standaard batterij, hoogte, temperatuur, stappen en hartslag), 16 aardse outdoor-accentkleuren en 10 datakleuren. Met gegraveerde hoogtelijnen, 360 graden kompasrand, zonboog en bergsilhouet, vloeiende 15 fps High-Power animaties en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `terranova-hero-1440x720.png` (792.9 KB) · `terranova-cover-500x500.png` (99.5 KB) · `terranova-screen-01.png` (84.4 KB — Alpine Expedition, Expedition Copper) · `terranova-screen-02.png` (46.0 KB — AMOLED Black Field, Full #000000) · `terranova-screen-03.png` (64.2 KB — Summit Horizon, Summit Gold)
+
+---
+
+## 18. Velocita — Version 1 (Premium Flagship Motorsport & Avionics Cockpit)
+- **Bestand:** `bin/Velocita.iq` (`upload/Velocita.iq`)
+- **Manifest AppID:** `f4c7777a-18a2-4991-8c8c-25ec91caf3d9`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Velocita
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Velocita is a motorsport and aviation cockpit telemetry flagship watch face engineered for the Garmin fenix 8 AMOLED (454x454), fusing supercar carbon-weave instrument design with full native on-watch customization and Hold-to-Launch complications.
+
+Five precision on-watch styles turn your wrist into a race-grade instrument cluster: Apex Tachometer with a 270 degree graduated tachometer arc, redline sector, live 10-LED RPM shift-light brow, sculpted redline hands, and central gear/time window; Pitwall Telemetry with an F1 steering-wheel digital readout, 12-LED shift array, and live 5-zone color-coded heart rate telemetry bar; Avionics HUD with an angular fighter-cockpit pitch reticle and heading scale; Chrono GT with a full-diameter 60-400 tachymeter bezel and six orbital motorsport gauge subdials; and AMOLED Black Pitwall built on an exact #000000 canvas and pure-black cockpit pod interiors for razor-sharp stealth contrast.
+
+Press and hold any telemetry pod to open its app on the watch; tap a pod in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 cockpit styles (including Full AMOLED Black #000000), 6 configurable chamfered telemetry pods with segmented LED bars, 16 motorsport accent palettes (Scuderia Red, Racing Amber, Telemetry Cyan, Pitwall Lime, Martini Blue, Papaya Orange, British Racing Green, Carbon Gold, and more), and 10 high-contrast instrument data colors, with up to 4 saved presets
+- Official Hold-to-Launch navigation on all 6 pods across all 5 styles: press and hold any telemetry pod to open its Garmin widget or Connect IQ publisher app
+- Broad performance and health complication support: heart rate, steps, battery, calories, body battery, temperature, weather, stress, floors, active minutes, weekly run/bike distance, VO2 max, recovery time, training status, altitude, pressure, sunrise and sunset, notifications, date, weekday, calendar events, Pulse Ox, respiration rate, plus any native or third-party Connect IQ complication in the top crown bay
+- High-precision 15 fps High-Power motion: live sweeping tachometer and chrono seconds needles, animated RPM shift-light LED sweep, subtle avionics pitch horizon scan, HR-zone pulse dot, and eased segmented LED telemetry bars that pause automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), carbon weave texture detail, time format, seconds toggle, date format, RPM shift lights toggle, pod frames, calorie and max HR goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display matching your chosen analog or digital style with optional burn-in shift
+
+Velocita is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Velocita: 5 motorsport and avionics on-watch styles (Apex Tachometer, Pitwall Telemetry, Avionics HUD, Chrono GT, and Full AMOLED Black Pitwall #000000), live RPM shift-light LED array, 5-zone HR telemetry strip, 6 tap-to-configure and hold-to-launch cockpit pods with segmented LED meters, 16 racing accent palettes, 10 data colors, smooth High-Power motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Velocita is een motorsport- en luchtvaartcockpit-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 technische stijlen (Apex Tachometer, Pitwall Telemetry, Avionics HUD, Chrono GT en Full AMOLED Black Pitwall #000000), 6 aanpasbare telemetrie-pods met gesegmenteerde LED-balken, 16 motorsport-accentkleuren en 10 datakleuren. Met 270 graden toerenteller, live RPM shift-light LED's, 5-zone HR-balk, vloeiende 15 fps High-Power beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `velocita-hero-1440x720.png` (773.8 KB) · `velocita-cover-500x500.png` (108.2 KB) · `velocita-screen-01.png` (92.5 KB — Apex Tachometer, Scuderia Red) · `velocita-screen-02.png` (35.3 KB — AMOLED Black Pitwall, Full #000000) · `velocita-screen-03.png` (99.5 KB — Chrono GT, Carbon Gold)
