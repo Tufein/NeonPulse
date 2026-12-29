@@ -24,9 +24,11 @@
    ```
    Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
 
-## 1. Bouwen en tekenen (alle 13 faces)
-Deze repo bevat een collectie van **13 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) voor het volledige overzicht en ontwerp-DNA.
+## 1. Bouwen en tekenen (alle 14 faces)
+Deze repo bevat een collectie van **14 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) en [MOSAIC.md](MOSAIC.md) voor het volledige overzicht en ontwerp-DNA.
 
+> **Nieuwe flagship (v1 — Mosaic):** **Mosaic** (`minApiLevel="5.1.0"`) ondersteunt de native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`: 4 stijlen, 6 vrij toewijsbare complicatie-vlakken, 10 accentkleuren en 6 datakleuren) én officiële Garmin **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`). Houd een vlak ingedrukt op het horloge om de bijbehorende app/widget te openen; tik op een vlak in de watchface-editor om de complicatie aan te passen.
+>
 > **Tweede versie (v2 — analoge update):** De 11 eerder niet-analoge faces (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) voegen in **versie 2** een eigen analoge wijzerplaat toe als nieuwe standaard (`Settings > Dial style`: **Analog** / **Digital**). De oorspronkelijke digitale stijl blijft volledig behouden onder **Digital**. **Solstice** en **Chrono** waren al analoog en blijven ongewijzigd (v1).
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
@@ -44,8 +46,9 @@ Deze repo bevat een collectie van **13 zelfstandige wijzerplaten**, elk met een 
 | **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
 | **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
 | **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
+| **Mosaic** | v1 | Flagship: 4 on-watch stijlen, 6 aanpasbare Hold-to-Launch vlakken | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
 
-Alle 13 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
+Alle 14 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
 ./tools/build-all.sh
 ```
@@ -53,8 +56,8 @@ Of alleen Vesper:
 ```bash
 ./tools/build.sh
 ```
-Je kunt ook een enkele face meegeven: `./tools/build-all.sh aurora` (elk van de 13 slugs).
-Settings voor de 12 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>`.
+Je kunt ook een enkele face meegeven: `./tools/build-all.sh mosaic` (elk van de 14 slugs).
+Settings voor de 13 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>` (inclusief `resources/configs/watchface.xml` voor Mosaic).
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 

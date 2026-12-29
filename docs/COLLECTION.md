@@ -1,12 +1,13 @@
-# Vesper Collection (13 Standalone Watch Faces — v2 Analog Update)
+# Vesper Collection (14 Standalone Watch Faces — v2 Analog Update + Mosaic Flagship)
 
-The **Vesper Collection** ships **13 standalone Garmin Connect IQ watch faces** built for the `fenix847mm` (fēnix 8 47mm / 51mm AMOLED, 454×454, `minApiLevel="4.2.0"`).
+The **Vesper Collection** ships **14 standalone Garmin Connect IQ watch faces** built for the `fenix847mm` (fēnix 8 47mm / 51mm AMOLED, 454×454): 13 classic & v2 faces (`minApiLevel="4.2.0"`) plus the new flagship **Mosaic** (`minApiLevel="5.1.0"` with native on-watch editor and Hold-to-Launch complications).
 
-- **Version 2 (Analog Update):** All **11 previously digital / non-analog faces** (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) now introduce a bespoke **Analog** dial as the new default (`Settings > Dial style`: **Analog** / **Digital**). The existing **Digital** layout is fully preserved and selectable at any time.
+- **New Flagship (v1):** **Mosaic** introduces native fēnix 8 on-watch watch face editing (`<watchface-config>`, 4 styles, 6 complication tiles with per-slot defaults + `allowAny` crown slot, 10 accent colors, 6 data colors) and official Garmin Hold-to-Launch navigation (`WatchFaceDelegate.onPress` + `Complications.exitTo`). See [MOSAIC.md](MOSAIC.md) for full design rationale and Connect IQ market research.
+- **Version 2 (Analog Update):** All **11 previously digital / non-analog faces** (**Vesper**, **Meridian**, **Atlas**, **Aurora**, **Pulse**, **Tempo**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**) ship a bespoke **Analog** dial as the default (`Settings > Dial style`: **Analog** / **Digital**). The existing **Digital** layout is fully preserved and selectable at any time.
 - **Already Analog (unchanged, v1):** **Solstice** and **Chrono** remain untouched in source, resources, and store assets.
 - **Removed (3 faces):** **Lumen**, **Helio**, and **Eclipse** were removed from the repository and build/upload pipelines.
 
-## Design Diversity (All 13 Faces — Analog v2 Identity)
+## Design Diversity (All 14 Faces)
 
 No two analog dials share the same hand silhouette, dial layout, or complication structure. Every face retains its signature style pillar and custom High-Power motion:
 
@@ -25,20 +26,24 @@ No two analog dials share the same hand silhouette, dial layout, or complication
 | 11 | **Tide** | **v2** | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | Marine | 3 parallax rolling coastal swells + nautical pearl indices + high-contrast maritime leaf hands + buoy-amber seconds | Serene open-sky digital typography over coastal swells |
 | 12 | **Luna** | **v2** | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | Nature | Cratered synodic moon disc + inclined brass orbit + engraved chapter ring + antique Breguet-ring hands | Airy observatory digital time beneath orbiting moon |
 | 13 | **Ember** | **v2** | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | Retro | 1980s ana-digi LCD hybrid: blocky beveled quartz analog chamber + 7-segment seconds sub-window + ghost segments | Full 7-segment vector LCD / VFD quartz digital display |
+| 14 | **Mosaic** | **v1** | `04bf365b-cee7-487f-933f-e675686cb517` | Utility | Flagship modular face (API 5.1.0): 4 on-watch styles (Studio Hybrid, Grid Digital, Chrono Analog, Minimal Editorial), 6 native on-watch complication tiles, Hold-to-Launch | Full native on-watch Watch Face Editor (`<watchface-config>`) |
 
-## Shared Engineering Standards (All 13 Faces)
+## Mosaic Research & Originality Summary
+Inspired by Connect IQ user demand observed in top-rated faces **Lumeo** (multi-layout AMOLED glow, on-watch customization, hold-to-launch, dedicated AOD), **Rondo** / **Rondo Analog** (structured high-density fields without clutter, digital + analog versatility, on-watch color tuning), and 2025–2026 AMOLED bestsellers (*Segment34*, *Glance*, *Data Lover*, *Portal*, *Astra*), **Mosaic** delivers a **100% original** architectural tile design built on Garmin's official `WatchFaceConfig` (API 5.1.0) and `Complications` Hold-to-Launch APIs. Zero names, assets, icons, or code are copied from any third-party face. Full sources and architectural details live in [MOSAIC.md](MOSAIC.md).
+
+## Shared Engineering Standards (All 14 Faces)
 - **Strict High-Power animation lifecycle**: `Timer.Timer` + monotonic `System.getTimer()`, ~12.5–15 fps smooth sweeping seconds strictly while visible & awake; stopped in `onHide()`, `onEnterSleep()`, low-power `onUpdate()`, and `FaceApp.onStop()`.
 - **AMOLED burn-in-safe Always-On Display (AOD)**: Pure OLED black (`#000000`) with dimmed analog hands (no second hand) or dimmed digital time, existing `BurnInShift` minute-step shift, and **exact 0 px diff** after settle.
-- **API 4.2.0-safe & 100% offline**: Strict `-l 3` compilation (0 errors, 0 warnings), `has` guards, zero network calls, zero ANT+, zero `Properties.setValue`/`Storage.setValue`.
-- **No settings drift**: Vesper root XML is generated via `tools/gen_settings.py` (`tools/check_resources.py`); the 12 faces under `faces/` are generated via `tools/gen_face_settings.py` (`tools/check_face_resources.py`).
+- **Strict & 100% offline**: Strict `-l 3` compilation (0 errors, 0 warnings), `has` guards, zero network calls, zero ANT+, zero `Properties.setValue`/`Storage.setValue` (API 4.2.0 for faces 1–13; API 5.1.0 for Mosaic's native Watch Face Editor).
+- **No settings drift**: Vesper root XML is generated via `tools/gen_settings.py` (`tools/check_resources.py`); the 13 faces under `faces/` are generated via `tools/gen_face_settings.py` (`tools/check_face_resources.py`, which also validates `resources/configs/watchface.xml`).
 
 ## Build & Verify
 ```bash
-# Check resources/settings drift + strict -l 3 signed builds for all 13 faces
+# Check resources/settings drift + strict -l 3 signed builds for all 14 faces
 ./tools/build-all.sh
 
 # Build a single face
-./tools/build-all.sh aurora
+./tools/build-all.sh mosaic
 ```
 
-Store listing copy (including Version `2` details) and asset filenames for all 13 faces live in [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md).
+Store listing copy and asset filenames for all 14 faces live in [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md).

@@ -1,11 +1,11 @@
-# Vesper Collection (v2) — Garmin Connect IQ Store invulvelden
+# Vesper Collection (v2 + Mosaic Flagship) — Garmin Connect IQ Store invulvelden
 
-Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**13 faces**: **11 geüpdatete analoge v2-faces** + **2 reeds analoge v1-faces**; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
+Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**14 faces**: **11 geüpdatete analoge v2-faces** + **2 reeds analoge v1-faces** + **1 nieuwe flagship v1-face Mosaic**; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
 
 > **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
-## Vaste antwoorden voor alle 13 faces
-- **Version:** **`2`** voor de 11 analoog geüpdatete faces (Vesper, Meridian, Atlas, Aurora, Pulse, Tempo, Duo, Vantage, Tide, Luna, Ember); **`1`** voor Solstice en Chrono (al analoog, ongewijzigd).
+## Vaste antwoorden voor alle 14 faces
+- **Version:** **`2`** voor de 11 analoog geüpdatete faces (Vesper, Meridian, Atlas, Aurora, Pulse, Tempo, Duo, Vantage, Tide, Luna, Ember); **`1`** voor Solstice en Chrono (al analoog, ongewijzigd) en voor de nieuwe flagship **Mosaic**.
 - **Beta App:** aangevinkt (privé beta, update op bestaande app met dezelfde app-ID en developer key)
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
@@ -550,3 +550,47 @@ Ember v2 introduceert een retro jaren-80 ana-digi layout met een analoge quartz-
 ```
 
 **Afbeeldingen (`docs/assets/`):** `ember-hero-1440x720.png` (557.8 KB) · `ember-cover-500x500.png` (31.3 KB) · `ember-screen-01.png` (16.6 KB — Ana-Digi v2) · `ember-screen-02.png` (15.8 KB — Digital) · `ember-screen-03.png` (4.6 KB — Always-on Analog)
+
+---
+
+## 14. Mosaic — Version 1 (Flagship On-Watch Customizable & Hold to Launch)
+- **Bestand:** `bin/Mosaic.iq` (`upload/Mosaic.iq`)
+- **Manifest AppID:** `04bf365b-cee7-487f-933f-e675686cb517`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Mosaic
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Mosaic is the flagship modular watch face of the Vesper Collection for the Garmin fenix 8 AMOLED (454x454), built from the ground up with native on-watch customization and interactive Hold-to-Launch complications.
+
+Four distinct architectural styles share six recessed obsidian complication tiles that you can customize right on your wrist using the native fenix 8 watch face editor. Switch effortlessly between Studio Hybrid (sculpted faceted analog hands with a crisp digital inset), Grid Digital (bold two-tone modular dashboard), Chrono Analog (full-diameter architectural timepiece with six orbital subdials), and Minimal Editorial (calm high-contrast digital focus with slim perimeter tiles).
+
+Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): customize style, all 6 complication panels, 10 AMOLED accent colors, and 6 high-contrast data colors directly on the watch, with up to 4 saved presets
+- Official Hold-to-Launch navigation on all 6 panels: press and hold any tile to jump straight to its Garmin widget or Connect IQ publisher app
+- Broad complication support: steps, heart rate, battery, weather, temperature, high/low temperature, date, weekday, calendar events, notifications, body battery, stress, calories, floors, active minutes, sunrise and sunset, weekly run/bike distance, altitude, pressure, Pulse Ox, VO2 max, recovery time, respiration rate, training status, plus third-party Connect IQ complications in the top crown panel
+- Smooth 15 fps High-Power motion (sweeping seconds, orbital bezel comet, eased tile progress bars) that pauses automatically in sleep and edit mode
+- Companion settings in Garmin Connect for time format, seconds toggle, date format, tile frames, ambient glow, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display matching your chosen analog or digital style with optional burn-in shift
+
+Mosaic is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Mosaic: 4 native on-watch styles (Studio Hybrid, Grid Digital, Chrono Analog, Minimal Editorial), 6 tap-to-configure and hold-to-launch complication tiles, 10 on-watch accent colors, 6 data colors, smooth High-Power motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Mosaic is de flagship modulaire wijzerplaat van de Vesper Collection voor de Garmin fenix 8 AMOLED (454x454), met volledige on-watch aanpasbaarheid via de native fenix 8 watchface-editor en officiële Hold-to-Launch complicaties. Kies direct op het horloge uit 4 stijlen (Studio Hybrid, Grid Digital, Chrono Analog, Minimal Editorial), 6 vrij toewijsbare complicatie-vlakken, 10 accentkleuren en 6 datakleuren. Houd een vlak ingedrukt op het horloge om de bijbehorende app of widget te openen; tik op een vlak in de watchface-editor om het vlak in te stellen. Inclusief vloeiende High-Power animaties en een puur zwarte, burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `mosaic-hero-1440x720.png` (652.9 KB) · `mosaic-cover-500x500.png` (49.3 KB) · `mosaic-screen-01.png` (33.3 KB — Studio Hybrid) · `mosaic-screen-02.png` (26.0 KB — Grid Digital) · `mosaic-screen-03.png` (49.1 KB — Chrono Analog)
