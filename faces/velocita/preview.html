@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velocita — Flagship Motorsport Cockpit Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #06080c; color: #f7f9fc;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #FF333D; }
+  .sub { margin: 0; color: #8c98a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0c1017; border: 1px solid #1b2330; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #8c98a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Velocita <span>— Flagship Motorsport &amp; Avionics Cockpit Preview</span></h1>
+  <p class="sub">Five on-watch configurable cockpit styles (Apex Tachometer, Pitwall Telemetry, Avionics HUD, Chrono GT, and Full AMOLED Black Pitwall #000000), 16 motorsport accent palettes, 10 data colors, live F1 shift-light LEDs, HR-zone telemetry bar, and 6 chamfered cockpit telemetry pods, rendered at 454 &times; 454 from <code>faces/velocita/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const SIZE = 454, CX = 227, CY = 227;
+const SANS = '"Roboto Condensed Bold", "Roboto Condensed", Arial, sans-serif';
+const SANS_REG = '"Roboto Condensed", "Roboto", Arial, sans-serif';
+const TWO_PI = Math.PI * 2, HALF_PI = Math.PI / 2;
+const DEG_TO_RAD = Math.PI / 180;
+const INV_SQRT2 = Math.SQRT1_2;
+
+const hex = n => "#" + (n & 0xFFFFFF).toString(16).padStart(6, "0");
+const dim = (n, f) => `rgb(${Math.round(((n>>16)&255)*f)},${Math.round(((n>>8)&255)*f)},${Math.round((n&255)*f)})`;
+const dimInt = (n, f) => (Math.round(((n>>16)&255)*f)<<16) | (Math.round(((n>>8)&255)*f)<<8) | Math.round((n&255)*f);
+const lerpCol = (c1, c2, t) => {
+  const r = Math.round(((c1>>16)&255) + (((c2>>16)&255) - ((c1>>16)&255)) * t);
+  const g = Math.round(((c1>>8)&255) + (((c2>>8)&255) - ((c1>>8)&255)) * t);
+  const b = Math.round((c1&255) + ((c2&255) - (c1&255)) * t);
+  return (r << 16) | (g << 8) | b;
+};
+
+const POD_BG = 0x0C1017;
+const POD_BG_TOP = 0x151D2A;
+const MUTED = 0x94A3B8;
+const LED_GREEN = 0x1ED760;
+const LED_AMBER = 0xFF9F1C;
+const HR_ZONE_COLORS = [0x4DB8FF, 0x1ED760, 0xFFE033, 0xFF7A1A, 0xFF333D];
+const TACHY_LABELS = ["60", "400", "300", "240", "200", "150", "120", "100", "80", "70"];
+const TACHY_SECS = [0.0, 9.0, 12.0, 15.0, 18.0, 24.0, 30.0, 36.0, 45.0, 51.4];
+
+const ACCENT_PALETTE = [
+  0xFF333D, 0xFF9F1C, 0x00E5FF, 0xB8FF2C, 0x3385FF, 0xFF6A1A, 0x1ED760, 0xF2C94C,
+  0x9B6BFF, 0xE2E8F0, 0x00E699, 0xFFE033, 0xFF2E7E, 0x7CE8FF, 0x4DB8FF, 0xF8FAFC
+];
+const SECONDARY_PALETTE = [
+  0xFF9F1C, 0xFF333D, 0x389BFF, 0x00E699, 0xFF333D, 0x00C2FF, 0xD4AF37, 0xFF8C24,
+  0x00E5FF, 0xFF333D, 0xB8FF2C, 0xFF6A1A, 0x00E5FF, 0x3385FF, 0xFF7A1A, 0x00E5FF
+];
+
+function harmonicSecondary(acc) {
+  const clean = acc & 0xFFFFFF;
+  const idx = ACCENT_PALETTE.indexOf(clean);
+  if (idx >= 0) return SECONDARY_PALETTE[idx];
+  const r = (clean >> 16) & 255, g = (clean >> 8) & 255, b = clean & 255;
+  const shifted = (Math.floor((r*72 + b*28)/100)<<16) | (Math.floor((g*76 + r*24)/100)<<8) | Math.floor((b*72 + g*28)/100);
+  return lerpCol(shifted, 0xFFFFFF, 0.16);
+}
+
+const isPureBlackStyle = id => (id === 5);
+const baseLayoutStyle = id => (id === 5 ? 2 : id);
+
+const RECTS = {
+  1: [
+    [157,  54, 140, 36, 10, 1],
+    [ 38, 158,  88, 92, 10, 2],
+    [328, 158,  88, 92, 10, 2],
+    [ 76, 296,  94, 62,  9, 0],
+    [180, 308,  94, 62,  9, 0],
+    [284, 296,  94, 62,  9, 0]
+  ],
+  2: [
+    [149,  68, 156, 36, 10, 1],
+    [ 44, 234, 114, 60,  9, 0],
+    [170, 234, 114, 60,  9, 0],
+    [296, 234, 114, 60,  9, 0],
+    [ 88, 306, 132, 62, 10, 0],
+    [234, 306, 132, 62, 10, 0]
+  ],
+  3: [
+    [108,  62, 112, 48,  6, 4],
+    [234,  62, 112, 48,  6, 4],
+    [ 30, 174,  78, 92,  7, 2],
+    [346, 174,  78, 92,  7, 2],
+    [100, 316, 118, 52,  6, 4],
+    [236, 316, 118, 52,  6, 4]
+  ],
+  4: [
+    [180,  58,  94, 54, 22, 3],
+    [ 60, 138,  86, 58, 22, 3],
+    [308, 138,  86, 58, 22, 3],
+    [ 60, 258,  86, 58, 22, 3],
+    [180, 342,  94, 54, 22, 3],
+    [308, 258,  86, 58, 22, 3]
+  ]
+};
+
+const SAMPLE_SLOTS = [
+  { val: "86%",  lbl: "BAT",   frac: 0.86, icon: 1 },
+  { val: "138",  lbl: "HR",    frac: 0.65, icon: 3 },
+  { val: "8.4K", lbl: "STEPS", frac: 0.84, icon: 2 },
+  { val: "1840", lbl: "KCAL",  frac: 0.76, icon: 6 },
+  { val: "78",   lbl: "BODY",  frac: 0.78, icon: 5 },
+  { val: "19°",  lbl: "TEMP",  frac: -1,   icon: 4 }
+];
+
+function buildPalette(acc, dataCol, pureBlack) {
+  const sec = harmonicSecondary(acc);
+  const lblCol = lerpCol(MUTED, sec, 0.18);
+  return {
+    acc, sec, data: dataCol, pureBlack,
+    accBright: lerpCol(acc, 0xFFFFFF, 0.42),
+    accDim55: dimInt(acc, 0.55),
+    accDim30: dimInt(acc, 0.30),
+    secDim65: dimInt(sec, 0.65),
+    secDim40: dimInt(sec, 0.40),
+    secDim22: dimInt(sec, 0.22),
+    dataDim55: dimInt(dataCol, 0.55),
+    dataDim34: dimInt(dataCol, 0.34),
+    lblCol,
+    mutedDim68: dimInt(lblCol, 0.68),
+    mutedDim44: dimInt(lblCol, 0.44),
+    mutedDim24: dimInt(lblCol, 0.24),
+    bgRing1: 0x05070B,
+    bgRing2: 0x080B11,
+    bgRing3: 0x0B0F17,
+    bgRing4: 0x0E131D,
+    carbonTwillA: 0x121823,
+    carbonTwillB: 0x0C1018,
+    carbonSpec: lerpCol(0x161D29, acc, 0.04),
+    dialPlate: lerpCol(0x0B0F16, acc, 0.04),
+    dialPlateInner: lerpCol(0x101621, sec, 0.05),
+    podFillBot: lerpCol(POD_BG, sec, 0.04),
+    podFillTop: lerpCol(POD_BG_TOP, acc, 0.06),
+    podBorderOuter: lerpCol(0x2B3647, acc, 0.36),
+    podBorderInner: 0x06080D,
+    podSpec: lerpCol(sec, 0xFFFFFF, 0.40),
+    bezelRingFill: 0x10151F,
+    bezelRimBright: lerpCol(0x344256, sec, 0.26),
+    blackPodBorder: lerpCol(dimInt(acc, 0.66), sec, 0.24),
+    blackPodSpec: lerpCol(acc, 0xFFFFFF, 0.46),
+    ledOffFill: 0x171D28
+  };
+}
+
+function chamferPath(ctx, x, y, w, h, c) {
+  const cc = Math.min(c, Math.floor(h / 3));
+  ctx.beginPath();
+  ctx.moveTo(x + cc, y);
+  ctx.lineTo(x + w - cc, y);
+  ctx.lineTo(x + w, y + cc);
+  ctx.lineTo(x + w, y + h - cc);
+  ctx.lineTo(x + w - cc, y + h);
+  ctx.lineTo(x + cc, y + h);
+  ctx.lineTo(x, y + h - cc);
+  ctx.lineTo(x, y + cc);
+  ctx.closePath();
+}
+
+function drawDiamond(ctx, cx, cy, r, col) {
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx, cy + r);
+  ctx.lineTo(cx - r, cy);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMicroIcon(ctx, kind, cx, cy, s, col) {
+  ctx.strokeStyle = hex(col);
+  ctx.fillStyle = hex(col);
+  ctx.lineWidth = 1.2;
+  if (kind === 1) {
+    const bw = Math.max(6, Math.round(9 * s)), bh = Math.max(4, Math.round(5 * s));
+    ctx.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh);
+    ctx.fillRect(cx + bw / 2, cy - 1.2, 2, 2.6);
+    ctx.fillRect(cx - bw / 2 + 1.8, cy - bh / 2 + 1.2, bw * 0.55, bh - 2.4);
+  } else if (kind === 2) {
+    const dr = Math.max(1.5, 2 * s);
+    ctx.beginPath(); ctx.arc(cx - 2 * s, cy - 1 * s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 2 * s, cy + 2 * s, dr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 3 * s, cy - 4 * s); ctx.lineTo(cx - 1 * s, cy - 4 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 1 * s, cy - 1 * s); ctx.lineTo(cx + 3 * s, cy - 1 * s); ctx.stroke();
+  } else if (kind === 3) {
+    const hr = Math.max(2, 2.2 * s);
+    ctx.beginPath(); ctx.arc(cx - hr + 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + hr - 1, cy - 1, hr, 0, TWO_PI); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 2 * hr + 1, cy);
+    ctx.lineTo(cx + 2 * hr - 1, cy);
+    ctx.lineTo(cx, cy + 4.5 * s);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 4) {
+    const br = Math.max(2, 2.3 * s);
+    ctx.beginPath(); ctx.arc(cx, cy + 2 * s, br, 0, TWO_PI); ctx.fill();
+    ctx.lineWidth = Math.max(1.4, 2 * s);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 4 * s); ctx.lineTo(cx, cy + 2 * s); ctx.stroke();
+  } else if (kind === 5) {
+    ctx.lineWidth = Math.max(1.4, 1.8 * s);
+    ctx.beginPath();
+    ctx.moveTo(cx + 1 * s, cy - 4 * s);
+    ctx.lineTo(cx - 2 * s, cy);
+    ctx.lineTo(cx + 2 * s, cy);
+    ctx.lineTo(cx - 1 * s, cy + 4 * s);
+    ctx.stroke();
+  } else if (kind === 6) {
+    drawDiamond(ctx, cx, cy, 4 * s, col);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(cx, cy + 0.8, 1.1, 0, TWO_PI); ctx.fill();
+  }
+}
+
+function drawRadialBaton(ctx, cx, cy, ang, r0, r1, hw, col) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa * hw, py = ca * hw;
+  const x0 = cx + ca * r0, y0 = cy + sa * r0, x1 = cx + ca * r1, y1 = cy + sa * r1;
+  ctx.fillStyle = hex(col);
+  ctx.beginPath();
+  ctx.moveTo(x0 + px, y0 + py);
+  ctx.lineTo(x1 + px, y1 + py);
+  ctx.lineTo(x1 - px, y1 - py);
+  ctx.lineTo(x0 - px, y0 - py);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawFacetedBlade(ctx, cx, cy, ang, len, tail, hw, colLight, colDark) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const bx = cx - ca * tail, by = cy - sa * tail;
+  const midX = cx + ca * (len * 0.25), midY = cy + sa * (len * 0.25);
+  const tx = cx + ca * len, ty = cy + sa * len;
+  const thw = hw * 0.42;
+  ctx.fillStyle = colLight;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(bx + px * thw, by + py * thw);
+  ctx.lineTo(midX + px * hw, midY + py * hw);
+  ctx.lineTo(tx, ty);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = colDark;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(tx, ty);
+  ctx.lineTo(midX - px * hw, midY - py * hw);
+  ctx.lineTo(bx - px * thw, by - py * thw);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawMotorsportHand(ctx, cx, cy, ang, len, tail, hw, colLight, colDark, lumeCol, tipCol, pureBlack, heavyHalo) {
+  if (heavyHalo) {
+    drawFacetedBlade(ctx, cx, cy, ang, len + 2, tail + 2, hw + 2, "#000000", "#000000");
+  } else if (!pureBlack) {
+    drawFacetedBlade(ctx, cx + 1, cy + 2, ang, len, tail, hw + 0.5, "#04060A", "#04060A");
+  }
+  drawFacetedBlade(ctx, cx, cy, ang, len, tail, hw, colLight, colDark);
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  ctx.strokeStyle = hex(lumeCol); ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * (len * 0.16), cy + sa * (len * 0.16));
+  ctx.lineTo(cx + ca * (len * 0.72), cy + sa * (len * 0.72));
+  ctx.stroke();
+  const tipBase = len * 0.80, tipHw = hw * 0.34;
+  ctx.fillStyle = hex(tipCol);
+  ctx.beginPath();
+  ctx.moveTo(cx + ca * len, cy + sa * len);
+  ctx.lineTo(cx + ca * tipBase + px * tipHw, cy + sa * tipBase + py * tipHw);
+  ctx.lineTo(cx + ca * tipBase - px * tipHw, cy + sa * tipBase - py * tipHw);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawChronoSweepHand(ctx, cx, cy, ang, len, tail, p) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
+  const tx = cx + ca * len, ty = cy + sa * len;
+  const bx = cx - ca * tail, by = cy - sa * tail;
+  if (!p.pureBlack) {
+    ctx.strokeStyle = hex(p.accDim30); ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+  }
+  ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.fillStyle = hex(p.acc);
+  ctx.beginPath();
+  ctx.moveTo(cx - ca * (tail * 0.45), cy - sa * (tail * 0.45));
+  ctx.lineTo(bx + px * 3.6, by + py * 3.6);
+  ctx.lineTo(bx - px * 3.6, by - py * 3.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(tx, ty, 2.2, 0, TWO_PI); ctx.fill();
+}
+
+function drawCenterPinion(ctx, cx, cy, capR, p) {
+  ctx.fillStyle = hex(p.pureBlack ? p.sec : p.bezelRimBright);
+  ctx.beginPath(); ctx.arc(cx, cy, capR + 1, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.acc);
+  ctx.beginPath(); ctx.arc(cx, cy, capR - 1, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#000000";
+  ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, capR / 2), 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(cx - 1, cy - 1, 1, 0, TWO_PI); ctx.fill();
+}
+
+function drawCarbonBackdrop(ctx, p, maxWeaveR) {
+  if (p.pureBlack) return;
+  ctx.fillStyle = hex(p.bgRing1); ctx.beginPath(); ctx.arc(CX, CY, 224, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing2); ctx.beginPath(); ctx.arc(CX, CY, 198, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing3); ctx.beginPath(); ctx.arc(CX, CY, 166, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = hex(p.bgRing4); ctx.beginPath(); ctx.arc(CX, CY, 130, 0, TWO_PI); ctx.fill();
+
+  const rMax = maxWeaveR, r2 = rMax * rMax, step = 14;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = hex(p.carbonTwillA);
+  for (let u = -rMax + step; u < rMax; u += step) {
+    const rem = r2 - u * u;
+    if (rem > 16) {
+      const hl = Math.sqrt(rem);
+      ctx.beginPath();
+      ctx.moveTo(CX + (u - hl) * INV_SQRT2, CY + (-u - hl) * INV_SQRT2);
+      ctx.lineTo(CX + (u + hl) * INV_SQRT2, CY + (-u + hl) * INV_SQRT2);
+      ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = hex(p.carbonTwillB);
+  for (let u = -rMax + step; u < rMax; u += step) {
+    const rem = r2 - u * u;
+    if (rem > 16) {
+      const hl = Math.sqrt(rem);
+      ctx.beginPath();
+      ctx.moveTo(CX + (u - hl) * INV_SQRT2, CY + (u + hl) * INV_SQRT2);
+      ctx.lineTo(CX + (u + hl) * INV_SQRT2, CY + (u - hl) * INV_SQRT2);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = hex(p.carbonSpec);
+  const pitch = 28, lim = Math.floor(rMax - 12), lim2 = lim * lim;
+  let rowIdx = 0;
+  for (let dy = -lim; dy <= lim; dy += pitch) {
+    const xOff = (rowIdx % 2 === 0) ? 0 : pitch / 2;
+    for (let dx = -lim + xOff; dx <= lim; dx += pitch) {
+      if (dx * dx + dy * dy <= lim2) ctx.fillRect(CX + dx, CY + dy, 3, 1);
+    }
+    rowIdx++;
+  }
+}
+
+function drawTangentialPill(ctx, px, py, ca, sa, tx, ty, hl, ht, fillCol, strokeCol) {
+  ctx.beginPath();
+  ctx.moveTo(px - tx * hl - ca * ht, py - ty * hl - sa * ht);
+  ctx.lineTo(px + tx * hl - ca * ht, py + ty * hl - sa * ht);
+  ctx.lineTo(px + tx * hl + ca * ht, py + ty * hl + sa * ht);
+  ctx.lineTo(px - tx * hl + ca * ht, py - ty * hl + sa * ht);
+  ctx.closePath();
+  if (fillCol !== null) { ctx.fillStyle = fillCol; ctx.fill(); }
+  if (strokeCol !== null) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke(); }
+}
+
+function drawShiftLightArc(ctx, p, count, r, startDeg, endDeg, rpmLevel) {
+  const litCount = Math.max(1, Math.min(count, Math.round(rpmLevel * count)));
+  const hl = count <= 10 ? 5.4 : 4.8, ht = 2.9;
+  for (let i = 0; i < count; i++) {
+    const t = count > 1 ? i / (count - 1) : 0.5;
+    const gDeg = startDeg + (endDeg - startDeg) * t;
+    const rad = -gDeg * DEG_TO_RAD;
+    const ca = Math.cos(rad), sa = Math.sin(rad), tx = -sa, ty = ca;
+    const px = CX + ca * r, py = CY + sa * r;
+    const tierCol = t < 0.38 ? LED_GREEN : (t < 0.72 ? LED_AMBER : p.acc);
+    const isLit = i < litCount;
+    const isLead = i === litCount - 1;
+    if (isLit) {
+      const col = isLead ? lerpCol(tierCol, 0xFFFFFF, 0.38) : tierCol;
+      if (!p.pureBlack) {
+        drawTangentialPill(ctx, px, py, ca, sa, tx, ty, hl + 1.6, ht + 1.4, dim(tierCol, 0.32), null);
+      }
+      drawTangentialPill(ctx, px, py, ca, sa, tx, ty, hl, ht, hex(col), null);
+      if (isLead) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(px, py, 1.6, 0, TWO_PI); ctx.fill();
+      }
+    } else if (p.pureBlack) {
+      drawTangentialPill(ctx, px, py, ca, sa, tx, ty, hl, ht, "#000000", "#232A36");
+    } else {
+      drawTangentialPill(ctx, px, py, ca, sa, tx, ty, hl, ht, hex(p.ledOffFill), null);
+    }
+  }
+}
+
+function drawHrZoneStrip(ctx, y, totalW, hrFrac, p) {
+  const x0 = CX - totalW / 2, segs = 5, gap = 4;
+  const segW = Math.floor((totalW - gap * (segs - 1)) / segs), segH = 6;
+  const clamped = Math.max(0, Math.min(1, hrFrac));
+  const activeZone = Math.min(4, Math.floor(clamped * 5));
+  let sx = x0;
+  for (let z = 0; z < segs; z++) {
+    const zCol = HR_ZONE_COLORS[z];
+    if (z < activeZone) ctx.fillStyle = dim(zCol, 0.78);
+    else if (z === activeZone) ctx.fillStyle = hex(lerpCol(zCol, 0xFFFFFF, 0.16));
+    else ctx.fillStyle = dim(zCol, p.pureBlack ? 0.16 : 0.22);
+    ctx.fillRect(sx, y - segH / 2, segW, segH);
+    sx += segW + gap;
+  }
+  const markerX = x0 + Math.round(totalW * clamped);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(markerX - 1, y - segH / 2 - 2, 3, segH + 4);
+  ctx.fillStyle = hex(lerpCol(HR_ZONE_COLORS[activeZone], 0xFFFFFF, 0.25));
+  ctx.beginPath(); ctx.arc(x0 + totalW + 10, y, 3, 0, TWO_PI); ctx.fill();
+}
+
+function drawPerimeterRaceTrack(ctx, p, smoothSec) {
+  const rOut = 223;
+  ctx.strokeStyle = hex(p.pureBlack ? p.accDim30 : p.bezelRimBright);
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+    if (i % 15 === 0) {
+      drawRadialBaton(ctx, CX, CY, a, rOut - 9, rOut - 1, 1.8, i === 0 ? lerpCol(p.acc, 0xFFFFFF, 0.20) : p.acc);
+    } else if (i % 5 === 0) {
+      drawRadialBaton(ctx, CX, CY, a, rOut - 6.5, rOut - 1, 1.2, p.mutedDim68);
+    } else {
+      ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(CX + ca * (rOut - 4), CY + sa * (rOut - 4));
+      ctx.lineTo(CX + ca * (rOut - 1), CY + sa * (rOut - 1));
+      ctx.stroke();
+    }
+  }
+  const rDot = 219;
+  const aHead = (smoothSec / 60) * TWO_PI - HALF_PI;
+  const aTail = aHead - 18 * DEG_TO_RAD;
+  ctx.strokeStyle = hex(p.secDim65); ctx.lineWidth = 2; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(CX, CY, rDot, aTail, aHead); ctx.stroke();
+  const dx = CX + Math.cos(aHead) * rDot, dy = CY + Math.sin(aHead) * rDot;
+  ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(dx, dy, 4, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(dx, dy, 2, 0, TWO_PI); ctx.fill();
+}
+
+function drawDateEyebrow(ctx, y, p) {
+  ctx.font = `700 15px ${SANS}`;
+  ctx.fillStyle = hex(p.pureBlack ? p.data : p.lblCol);
+  ctx.fillText("TUE 29 DEC", CX, y);
+  const tw = ctx.measureText("TUE 29 DEC").width;
+  ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(CX - tw / 2 - 22, y); ctx.lineTo(CX - tw / 2 - 8, y);
+  ctx.moveTo(CX + tw / 2 + 8, y); ctx.lineTo(CX + tw / 2 + 22, y);
+  ctx.stroke();
+}
+
+function drawRotatedSeg(ctx, cx, cy, cr, sr, x0, y0, x1, y1) {
+  ctx.beginPath();
+  ctx.moveTo(cx + x0 * cr - y0 * sr, cy + x0 * sr + y0 * cr);
+  ctx.lineTo(cx + x1 * cr - y1 * sr, cy + x1 * sr + y1 * cr);
+  ctx.stroke();
+}
+
+function drawPods(ctx, baseStyle, p, slots) {
+  const rects = RECTS[baseStyle];
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < 6; i++) {
+    const [x, y, w, h, rad, variant] = rects[i];
+    const slot = slots[i];
+    const hasBar = slot.frac >= 0;
+    const iconCol = (i % 2 === 0) ? p.acc : p.sec;
+
+    if (variant === 3) {
+      if (p.pureBlack) {
+        ctx.fillStyle = "#000000";
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+        ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+      } else {
+        ctx.fillStyle = "#04060A";
+        ctx.beginPath(); ctx.roundRect(x - 1, y - 1, w + 2, h + 2, rad + 1); ctx.fill();
+        ctx.fillStyle = hex(p.podFillBot);
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+        ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+        ctx.strokeStyle = dim(p.sec, 0.20); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(x + 3, y + 3, w - 6, h - 6, Math.max(2, rad - 3)); ctx.stroke();
+        const sp = Math.max(6, rad);
+        if (w > sp * 2 + 8) {
+          ctx.strokeStyle = dim(p.podSpec, 0.65); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x + sp, y + 1); ctx.lineTo(x + w - sp, y + 1); ctx.stroke();
+        }
+      }
+    } else {
+      const c = Math.min(rad, Math.floor(h / 3));
+      if (p.pureBlack) {
+        chamferPath(ctx, x, y, w, h, c);
+        ctx.fillStyle = "#000000"; ctx.fill();
+        ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 1.2; ctx.stroke();
+        if (w > c * 2 + 8) {
+          ctx.strokeStyle = hex(p.blackPodSpec); ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w - c, y); ctx.stroke();
+        }
+      } else {
+        chamferPath(ctx, x, y, w, h, c);
+        ctx.fillStyle = hex(p.podFillBot); ctx.fill();
+        if (c >= 4 && w > c * 2 + 6) {
+          ctx.fillStyle = hex(p.podFillTop);
+          ctx.beginPath();
+          ctx.moveTo(x + c, y + 1);
+          ctx.lineTo(x + w - c, y + 1);
+          ctx.lineTo(x + w - 1, y + c);
+          ctx.lineTo(x + 1, y + c);
+          ctx.closePath();
+          ctx.fill();
+        }
+        chamferPath(ctx, x, y, w, h, c);
+        ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 1.1; ctx.stroke();
+        if (w > c * 2 + 8) {
+          ctx.strokeStyle = dim(p.podSpec, 0.70); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x + c, y + 1); ctx.lineTo(x + w - c, y + 1); ctx.stroke();
+        }
+      }
+      if (variant === 4) {
+        const br = 7;
+        ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + c, y); ctx.lineTo(x + c + br, y);
+        ctx.moveTo(x + w - c - br, y); ctx.lineTo(x + w - c, y);
+        ctx.moveTo(x + c, y + h); ctx.lineTo(x + c + br, y + h);
+        ctx.moveTo(x + w - c - br, y + h); ctx.lineTo(x + w - c, y + h);
+        ctx.stroke();
+      }
+    }
+
+    const isNarrow = w <= 92;
+    const valSize = ((slot.val.length >= 5 && isNarrow) || slot.val.length >= 6) ? 17 : 22;
+    const mcx = x + w / 2;
+
+    if (variant === 1) {
+      const midY = hasBar ? (y + h * 0.41) : (y + h / 2);
+      drawMicroIcon(ctx, slot.icon, x + w * 0.15, midY, 1.0, iconCol);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11.5px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, x + w * 0.35, midY);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, x + w * 0.72, midY);
+    } else if (variant === 2) {
+      drawMicroIcon(ctx, slot.icon, mcx, y + h * 0.18, 1.0, iconCol);
+      ctx.fillStyle = hex(p.data); ctx.font = `700 ${valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, y + h * 0.46);
+      ctx.fillStyle = hex(p.lblCol); ctx.font = `400 11.5px ${SANS_REG}`;
+      ctx.fillText(slot.lbl, mcx, y + h * 0.73);
+    } else {
+      const isCompact = variant === 4;
+      const valY = y + h * (hasBar ? (isCompact ? 0.31 : 0.34) : 0.39);
+      const lblY = y + h * (hasBar ? (isCompact ? 0.65 : 0.67) : 0.72);
+      ctx.fillStyle = hex(p.data);
+      ctx.font = `700 ${isCompact ? 17 : valSize}px ${SANS}`;
+      ctx.fillText(slot.val, mcx, valY);
+      ctx.font = `400 11.5px ${SANS_REG}`;
+      const lw = ctx.measureText(slot.lbl).width;
+      if (slot.icon && w >= 88) {
+        drawMicroIcon(ctx, slot.icon, mcx - lw / 2 - 5, lblY, 0.88, iconCol);
+        ctx.fillStyle = hex(p.lblCol);
+        ctx.fillText(slot.lbl, mcx + 5, lblY);
+      } else {
+        ctx.fillStyle = hex(p.lblCol);
+        ctx.fillText(slot.lbl, mcx, lblY);
+      }
+    }
+
+    if (hasBar) {
+      const pad = Math.floor(w * (variant === 1 ? 0.14 : 0.15));
+      const barW = w - pad * 2, barY = y + h - 7;
+      if (barW > 12) {
+        const segs = barW >= 84 ? 8 : 6, gap = 2;
+        const segW = Math.max(3, Math.floor((barW - gap * (segs - 1)) / segs));
+        const lit = Math.floor(slot.frac * segs + 0.45);
+        let sx = x + pad;
+        for (let sIdx = 0; sIdx < segs; sIdx++) {
+          ctx.fillStyle = hex(sIdx < lit ? (sIdx >= segs - 2 ? p.acc : p.sec) : p.accDim30);
+          ctx.fillRect(sx, barY, segW, 3);
+          sx += segW + gap;
+        }
+      }
+    }
+  }
+}
+
+function drawFace(ctx, o) {
+  const styleId = o.style || 1;
+  const pureBlack = o.pureBlack !== undefined ? o.pureBlack : isPureBlackStyle(styleId);
+  const baseStyle = baseLayoutStyle(styleId);
+  const acc = o.acc !== undefined ? o.acc : 0xFF333D;
+  const dataCol = o.data !== undefined ? o.data : 0xF7F9FC;
+  const p = buildPalette(acc, dataCol, pureBlack);
+  const slots = o.slots || SAMPLE_SLOTS;
+  const smoothSec = o.sec !== undefined ? o.sec : 44.0;
+  const secFrac = smoothSec / 60;
+  const hrFrac = 0.65;
+  const hour = 10, min = 9;
+
+  ctx.save();
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+  if (o.aod) {
+    const ax = CX + 3, ay = CY - 3;
+    const isAnalog = (baseStyle === 1 || baseStyle === 4);
+    if (isAnalog) {
+      const rDial = 136;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+        const len = i % 3 === 0 ? 12 : 6;
+        const isRed = (i === 0 || i === 2 || i === 3 || i === 4);
+        ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+        ctx.strokeStyle = hex(isRed ? p.accDim55 : p.mutedDim44);
+        ctx.beginPath(); ctx.moveTo(ax + ca * (rDial - len), ay + sa * (rDial - len)); ctx.lineTo(ax + ca * rDial, ay + sa * rDial); ctx.stroke();
+      }
+      const minF = min / 60, hrF = (hour + minF) / 12;
+      drawFacetedBlade(ctx, ax, ay, hrF * TWO_PI - HALF_PI, rDial * 0.56, 12, 5.0, hex(p.dataDim55), hex(p.dataDim34));
+      drawFacetedBlade(ctx, ax, ay, minF * TWO_PI - HALF_PI, rDial * 0.84, 14, 3.8, hex(p.accDim55), hex(p.secDim22));
+      ctx.fillStyle = hex(p.accDim55); ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(ax, ay, 2, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 15px ${SANS}`;
+      ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 164);
+    } else {
+      ctx.fillStyle = hex(p.dataDim55); ctx.font = `700 84px ${SANS}`;
+      ctx.fillText("10:09", ax, ay - 14);
+      const barW = 110, segW = Math.floor((barW - 12) / 5), bx = ax - barW / 2, by = ay + 44;
+      for (let z = 0; z < 5; z++) {
+        ctx.fillStyle = hex(z === 4 ? p.accDim55 : p.mutedDim44);
+        ctx.fillRect(bx + z * (segW + 3), by, segW, 2);
+      }
+      ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 15px ${SANS}`;
+      ctx.fillText("TUE 29 DEC  \u00B7  86%", ax, ay + 74);
+    }
+    ctx.restore();
+    return;
+  }
+
+  if (baseStyle === 1) {
+    // Style 1: Apex Tachometer
+    drawCarbonBackdrop(ctx, p, 204);
+
+    const rOut = 223, rTrack = 214, rIn = 206;
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = p.pureBlack ? "#161B24" : "#131924"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(CX, CY, rTrack, 135 * DEG_TO_RAD, 405 * DEG_TO_RAD); ctx.stroke();
+
+    // Redline sector (25 deg CW to 315 deg -> Canvas2D -25 deg to +45 deg)
+    ctx.strokeStyle = dim(p.acc, 0.34); ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(CX, CY, rTrack, -25 * DEG_TO_RAD, 45 * DEG_TO_RAD); ctx.stroke();
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, CY, rTrack + 2, -25 * DEG_TO_RAD, 45 * DEG_TO_RAD); ctx.stroke();
+
+    // Live RPM/seconds sweep arc
+    const sweepEndRad = (135 + secFrac * 270) * DEG_TO_RAD;
+    ctx.strokeStyle = hex(secFrac >= 0.74 ? p.acc : p.sec); ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(CX, CY, rTrack, 135 * DEG_TO_RAD, sweepEndRad); ctx.stroke();
+    const hx = CX + Math.cos(sweepEndRad) * rTrack, hy = CY + Math.sin(sweepEndRad) * rTrack;
+    ctx.fillStyle = hex(p.acc); ctx.beginPath(); ctx.arc(hx, hy, 4, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(hx, hy, 2, 0, TWO_PI); ctx.fill();
+
+    // 45 graduated tachometer ticks
+    for (let i = 0; i <= 45; i++) {
+      const u = i / 45, gDeg = 225 - u * 270, rad = -gDeg * DEG_TO_RAD;
+      const ca = Math.cos(rad), sa = Math.sin(rad);
+      const isMajor = i % 5 === 0, isRedline = u >= 0.74;
+      if (isMajor) {
+        drawRadialBaton(ctx, CX, CY, rad, rIn, rOut, isRedline ? 2.0 : 1.6, isRedline ? p.acc : ((i === 0 || i === 25) ? p.data : p.mutedDim68));
+      } else {
+        ctx.strokeStyle = hex(isRedline ? p.accDim55 : p.mutedDim24); ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(CX + ca * (rOut - 6), CY + sa * (rOut - 6));
+        ctx.lineTo(CX + ca * rOut, CY + sa * rOut);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = hex(p.mutedDim44); ctx.font = `700 10.5px ${SANS}`;
+    ctx.fillText("RPM x1000", CX, 400);
+
+    drawShiftLightArc(ctx, p, 10, 197, 128, 52, Math.min(1, 0.18 + 0.70 * secFrac + 0.16 * hrFrac));
+    drawDateEyebrow(ctx, 102, p);
+    drawPods(ctx, 1, p, slots);
+
+    const dcy = 202, rDial = 86;
+    if (p.pureBlack) {
+      ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.accDim30); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial - 5, 0, TWO_PI); ctx.stroke();
+    } else {
+      ctx.fillStyle = "#030508"; ctx.beginPath(); ctx.arc(CX, dcy, rDial + 4, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.dialPlate); ctx.beginPath(); ctx.arc(CX, dcy, rDial, 0, TWO_PI); ctx.fill();
+      ctx.fillStyle = hex(p.dialPlateInner); ctx.beginPath(); ctx.arc(CX, dcy, rDial * 0.70, 0, TWO_PI); ctx.fill();
+      ctx.strokeStyle = hex(lerpCol(p.dialPlate, p.sec, 0.14)); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial * 0.76, 0, TWO_PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial * 0.44, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.podBorderInner); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial - 2, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.podSpec); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, dcy, rDial, -118 * DEG_TO_RAD, -86 * DEG_TO_RAD); ctx.stroke();
+    }
+
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, dcy, rDial - 5, -30 * DEG_TO_RAD, 30 * DEG_TO_RAD); ctx.stroke();
+
+    for (let k = 0; k < 60; k++) {
+      const a = (k / 60) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+      if (k % 5 === 0) {
+        const isCard = k % 15 === 0, inRed = k >= 10 && k <= 20;
+        if (k === 0) {
+          const c12 = lerpCol(p.acc, 0xFFFFFF, 0.18);
+          drawRadialBaton(ctx, CX, dcy, a - 0.036, rDial - 14, rDial - 3, 1.6, c12);
+          drawRadialBaton(ctx, CX, dcy, a + 0.036, rDial - 14, rDial - 3, 1.6, c12);
+        } else {
+          drawRadialBaton(ctx, CX, dcy, a, isCard ? rDial - 13 : rDial - 8.5, rDial - 3, isCard ? 2.1 : 1.3, inRed ? p.acc : (isCard ? p.data : p.secDim65));
+        }
+      } else if (!p.pureBlack || k % 2 === 0) {
+        ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(CX + ca * (rDial - 5), dcy + sa * (rDial - 5)); ctx.lineTo(CX + ca * (rDial - 2), dcy + sa * (rDial - 2)); ctx.stroke();
+      }
+    }
+
+    const insetY = dcy + 34;
+    if (!p.pureBlack) {
+      chamferPath(ctx, CX - 46, insetY - 13, 92, 26, 6);
+      ctx.fillStyle = "#06090F"; ctx.fill();
+      ctx.strokeStyle = hex(lerpCol(p.podBorderOuter, p.sec, 0.25)); ctx.lineWidth = 1; ctx.stroke();
+    } else {
+      ctx.strokeStyle = hex(p.accDim55); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(CX - 30, insetY - 15); ctx.lineTo(CX + 30, insetY - 15); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.data); ctx.font = `700 27px ${SANS}`;
+    ctx.fillText("10:09", CX, insetY);
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 11.5px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), CX, dcy + 56);
+
+    const minF = (min + secFrac) / 60, hrF = (hour + minF) / 12;
+    drawMotorsportHand(ctx, CX, dcy, hrF * TWO_PI - HALF_PI, rDial * 0.56, 13, 5.4, hex(p.data), dim(p.data, 0.50), p.sec, p.acc, p.pureBlack, false);
+    drawMotorsportHand(ctx, CX, dcy, minF * TWO_PI - HALF_PI, rDial * 0.82, 15, 4.1, "#FFFFFF", hex(lerpCol(p.sec, 0xFFFFFF, 0.30)), p.acc, p.acc, p.pureBlack, false);
+    drawChronoSweepHand(ctx, CX, dcy, secFrac * TWO_PI - HALF_PI, rDial * 0.88, 20, p);
+    drawCenterPinion(ctx, CX, dcy, 6, p);
+  } else if (baseStyle === 2) {
+    // Style 2 (Pitwall Telemetry) & Style 5 (AMOLED Black Pitwall #000000)
+    drawCarbonBackdrop(ctx, p, 212);
+    drawPerimeterRaceTrack(ctx, p, smoothSec);
+    drawShiftLightArc(ctx, p, 12, 200, 140, 40, Math.min(1, 0.16 + 0.68 * secFrac + 0.18 * hrFrac));
+    drawDateEyebrow(ctx, 50, p);
+
+    ctx.font = `700 94px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    const colonGap = 22, totalW = hhW + colonGap + mmW, startX = CX - totalW / 2 - 16, ty = 156;
+    const mmCx = startX + hhW + colonGap + mmW / 2;
+
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, ty);
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", mmCx, ty);
+
+    const colX = startX + hhW + colonGap / 2;
+    ctx.fillStyle = hex(lerpCol(p.sec, p.accBright, 0.65));
+    ctx.fillRect(colX - 2, ty - 21.5, 6, 9);
+    ctx.fillRect(colX - 4, ty + 9.5, 6, 9);
+
+    const sx = Math.min(startX + totalW + 30, 394);
+    const bw = 46, bh = 40, bx = sx - bw / 2, by = ty + 6 - bh / 2, bc = 7;
+    chamferPath(ctx, bx, by, bw, bh, bc);
+    if (p.pureBlack) {
+      ctx.fillStyle = "#000000"; ctx.fill();
+      ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = hex(p.blackPodSpec); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(bx + bc, by); ctx.lineTo(bx + bw - bc, by); ctx.stroke();
+    } else {
+      ctx.fillStyle = hex(p.podFillBot); ctx.fill();
+      ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.strokeStyle = hex(p.podSpec); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(bx + bc, by + 1); ctx.lineTo(bx + bw - bc, by + 1); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
+    ctx.fillText(String(Math.round(smoothSec)).padStart(2, "0"), sx, by + bh * 0.41);
+    ctx.fillStyle = hex(p.accDim30); ctx.fillRect(bx + 6, by + bh - 7, bw - 12, 2);
+    ctx.fillStyle = hex(p.sec); ctx.fillRect(bx + 6, by + bh - 7, Math.round((bw - 12) * secFrac), 2);
+
+    drawHrZoneStrip(ctx, 212, 268, hrFrac, p);
+    drawPods(ctx, 2, p, slots);
+  } else if (baseStyle === 3) {
+    // Style 3: Avionics HUD
+    drawCarbonBackdrop(ctx, p, 206);
+    const rOut = 223, rRing = 213;
+    ctx.strokeStyle = hex(p.pureBlack ? p.accDim30 : p.mutedDim24); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = hex(p.mutedDim24);
+    ctx.beginPath(); ctx.arc(CX, CY, rRing, 0, TWO_PI); ctx.stroke();
+
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+      if (i % 18 === 0) {
+        drawRadialBaton(ctx, CX, CY, a, rRing - 2, rOut, 1.8, p.acc);
+      } else if (i % 6 === 0) {
+        ctx.strokeStyle = hex(p.secDim65); ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(CX + ca * (rRing + 1), CY + sa * (rRing + 1)); ctx.lineTo(CX + ca * rOut, CY + sa * rOut); ctx.stroke();
+      } else {
+        ctx.strokeStyle = hex(p.mutedDim24); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(CX + ca * (rOut - 4.5), CY + sa * (rOut - 4.5)); ctx.lineTo(CX + ca * rOut, CY + sa * rOut); ctx.stroke();
+      }
+    }
+    ctx.font = `700 10.5px ${SANS}`;
+    ctx.fillStyle = hex(p.sec); ctx.fillText("360", CX, 34);
+    ctx.fillStyle = hex(p.mutedDim68); ctx.fillText("180", CX, 418);
+
+    // Sweeping triangular heading bug
+    const hAng = secFrac * TWO_PI - HALF_PI, hca = Math.cos(hAng), hsa = Math.sin(hAng);
+    const hpx = -hsa, hpy = hca;
+    ctx.fillStyle = hex(p.acc);
+    ctx.beginPath();
+    ctx.moveTo(CX + hca * (rRing - 3), CY + hsa * (rRing - 3));
+    ctx.lineTo(CX + hca * (rOut + 1) + hpx * 5.5, CY + hsa * (rOut + 1) + hpy * 5.5);
+    ctx.lineTo(CX + hca * (rOut + 1) - hpx * 5.5, CY + hsa * (rOut + 1) - hpy * 5.5);
+    ctx.closePath(); ctx.fill();
+
+    // Dynamic Artificial Horizon & Pitch Ladder reticle
+    const hcy = 200, rollRad = 0.055, cr = Math.cos(rollRad), sr = Math.sin(rollRad), pitchStep = 34;
+    ctx.strokeStyle = hex(p.secDim40); ctx.lineWidth = 1.2;
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, -96, 0, -56, 0);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, 56, 0, 96, 0);
+    ctx.strokeStyle = hex(p.accDim30);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, -68, -pitchStep, -30, -pitchStep);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, -68, -pitchStep, -68, -pitchStep + 7);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, 30, -pitchStep, 68, -pitchStep);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, 68, -pitchStep, 68, -pitchStep + 7);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, -68, pitchStep, -44, pitchStep);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, -68, pitchStep, -68, pitchStep - 7);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, 44, pitchStep, 68, pitchStep);
+    drawRotatedSeg(ctx, CX, hcy, cr, sr, 68, pitchStep, 68, pitchStep - 7);
+
+    // Side HUD telemetry rails + scan beads
+    const railL = 118, railR = 336, railTop = 146, railBot = 288;
+    ctx.strokeStyle = hex(p.secDim40); ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(railL, railTop); ctx.lineTo(railL, railBot);
+    ctx.moveTo(railR, railTop); ctx.lineTo(railR, railBot);
+    for (let rt = 0; rt <= 6; rt++) {
+      const ry = railTop + ((railBot - railTop) * rt) / 6;
+      const tickL = rt % 2 === 0 ? 7 : 4;
+      ctx.moveTo(railL, ry); ctx.lineTo(railL + tickL, ry);
+      ctx.moveTo(railR - tickL, ry); ctx.lineTo(railR, ry);
+    }
+    ctx.stroke();
+    ctx.fillStyle = hex(p.acc);
+    ctx.fillRect(railL - 1, 198, 3, 6);
+    ctx.fillRect(railR - 1, 198, 3, 6);
+
+    drawDateEyebrow(ctx, 132, p);
+
+    ctx.font = `700 88px ${SANS}`;
+    const hhW = ctx.measureText("10").width, mmW = ctx.measureText("09").width;
+    const colonGap = 18, totalW = hhW + colonGap + mmW, startX = CX - totalW / 2;
+    const boxW = totalW + 22, boxH = 76, bx = CX - boxW / 2, by = hcy - boxH / 2, bk = 12;
+    ctx.fillStyle = p.pureBlack ? "#000000" : "#070B12";
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx, by + bk); ctx.lineTo(bx, by); ctx.lineTo(bx + bk, by);
+    ctx.moveTo(bx + boxW - bk, by); ctx.lineTo(bx + boxW, by); ctx.lineTo(bx + boxW, by + bk);
+    ctx.moveTo(bx, by + boxH - bk); ctx.lineTo(bx, by + boxH); ctx.lineTo(bx + bk, by + boxH);
+    ctx.moveTo(bx + boxW - bk, by + boxH); ctx.lineTo(bx + boxW, by + boxH); ctx.lineTo(bx + boxW, by + boxH - bk);
+    ctx.stroke();
+
+    ctx.fillStyle = hex(p.data); ctx.fillText("10", startX + hhW / 2, hcy);
+    ctx.fillStyle = hex(p.acc); ctx.fillText("09", startX + hhW + colonGap + mmW / 2, hcy);
+    const colX = startX + hhW + colonGap / 2;
+    drawDiamond(ctx, colX, hcy - 14, 3.6, lerpCol(p.sec, p.accBright, 0.65));
+    drawDiamond(ctx, colX, hcy + 14, 3.6, lerpCol(p.sec, p.accBright, 0.65));
+
+    // Boresight datum & seconds tape box
+    ctx.strokeStyle = hex(p.sec); ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(CX - 34, 247); ctx.lineTo(CX - 10, 247); ctx.lineTo(CX, 253);
+    ctx.lineTo(CX + 10, 247); ctx.lineTo(CX + 34, 247);
+    ctx.stroke();
+
+    chamferPath(ctx, CX - 39, 263, 78, 26, 5);
+    ctx.fillStyle = p.pureBlack ? "#000000" : hex(p.podFillBot); ctx.fill();
+    ctx.strokeStyle = hex(p.pureBlack ? p.blackPodBorder : p.podBorderOuter); ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.fillStyle = hex(p.acc); ctx.font = `700 20px ${SANS}`;
+    ctx.fillText("SEC " + String(Math.round(smoothSec)).padStart(2, "0"), CX, 276);
+
+    drawPods(ctx, 3, p, slots);
+  } else {
+    // Style 4: Chrono GT
+    const rOut = 223, rIn = 191;
+    if (!p.pureBlack) {
+      ctx.fillStyle = hex(p.bezelRingFill); ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.fill();
+      drawCarbonBackdrop(ctx, p, 189);
+      ctx.strokeStyle = hex(p.bezelRimBright); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, rIn, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.podSpec); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, rOut, -120 * DEG_TO_RAD, -92 * DEG_TO_RAD); ctx.stroke();
+    } else {
+      ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, rOut, 0, TWO_PI); ctx.stroke();
+      ctx.strokeStyle = hex(p.accDim30); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(CX, CY, rIn, 0, TWO_PI); ctx.stroke();
+    }
+
+    ctx.strokeStyle = hex(p.acc); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, CY, 220, -36 * DEG_TO_RAD, 18 * DEG_TO_RAD); ctx.stroke();
+
+    ctx.font = `700 10.5px ${SANS}`;
+    for (let t = 0; t < TACHY_LABELS.length; t++) {
+      const secPos = TACHY_SECS[t], ta = (secPos / 60) * TWO_PI - HALF_PI;
+      ctx.fillStyle = hex((secPos >= 9 && secPos <= 18) ? p.acc : p.mutedDim68);
+      ctx.fillText(TACHY_LABELS[t], CX + Math.cos(ta) * 207, CY + Math.sin(ta) * 207);
+    }
+
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * TWO_PI - HALF_PI, ca = Math.cos(a), sa = Math.sin(a);
+      if (i % 5 === 0) {
+        const isCard = i % 15 === 0;
+        if (i === 0) {
+          const c12 = lerpCol(p.acc, 0xFFFFFF, 0.18);
+          drawRadialBaton(ctx, CX, CY, a - 0.024, 172, 188, 2.0, c12);
+          drawRadialBaton(ctx, CX, CY, a + 0.024, 172, 188, 2.0, c12);
+        } else {
+          const len = isCard ? 16 : 11, hw = isCard ? 2.6 : 1.9;
+          drawRadialBaton(ctx, CX, CY, a, 189 - len, 189, hw, isCard ? p.acc : p.data);
+          drawRadialBaton(ctx, CX, CY, a, 189 - len, 189 - len + 3, 1.2, isCard ? 0xFFFFFF : p.sec);
+        }
+      } else {
+        ctx.strokeStyle = hex(p.mutedDim44); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(CX + ca * 183, CY + sa * 183); ctx.lineTo(CX + ca * 189, CY + sa * 189); ctx.stroke();
+      }
+    }
+
+    chamferPath(ctx, CX - 54, 119, 108, 22, 6);
+    if (p.pureBlack) {
+      ctx.fillStyle = "#000000"; ctx.fill();
+      ctx.strokeStyle = hex(p.blackPodBorder); ctx.lineWidth = 1.1; ctx.stroke();
+    } else {
+      ctx.fillStyle = hex(p.podFillBot); ctx.fill();
+      ctx.strokeStyle = hex(p.podBorderOuter); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.strokeStyle = hex(p.podSpec); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(CX - 48, 120); ctx.lineTo(CX + 48, 120); ctx.stroke();
+    }
+    ctx.fillStyle = hex(p.data); ctx.font = `700 11.5px ${SANS}`;
+    ctx.fillText("TUE 29 DEC", CX, 130);
+
+    drawPods(ctx, 4, p, slots);
+
+    const minF = (min + secFrac) / 60, hrF = (hour + minF) / 12;
+    drawMotorsportHand(ctx, CX, CY, hrF * TWO_PI - HALF_PI, 108, 20, 6.8, hex(p.data), dim(p.data, 0.50), p.sec, p.acc, p.pureBlack, true);
+    drawMotorsportHand(ctx, CX, CY, minF * TWO_PI - HALF_PI, 162, 24, 5.0, "#FFFFFF", hex(lerpCol(p.sec, 0xFFFFFF, 0.28)), p.acc, p.acc, p.pureBlack, true);
+    drawChronoSweepHand(ctx, CX, CY, secFrac * TWO_PI - HALF_PI, 185, 32, p);
+    drawCenterPinion(ctx, CX, CY, 8, p);
+  }
+  ctx.restore();
+}
+
+const PANELS = [
+  { title: "Style 1: Apex Tachometer (Scuderia Red)", desc: "Flagship carbon analog-hybrid cockpit with 270° RPM tachometer, redline sector, 10-LED shift brow, sword hands, and 6 chamfered telemetry pods.", o: { style: 1, acc: 0xFF333D, data: 0xF7F9FC, sec: 44.0 } },
+  { title: "Style 2: Pitwall Telemetry (Telemetry Cyan)", desc: "F1 steering-wheel digital dash with curved 12-LED shift bar, chrono seconds box, 5-zone HR telemetry strip, and 1+3+2 cockpit deck.", o: { style: 2, acc: 0x00E5FF, data: 0xC4F0FF, sec: 38.0 } },
+  { title: "Style 3: Avionics HUD (Pitwall Lime)", desc: "Fighter primary flight display with azimuth heading ring, dynamic artificial horizon & pitch ladder, side tape rails, and 6 angular HUD boxes.", o: { style: 3, acc: 0xB8FF2C, data: 0xDCFFB8, sec: 26.0 } },
+  { title: "Style 4: Chrono GT (Carbon Gold)", desc: "Italian Grand Touring chronograph with calibrated 60..400 tachymeter bezel, woven carbon dial, sword hands, and 6 orbital GT gauge subdials.", o: { style: 4, acc: 0xF2C94C, data: 0xFFE0A8, sec: 24.0 } },
+  { title: "Style 5: AMOLED Black Pitwall (Pure #000000)", desc: "Pure #000000 AMOLED canvas and #000000 pod interiors with glowing 12-LED shift bar, crisp Scuderia Red chamfers, and zero background glow.", o: { style: 5, acc: 0xFF333D, data: 0xFFFFFF, sec: 42.0 } },
+  { title: "Color Showcase: Apex Tachometer (Papaya Orange)", desc: "Apex Tachometer in Papaya Orange + Telemetry Blue harmony demonstrating Velocita's 16x10 on-watch motorsport palettes.", o: { style: 1, acc: 0xFF6A1A, data: 0xFFE0A8, sec: 48.0 } },
+  { title: "Always-On Display (Pure #000000)", desc: "Burn-in-safe pure #000000 dimmed motorsport hands with redline markers, date, battery, and minute-step shift.", o: { style: 1, acc: 0xFF333D, data: 0xF7F9FC, aod: true } }
+];
+
+const grid = document.getElementById("grid");
+PANELS.forEach(p => {
+  const fig = document.createElement("figure");
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE; canvas.height = SIZE;
+  drawFace(canvas.getContext("2d"), p.o);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `<div class="t">${p.title}</div><div class="d">${p.desc}</div>`;
+  fig.appendChild(canvas); fig.appendChild(cap); grid.appendChild(fig);
+});
+</script>
+</body>
+</html>
