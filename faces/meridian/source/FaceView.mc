@@ -334,10 +334,10 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = vfont(true, 118.0, w);
         _numFont = vfont(true, 26.0, w);
         _dateFont = vfont(true, 19.0, w);
-        _barValFont = vfont(true, 20.0, w);
-        _barLblFont = vfont(true, 14.0, w);
+        _barValFont = vfont(true, 21.0, w);
+        _barLblFont = vfont(true, 16.0, w);
         _chipValFont = vfont(true, 24.0, w);
-        _chipLblFont = vfont(true, 14.0, w);
+        _chipLblFont = vfont(true, 16.0, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {

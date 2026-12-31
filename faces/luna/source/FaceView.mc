@@ -170,8 +170,8 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         _timeFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (74.0 * w / 454.0).toNumber() });
         _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (26.0 * w / 454.0).toNumber() });
-        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (14.0 * w / 454.0).toNumber() });
+        _metaFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular"], :size => (15.5 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (70.0 * w / 454.0).toNumber() });
     }
 

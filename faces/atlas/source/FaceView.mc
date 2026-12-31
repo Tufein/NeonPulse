@@ -311,8 +311,8 @@ class FaceView extends WatchUi.WatchFace {
         _timeFont = vfont(true, 92.0, w);
         _secFont = vfont(true, 26.0, w);
         _valFont = vfont(true, 36.0, w);
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular", "RobotoRegular"], :size => (15.0 * w / 454.0).toNumber() });
-        _statusFont = vfont(true, 14.0, w);
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedRegular", "RobotoRegular"], :size => (16.0 * w / 454.0).toNumber() });
+        _statusFont = vfont(true, 15.5, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {

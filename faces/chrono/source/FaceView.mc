@@ -186,10 +186,10 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _subValFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"], :size => (20.0 * w / 454.0).toNumber() });
-        _subLblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (13.5 * w / 454.0).toNumber() });
-        _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (17.0 * w / 454.0).toNumber() });
-        _trackFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (13.5 * w / 454.0).toNumber() });
+        _subValFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"], :size => (22.0 * w / 454.0).toNumber() });
+        _subLblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (15.5 * w / 454.0).toNumber() });
+        _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (18.0 * w / 454.0).toNumber() });
+        _trackFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold", "RobotoRegular"], :size => (15.5 * w / 454.0).toNumber() });
         _digTimeFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoBold", "RobotoRegular"], :size => (78.0 * w / 454.0).toNumber() });
         _digSecFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoMedium", "RobotoRegular"], :size => (32.0 * w / 454.0).toNumber() });
         _digCardValFont = Graphics.getVectorFont({ :face => ["RobotoCondensedBold", "RobotoBold", "RobotoRegular"], :size => (28.0 * w / 454.0).toNumber() });

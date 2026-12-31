@@ -15,7 +15,7 @@ module Cfg {
         0xB070FF, // Purple
         0xFF7A1A, // Orange
         0xFFE000, // Yellow
-        0x808890  // Grey
+        0x98A2B0  // Grey
     ];
     const CUSTOM_1 = 10;
     const CUSTOM_2 = 11;
@@ -30,13 +30,13 @@ module Cfg {
         0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF,
         0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, // Custom
         0x00E5FF, 0xFF00AA, 0xB070FF, 0x7C8CFF, 0x2FA8FF, 0x00E5A0, 0x00E5FF,
-        0xFFB000, 0xFFFFFF, 0x5B6472, 0xFFB000, // Neon
+        0xFFB000, 0xFFFFFF, 0x999EA7, 0xFFB000, // Neon
         0xFF7A1A, 0xFF3B5C, 0xFFB000, 0xFF4FA3, 0xFF8A5C, 0xFFD166, 0xFF7A1A,
-        0xFFE000, 0xFFFFFF, 0x6B5B5B, 0xFFE000, // Sunset
+        0xFFE000, 0xFFFFFF, 0xA39999, 0xFFE000, // Sunset
         0x7FDBFF, 0x4FA3FF, 0xA0E8D0, 0xC8F0FF, 0x6FC3FF, 0x8FE3FF, 0x7FDBFF,
-        0xE8FBFF, 0xFFFFFF, 0x5A6B78, 0xE8FBFF, // Arctic
+        0xE8FBFF, 0xFFFFFF, 0x98A3AB, 0xE8FBFF, // Arctic
         0xFFFFFF, 0xC0C6CE, 0x8A9099, 0xA8AEB7, 0xD6DAE0, 0xFFFFFF, 0xE6E9ED,
-        0xC0C6CE, 0xFFFFFF, 0x565C64, 0xFFFFFF  // Mono
+        0xC0C6CE, 0xFFFFFF, 0x96999E, 0xFFFFFF  // Mono
     ];
 
     function value(key as String) as Application.Properties.ValueType? {
@@ -118,7 +118,7 @@ module Cfg {
     // Small / Medium / Large list setting as a size factor.
     function scale(key as String) as Float {
         var i = num(key, 1);
-        if (i == 0) { return 0.85; }
+        if (i == 0) { return 0.92; }
         if (i == 2) { return 1.18; }
         return 1.0;
     }
@@ -154,7 +154,7 @@ module Cfg {
 
     // High-contrast label tint that preserves hue without turning orange/amber into brown on black.
     function labelTint(c as Number) as Number {
-        return lerp(dim(c, 0.92), 0xDCE4EE, 0.28);
+        return lerp(dim(c, 0.92), 0xDCE4EE, 0.38);
     }
 
     // Lifts dark theme tick/date colors so date text stays crisp on AMOLED.

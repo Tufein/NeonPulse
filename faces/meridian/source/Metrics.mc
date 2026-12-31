@@ -9,6 +9,36 @@ import Toybox.Weather;
 
 // Offline metric lookups for Meridian.
 module Metrics {
+    // Per-second snapshot: getInfo/getSystemStats/getDeviceSettings captured once per cycle.
+    var _snapEpoch as Number = -1;
+    var _snapInfo as ActivityMonitor.Info? = null;
+    var _snapStats as System.Stats? = null;
+    var _snapDs as System.DeviceSettings? = null;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _snapEpoch) { return; }
+        _snapEpoch = epoch;
+        _snapInfo = ActivityMonitor.getInfo();
+        _snapStats = System.getSystemStats();
+        _snapDs = System.getDeviceSettings();
+    }
+
+    function snapInfo() as ActivityMonitor.Info {
+        if (_snapInfo == null) { beginRefresh(); }
+        return _snapInfo as ActivityMonitor.Info;
+    }
+
+    function snapStats() as System.Stats {
+        if (_snapStats == null) { beginRefresh(); }
+        return _snapStats as System.Stats;
+    }
+
+    function snapDs() as System.DeviceSettings {
+        if (_snapDs == null) { beginRefresh(); }
+        return _snapDs as System.DeviceSettings;
+    }
+
     function clamp(v as Float) as Float {
         if (v < 0.0) { return 0.0; }
         if (v > 1.0) { return 1.0; }
@@ -42,12 +72,12 @@ module Metrics {
     }
 
     function charging() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return (st has :charging) && st.charging;
     }
 
     function stepsPair() as Array {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         var goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
         var v = (info.steps != null) ? (info.steps as Number) : 0;
         var txt = (v >= 1000) ? ((v / 1000.0).format("%.1f") + "K") : v.toString();
@@ -55,7 +85,7 @@ module Metrics {
     }
 
     function batteryPair() as Array {
-        var st = System.getSystemStats();
+        var st = snapStats();
         var pct = st.battery.toNumber();
         var isChg = (st has :charging) && st.charging;
         return [clamp(st.battery / 100.0), pct + "%", isChg ? "CHG" : "BAT"];
@@ -72,7 +102,7 @@ module Metrics {
 
     // Chip ids: 0 none, 1 heart rate, 2 calories, 3 body battery, 4 floors, 5 distance, 6 temp, 7 notifications, 8 stress
     function chip(id as Number) as Array<String> {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (id == 1) {
             var hr = heartRate();
             return [(hr != null) ? hr.toString() : "--", "BPM"];
@@ -87,7 +117,7 @@ module Metrics {
             return [v.toString(), "FLR"];
         } else if (id == 5) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 return [(cm / 160934.4).format("%.1f"), "MI"];
             }
             return [(cm / 100000.0).format("%.1f"), "KM"];
@@ -97,7 +127,7 @@ module Metrics {
                 var c = Weather.getCurrentConditions();
                 if (c != null && c.temperature != null) {
                     var deg = (c.temperature as Numeric).toFloat();
-                    if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                    if (snapDs().temperatureUnits == System.UNIT_STATUTE) {
                         deg = deg * 9.0 / 5.0 + 32.0;
                     }
                     t = deg.toNumber().toString() + "°";
@@ -105,7 +135,7 @@ module Metrics {
             }
             return [t, "TEMP"];
         } else if (id == 7) {
-            var n = System.getDeviceSettings().notificationCount;
+            var n = snapDs().notificationCount;
             return [(n != null ? n : 0).toString(), "NOTIF"];
         } else if (id == 8) {
             var s = (info has :stressScore) ? info.stressScore : null;

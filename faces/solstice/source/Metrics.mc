@@ -9,6 +9,36 @@ import Toybox.Weather;
 
 // Offline metric lookups for Solstice.
 module Metrics {
+    // Per-second snapshot: getInfo/getSystemStats/getDeviceSettings captured once per cycle.
+    var _snapEpoch as Number = -1;
+    var _snapInfo as ActivityMonitor.Info? = null;
+    var _snapStats as System.Stats? = null;
+    var _snapDs as System.DeviceSettings? = null;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _snapEpoch) { return; }
+        _snapEpoch = epoch;
+        _snapInfo = ActivityMonitor.getInfo();
+        _snapStats = System.getSystemStats();
+        _snapDs = System.getDeviceSettings();
+    }
+
+    function snapInfo() as ActivityMonitor.Info {
+        if (_snapInfo == null) { beginRefresh(); }
+        return _snapInfo as ActivityMonitor.Info;
+    }
+
+    function snapStats() as System.Stats {
+        if (_snapStats == null) { beginRefresh(); }
+        return _snapStats as System.Stats;
+    }
+
+    function snapDs() as System.DeviceSettings {
+        if (_snapDs == null) { beginRefresh(); }
+        return _snapDs as System.DeviceSettings;
+    }
+
     function clamp(v as Float) as Float {
         if (v < 0.0) { return 0.0; }
         if (v > 1.0) { return 1.0; }
@@ -42,7 +72,7 @@ module Metrics {
     }
 
     function charging() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return (st has :charging) && st.charging;
     }
 
@@ -74,9 +104,9 @@ module Metrics {
 
     // Footer stat ids: 0 none, 1 battery, 2 steps, 3 heart rate, 4 calories, 5 body battery, 6 floors, 7 distance
     function stat(id as Number) as Array<String> {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (id == 1) {
-            var st = System.getSystemStats();
+            var st = snapStats();
             var isChg = (st has :charging) && st.charging;
             return [st.battery.toNumber() + "%", isChg ? "CHG" : "BATT"];
         } else if (id == 2) {
@@ -96,7 +126,7 @@ module Metrics {
             return [v.toString(), "FLR"];
         } else if (id == 7) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 return [(cm / 160934.4).format("%.1f"), "MI"];
             }
             return [(cm / 100000.0).format("%.1f"), "KM"];

@@ -87,6 +87,20 @@ class FaceView extends WatchUi.WatchFace {
 
     // Reusable pre-allocated polygon buffers (zero per-frame alloc)
     private var _curtainPts as Array<Array<Numeric>>;
+
+    // Precomputed curtain/shimmer trig tables (per layer freqs 4.4/7.2, 5.1/8.6, 5.8/9.4, 6.2/9.8)
+    private var _curSin1 as Array<Float>;
+    private var _curCos1 as Array<Float>;
+    private var _curSin2 as Array<Float>;
+    private var _curCos2 as Array<Float>;
+    private var _curSinB as Array<Float>;
+    private var _curCosB as Array<Float>;
+    private var _shimSin9 as Array<Float>;
+    private var _shimCos9 as Array<Float>;
+    private var _shimSin5 as Array<Float>;
+    private var _shimCos5 as Array<Float>;
+    private var _shimSin4 as Array<Float>;
+    private var _shimCos4 as Array<Float>;
     private var _ridgeFar as Array<Array<Numeric>>;
     private var _ridgeNear as Array<Array<Numeric>>;
 
@@ -99,6 +113,43 @@ class FaceView extends WatchUi.WatchFace {
         _curtainPts = new Array<Array<Numeric>>[CURTAIN_N * 2];
         for (var i = 0; i < CURTAIN_N * 2; i++) {
             _curtainPts[i] = [0.0, 0.0];
+        }
+        _curSin1 = [] as Array<Float>;
+        _curCos1 = [] as Array<Float>;
+        _curSin2 = [] as Array<Float>;
+        _curCos2 = [] as Array<Float>;
+        _curSinB = [] as Array<Float>;
+        _curCosB = [] as Array<Float>;
+        var freqs1 = [4.4, 5.1, 5.8, 6.2];
+        var freqs2 = [7.2, 8.6, 9.4, 9.8];
+        for (var li = 0; li < 4; li++) {
+            for (var ci = 0; ci < CURTAIN_N; ci++) {
+                var cnx = ci.toFloat() / (CURTAIN_N - 1).toFloat();
+                _curSin1.add(Math.sin(cnx * (freqs1[li] as Float)).toFloat());
+                _curCos1.add(Math.cos(cnx * (freqs1[li] as Float)).toFloat());
+                _curSin2.add(Math.sin(cnx * (freqs2[li] as Float)).toFloat());
+                _curCos2.add(Math.cos(cnx * (freqs2[li] as Float)).toFloat());
+            }
+        }
+        for (var bi = 0; bi < CURTAIN_N; bi++) {
+            var bnx = bi.toFloat() / (CURTAIN_N - 1).toFloat();
+            _curSinB.add(Math.sin(bnx * 5.0).toFloat());
+            _curCosB.add(Math.cos(bnx * 5.0).toFloat());
+        }
+        _shimSin9 = [] as Array<Float>;
+        _shimCos9 = [] as Array<Float>;
+        _shimSin5 = [] as Array<Float>;
+        _shimCos5 = [] as Array<Float>;
+        _shimSin4 = [] as Array<Float>;
+        _shimCos4 = [] as Array<Float>;
+        for (var si = 0; si < 12; si++) {
+            var snx = (si.toFloat() + 0.5) / 12.0;
+            _shimSin9.add(Math.sin(snx * 9.0).toFloat());
+            _shimCos9.add(Math.cos(snx * 9.0).toFloat());
+            _shimSin5.add(Math.sin(snx * 5.0).toFloat());
+            _shimCos5.add(Math.cos(snx * 5.0).toFloat());
+            _shimSin4.add(Math.sin(snx * 4.0).toFloat());
+            _shimCos4.add(Math.cos(snx * 4.0).toFloat());
         }
         _ridgeFar = [
             [0.0, 260.0], [56.0, 234.0], [116.0, 248.0], [176.0, 222.0], [238.0, 242.0],
@@ -201,8 +252,8 @@ class FaceView extends WatchUi.WatchFace {
         _hrFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (82.0 * w / 454.0).toNumber() });
         _minFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoCondensedRegular"], :size => (82.0 * w / 454.0).toNumber() });
         _dateFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (18.0 * w / 454.0).toNumber() });
-        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (26.0 * w / 454.0).toNumber() });
-        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (15.0 * w / 454.0).toNumber() });
+        _valFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoCondensedBold"], :size => (27.0 * w / 454.0).toNumber() });
+        _lblFont = Graphics.getVectorFont({ :face => ["RobotoMedium", "RobotoRegular", "RobotoCondensedBold"], :size => (16.0 * w / 454.0).toNumber() });
         _aodFont = Graphics.getVectorFont({ :face => ["RobotoRegular", "RobotoMedium"], :size => (84.0 * w / 454.0).toNumber() });
     }
 
@@ -254,19 +305,26 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    // layerIdx selects the precomputed freq tables; waves evaluated via angle addition.
     private function drawCurtain(dc as Dc, w as Number, s as Float,
                                  yBase as Float, thickness as Float,
-                                 amp1 as Float, freq1 as Float, phase1 as Float,
-                                 amp2 as Float, freq2 as Float, phase2 as Float,
-                                 col as Number) as Void {
+                                 amp1 as Float, phase1 as Float,
+                                 amp2 as Float, phase2 as Float,
+                                 col as Number, layerIdx as Number) as Void {
         var stepX = w.toFloat() / (CURTAIN_N - 1).toFloat();
+        var base = layerIdx * CURTAIN_N;
+        var cosP1 = Math.cos(phase1).toFloat();
+        var sinP1 = Math.sin(phase1).toFloat();
+        var cosP2 = Math.cos(phase2).toFloat();
+        var sinP2 = Math.sin(phase2).toFloat();
+        var cosP1b = Math.cos(phase1 * 0.7).toFloat();
+        var sinP1b = Math.sin(phase1 * 0.7).toFloat();
         for (var i = 0; i < CURTAIN_N; i++) {
             var x = i.toFloat() * stepX;
-            var nx = i.toFloat() / (CURTAIN_N - 1).toFloat();
-            var wave = amp1 * Math.sin(nx * freq1 + phase1).toFloat()
-                     + amp2 * Math.cos(nx * freq2 - phase2).toFloat();
+            var wave = amp1 * (_curSin1[base + i] * cosP1 + _curCos1[base + i] * sinP1)
+                     + amp2 * (_curCos2[base + i] * cosP2 + _curSin2[base + i] * sinP2);
             var topY = (yBase + wave) * s;
-            var botY = topY + (thickness + 14.0 * Math.sin(nx * 5.0 + phase1 * 0.7).toFloat()) * s;
+            var botY = topY + (thickness + 14.0 * (_curSinB[i] * cosP1b + _curCosB[i] * sinP1b)) * s;
             var ptTop = _curtainPts[i];
             ptTop[0] = x;
             ptTop[1] = topY;
@@ -330,40 +388,46 @@ class FaceView extends WatchUi.WatchFace {
 
         // Layer 1: Upper violet/tertiary wide aurora veil
         drawCurtain(dc, w, s, 72.0, 96.0,
-                    22.0, 4.4, tSec * 0.55,
-                    11.0, 7.2, tSec * 0.38,
-                    Cfg.lerp(_skyLow, _rib3, 0.34));
+                    22.0, tSec * 0.55,
+                    11.0, tSec * 0.38,
+                    Cfg.lerp(_skyLow, _rib3, 0.34), 0);
 
         // Soft luminous vertical aurora shimmer rays (broad organic curtains, no harsh streaks)
         dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+        var shimCosA = Math.cos(tSec * 1.6).toFloat();
+        var shimSinA = Math.sin(tSec * 1.6).toFloat();
+        var shimCosB = Math.cos(tSec * 0.9).toFloat();
+        var shimSinB = Math.sin(tSec * 0.9).toFloat();
+        var shimCosC = Math.cos(tSec * 0.7).toFloat();
+        var shimSinC = Math.sin(tSec * 0.7).toFloat();
         for (var colIdx = 0; colIdx < 12; colIdx++) {
             var nx = (colIdx.toFloat() + 0.5) / 12.0;
-            var shimmer = 0.5 + 0.5 * Math.sin(nx * 9.0 - tSec * 1.6).toFloat();
+            var shimmer = 0.5 + 0.5 * (_shimSin9[colIdx] * shimCosA - _shimCos9[colIdx] * shimSinA);
             if (shimmer < 0.44) { continue; }
             var sx = (nx * w.toFloat()).toNumber();
-            var rayTop = ((66.0 + 24.0 * Math.sin(nx * 5.0 + tSec * 0.9).toFloat()) * s).toNumber();
-            var rayBot = ((154.0 + 16.0 * Math.cos(nx * 4.0 - tSec * 0.7).toFloat()) * s).toNumber();
+            var rayTop = ((66.0 + 24.0 * (_shimSin5[colIdx] * shimCosB + _shimCos5[colIdx] * shimSinB)) * s).toNumber();
+            var rayBot = ((154.0 + 16.0 * (_shimCos4[colIdx] * shimCosC + _shimSin4[colIdx] * shimSinC)) * s).toNumber();
             dc.setColor(Cfg.lerp(_skyLow, _rib2, 0.38 + (shimmer - 0.44) * 0.46), CLEAR);
             dc.drawLine(sx, rayTop, sx, rayBot);
         }
 
         // Layer 2: Mid cyan-teal flowing borealis curtain
         drawCurtain(dc, w, s, 108.0, 88.0,
-                    24.0, 5.1, tSec * 0.82 + 1.2,
-                    12.0, 8.6, tSec * 0.50,
-                    Cfg.lerp(_skyLow, _rib2, 0.50));
+                    24.0, tSec * 0.82 + 1.2,
+                    12.0, tSec * 0.50,
+                    Cfg.lerp(_skyLow, _rib2, 0.50), 1);
 
         // Layer 3: Bright emerald/signature core curtain
         drawCurtain(dc, w, s, 144.0, 62.0,
-                    20.0, 5.8, tSec * 1.05 + 2.5,
-                    10.0, 9.4, tSec * 0.65,
-                    Cfg.lerp(_skyLow, _rib1, 0.66));
+                    20.0, tSec * 1.05 + 2.5,
+                    10.0, tSec * 0.65,
+                    Cfg.lerp(_skyLow, _rib1, 0.66), 2);
 
         // Layer 4: Luminous bright crest edge
         drawCurtain(dc, w, s, 168.0, 24.0,
-                    18.0, 6.2, tSec * 1.15 + 2.7,
-                    8.0, 9.8, tSec * 0.72,
-                    Cfg.lerp(_rib1, _ink, 0.25));
+                    18.0, tSec * 1.15 + 2.7,
+                    8.0, tSec * 0.72,
+                    Cfg.lerp(_rib1, _ink, 0.25), 3);
 
         // Optional drifting polar shimmer particles (softly tinted so none look like dead pixels)
         if (_showParticles) {

@@ -3,6 +3,7 @@ import Toybox.ActivityMonitor;
 import Toybox.Lang;
 import Toybox.SensorHistory;
 import Toybox.System;
+import Toybox.Time;
 import Toybox.Weather;
 
 // Every data source the face can show. Each returns [fraction 0..1, value text, unit text].
@@ -15,7 +16,57 @@ module Metrics {
         return v;
     }
 
+    // Per-second snapshot: ActivityMonitor.getInfo(), System.getSystemStats() and
+    // System.getDeviceSettings() are captured once per refresh cycle by beginRefresh();
+    // every getter below reads the snapshot and the [value, unit, frac] caches.
+    var _snapEpoch as Number = -1;
+    var _snapInfo as ActivityMonitor.Info? = null;
+    var _snapStats as System.Stats? = null;
+    var _snapDs as System.DeviceSettings? = null;
+    var _getCache as Array<Array> = [] as Array<Array>;
+    var _widgetCache as Array<Array> = [] as Array<Array>;
+    var _cachedHr as Number? = null;
+    var _hrDone as Boolean = false;
+    var _cachedBb as Number? = null;
+    var _bbDone as Boolean = false;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _snapEpoch) { return; }
+        _snapEpoch = epoch;
+        _snapInfo = ActivityMonitor.getInfo();
+        _snapStats = System.getSystemStats();
+        _snapDs = System.getDeviceSettings();
+        _getCache = [] as Array<Array>;
+        _widgetCache = [] as Array<Array>;
+        for (var i = 0; i < 10; i++) {
+            _getCache.add([] as Array);
+            _widgetCache.add([] as Array);
+        }
+        _hrDone = false;
+        _bbDone = false;
+        _cachedHr = null;
+        _cachedBb = null;
+    }
+
+    function snapInfo() as ActivityMonitor.Info {
+        if (_snapInfo == null) { beginRefresh(); }
+        return _snapInfo as ActivityMonitor.Info;
+    }
+
+    function snapStats() as System.Stats {
+        if (_snapStats == null) { beginRefresh(); }
+        return _snapStats as System.Stats;
+    }
+
+    function snapDs() as System.DeviceSettings {
+        if (_snapDs == null) { beginRefresh(); }
+        return _snapDs as System.DeviceSettings;
+    }
+
     function heartRate() as Number? {
+        if (_hrDone) { return _cachedHr; }
+        _hrDone = true;
         var hr = null;
         var ai = Activity.getActivityInfo();
         if (ai != null && ai.currentHeartRate != null) {
@@ -27,32 +78,62 @@ module Metrics {
                 hr = s.heartRate;
             }
         }
+        _cachedHr = hr;
         return hr;
     }
 
     function bodyBattery() as Number? {
+        if (_bbDone) { return _cachedBb; }
+        _bbDone = true;
+        var bb = null;
         if ((Toybox has :SensorHistory) && (Toybox.SensorHistory has :getBodyBatteryHistory)) {
             var it = SensorHistory.getBodyBatteryHistory({ :period => 1 });
             var s = (it != null) ? it.next() : null;
             if (s != null) {
                 var data = s.data;
                 if (data != null) {
-                    return data.toNumber();
+                    bb = data.toNumber();
                 }
             }
         }
-        return null;
+        _cachedBb = bb;
+        return bb;
     }
 
     function charging() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return (st has :charging) && st.charging;
     }
 
+    function batteryPct() as Number {
+        return snapStats().battery.toNumber();
+    }
+
+    function phoneConnected() as Boolean {
+        var ds = snapDs();
+        return (ds has :phoneConnected) ? ds.phoneConnected : true;
+    }
+
+    function is24Hour() as Boolean {
+        return snapDs().is24Hour;
+    }
+
     function get(id as Number) as Array {
-        var info = ActivityMonitor.getInfo();
+        if (id >= 1 && id <= 9) {
+            beginRefresh();
+            var hit = _getCache[id];
+            if (hit.size() > 0) { return hit; }
+            var computed = computeGet(id);
+            _getCache[id] = computed;
+            return computed;
+        }
+        return computeGet(id);
+    }
+
+    function computeGet(id as Number) as Array {
+        var info = snapInfo();
         if (id == 1) {
-            var st = System.getSystemStats();
+            var st = snapStats();
             return [clamp(st.battery / 100.0), st.battery.toNumber() + "%", st.charging ? "CHARGING" : "BATTERY"];
         } else if (id == 2) {
             var hr = heartRate();
@@ -87,7 +168,7 @@ module Metrics {
             var distance = info.distance;
             var cm = (distance != null) ? distance.toFloat() : 0.0;
             var goal = Cfg.num("DistGoal", 10).toFloat();
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 var mi = cm / 160934.4;
                 return [clamp(mi / goal), mi.format("%.1f"), "MI"];
             }
@@ -108,6 +189,15 @@ module Metrics {
     // Returns [value text, label text, ring fraction 0..1 or -1 for a plain ring].
     function widget(id as Number) as Array {
         if (id <= 0 || id >= WIDGET_SOURCE.size()) { return ["", "", -1.0]; }
+        beginRefresh();
+        var hit = _widgetCache[id];
+        if (hit.size() > 0) { return hit; }
+        var computed = computeWidget(id);
+        _widgetCache[id] = computed;
+        return computed;
+    }
+
+    function computeWidget(id as Number) as Array {
         if (id == 1) {
             var t = "--";
             if (Toybox has :Weather) {
@@ -116,7 +206,7 @@ module Metrics {
                     var temp = c.temperature;
                     if (temp != null) {
                         var deg = temp.toFloat();
-                        if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                        if (snapDs().temperatureUnits == System.UNIT_STATUTE) {
                             deg = deg * 9.0 / 5.0 + 32.0;
                         }
                         t = deg.toNumber().toString() + "°";
@@ -125,7 +215,7 @@ module Metrics {
             }
             return [t, WIDGET_LABEL[id], -1.0];
         } else if (id == 8) {
-            var n = System.getDeviceSettings().notificationCount;
+            var n = snapDs().notificationCount;
             return [(n != null ? n : 0).toString(), WIDGET_LABEL[id], -1.0];
         }
         var m = get(WIDGET_SOURCE[id] as Number);

@@ -10,6 +10,36 @@ import Toybox.Weather;
 
 // Offline metric lookups with API 4.2.0-safe `has` guards for Tide.
 module Metrics {
+    // Per-second snapshot: getInfo/getSystemStats/getDeviceSettings captured once per cycle.
+    var _snapEpoch as Number = -1;
+    var _snapInfo as ActivityMonitor.Info? = null;
+    var _snapStats as System.Stats? = null;
+    var _snapDs as System.DeviceSettings? = null;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _snapEpoch) { return; }
+        _snapEpoch = epoch;
+        _snapInfo = ActivityMonitor.getInfo();
+        _snapStats = System.getSystemStats();
+        _snapDs = System.getDeviceSettings();
+    }
+
+    function snapInfo() as ActivityMonitor.Info {
+        if (_snapInfo == null) { beginRefresh(); }
+        return _snapInfo as ActivityMonitor.Info;
+    }
+
+    function snapStats() as System.Stats {
+        if (_snapStats == null) { beginRefresh(); }
+        return _snapStats as System.Stats;
+    }
+
+    function snapDs() as System.DeviceSettings {
+        if (_snapDs == null) { beginRefresh(); }
+        return _snapDs as System.DeviceSettings;
+    }
+
     const TZ_OFFSET_MIN = [
         -720, -660, -600, -540, -480, -420, -360, -300,
         -240, -180, -120, -60, 0, 60, 120, 180,
@@ -52,7 +82,7 @@ module Metrics {
     }
 
     function activeMinutes() as Number? {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (info has :activeMinutesDay) {
             var am = info.activeMinutesDay;
             if (am != null && am.total != null) {
@@ -67,7 +97,7 @@ module Metrics {
             var c = Weather.getCurrentConditions();
             if (c != null && c.temperature != null) {
                 var deg = (c.temperature as Numeric).toFloat();
-                if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                if (snapDs().temperatureUnits == System.UNIT_STATUTE) {
                     deg = deg * 9.0 / 5.0 + 32.0;
                 }
                 return deg;
@@ -106,26 +136,26 @@ module Metrics {
     }
 
     function batteryPct() as Number {
-        return System.getSystemStats().battery.toNumber();
+        return snapStats().battery.toNumber();
     }
 
     function charging() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return (st has :charging) && st.charging;
     }
 
     function lowBattery() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return !((st has :charging) && st.charging) && st.battery <= 20;
     }
 
     function phoneDisconnected() as Boolean {
-        var ds = System.getDeviceSettings();
+        var ds = snapDs();
         return (ds has :phoneConnected) && !ds.phoneConnected;
     }
 
     function stepsFrac(goalOverride as Number) as Float {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         var goal = goalOverride;
         if (goal <= 0) {
             goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
@@ -135,9 +165,9 @@ module Metrics {
     }
 
     function distanceStr() as String {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
-        if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+        if (snapDs().distanceUnits == System.UNIT_STATUTE) {
             return (cm / 160934.4).format("%.1f") + " MI";
         }
         return (cm / 100000.0).format("%.1f") + " KM";
@@ -156,7 +186,7 @@ module Metrics {
     // 0 none, 1 battery, 2 steps, 3 heart rate, 4 calories, 5 active minutes,
     // 6 body battery, 7 floors, 8 distance, 9 temperature, 10 notifications, 11 stress, 12 altitude
     function field(id as Number) as Array<String> {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (id == 1) {
             var pct = batteryPct();
             return [pct.toString() + "%", charging() ? "CHG" : "BAT"];
@@ -180,14 +210,14 @@ module Metrics {
             return [v.toString(), "FLR"];
         } else if (id == 8) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 return [(cm / 160934.4).format("%.1f"), "MI"];
             }
             return [(cm / 100000.0).format("%.1f"), "KM"];
         } else if (id == 9) {
             return [temperatureStr(), "TEMP"];
         } else if (id == 10) {
-            var n = System.getDeviceSettings().notificationCount;
+            var n = snapDs().notificationCount;
             return [((n != null) ? n : 0).toString(), "MSG"];
         } else if (id == 11) {
             var s = (info has :stressScore) ? info.stressScore : null;
@@ -195,7 +225,7 @@ module Metrics {
         } else if (id == 12) {
             var alt = altitudeMeters();
             if (alt == null) { return ["--", "ALT"]; }
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 return [(alt * 3.28084).toNumber().toString() + "ft", "ALT"];
             }
             return [alt.toNumber().toString() + "m", "ALT"];
@@ -205,11 +235,11 @@ module Metrics {
 
     // Ring metric ids: 0 steps, 1 battery, 2 calories, 3 active min, 4 body battery, 5 floors, 6 distance
     function ringFrac(id as Number, calGoal as Number) as Float {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (id == 0) {
             return stepsFrac(0);
         } else if (id == 1) {
-            return clamp(System.getSystemStats().battery / 100.0);
+            return clamp(snapStats().battery / 100.0);
         } else if (id == 2) {
             var c = (info.calories != null) ? (info.calories as Number) : 0;
             var g = (calGoal > 0) ? calGoal : 2400;

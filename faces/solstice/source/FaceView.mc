@@ -252,15 +252,15 @@ class FaceView extends WatchUi.WatchFace {
         if (w == _fontW) { return; }
         _fontW = w;
         if (!(Graphics has :getVectorFont)) { return; }
-        _digFont = vfont(false, 48.0, w);
+        _digFont = vfont(false, 50.0, w);
         _digBigFont = vfont(true, 98.0, w);
         _aodDigBigFont = vfont(false, 84.0, w);
         _digSecFont = vfont(true, 22.0, w);
-        _ampmFont = vfont(true, 15.0, w);
+        _ampmFont = vfont(true, 16.0, w);
         _aodDigFont = vfont(false, 42.0, w);
         _dateFont = vfont(true, 18.0, w);
         _statValFont = vfont(true, 25.0, w);
-        _statLblFont = vfont(true, 14.5, w);
+        _statLblFont = vfont(true, 16.0, w);
     }
 
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {

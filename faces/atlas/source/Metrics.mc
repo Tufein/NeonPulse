@@ -9,6 +9,36 @@ import Toybox.Weather;
 
 // Offline metric lookups for Atlas modular grid cells.
 module Metrics {
+    // Per-second snapshot: getInfo/getSystemStats/getDeviceSettings captured once per cycle.
+    var _snapEpoch as Number = -1;
+    var _snapInfo as ActivityMonitor.Info? = null;
+    var _snapStats as System.Stats? = null;
+    var _snapDs as System.DeviceSettings? = null;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _snapEpoch) { return; }
+        _snapEpoch = epoch;
+        _snapInfo = ActivityMonitor.getInfo();
+        _snapStats = System.getSystemStats();
+        _snapDs = System.getDeviceSettings();
+    }
+
+    function snapInfo() as ActivityMonitor.Info {
+        if (_snapInfo == null) { beginRefresh(); }
+        return _snapInfo as ActivityMonitor.Info;
+    }
+
+    function snapStats() as System.Stats {
+        if (_snapStats == null) { beginRefresh(); }
+        return _snapStats as System.Stats;
+    }
+
+    function snapDs() as System.DeviceSettings {
+        if (_snapDs == null) { beginRefresh(); }
+        return _snapDs as System.DeviceSettings;
+    }
+
     function clamp(v as Float) as Float {
         if (v < 0.0) { return 0.0; }
         if (v > 1.0) { return 1.0; }
@@ -42,19 +72,19 @@ module Metrics {
     }
 
     function charging() as Boolean {
-        var st = System.getSystemStats();
+        var st = snapStats();
         return (st has :charging) && st.charging;
     }
 
     // Cell ids: 0 none, 1 date, 2 battery, 3 steps, 4 heart rate, 5 calories, 6 body battery, 7 floors, 8 distance, 9 temp, 10 notifications, 11 stress
     // Returns [label, bigValue, frac 0..1 or -1.0 when non-bar]
     function cell(id as Number) as Array {
-        var info = ActivityMonitor.getInfo();
+        var info = snapInfo();
         if (id == 1) {
             var g = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
             return [g.day_of_week.toString().toUpper(), (g.day + " " + g.month).toUpper(), -1.0];
         } else if (id == 2) {
-            var st = System.getSystemStats();
+            var st = snapStats();
             var pct = st.battery.toNumber();
             var isChg = (st has :charging) && st.charging;
             return [isChg ? "CHARGING" : "BATTERY", pct + "%", clamp(st.battery / 100.0)];
@@ -78,7 +108,7 @@ module Metrics {
             return ["FLOORS", v.toString(), clamp(v.toFloat() / goal.toFloat())];
         } else if (id == 8) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
-            if (System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE) {
+            if (snapDs().distanceUnits == System.UNIT_STATUTE) {
                 var mi = cm / 160934.4;
                 return ["DIST MI", mi.format("%.1f"), clamp(mi / 6.2)];
             }
@@ -90,7 +120,7 @@ module Metrics {
                 var c = Weather.getCurrentConditions();
                 if (c != null && c.temperature != null) {
                     var deg = (c.temperature as Numeric).toFloat();
-                    if (System.getDeviceSettings().temperatureUnits == System.UNIT_STATUTE) {
+                    if (snapDs().temperatureUnits == System.UNIT_STATUTE) {
                         deg = deg * 9.0 / 5.0 + 32.0;
                     }
                     t = deg.toNumber().toString() + "°";
@@ -98,7 +128,7 @@ module Metrics {
             }
             return ["TEMP", t, -1.0];
         } else if (id == 10) {
-            var n = System.getDeviceSettings().notificationCount;
+            var n = snapDs().notificationCount;
             return ["ALERTS", (n != null ? n : 0).toString(), -1.0];
         } else if (id == 11) {
             var s = (info has :stressScore) ? info.stressScore : null;
