@@ -1,0 +1,132 @@
+{
+  "app_name": "Kintsugi",
+  "extra_strings": {
+    "StyleUrushiAnalog": "Urushi Analog",
+    "StyleKintsugiDigital": "Kintsugi Digital",
+    "StyleShardStack": "Shard Stack",
+    "StyleMendedHybrid": "Mended Hybrid",
+    "StyleAmoledBlackLacquer": "AMOLED Black Lacquer",
+    "ColKintsugiGold": "Kintsugi Gold",
+    "ColShuVermilion": "Shu Vermilion",
+    "ColChampagne": "Champagne",
+    "ColCopper": "Copper",
+    "ColPersimmon": "Persimmon",
+    "ColAiIndigo": "Ai Indigo",
+    "ColAsagiTeal": "Asagi Teal",
+    "ColMatcha": "Matcha",
+    "ColWashiWhite": "Washi White",
+    "ColSumiGrey": "Sumi Grey",
+    "ColPlatinum": "Platinum",
+    "ColAmethyst": "Amethyst",
+    "ColSakura": "Sakura",
+    "ColOchre": "Ochre",
+    "ColCeladon": "Celadon",
+    "ColMoonBlue": "Moon Blue",
+    "DataBone": "Bone",
+    "DataPureWhite": "Pure White",
+    "DataWarmIvory": "Warm Ivory",
+    "DataPaleGold": "Pale Gold",
+    "DataSilver": "Silver",
+    "DataAsh": "Ash",
+    "DataMistBlue": "Mist Blue",
+    "DataSakuraMist": "Sakura Mist",
+    "DataCeladonMist": "Celadon Mist",
+    "DataSlate": "Slate"
+  },
+  "settings": [
+    [
+      "ColorTheme",
+      "Color palette preset",
+      "list",
+      0,
+      [
+        "On-watch colors",
+        "Kintsugi Gold",
+        "Shu Vermilion",
+        "Celadon",
+        "Sumi Mono",
+        "Pure AMOLED Black"
+      ]
+    ],
+    [
+      "SeamShimmer",
+      "Seam shimmer",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "TimeFormat",
+      "Time format",
+      "list",
+      0,
+      [
+        "Watch setting",
+        "12 hour",
+        "24 hour"
+      ]
+    ],
+    [
+      "ShowSeconds",
+      "Show seconds",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "ShowDate",
+      "Show date",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "DateFormat",
+      "Date format",
+      "list",
+      0,
+      [
+        "SUN 22 NOV",
+        "22 NOV",
+        "22.11"
+      ]
+    ],
+    [
+      "CalGoal",
+      "Daily calorie goal",
+      "number",
+      2400,
+      [
+        1000,
+        8000
+      ]
+    ],
+    [
+      "HrMax",
+      "Max heart rate",
+      "number",
+      190,
+      [
+        120,
+        220
+      ]
+    ],
+    [
+      "AodContent",
+      "Always-on content",
+      "list",
+      0,
+      [
+        "Style match + battery",
+        "Minimal time only"
+      ]
+    ],
+    [
+      "BurnInShift",
+      "Shift always-on screen",
+      "boolean",
+      true,
+      null
+    ]
+  ]
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kintsugi — Urushi Lacquer Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #080706; color: #f4efe6;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #E8C27A; }
+  .sub { margin: 0; color: #b8b2a6; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0d0b09; border: 1px solid #2e2a22; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #b8b2a6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kintsugi <span>— Urushi Lacquer Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (urushi analog, kintsugi digital, shard stack, mended hybrid and Full AMOLED Black #000000), 16 accent palettes, 10 data colors, a vermilion seal and four shards joined by golden seams, rendered at 454 &times; 454 from <code>faces/kintsugi/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const ACC="#E8C27A", DAT="#F4EFE6", LBL="#C8BEAE", SEAL="#C6362A", BONE="#FFF4EC";
+const SAMPLE=[{v:"86%",l:"BAT",f:.86},{v:"8.2K",l:"STEPS",f:.82},{v:"72",l:"HR",f:.38},{v:"68",l:"BODY",f:.68},{v:"1840",l:"KCAL",f:.77}];
+const ROW=[[55,268,76,70],[139,274,84,70],[231,274,84,70],[323,268,76,70]];
+const STACK=[[83,212,140,82],[231,212,140,82],[98,302,122,80],[230,302,122,80]];
+function txt(ctx,t,x,y,size,col){ctx.fillStyle=col;ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function seamPts(style){
+  if(style===3)return [[40,198],[120,208],[190,196],[260,212],[330,200],[414,194]];
+  if(style===4)return [[40,262],[120,274],[190,260],[260,278],[330,264],[414,252]];
+  return [[40,250],[120,262],[190,248],[260,268],[330,252],[414,240]];
+}
+function hand(ctx,cx,cy,len,hw,ang,col){const ca=Math.cos(ang),sa=Math.sin(ang);
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(cx-sa*hw,cy+ca*hw);ctx.lineTo(cx+ca*len-sa*hw*.28,cy+sa*len+ca*hw*.28);
+  ctx.lineTo(cx+ca*len+sa*hw*.28,cy+sa*len-ca*hw*.28);ctx.lineTo(cx+sa*hw,cy-ca*hw);ctx.closePath();ctx.fill();}
+function shardPoly(ctx,x,y,w,h,idx){
+  const j=i=>(((idx*3+i*7)%5)-2)*1.5;
+  const pts=[[x+4,y+j(0)],[x+w/2+j(1),y+2],[x+w-4,y+j(2)],[x+w-2,y+h/2+j(3)],[x+w-4,y+h-j(1)],[x+w/2+j(2),y+h-2],[x+4,y+h-j(3)],[x+2,y+h/2+j(0)]];
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();return pts;
+}
+function render(ctx,style){
+  const black=style===5;
+  ctx.fillStyle=black?"#000000":"#080706";ctx.fillRect(0,0,454,454);
+  if(!black){ctx.fillStyle="#0D0B09";
+    if(style===3){rr(ctx,52,52,350,160,10);ctx.fill();}else{rr(ctx,40,56,374,196,10);ctx.fill();}
+    ctx.fillStyle="#241d12";let seed=1234567;
+    for(let i=0;i<56;i++){seed=(seed*1103515245+12345)&0x7fffffff;const x=24+(seed%406);seed=(seed*1103515245+12345)&0x7fffffff;const y=24+(seed%406);
+      ctx.beginPath();ctx.arc(x,y,1,0,7);ctx.fill();}}
+  // seams
+  const sp=seamPts(style);
+  ctx.strokeStyle=ACC;ctx.globalAlpha=black?.75:1;ctx.lineWidth=black?1:2;ctx.beginPath();
+  sp.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.globalAlpha=1;
+  // second spark at 62% along seam
+  ctx.fillStyle="#F5DDA8";ctx.beginPath();ctx.arc(260,262,3,0,7);ctx.fill();
+  // plate time
+  if(style===2||style===3){
+    const hx=style===3?262:258, hy=style===3?160:178, size=style===3?84:92;
+    ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';
+    const hw=ctx.measureText("10").width,mw=ctx.measureText("09").width,tot=hw+18+mw,sx=hx-tot/2;
+    txt(ctx,"10",sx+hw/2,hy,size,DAT); txt(ctx,"09",sx+hw+18+mw/2,hy,size,ACC);
+    ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx-tot/2-6,hy+52);ctx.lineTo(hx+tot/2+6,hy+52);ctx.stroke();
+    txt(ctx,"SUN 22 NOV",hx,style===3?96:108,18,LBL);
+  }else{
+    const pcx=240,pcy=style===4?152:160;
+    for(let i=0;i<12;i++){const a=i/12*2*Math.PI-Math.PI/2,maj=i%3===0;
+      ctx.strokeStyle=maj?ACC:"#8a734a";ctx.lineWidth=maj?3:1;ctx.beginPath();
+      ctx.moveTo(pcx+Math.cos(a)*66,pcy+Math.sin(a)*66);ctx.lineTo(pcx+Math.cos(a)*78,pcy+Math.sin(a)*78);ctx.stroke();}
+    hand(ctx,pcx,pcy,54,4.6,(10.15/12)*2*Math.PI-Math.PI/2,DAT);
+    hand(ctx,pcx,pcy,74,3.4,(9.5/60)*2*Math.PI-Math.PI/2,ACC);
+    if(style===1||style===5)txt(ctx,"SUN 22 NOV",330,96,18,LBL);
+    if(style===4)txt(ctx,"10:09",240,246,31,DAT);
+  }
+  // seal
+  const seal=style===3?[70,90,76,76]:[68,92,80,80];
+  if(black){ctx.strokeStyle=SEAL;ctx.lineWidth=2;rr(ctx,seal[0],seal[1],seal[2],seal[3],10);ctx.stroke();}
+  else{ctx.fillStyle=SEAL;rr(ctx,seal[0],seal[1],seal[2],seal[3],10);ctx.fill();}
+  txt(ctx,SAMPLE[0].v,seal[0]+seal[2]/2,seal[1]+seal[3]*0.40,26,black?DAT:BONE);
+  txt(ctx,SAMPLE[0].l,seal[0]+seal[2]/2,seal[1]+seal[3]*0.68,16,black?LBL:"#f3c9be");
+  // shards
+  const rects=style===3?STACK:ROW;
+  rects.forEach((r,i)=>{
+    const d=SAMPLE[i+1]; const pts=shardPoly(ctx,r[0],r[1],r[2],r[3],i+1);
+    if(!black){ctx.fillStyle="#12100D";ctx.fill();}
+    ctx.strokeStyle=black?"#8a734a":ACC;ctx.globalAlpha=.8;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;
+    txt(ctx,d.v,r[0]+r[2]/2,r[1]+r[3]*0.42,26,DAT);
+    txt(ctx,d.l,r[0]+r[2]/2,r[1]+r[3]*0.66,16,LBL);
+    ctx.fillStyle="#3a2d16";ctx.fillRect(r[0]+r[2]*0.16,r[1]+r[3]-9,r[2]*0.68,2);
+    ctx.fillStyle=ACC;ctx.fillRect(r[0]+r[2]*0.16,r[1]+r[3]-9,r[2]*0.68*d.f,2);
+  });
+}
+const STYLES=[
+  ["Urushi Analog","Hands with gold staples over the lacquer plate."],
+  ["Kintsugi Digital","Hero time with gold underline above the shards."],
+  ["Shard Stack","2x2 shards under a shorter plate."],
+  ["Mended Hybrid","Hands plus inset digital time."],
+  ["AMOLED Black Lacquer","Pure #000000 seams and hairline shards."]
+];
+function boot(doc){
+  const grid=doc.getElementById("grid"); if(!grid)return;
+  STYLES.forEach((st,i)=>{
+    const fig=doc.createElement("figure");
+    const cv=doc.createElement("canvas"); cv.width=454; cv.height=454;
+    const cap=doc.createElement("figcaption");
+    cap.innerHTML='<div class="t">'+st[0]+'</div><div class="d">'+st[1]+'</div>';
+    fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    render(cv.getContext("2d"), i+1);
+  });
+}
+if(typeof document!=="undefined"){document.addEventListener("DOMContentLoaded",()=>boot(document));}
+if(typeof window!=="undefined"){window.__kintsugiRender=render;window.__kintsugiBoot=boot;window.__kintsugiStyles=STYLES;}
+</script>
+</body>
+</html>
