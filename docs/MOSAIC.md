@@ -1,6 +1,6 @@
 # Mosaic — Flagship Modular Watch Face (Design & Research Notes)
 
-**Mosaic** (`faces/mosaic/`, App ID `04bf365b-cee7-487f-933f-e675686cb517`, `minApiLevel="5.1.0"`) is the 14th watch face and flagship centerpiece of the **Vesper Collection**, engineered specifically for the Garmin fēnix 8 47mm / 51mm AMOLED (`fenix847mm`, 454×454).
+**Mosaic** (`faces/mosaic/`, App ID `d962e800-b12b-47e7-ab97-ff3058558c5a`, `minApiLevel="5.1.0"`) is the 14th watch face and flagship centerpiece of the **Vesper Collection**, engineered specifically for the Garmin fēnix 8 47mm / 51mm AMOLED (`fenix847mm`, 454×454).
 
 ---
 

@@ -1,5 +1,5 @@
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
-    <iq:application entry="FaceApp" id="425a353b-86da-4ab5-b7a6-c00ec8a3ebb7" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.2.0" name="@Strings.AppName" type="watchface">
+    <iq:application entry="FaceApp" id="a5039f72-c0e8-40eb-aa28-77aeb6881234" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.2.0" name="@Strings.AppName" type="watchface">
         <iq:products>
             <iq:product id="fenix847mm"/>
         </iq:products>

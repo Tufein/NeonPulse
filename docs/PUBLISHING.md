@@ -27,6 +27,8 @@
 ## 1. Bouwen en tekenen (alle 23 faces)
 Deze repo bevat een collectie van **23 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) en [MOSAIC.md](MOSAIC.md) voor het volledige overzicht en ontwerp-DNA.
 
+> **Verse app-ID's (31 december 2026):** de bestaande 18 faces hebben nieuwe app-ID's gekregen; alle builds zijn opnieuw gesigneerd met de huidige lokale developer key (`~/.garmin-keys/developer_key.der`). De 5 Premium Top faces behouden hun app-ID's en builds uit de vorige ronde. Upload de vernieuwde faces als nieuwe apps (Version 1, Beta App niet aangevinkt); zie [UPLOAD_FIELDS.md](UPLOAD_FIELDS.md) per face.
+>
 > **Nieuwe Premium Collection flagships (v1 — Onyx, Prisma, Terranova, Velocita):** Vier verkoopwaardige flagship-wijzerplaten (`minApiLevel="5.1.0"`) met de volledige interactieve stack: native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`), elk 5 duidelijk onderscheidende stijlen incl. een geverifieerde Full AMOLED Black `#000000`-stijl, 5–6 aanpasbare complicatie-vlakken (waaronder een `allowAny` kroonvlak voor third-party complicaties), 16 gelabelde accentkleuren, 10 datakleuren, officiële **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`), vloeiende 15 fps High-Power animaties en een burn-in-veilige 0-px-diff Always-On modus. Uploadpakket: `upload/Premium-Collection-Upload.zip`.
 >
 > **Flagship Mosaic (v1):** **Mosaic** (`minApiLevel="5.1.0"`) biedt 7 on-watch stijlen (4 architecturale stijlen + 3 Full AMOLED Black `#000000` varianten), 6 complicatie-vlakken, 18 accentkleuren, 12 datakleuren en Hold-to-Launch.
@@ -39,24 +41,24 @@ Deze repo bevat een collectie van **23 zelfstandige wijzerplaten**, elk met een 
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- | --- |
-| **Vesper** | v2 | Ring-stijl: 6 bogen + 3 widgets, analoog standaard + digitaal | `4063ba0e-07e1-4037-a2e1-56b8397c8a29` | `.` (root) | `bin/Vesper.iq` / `.prg` |
-| **Solstice** | v2 | Minimalistisch + zonboog: analoog standaard + digitale modus | `3c7fdaea-5e0d-4162-a90b-3b846d3e9500` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
-| **Meridian** | v2 | Typografisch 12/3/6/9 analoog + balken (digitaal behouden) | `34c945a5-8a60-44fc-8d7e-96f6945b3ca3` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
-| **Atlas** | v2 | Vierkant tactisch analoog in 2×2-raster (digitaal behouden) | `9d5379bb-b059-45fd-b12c-f2eb97d0aed4` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
-| **Aurora** | v2 | Noorderlicht + Arctische fjord + speerwijzers (digitaal behouden) | `ed2af5d5-3456-4807-8eef-fb8d03e7e93e` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
-| **Pulse** | v2 | Klinische spuitwijzers + ECG + 3 balkkolommen (digitaal behouden) | `e4ecfb20-5be9-4220-bb42-ee0b4f92c02d` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
-| **Tempo** | v2 | Motorsport toerenteller analoog + F1 RPM-balk (digitaal behouden) | `425a353b-86da-4ab5-b7a6-c00ec8a3ebb7` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
-| **Chrono** | v2 | Klassieke emaille / panda chronograaf: analoog standaard + digitale chronoscoop | `b187fed2-6967-4373-94ae-eaf9bac4f5fe` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
-| **Duo** | v2 | Tweekleurige 24u dag/nacht GMT analoog + Solari (digitaal behouden) | `481ee766-770c-4d4a-80b2-6380e9679e16` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
-| **Vantage** | v2 | Broad-arrow tactisch analoog + HUD-kompasband (digitaal behouden) | `7c21bca9-0b29-490a-a0f3-660f093022ca` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
-| **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `ad58bdb7-645b-4f9d-85db-ea0929519f74` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
-| **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `eec914a9-bcbb-49a7-99fe-0a1a59263081` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
-| **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `ea929444-3225-4132-9f9a-d86c25d3d6b1` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
-| **Mosaic** | v1 | Flagship: 7 on-watch stijlen (incl. 3 Full AMOLED Black), 18+12 kleuren, 6 Hold-to-Launch vlakken | `04bf365b-cee7-487f-933f-e675686cb517` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
-| **Onyx** | v1 | Premium flagship: haute horlogerie obsidiaan/keramiek, open-heart tourbillon, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch registers | `83017ab8-fb7c-4682-b463-765a16dcf4dd` | `faces/onyx/` | `bin/Onyx.iq` / `.prg` |
-| **Prisma** | v1 | Premium flagship: kinetisch glas & prismalichtgolven, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch kristalvlakken | `68b5d8cb-838d-4d33-a841-2d524af6e67b` | `faces/prisma/` | `bin/Prisma.iq` / `.prg` |
-| **Terranova** | v1 | Premium flagship: luxe expeditie, topografie & 360° kompas, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch vakken | `2b0e2182-e551-4f79-84a9-6f9c539821ee` | `faces/terranova/` | `bin/Terranova.iq` / `.prg` |
-| **Velocita** | v1 | Premium flagship: motorsport/luchtvaart cockpit, toerenteller & RPM shift-LED's, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch pods | `003182f6-3075-4783-b01d-6cf8892865e8` | `faces/velocita/` | `bin/Velocita.iq` / `.prg` |
+| **Vesper** | v2 | Ring-stijl: 6 bogen + 3 widgets, analoog standaard + digitaal | `4f5861d4-5c77-42f6-8928-e4de12089b5e` | `.` (root) | `bin/Vesper.iq` / `.prg` |
+| **Solstice** | v2 | Minimalistisch + zonboog: analoog standaard + digitale modus | `6e0b827d-4714-4380-befa-3f6d5571aee9` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
+| **Meridian** | v2 | Typografisch 12/3/6/9 analoog + balken (digitaal behouden) | `ad360097-7650-4fff-85fa-e77e3ac58596` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
+| **Atlas** | v2 | Vierkant tactisch analoog in 2×2-raster (digitaal behouden) | `beffbd18-1e50-44cb-9a08-222e553aa8b8` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
+| **Aurora** | v2 | Noorderlicht + Arctische fjord + speerwijzers (digitaal behouden) | `8a162d2d-fa3c-4f17-9582-5bf5ebf17057` | `faces/aurora/` | `bin/Aurora.iq` / `.prg` |
+| **Pulse** | v2 | Klinische spuitwijzers + ECG + 3 balkkolommen (digitaal behouden) | `828a9cb2-9dfc-47a1-ba28-01f68fcace96` | `faces/pulse/` | `bin/Pulse.iq` / `.prg` |
+| **Tempo** | v2 | Motorsport toerenteller analoog + F1 RPM-balk (digitaal behouden) | `a5039f72-c0e8-40eb-aa28-77aeb6881234` | `faces/tempo/` | `bin/Tempo.iq` / `.prg` |
+| **Chrono** | v2 | Klassieke emaille / panda chronograaf: analoog standaard + digitale chronoscoop | `dfce4c60-49d8-44c1-84ae-ea2d05b40501` | `faces/chrono/` | `bin/Chrono.iq` / `.prg` |
+| **Duo** | v2 | Tweekleurige 24u dag/nacht GMT analoog + Solari (digitaal behouden) | `25cd2380-f0a1-4a2c-9bf4-2c73261eb2ca` | `faces/duo/` | `bin/Duo.iq` / `.prg` |
+| **Vantage** | v2 | Broad-arrow tactisch analoog + HUD-kompasband (digitaal behouden) | `c8ff60f6-3672-42b1-9c3b-746e04256324` | `faces/vantage/` | `bin/Vantage.iq` / `.prg` |
+| **Tide** | v2 | Kustgolven + nautische bladwijzers (digitaal behouden) | `b6d91827-ce32-4606-9201-747b6e3f1ff9` | `faces/tide/` | `bin/Tide.iq` / `.prg` |
+| **Luna** | v2 | Hemelkaart met kratermaan + Breguet-wijzers (digitaal behouden) | `c7b99beb-c459-4c48-8dac-38583137f66d` | `faces/luna/` | `bin/Luna.iq` / `.prg` |
+| **Ember** | v2 | Retro ana-digi LCD / VFD + 7-seg seconden (digitaal behouden) | `47cb72ca-7d36-4832-9e77-73a87a86d276` | `faces/ember/` | `bin/Ember.iq` / `.prg` |
+| **Mosaic** | v1 | Flagship: 7 on-watch stijlen (incl. 3 Full AMOLED Black), 18+12 kleuren, 6 Hold-to-Launch vlakken | `d962e800-b12b-47e7-ab97-ff3058558c5a` | `faces/mosaic/` | `bin/Mosaic.iq` / `.prg` |
+| **Onyx** | v1 | Premium flagship: haute horlogerie obsidiaan/keramiek, open-heart tourbillon, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch registers | `ba5e2401-528e-4c94-a297-25d5cf10ed53` | `faces/onyx/` | `bin/Onyx.iq` / `.prg` |
+| **Prisma** | v1 | Premium flagship: kinetisch glas & prismalichtgolven, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch kristalvlakken | `b7651515-ff72-4485-8b79-2931a900a417` | `faces/prisma/` | `bin/Prisma.iq` / `.prg` |
+| **Terranova** | v1 | Premium flagship: luxe expeditie, topografie & 360° kompas, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch vakken | `fd7f25aa-0d0c-4d2d-a9d4-00f4a2c95816` | `faces/terranova/` | `bin/Terranova.iq` / `.prg` |
+| **Velocita** | v1 | Premium flagship: motorsport/luchtvaart cockpit, toerenteller & RPM shift-LED's, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch pods | `caab9662-45ee-4eb1-bbd3-53f6cd30942a` | `faces/velocita/` | `bin/Velocita.iq` / `.prg` |
 | **Focal** | v1 | Premium Top: optica & diafragma-lens, levende iris, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 sector-pods | `eb83756b-b302-4b59-a3cb-188375ac29f2` | `faces/focal/` | `bin/Focal.iq` / `.prg` |
 | **Kintsugi** | v1 | Premium Top: urushi-lak & gouden naden, zegel + 4 scherven, 5 stijlen (incl. `#000000`), 16+10 kleuren | `009e2b69-2dc3-4b2f-8c4e-8fb5a145c875` | `faces/kintsugi/` | `bin/Kintsugi.iq` / `.prg` |
 | **Deck** | v1 | Premium Top: hi-fi rack, VU-naalden & tellerband, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 slots | `9d174b57-1b6b-462c-a0b1-9c4d44f8132c` | `faces/deck/` | `bin/Deck.iq` / `.prg` |
