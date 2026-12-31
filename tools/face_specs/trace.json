@@ -1,0 +1,132 @@
+{
+  "app_name": "Trace",
+  "extra_strings": {
+    "StyleBoardHybrid": "Board Hybrid",
+    "StyleSilkscreenDigital": "Silkscreen Digital",
+    "StyleSignalPaths": "Signal Paths",
+    "StyleBareBoard": "Bare Board",
+    "StyleAmoledBlackBoard": "AMOLED Black Board",
+    "ColSignalGreen": "Signal Green",
+    "ColMaskTeal": "Mask Teal",
+    "ColCyan": "Cyan",
+    "ColCobalt": "Cobalt",
+    "ColViolet": "Violet",
+    "ColMagenta": "Magenta",
+    "ColRed": "Red",
+    "ColOrange": "Orange",
+    "ColAmber": "Amber",
+    "ColYellow": "Yellow",
+    "ColLime": "Lime",
+    "ColEmerald": "Emerald",
+    "ColImmersionSilver": "Immersion Silver",
+    "ColENIGGold": "ENIG Gold",
+    "ColCopper": "Copper",
+    "ColSilkscreenWhite": "Silkscreen White",
+    "DataSilkscreen": "Silkscreen",
+    "DataPureWhite": "Pure White",
+    "DataSilver": "Silver",
+    "DataPaleGreen": "Pale Green",
+    "DataIce": "Ice",
+    "DataLilac": "Lilac",
+    "DataSand": "Sand",
+    "DataAmberTint": "Amber Tint",
+    "DataGrey": "Grey",
+    "DataSlate": "Slate"
+  },
+  "settings": [
+    [
+      "ColorTheme",
+      "Color palette preset",
+      "list",
+      0,
+      [
+        "On-watch colors",
+        "Signal Green",
+        "ENIG Gold",
+        "Cobalt",
+        "Immersion Silver",
+        "Pure AMOLED Black"
+      ]
+    ],
+    [
+      "PulseMotion",
+      "Current pulse motion",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "TimeFormat",
+      "Time format",
+      "list",
+      0,
+      [
+        "Watch setting",
+        "12 hour",
+        "24 hour"
+      ]
+    ],
+    [
+      "ShowSeconds",
+      "Show seconds",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "ShowDate",
+      "Show date",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "DateFormat",
+      "Date format",
+      "list",
+      0,
+      [
+        "SUN 22 NOV",
+        "22 NOV",
+        "22.11"
+      ]
+    ],
+    [
+      "CalGoal",
+      "Daily calorie goal",
+      "number",
+      2400,
+      [
+        1000,
+        8000
+      ]
+    ],
+    [
+      "HrMax",
+      "Max heart rate",
+      "number",
+      190,
+      [
+        120,
+        220
+      ]
+    ],
+    [
+      "AodContent",
+      "Always-on content",
+      "list",
+      0,
+      [
+        "Style match + battery",
+        "Minimal time only"
+      ]
+    ],
+    [
+      "BurnInShift",
+      "Shift always-on screen",
+      "boolean",
+      true,
+      null
+    ]
+  ]
+}

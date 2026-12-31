@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace — PCB Signal Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #070907; color: #e9eef0;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #3BE38A; }
+  .sub { margin: 0; color: #9db3a8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0d100e; border: 1px solid #26302a; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #9db3a8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trace <span>— PCB Signal Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (chip hybrid, silkscreen digital, signal analog, bare board and Full AMOLED Black #000000), 16 accent palettes, 10 data colors, 6 solder pads with routed traces and a current loop, rendered at 454 &times; 454 from <code>faces/trace/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const ACC="#3BE38A", SEC="#C9D1D6", DAT="#E9EEF0", LBL="#A9B4B0", TRC="#5f6d66";
+const PADS=[[189,26],[352,189],[189,352],[26,189],[299,79],[79,299]];
+const SAMPLE=[{v:"86%",l:"BAT",f:.86},{v:"72",l:"HR",f:.38},{v:"8.2K",l:"STEPS",f:.82},{v:"68",l:"BODY",f:.68},{v:"21°",l:"TEMP",f:.62},{v:"1840",l:"KCAL",f:.77}];
+function txt(ctx,t,x,y,size,col){ctx.fillStyle=col;ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function chipPts(x,y,w,h,c){return [[x+c,y],[x+w-c,y],[x+w,y+c],[x+w,y+h-c],[x+w-c,y+h],[x+c,y+h],[x,y+h-c],[x,y+c]];}
+function poly(ctx,pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function hand(ctx,cx,cy,len,hw,ang,col){const ca=Math.cos(ang),sa=Math.sin(ang);
+  poly(ctx,[[cx-sa*hw,cy+ca*hw],[cx+ca*len-sa*hw*.28,cy+sa*len+ca*hw*.28],[cx+ca*len+sa*hw*.28,cy+sa*len-ca*hw*.28],[cx+sa*hw,cy-ca*hw]],col,null);}
+function loopPts(chip){
+  const x=chip[0]-8,y=chip[1]-8,w=chip[2]+16,h=chip[3]+16,c=chip[4]+8;
+  const cor=chipPts(x,y,w,h,c),pts=[];
+  for(let e=0;e<8;e++){const a=cor[e],b=cor[(e+1)%8];const steps=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/12));
+    for(let k=0;k<steps;k++){const f=k/steps;pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);}}
+  return pts;
+}
+function render(ctx,style){
+  const black=style===5, bare=style===4;
+  ctx.fillStyle=black?"#000000":"#0A0D0B"; ctx.fillRect(0,0,454,454);
+  const small=(style===1||style===3);
+  const chip=small?[127,127,200,200,40]:[119,119,216,216,44];
+  const cx=227,cy=227;
+  // traces
+  ctx.strokeStyle=TRC; ctx.lineWidth=2;
+  const ends=[[cx,chip[1],227,102],[cx,chip[3]+chip[1],227,352],[chip[0],cx,102,227],[chip[2]+chip[0],cx,352,227],
+              [chip[0]+chip[2]-chip[4]/2,chip[1]+chip[4]/2,337,155],[chip[0]+chip[4]/2,chip[1]+chip[3]-chip[4]/2,117,299]];
+  const padEnds=[[227,102],[352,227],[227,352],[102,227],[337,155],[117,299]];
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(ends[i][0],ends[i][1]);ctx.lineTo(padEnds[i][0],padEnds[i][1]);ctx.stroke();}
+  // loop
+  const lp=loopPts(chip);
+  ctx.strokeStyle=black?"#3f6b52":TRC; ctx.lineWidth=1; ctx.beginPath();
+  lp.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.stroke();
+  for(let h=0;h<12;h++){const p=lp[Math.floor(h*lp.length/12)];ctx.fillStyle=h===10?ACC:SEC;ctx.beginPath();ctx.arc(p[0],p[1],h===10?3:2,0,7);ctx.fill();}
+  const dp=lp[Math.floor(lp.length*0.62)];
+  ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(dp[0],dp[1],3,0,7);ctx.fill();
+  // chip
+  poly(ctx,chipPts(chip[0],chip[1],chip[2],chip[3],chip[4]),black?"#000":(bare?null:"#121614"),black?"#FFB02E":ACC,bare?1:2);
+  if(small){
+    hand(ctx,cx,cy,58,5,(10.15/12)*2*Math.PI-Math.PI/2,DAT);
+    hand(ctx,cx,cy,82,3.6,(9.5/60)*2*Math.PI-Math.PI/2,ACC);
+    txt(ctx,"SUN 22 NOV",cx,168,18,LBL);
+    if(style===1)txt(ctx,"10:09",cx,286,31,DAT);
+  }else{
+    const hh="10",mm="09";ctx.font='700 88px "Roboto Condensed", Roboto, sans-serif';
+    const hw=ctx.measureText(hh).width,mw=ctx.measureText(mm).width,tot=hw+18+mw,sx=227-tot/2;
+    txt(ctx,hh,sx+hw/2,200,88,DAT); txt(ctx,mm,sx+hw+18+mw/2,200,88,ACC);
+    txt(ctx,"SUN 22 NOV",227,262,18,LBL);
+  }
+  // pads
+  for(let i=0;i<6;i++){
+    const x=PADS[i][0],y=PADS[i][1],d=SAMPLE[i];
+    if(!black&&!bare){ctx.fillStyle="#121614";rr(ctx,x,y,76,76,8);ctx.fill();}
+    ctx.strokeStyle=black?"#FFB02E":ACC;ctx.globalAlpha=.75;ctx.lineWidth=1;rr(ctx,x,y,76,76,8);ctx.stroke();ctx.globalAlpha=1;
+    ctx.strokeStyle=SEC;ctx.beginPath();ctx.arc(x+10,y+10,3,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x+66,y+10,3,0,7);ctx.stroke();
+    txt(ctx,d.v,x+38,y+32,24,DAT); txt(ctx,d.l,x+38,y+52,16,LBL);
+    ctx.fillStyle="#233026";ctx.fillRect(x+11,y+69,54,2);
+    ctx.fillStyle=SEC;ctx.fillRect(x+11,y+69,54*d.f,2);
+  }
+}
+const STYLES=[
+  ["Board Hybrid","Chamfered chip with hands, inset digital and current loop."],
+  ["Silkscreen Digital","Hero time in a 216px chip with six pads."],
+  ["Signal Paths","Analog chip, date in chip, loop as seconds."],
+  ["Bare Board","No texture, hairline traces and pads."],
+  ["AMOLED Black Board","Pure #000000 board with bright hairlines."]
+];
+function boot(doc){
+  const grid=doc.getElementById("grid"); if(!grid)return;
+  STYLES.forEach((st,i)=>{
+    const fig=doc.createElement("figure");
+    const cv=doc.createElement("canvas"); cv.width=454; cv.height=454;
+    const cap=doc.createElement("figcaption");
+    cap.innerHTML='<div class="t">'+st[0]+'</div><div class="d">'+st[1]+'</div>';
+    fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    render(cv.getContext("2d"), i+1);
+  });
+}
+if(typeof document!=="undefined"){document.addEventListener("DOMContentLoaded",()=>boot(document));}
+if(typeof window!=="undefined"){window.__traceRender=render;window.__traceBoot=boot;window.__traceStyles=STYLES;}
+</script>
+</body>
+</html>
