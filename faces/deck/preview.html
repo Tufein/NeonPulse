@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck — Hi-Fi Rack Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #0b0b0d; color: #f5f1e8;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #FFB02E; }
+  .sub { margin: 0; color: #9aa3ae; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #141416; border: 1px solid #2a2c31; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #9aa3ae; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Deck <span>— Hi-Fi Rack Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (counter band, slide-rule, reel-to-reel, studio minimal and Full AMOLED Black #000000), 16 accent palettes, 10 data colors, 2 VU meters and 4 pods, rendered at 454 &times; 454 from <code>faces/deck/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const ACC = "#FFB02E", SEC = "#FF7A3D", DAT = "#F5F1E8", LBL = "#A9AEB8", RED = "#FF4A3D";
+const SAMPLE = [
+  {v:"86%", l:"BAT", f:0.86}, {v:"72", l:"HR", f:0.38}, {v:"8.2K", l:"STEPS", f:0.82},
+  {v:"68", l:"BODY", f:0.68}, {v:"1840", l:"KCAL", f:0.77}, {v:"21°", l:"TEMP", f:0.62}
+];
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function txt(ctx,t,x,y,size,col,align){ctx.fillStyle=col;ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
+function band(ctx,black,minimal){
+  ctx.fillStyle=black?"#000000":"#101114"; rr(ctx,96,66,262,94,14); ctx.fill();
+  ctx.strokeStyle=black?"#8a5a20":ACC; ctx.globalAlpha=black?1:0.55; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1;
+  if(!black&&!minimal){ctx.fillStyle="#1a1c20";for(let gx=108;gx<=346;gx+=12)for(let gy=76;gy<=150;gy+=12){ctx.beginPath();ctx.arc(gx,gy,1.2,0,7);ctx.fill();}}
+}
+function counterBand(ctx,black,minimal){
+  band(ctx,black,minimal);
+  const hh="10", mm="09";
+  ctx.font='700 76px "Roboto Condensed", Roboto, sans-serif';
+  const hw=ctx.measureText(hh).width, mw=ctx.measureText(mm).width, gap=20, tot=hw+gap+mw, sx=190-tot/2;
+  txt(ctx,hh,sx+hw/2,113,76,DAT); txt(ctx,mm,sx+hw+gap+mw/2,113,76,ACC);
+  ctx.fillStyle=SEC; ctx.beginPath();ctx.arc(sx+hw+gap/2,101,3,0,7);ctx.fill();ctx.beginPath();ctx.arc(sx+hw+gap/2,125,3,0,7);ctx.fill();
+  ctx.fillStyle=black?"#000": "#1C1D21"; rr(ctx,286,86,58,54,10); ctx.fill();
+  ctx.strokeStyle=SEC; ctx.lineWidth=1; ctx.stroke();
+  txt(ctx,"36",315,113,36,SEC);
+}
+function linearBand(ctx,black){
+  band(ctx,black,false);
+  const x0=106,x1=270;
+  for(let i=0;i<=12;i++){const x=x0+(x1-x0)*i/12;ctx.strokeStyle=i%3?LBL:ACC;ctx.beginPath();ctx.moveTo(x,84);ctx.lineTo(x,i%3?95:100);ctx.stroke();
+    if(i%3===0)txt(ctx,i===0?"12":String(i),x,74,16,DAT);}
+  for(let m=0;m<=60;m++){const x=x0+(x1-x0)*m/60;ctx.strokeStyle=m%5?LBL:SEC;ctx.beginPath();ctx.moveTo(x,116);ctx.lineTo(x,m%5?126:132);ctx.stroke();}
+  ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0+(x1-x0)*0.34,78);ctx.lineTo(x0+(x1-x0)*0.34,104);ctx.stroke();
+  ctx.strokeStyle=SEC;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0+(x1-x0)*0.15,112);ctx.lineTo(x0+(x1-x0)*0.15,140);ctx.stroke();
+  txt(ctx,"10:09",316,113,31,DAT);
+}
+function reel(ctx,x,y){
+  ctx.strokeStyle=ACC;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,38,0,7);ctx.stroke();
+  for(let k=0;k<3;k++){const a=0.6+k*2.094;ctx.fillStyle="#232529";ctx.beginPath();ctx.arc(x+Math.cos(a)*20,y+Math.sin(a)*20,7,0,7);ctx.fill();
+    ctx.strokeStyle=SEC;ctx.lineWidth=1;ctx.stroke();}
+  ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();
+}
+function reelBand(ctx,black){
+  reel(ctx,122,124); reel(ctx,332,124);
+  ctx.fillStyle="#101114"; rr(ctx,168,106,118,52,12); ctx.fill();
+  ctx.strokeStyle=ACC; ctx.lineWidth=1; ctx.stroke();
+  txt(ctx,"10:09",227,132,48,DAT);
+}
+function vu(ctx,x,y,w,h,d){
+  ctx.fillStyle=d.black?"#000":"#17181C"; rr(ctx,x,y,w,h,12); ctx.fill();
+  ctx.strokeStyle=d.black?"#8a5a20":ACC; ctx.globalAlpha=.7; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
+  const hx=x+w/2, hy=y+h-16, R=62;
+  for(let k=0;k<=10;k++){const th=(-60+k*12)*Math.PI/180, tl=k%5?5:10;
+    ctx.strokeStyle=k>=9?RED:LBL;ctx.beginPath();
+    ctx.moveTo(hx+Math.sin(th)*(R-tl),hy-Math.cos(th)*(R-tl));ctx.lineTo(hx+Math.sin(th)*R,hy-Math.cos(th)*R);ctx.stroke();}
+  ctx.strokeStyle=RED;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,hy,R,-39*Math.PI/180,-30*Math.PI/180);ctx.stroke();
+  const th=(-60+d.f*120)*Math.PI/180;
+  ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(th)*(R-8),hy-Math.cos(th)*(R-8));ctx.stroke();
+  ctx.fillStyle=DAT;ctx.beginPath();ctx.arc(hx,hy,4,0,7);ctx.fill();
+  txt(ctx,d.v,hx,y+30,26,DAT); txt(ctx,d.l,hx,y+52,16,LBL);
+}
+function pod(ctx,x,y,w,h,d,black,minimal){
+  if(!black&&!minimal){ctx.fillStyle="#1C1D21";rr(ctx,x,y,w,h,10);ctx.fill();}
+  ctx.strokeStyle=black?"#8a5a20":ACC;ctx.globalAlpha=.55;ctx.lineWidth=1;rr(ctx,x,y,w,h,10);ctx.stroke();ctx.globalAlpha=1;
+  txt(ctx,d.v,x+w/2,y+h*0.40,26,DAT); txt(ctx,d.l,x+w/2,y+h*0.68,16,LBL);
+  ctx.fillStyle="#3a2c14"; ctx.fillRect(x+w*0.16,y+h-8,w*0.68,3);
+  ctx.fillStyle=SEC; ctx.fillRect(x+w*0.16,y+h-8,w*0.68*d.f,3);
+}
+function render(ctx,style){
+  const black=style===5, minimal=style===4;
+  ctx.fillStyle=black?"#000000":"#141416"; ctx.fillRect(0,0,454,454);
+  if(!black&&!minimal){ctx.strokeStyle="#1e2024";ctx.lineWidth=1;for(let gy=62;gy<358;gy+=6){ctx.beginPath();ctx.moveTo(28,gy);ctx.lineTo(426,gy);ctx.stroke();}}
+  txt(ctx,"SUN 22 NOV",227,46,18,LBL);
+  if(style===3)reelBand(ctx,black);
+  else if(style===2||style===1&&false)linearBand(ctx,black);
+  else if(style===1||style===4||style===5)counterBand(ctx,black,minimal);
+  else linearBand(ctx,black);
+  vu(ctx,76,170,144,104,SAMPLE[0]); vu(ctx,234,170,144,104,SAMPLE[1]);
+  pod(ctx,59,282,78,70,SAMPLE[2],black,minimal); pod(ctx,145,282,78,70,SAMPLE[3],black,minimal);
+  pod(ctx,231,282,78,70,SAMPLE[4],black,minimal); pod(ctx,317,282,78,70,SAMPLE[5],black,minimal);
+}
+const STYLES=[
+  ["Rack Digital","Counter band with VU meters and perforated grille."],
+  ["Slide-Rule Analog","Linear hour/minute scales with needles and small counter."],
+  ["Reel-to-Reel","Slow reels flank the counter."],
+  ["Studio Minimal","Hairline panels, no texture."],
+  ["AMOLED Black Rack","Pure #000000 rack with hairline windows."]
+];
+function boot(doc){
+  const grid=doc.getElementById("grid"); if(!grid)return;
+  STYLES.forEach((st,i)=>{
+    const fig=doc.createElement("figure");
+    const cv=doc.createElement("canvas"); cv.width=454; cv.height=454; cv.id="c"+(i+1);
+    const cap=doc.createElement("figcaption");
+    cap.innerHTML='<div class="t">'+st[0]+'</div><div class="d">'+st[1]+'</div>';
+    fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    render(cv.getContext("2d"), i+1);
+  });
+}
+if(typeof document!=="undefined"){document.addEventListener("DOMContentLoaded",()=>boot(document));}
+if(typeof window!=="undefined"){window.__deckRender=render;window.__deckBoot=boot;window.__deckStyles=STYLES;}
+</script>
+</body>
+</html>

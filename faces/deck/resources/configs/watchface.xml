@@ -1,0 +1,184 @@
+<resources xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <watchface-config>
+        <styles>
+            <style id="1" label="@Strings.StyleRackDigital" default="true"/>
+            <style id="2" label="@Strings.StyleAnalog"/>
+            <style id="3" label="@Strings.Style"/>
+            <style id="4" label="@Strings.StyleStudioMinimal"/>
+            <style id="5" label="@Strings.StyleAmoledBlackRack"/>
+        </styles>
+        <data>
+            <complication id="1" allowAny="true"/>
+            <complication id="2">
+                <type default="true">Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_WEATHER</type>
+                <type>Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_DATE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY</type>
+                <type>Complications.COMPLICATION_TYPE_CALENDAR_EVENTS</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+                <type>Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_PULSE_OX</type>
+                <type>Complications.COMPLICATION_TYPE_VO2MAX_RUN</type>
+                <type>Complications.COMPLICATION_TYPE_RESPIRATION_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_TRAINING_STATUS</type>
+            </complication>
+            <complication id="3">
+                <type default="true">Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_WEATHER</type>
+                <type>Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_DATE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY</type>
+                <type>Complications.COMPLICATION_TYPE_CALENDAR_EVENTS</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+                <type>Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_PULSE_OX</type>
+                <type>Complications.COMPLICATION_TYPE_VO2MAX_RUN</type>
+                <type>Complications.COMPLICATION_TYPE_RESPIRATION_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_TRAINING_STATUS</type>
+            </complication>
+            <complication id="4">
+                <type default="true">Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_WEATHER</type>
+                <type>Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_DATE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY</type>
+                <type>Complications.COMPLICATION_TYPE_CALENDAR_EVENTS</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+                <type>Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_PULSE_OX</type>
+                <type>Complications.COMPLICATION_TYPE_VO2MAX_RUN</type>
+                <type>Complications.COMPLICATION_TYPE_RESPIRATION_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_TRAINING_STATUS</type>
+            </complication>
+            <complication id="5">
+                <type default="true">Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_WEATHER</type>
+                <type>Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_DATE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY</type>
+                <type>Complications.COMPLICATION_TYPE_CALENDAR_EVENTS</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+                <type>Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_PULSE_OX</type>
+                <type>Complications.COMPLICATION_TYPE_VO2MAX_RUN</type>
+                <type>Complications.COMPLICATION_TYPE_RESPIRATION_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_TRAINING_STATUS</type>
+            </complication>
+            <complication id="6">
+                <type default="true">Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_STEPS</type>
+                <type>Complications.COMPLICATION_TYPE_HEART_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CURRENT_WEATHER</type>
+                <type>Complications.COMPLICATION_TYPE_HIGH_LOW_TEMPERATURE</type>
+                <type>Complications.COMPLICATION_TYPE_BODY_BATTERY</type>
+                <type>Complications.COMPLICATION_TYPE_CALORIES</type>
+                <type>Complications.COMPLICATION_TYPE_STRESS</type>
+                <type>Complications.COMPLICATION_TYPE_FLOORS_CLIMBED</type>
+                <type>Complications.COMPLICATION_TYPE_INTENSITY_MINUTES</type>
+                <type>Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT</type>
+                <type>Complications.COMPLICATION_TYPE_DATE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKDAY_MONTHDAY</type>
+                <type>Complications.COMPLICATION_TYPE_CALENDAR_EVENTS</type>
+                <type>Complications.COMPLICATION_TYPE_SUNRISE</type>
+                <type>Complications.COMPLICATION_TYPE_SUNSET</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_RUN_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_WEEKLY_BIKE_DISTANCE</type>
+                <type>Complications.COMPLICATION_TYPE_ALTITUDE</type>
+                <type>Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE</type>
+                <type>Complications.COMPLICATION_TYPE_RECOVERY_TIME</type>
+                <type>Complications.COMPLICATION_TYPE_PULSE_OX</type>
+                <type>Complications.COMPLICATION_TYPE_VO2MAX_RUN</type>
+                <type>Complications.COMPLICATION_TYPE_RESPIRATION_RATE</type>
+                <type>Complications.COMPLICATION_TYPE_TRAINING_STATUS</type>
+            </complication>
+        </data>
+        <accentColors>
+            <color label="@Strings.ColVFDAmber" default="true">0xFFB02E</color>
+            <color label="@Strings.ColTubeOrange">0xFF7A3D</color>
+            <color label="@Strings.ColRedline">0xFF4A3D</color>
+            <color label="@Strings.ColPhosphorGreen">0x5BE37A</color>
+            <color label="@Strings.ColCyanVFD">0x2FE0D8</color>
+            <color label="@Strings.ColBlueVFD">0x4D9BFF</color>
+            <color label="@Strings.ColVioletVFD">0xA77BFF</color>
+            <color label="@Strings.ColMagentaVFD">0xFF5CB8</color>
+            <color label="@Strings.ColWarmWhite">0xF5F1E8</color>
+            <color label="@Strings.ColAluminium">0xC8CCD2</color>
+            <color label="@Strings.ColBrass">0xD9A441</color>
+            <color label="@Strings.ColCopper">0xD98A4E</color>
+            <color label="@Strings.ColRose">0xFF8FA3</color>
+            <color label="@Strings.ColLime">0xC8F53B</color>
+            <color label="@Strings.ColIce">0x8FE4FF</color>
+            <color label="@Strings.ColSlate">0x9AA3AE</color>
+        </accentColors>
+        <dataColors>
+            <color label="@Strings.DataWarmWhite" default="true">0xF5F1E8</color>
+            <color label="@Strings.DataPureWhite">0xFFFFFF</color>
+            <color label="@Strings.DataAluminium">0xD5D9DF</color>
+            <color label="@Strings.DataAmberTint">0xFFDFA8</color>
+            <color label="@Strings.DataMint">0xC8F5E0</color>
+            <color label="@Strings.DataIce">0xCFE9FF</color>
+            <color label="@Strings.DataLilac">0xDCD0FF</color>
+            <color label="@Strings.DataBlush">0xFFD3DA</color>
+            <color label="@Strings.DataSand">0xEADFC8</color>
+            <color label="@Strings.DataSlate">0xA9AEB8</color>
+        </dataColors>
+    </watchface-config>
+</resources>

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and sign all 18 watchfaces (Vesper, Solstice, Meridian, Atlas + 10 Vesper Collection faces
-# + 4 Premium Collection faces: Onyx, Prisma, Terranova, Velocita) with strict -l 3 typechecking.
+# Build and sign all 23 watchfaces (Vesper, Solstice, Meridian, Atlas + 10 Vesper Collection faces
+# + 4 Premium Collection faces: Onyx, Prisma, Terranova, Velocita
+# + 5 Premium Top faces: Focal, Kintsugi, Deck, Trace, Folio) with strict -l 3 typechecking.
 # Usage:
 #   tools/build-all.sh              # checks + strict builds for all 18 faces
 #   tools/build-all.sh mosaic       # build a single face
@@ -64,7 +65,7 @@ build_one() {
 
 TARGETS=("$@")
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
-    TARGETS=(vesper solstice meridian atlas aurora pulse tempo chrono duo vantage tide luna ember mosaic onyx prisma terranova velocita)
+    TARGETS=(vesper solstice meridian atlas aurora pulse tempo chrono duo vantage tide luna ember mosaic onyx prisma terranova velocita focal kintsugi deck trace folio)
 fi
 
 for t in "${TARGETS[@]}"; do
@@ -87,6 +88,11 @@ for t in "${TARGETS[@]}"; do
         prisma)    build_one prisma    Prisma    "faces/prisma" ;;
         terranova) build_one terranova Terranova "faces/terranova" ;;
         velocita)  build_one velocita  Velocita  "faces/velocita" ;;
+        focal)     build_one focal     Focal     "faces/focal" ;;
+        kintsugi)  build_one kintsugi  Kintsugi  "faces/kintsugi" ;;
+        deck)      build_one deck      Deck      "faces/deck" ;;
+        trace)     build_one trace     Trace     "faces/trace" ;;
+        folio)     build_one folio     Folio     "faces/folio" ;;
         *)
             echo "ERROR: unknown face '$t'" >&2
             exit 1

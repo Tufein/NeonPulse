@@ -1,0 +1,34 @@
+<settings>
+<setting propertyKey="@Properties.ColorTheme" title="@Strings.ColorTheme"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt0</listEntry>
+<listEntry value="1">@Strings.Opt1</listEntry>
+<listEntry value="2">@Strings.Opt2</listEntry>
+<listEntry value="3">@Strings.Opt3</listEntry>
+<listEntry value="4">@Strings.Opt4</listEntry>
+<listEntry value="5">@Strings.Opt5</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.DialStyle" title="@Strings.DialStyle"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt6</listEntry>
+<listEntry value="1">@Strings.Opt7</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.NeedleMotion" title="@Strings.NeedleMotion"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormat"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt8</listEntry>
+<listEntry value="1">@Strings.Opt9</listEntry>
+<listEntry value="2">@Strings.Opt10</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSeconds"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDate"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormat"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt11</listEntry>
+<listEntry value="1">@Strings.Opt12</listEntry>
+<listEntry value="2">@Strings.Opt13</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.CalGoal" title="@Strings.CalGoal"><settingConfig type="numeric" min="1000" max="8000"/></setting>
+<setting propertyKey="@Properties.HrMax" title="@Strings.HrMax"><settingConfig type="numeric" min="120" max="220"/></setting>
+<setting propertyKey="@Properties.AodContent" title="@Strings.AodContent"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt14</listEntry>
+<listEntry value="1">@Strings.Opt15</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.BurnInShift" title="@Strings.BurnInShift"><settingConfig type="boolean"/></setting>
+</settings>

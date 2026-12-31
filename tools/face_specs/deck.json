@@ -1,0 +1,142 @@
+{
+  "app_name": "Deck",
+  "extra_strings": {
+    "StyleRackDigital": "Rack Digital",
+    "StyleAnalog": "Slide-Rule Analog",
+    "Style": "Reel-to-Reel",
+    "StyleStudioMinimal": "Studio Minimal",
+    "StyleAmoledBlackRack": "AMOLED Black Rack",
+    "ColVFDAmber": "VFD Amber",
+    "ColTubeOrange": "Tube Orange",
+    "ColRedline": "Redline",
+    "ColPhosphorGreen": "Phosphor Green",
+    "ColCyanVFD": "Cyan VFD",
+    "ColBlueVFD": "Blue VFD",
+    "ColVioletVFD": "Violet VFD",
+    "ColMagentaVFD": "Magenta VFD",
+    "ColWarmWhite": "Warm White",
+    "ColAluminium": "Aluminium",
+    "ColBrass": "Brass",
+    "ColCopper": "Copper",
+    "ColRose": "Rose",
+    "ColLime": "Lime",
+    "ColIce": "Ice",
+    "ColSlate": "Slate",
+    "DataWarmWhite": "Warm White",
+    "DataPureWhite": "Pure White",
+    "DataAluminium": "Aluminium",
+    "DataAmberTint": "Amber Tint",
+    "DataMint": "Mint",
+    "DataIce": "Ice",
+    "DataLilac": "Lilac",
+    "DataBlush": "Blush",
+    "DataSand": "Sand",
+    "DataSlate": "Slate"
+  },
+  "settings": [
+    [
+      "ColorTheme",
+      "Color palette preset",
+      "list",
+      0,
+      [
+        "On-watch colors",
+        "VFD Amber",
+        "Phosphor Green",
+        "Redline",
+        "Aluminium Mono",
+        "Pure AMOLED Black"
+      ]
+    ],
+    [
+      "DialStyle",
+      "Top band",
+      "list",
+      0,
+      [
+        "Counter",
+        "Linear needles"
+      ]
+    ],
+    [
+      "NeedleMotion",
+      "Needle motion",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "TimeFormat",
+      "Time format",
+      "list",
+      0,
+      [
+        "Watch setting",
+        "12 hour",
+        "24 hour"
+      ]
+    ],
+    [
+      "ShowSeconds",
+      "Show seconds",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "ShowDate",
+      "Show date",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "DateFormat",
+      "Date format",
+      "list",
+      0,
+      [
+        "SUN 22 NOV",
+        "22 NOV",
+        "22.11"
+      ]
+    ],
+    [
+      "CalGoal",
+      "Daily calorie goal",
+      "number",
+      2400,
+      [
+        1000,
+        8000
+      ]
+    ],
+    [
+      "HrMax",
+      "Max heart rate",
+      "number",
+      190,
+      [
+        120,
+        220
+      ]
+    ],
+    [
+      "AodContent",
+      "Always-on content",
+      "list",
+      0,
+      [
+        "Style match + battery",
+        "Minimal time only"
+      ]
+    ],
+    [
+      "BurnInShift",
+      "Shift always-on screen",
+      "boolean",
+      true,
+      null
+    ]
+  ]
+}
