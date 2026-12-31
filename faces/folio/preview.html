@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio — Letterpress Almanac Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #100e0c; color: #f2ede4;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #7FB2FF; }
+  .sub { margin: 0; color: #a9a297; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #141210; border: 1px solid #332e26; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #a9a297; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Folio <span>— Letterpress Almanac Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (almanac analog, letterpress digital, broadside analog, rubric minimal and Full AMOLED Black #000000), dual paper/black palettes, a ledger of three rows plus two margin pods, rendered at 454 &times; 454 from <code>faces/folio/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const PAPER="#EFE9DC", INK="#14110F", LBL="#5A5248", RULE="#A89C84", SHADOW="#D9D0BE";
+const SAMPLE=[{v:"86%",l:"BAT"},{v:"8.2K",l:"STEPS"},{v:"1840",l:"KCAL"},{v:"72",l:"HR"},{v:"21°",l:"TEMP"}];
+function txt(ctx,t,x,y,size,col,align){ctx.fillStyle=col;ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';ctx.textAlign=align||"center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function hand(ctx,cx,cy,len,hw,ang,col){const ca=Math.cos(ang),sa=Math.sin(ang);
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(cx-sa*hw,cy+ca*hw);ctx.lineTo(cx+ca*len-sa*hw*.28,cy+sa*len+ca*hw*.28);
+  ctx.lineTo(cx+ca*len+sa*hw*.28,cy+sa*len-ca*hw*.28);ctx.lineTo(cx+sa*hw,cy-ca*hw);ctx.closePath();ctx.fill();}
+function render(ctx,style){
+  const black=style===5;
+  const acc=black?"#7FB2FF":"#1F4E8C", ink=black?"#F2EDE4":INK, lbl=black?"#A9A297":LBL;
+  const cardCol=black?"#0D0D0D":PAPER, rule=black?"#5a6a7a":RULE;
+  ctx.fillStyle=black?"#000000":"#100E0C";ctx.fillRect(0,0,454,454);
+  const card=style===3?[109,70,236,190,14]:(style===1?[109,56,236,342,8]:[109,56,236,342,14]);
+  if(!black){ctx.fillStyle=SHADOW;rr(ctx,card[0]+3,card[1]+4,card[2],card[3],card[4]);ctx.fill();}
+  ctx.fillStyle=cardCol;rr(ctx,card[0],card[1],card[2],card[3],card[4]);ctx.fill();
+  ctx.strokeStyle=rule;ctx.lineWidth=1;rr(ctx,card[0],card[1],card[2],card[3],card[4]);ctx.stroke();
+  // perforation + bind holes
+  const perfY=(style===3?80:66)+14;
+  ctx.fillStyle=rule;
+  for(let x=card[0]+12;x<=card[0]+card[2]-12;x+=8){ctx.beginPath();ctx.arc(x,perfY,1.5,0,7);ctx.fill();}
+  const holeY=style===3?92:80;
+  [135,319].forEach(x=>{ctx.fillStyle=black?"#000":"#100E0C";ctx.beginPath();ctx.arc(x,holeY,5,0,7);ctx.fill();
+    ctx.strokeStyle=rule;ctx.beginPath();ctx.arc(x,holeY,5,0,7);ctx.stroke();});
+  if(style===1||style===3){
+    const rcx=227, rcy=style===3?150:146, rr2=style===3?66:62;
+    ctx.strokeStyle=black?"#7FB2FF":INK;ctx.globalAlpha=.75;ctx.lineWidth=1;
+    for(let i=0;i<12;i++){const a=i/12*2*Math.PI-Math.PI/2,len=i%3?7:10;
+      ctx.beginPath();ctx.moveTo(rcx+Math.cos(a)*(rr2-len),rcy+Math.sin(a)*(rr2-len));
+      ctx.lineTo(rcx+Math.cos(a)*rr2,rcy+Math.sin(a)*rr2);ctx.stroke();}
+    ctx.globalAlpha=1;
+    const hrLen=style===3?46:44, minLen=style===3?62:58;
+    hand(ctx,rcx,rcy,hrLen,5.4,(10.15/12)*2*Math.PI-Math.PI/2,cardCol);
+    hand(ctx,rcx,rcy,minLen,3.8,(9.5/60)*2*Math.PI-Math.PI/2,cardCol);
+    hand(ctx,rcx,rcy,hrLen,3.4,(10.15/12)*2*Math.PI-Math.PI/2,ink);
+    hand(ctx,rcx,rcy,minLen,2.2,(9.5/60)*2*Math.PI-Math.PI/2,ink);
+    txt(ctx,"SUN 22 NOV",227,style===3?184:180,18,acc);
+    ctx.strokeStyle=acc;ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(167,rcy+rr2+18);ctx.lineTo(287,rcy+rr2+18);ctx.stroke();
+  }else{
+    const hh="10",mm="09";ctx.font='700 88px "Roboto Condensed", Roboto, sans-serif';
+    const hw=ctx.measureText(hh).width,mw=ctx.measureText(mm).width,tot=hw+16+mw,sx=227-tot/2;
+    if(!black)txt(ctx,"10:09",228,146,88,SHADOW);
+    txt(ctx,hh,sx+hw/2,144,88,ink);txt(ctx,mm,sx+hw+16+mw/2,144,88,acc);
+    ctx.strokeStyle=acc;ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(227-tot*0.54,196);ctx.lineTo(227+tot*0.54,196);ctx.stroke();
+    txt(ctx,"SUN 22 NOV",227,200,18,acc);
+  }
+  // ledger rows / pods (slots 1-3) + margin pods (4-5)
+  const ledger = style===3
+    ? [[91,276,84,70],[185,276,84,70],[279,276,84,70]]
+    : (style===1?[[119,216,216,54],[119,278,216,54],[119,340,216,54]]:[[119,214,216,54],[119,276,216,54],[119,338,216,54]]);
+  ledger.forEach((r,i)=>{
+    const d=SAMPLE[i];
+    if(style===3){
+      ctx.strokeStyle=black?"#7FB2FF":RULE;ctx.lineWidth=1;rr(ctx,r[0],r[1],r[2],r[3],10);ctx.stroke();
+      txt(ctx,d.v,r[0]+r[2]/2,r[1]+r[3]*0.42,26,ink); txt(ctx,d.l,r[0]+r[2]/2,r[1]+r[3]*0.68,16,lbl);
+    }else{
+      ctx.strokeStyle=rule;ctx.beginPath();ctx.moveTo(r[0],r[1]);ctx.lineTo(r[0]+r[2],r[1]);ctx.stroke();
+      txt(ctx,d.l,r[0]+14,r[1]+r[3]/2,16,lbl,"left");
+      txt(ctx,d.v,r[0]+r[2]-14,r[1]+r[3]/2,26,ink,"right");
+    }
+  });
+  [[20,192],[358,192]].forEach((p,i)=>{
+    const d=SAMPLE[i+3];
+    if(!black){ctx.fillStyle="#1E1B16";rr(ctx,p[0],p[1],76,70,10);ctx.fill();}
+    ctx.strokeStyle=black?"#7FB2FF":RULE;ctx.lineWidth=1;rr(ctx,p[0],p[1],76,70,10);ctx.stroke();
+    txt(ctx,d.v,p[0]+38,p[1]+29,26,black?ink:PAPER);
+    txt(ctx,d.l,p[0]+38,p[1]+48,16,black?lbl:"#A9A297");
+  });
+}
+const STYLES=[
+  ["Almanac Analog","Printed scale ring with date inside, ledger rows in the card."],
+  ["Letterpress Digital","Hero time with blue rule and date on paper."],
+  ["Broadside Analog","Short card, ledger as three pods below."],
+  ["Rubric Minimal","Quiet letterpress card without texture."],
+  ["AMOLED Black Folio","Black paper, white ink, hairline rules."]
+];
+function boot(doc){
+  const grid=doc.getElementById("grid"); if(!grid)return;
+  STYLES.forEach((st,i)=>{
+    const fig=doc.createElement("figure");
+    const cv=doc.createElement("canvas"); cv.width=454; cv.height=454;
+    const cap=doc.createElement("figcaption");
+    cap.innerHTML='<div class="t">'+st[0]+'</div><div class="d">'+st[1]+'</div>';
+    fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    render(cv.getContext("2d"), i+1);
+  });
+}
+if(typeof document!=="undefined"){document.addEventListener("DOMContentLoaded",()=>boot(document));}
+if(typeof window!=="undefined"){window.__folioRender=render;window.__folioBoot=boot;window.__folioStyles=STYLES;}
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{
+  "app_name": "Folio",
+  "extra_strings": {
+    "StyleAlmanacAnalog": "Almanac Analog",
+    "StyleLetterpressDigital": "Letterpress Digital",
+    "StyleBroadsideAnalog": "Broadside Analog",
+    "StyleRubricMinimal": "Rubric Minimal",
+    "StyleAmoledBlackFolio": "AMOLED Black Folio",
+    "ColPrussianBlue": "Prussian Blue",
+    "ColPostRed": "Post Red",
+    "ColInkBlack": "Ink Black",
+    "ColForest": "Forest",
+    "ColPlum": "Plum",
+    "ColOchre": "Ochre",
+    "ColTeal": "Teal",
+    "ColSlate": "Slate",
+    "ColSepia": "Sepia",
+    "ColUltramarine": "Ultramarine",
+    "ColBordeaux": "Bordeaux",
+    "ColOlive": "Olive",
+    "ColGraphite": "Graphite",
+    "ColCyanInk": "Cyan Ink",
+    "ColMagentaInk": "Magenta Ink",
+    "ColGoldInk": "Gold Ink",
+    "DataInk": "Ink",
+    "DataDeepInk": "Deep Ink",
+    "DataSepiaInk": "Sepia Ink",
+    "DataSlateInk": "Slate Ink",
+    "DataBlueInk": "Blue Ink",
+    "DataRedInk": "Red Ink",
+    "DataGreenInk": "Green Ink",
+    "DataGreyInk": "Grey Ink",
+    "DataGraphite": "Graphite",
+    "DataBlack": "Black",
+    "DataPaperWhite": "Paper White",
+    "DataDeepPaper": "Deep Paper",
+    "DataSepiaPaper": "Sepia Paper",
+    "DataSlatePaper": "Slate Paper",
+    "DataBluePaper": "Blue Paper",
+    "DataRedPaper": "Red Paper",
+    "DataGreenPaper": "Green Paper",
+    "DataGreyPaper": "Grey Paper",
+    "DataGraphitePaper": "Graphite Paper",
+    "DataPureWhite": "Pure White"
+  },
+  "settings": [
+    [
+      "ColorTheme",
+      "Color palette preset",
+      "list",
+      0,
+      [
+        "On-watch colors",
+        "Prussian Ink",
+        "Post Red",
+        "Forest",
+        "Ink Mono",
+        "Pure AMOLED Black"
+      ]
+    ],
+    [
+      "PageMotion",
+      "Page motion",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "TimeFormat",
+      "Time format",
+      "list",
+      0,
+      [
+        "Watch setting",
+        "12 hour",
+        "24 hour"
+      ]
+    ],
+    [
+      "ShowSeconds",
+      "Show seconds",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "ShowDate",
+      "Show date",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "DateFormat",
+      "Date format",
+      "list",
+      0,
+      [
+        "SUN 22 NOV",
+        "22 NOV",
+        "22.11"
+      ]
+    ],
+    [
+      "CalGoal",
+      "Daily calorie goal",
+      "number",
+      2400,
+      [
+        1000,
+        8000
+      ]
+    ],
+    [
+      "HrMax",
+      "Max heart rate",
+      "number",
+      190,
+      [
+        120,
+        220
+      ]
+    ],
+    [
+      "AodContent",
+      "Always-on content",
+      "list",
+      0,
+      [
+        "Style match + battery",
+        "Minimal time only"
+      ]
+    ],
+    [
+      "BurnInShift",
+      "Shift always-on screen",
+      "boolean",
+      true,
+      null
+    ]
+  ]
+}
