@@ -43,18 +43,20 @@ All options are in the Garmin Connect app / Connect IQ settings. Defaults give t
 
 The settings XML is generated: edit `tools/gen_settings.py` and run `python3 tools/gen_settings.py`.
 
-## Watchface collection (18 faces)
-This repository ships **18 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**), **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**), the modular flagship **Mosaic**, plus **4 new Premium Collection flagships** (**Onyx**, **Prisma**, **Terranova**, **Velocita**) built with the full native fēnix 8 on-watch editor (`WatchFaceConfig`, API 5.1.0), Full AMOLED Black (`#000000`) styles, and Hold-to-Launch complications (`Complications.exitTo`). **Lumen**, **Helio**, and **Eclipse** have been removed.
+## Watchface collection (23 faces)
+This repository ships **23 distinct, standalone Connect IQ watchfaces** for the Garmin fenix 8 AMOLED (`fenix847mm`, 454x454): the 4 original faces (**Vesper**, **Solstice**, **Meridian**, **Atlas**), **9 Vesper Collection** faces (**Aurora**, **Pulse**, **Tempo**, **Chrono**, **Duo**, **Vantage**, **Tide**, **Luna**, **Ember**), the modular flagship **Mosaic**, **4 Premium Collection flagships** (**Onyx**, **Prisma**, **Terranova**, **Velocita**), plus **5 Premium Top faces** (**Focal**, **Kintsugi**, **Deck**, **Trace**, **Folio**) built with the full native fēnix 8 on-watch editor (`WatchFaceConfig`, API 5.1.0), Full AMOLED Black (`#000000`) styles, and Hold-to-Launch complications (`Complications.exitTo`). **Lumen**, **Helio**, and **Eclipse** have been removed.
 
 **Premium Collection Flagships (v1 — Onyx, Prisma, Terranova, Velocita):** Four boutique API 5.1.0 watch faces, each offering 5 distinct on-watch styles including a verified Full AMOLED Black (`#000000`) edition, 5–6 tap-to-configure and Hold-to-Launch complication slots (with an `allowAny` crown slot for third-party complications), 16 curated accent palettes, 10 data colors, bespoke 15 fps High-Power animations (open-heart tourbillon, prismatic dispersion waves, topographic elevation contours, live RPM shift-light LEDs), and burn-in-safe 0-px-diff Always-On displays.
+
+**Premium Top Faces (v1 — Focal, Kintsugi, Deck, Trace, Folio):** Five boutique API 5.1.0 watch faces, each offering 5 distinct on-watch styles including a verified Full AMOLED Black (`#000000`) edition, 5–6 tap-to-configure and Hold-to-Launch complication slots (with an `allowAny` prime slot), 16 curated accent palettes, 10 data colors, and bespoke motion (living octagonal iris, golden seam spark, spring VU needles, PCB current loop, one-shot page settle), plus burn-in-safe 0-px-diff Always-On displays. Upload package: `upload/Premium-Top-Upload.zip`.
 
 **Flagship Mosaic (v1):** Seven distinct on-watch styles—four rich architectural designs (**Studio Hybrid**, **Grid Digital**, **Chrono Analog**, **Minimal Editorial**) with radial guilloché, beveled glass-ceramic tiles, and micro-icons, plus three dedicated **Full AMOLED Black (`#000000`)** editions (**AMOLED Black Studio**, **AMOLED Black Grid**, **AMOLED Black Chrono**)—six tap-to-configure complication tiles, 18 harmonic on-watch accent palettes, 12 on-watch data colors, companion palette presets, and Hold-to-Launch on every tile. Press and hold a panel to open its app on the watch; tap a panel in the watch face editor to configure it. See [docs/MOSAIC.md](docs/MOSAIC.md).
 
 **Version 2 (Analog & Digital Choice on All 13 Faces):** All **13 standalone v2 watch faces** offer an explicit **Analog** / **Digital** choice (`Settings - Dial style`). The 11 previously digital faces ship bespoke Analog defaults while keeping Digital; **Solstice** and **Chrono** keep their Analog defaults and add dedicated Digital modes. **Mosaic**, **Onyx**, **Prisma**, **Terranova**, and **Velocita** ship native analog and digital styles directly on the watch.
 
-**AMOLED Readability Pass (All 18 Faces):** Every face was tuned specifically for real 454×454 fēnix 8 wrist legibility: secondary labels/units were enlarged to ~13.5–16 px (mostly bold/medium), data values up to ~20–26+ px where space allows, dim label/tick greys were brightened across dark, pure `#000000` AMOLED, and light themes, micro-icons were enlarged (~1.25×), cryptic abbreviations/brackets were cleaned up (e.g. `STEPS`/`BODY`/`KCAL`/`NOTIF`, bracket-free Vantage labels, simplified Ember bezel), and padding/margins were rebalanced without altering any face's identity, animations, AOD, or interactive hit-tests.
+**AMOLED Readability Pass (All 23 Faces):** Every face was tuned specifically for real 454×454 fēnix 8 wrist legibility: secondary labels/units were enlarged to ~13.5–16 px (mostly bold/medium), data values up to ~20–26+ px where space allows, dim label/tick greys were brightened across dark, pure `#000000` AMOLED, and light themes, micro-icons were enlarged (~1.25×), cryptic abbreviations/brackets were cleaned up (e.g. `STEPS`/`BODY`/`KCAL`/`NOTIF`, bracket-free Vantage labels, simplified Ember bezel), and padding/margins were rebalanced without altering any face's identity, animations, AOD, or interactive hit-tests.
 
-See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 18-face table, design DNA, and Connect IQ demand rationale.
+See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 23-face table, design DNA, and Connect IQ demand rationale.
 
 | Face | Version | Style | App ID | Path | Preview |
 | --- | --- | --- | --- | --- | --- |
@@ -76,8 +78,13 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 18-face table, des
 | **Prisma** | v1 | Premium flagship: kinetic glass & prismatic refraction waves, 5 styles (incl. `#000000`), 6 Hold-to-Launch crystal tiles | `68b5d8cb-838d-4d33-a841-2d524af6e67b` | `faces/prisma/` | [faces/prisma/preview.html](faces/prisma/preview.html) |
 | **Terranova** | v1 | Premium flagship: luxury alpine expedition, topo contours & 360° compass, 5 styles (incl. `#000000`), 5 Hold-to-Launch bays | `2b0e2182-e551-4f79-84a9-6f9c539821ee` | `faces/terranova/` | [faces/terranova/preview.html](faces/terranova/preview.html) |
 | **Velocita** | v1 | Premium flagship: motorsport/avionics cockpit, 270° tachometer & RPM LEDs, 5 styles (incl. `#000000`), 6 Hold-to-Launch pods | `003182f6-3075-4783-b01d-6cf8892865e8` | `faces/velocita/` | [faces/velocita/preview.html](faces/velocita/preview.html) |
+| **Focal** | v1 | Premium Top: optics & aperture lens, living iris, 5 styles (incl. `#000000`), 5 sector pods | `eb83756b-b302-4b59-a3cb-188375ac29f2` | `faces/focal/` | [faces/focal/preview.html](faces/focal/preview.html) |
+| **Kintsugi** | v1 | Premium Top: urushi lacquer & golden seams, seal + 4 shards, 5 styles (incl. `#000000`) | `009e2b69-2dc3-4b2f-8c4e-8fb5a145c875` | `faces/kintsugi/` | [faces/kintsugi/preview.html](faces/kintsugi/preview.html) |
+| **Deck** | v1 | Premium Top: hi-fi rack, VU meters & counter band, 5 styles (incl. `#000000`), 6 slots | `9d174b57-1b6b-462c-a0b1-9c4d44f8132c` | `faces/deck/` | [faces/deck/preview.html](faces/deck/preview.html) |
+| **Trace** | v1 | Premium Top: PCB routing, chip + current loop, 5 styles (incl. `#000000`), 6 pads | `b25afda6-95aa-470e-a4f1-65eae5ee76cd` | `faces/trace/` | [faces/trace/preview.html](faces/trace/preview.html) |
+| **Folio** | v1 | Premium Top: letterpress almanac on bone paper, dual palettes, 5 styles (incl. `#000000`), 5 slots | `438fbe84-6bd2-4656-a643-b33d21e4646b` | `faces/folio/` | [faces/folio/preview.html](faces/folio/preview.html) |
 
-Build all 18 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
+Build all 23 (checks + strict `-l 3` compile + signed `.iq`/`.prg` in `bin/`):
 
     ./tools/build-all.sh
 

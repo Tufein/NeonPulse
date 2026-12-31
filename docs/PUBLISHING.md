@@ -24,8 +24,8 @@
    ```
    Maak direct een veilige **back-up** van `~/.garmin-keys/developer_key.der` (buiten git!).
 
-## 1. Bouwen en tekenen (alle 18 faces)
-Deze repo bevat een collectie van **18 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) en [MOSAIC.md](MOSAIC.md) voor het volledige overzicht en ontwerp-DNA.
+## 1. Bouwen en tekenen (alle 23 faces)
+Deze repo bevat een collectie van **23 zelfstandige wijzerplaten**, elk met een eigen unieke app-ID maar getekend met **dezelfde** developer key (`~/.garmin-keys/developer_key.der`). **Lumen**, **Helio** en **Eclipse** zijn verwijderd. Zie [COLLECTION.md](COLLECTION.md) en [MOSAIC.md](MOSAIC.md) voor het volledige overzicht en ontwerp-DNA.
 
 > **Nieuwe Premium Collection flagships (v1 — Onyx, Prisma, Terranova, Velocita):** Vier verkoopwaardige flagship-wijzerplaten (`minApiLevel="5.1.0"`) met de volledige interactieve stack: native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`), elk 5 duidelijk onderscheidende stijlen incl. een geverifieerde Full AMOLED Black `#000000`-stijl, 5–6 aanpasbare complicatie-vlakken (waaronder een `allowAny` kroonvlak voor third-party complicaties), 16 gelabelde accentkleuren, 10 datakleuren, officiële **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`), vloeiende 15 fps High-Power animaties en een burn-in-veilige 0-px-diff Always-On modus. Uploadpakket: `upload/Premium-Collection-Upload.zip`.
 >
@@ -33,7 +33,9 @@ Deze repo bevat een collectie van **18 zelfstandige wijzerplaten**, elk met een 
 >
 > **Tweede versie (v2 — Analoog & Digitaal op alle 13 faces):** Alle **13 losse v2-faces** bieden een expliciete keuze tussen **Analog** en **Digital** (`Settings - Dial style`). De 11 eerder digitale faces hebben een eigen analoge standaard en behouden Digitaal; **Solstice** en **Chrono** behouden hun analoge standaard en voegen een volwaardige digitale modus toe. **Mosaic**, **Onyx**, **Prisma**, **Terranova** en **Velocita** hebben native analoge en digitale stijlen direct op het horloge.
 >
-> **Leesbaarheidsronde 454×454 AMOLED (alle 18 faces):** Alle secundaire labels/eenheden, datawaarden, iconen, contrasten (ook op `#000000` AMOLED en lichte thema's) en marges zijn vergroot en verduidelijkt voor optimale afleesbaarheid op het echte fēnix 8-scherm, met behoud van eigen stijl, animaties, AOD en interactiviteit.
+> **Premium Top Faces (v1 — Focal, Kintsugi, Deck, Trace, Folio):** Vijf nieuwe boutique API 5.1.0 watchfaces met elk 5 stijlen incl. geverifieerde Full AMOLED Black `#000000`, 5-6 complicatieslots (slot 1 `allowAny`), 16 accentkleuren, 10 datakleuren, Hold-to-Launch en eigen animatiekarakter (levende iris, gouden naden, VU-naalden, stroomlus, pagina-zet). Uploadpakket: `upload/Premium-Top-Upload.zip`.
+>
+> **Leesbaarheidsronde 454×454 AMOLED (alle 23 faces):** Alle secundaire labels/eenheden, datawaarden, iconen, contrasten (ook op `#000000` AMOLED en lichte thema's) en marges zijn vergroot en verduidelijkt voor optimale afleesbaarheid op het echte fēnix 8-scherm, met behoud van eigen stijl, animaties, AOD en interactiviteit.
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- | --- |
@@ -55,6 +57,11 @@ Deze repo bevat een collectie van **18 zelfstandige wijzerplaten**, elk met een 
 | **Prisma** | v1 | Premium flagship: kinetisch glas & prismalichtgolven, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch kristalvlakken | `68b5d8cb-838d-4d33-a841-2d524af6e67b` | `faces/prisma/` | `bin/Prisma.iq` / `.prg` |
 | **Terranova** | v1 | Premium flagship: luxe expeditie, topografie & 360° kompas, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 Hold-to-Launch vakken | `2b0e2182-e551-4f79-84a9-6f9c539821ee` | `faces/terranova/` | `bin/Terranova.iq` / `.prg` |
 | **Velocita** | v1 | Premium flagship: motorsport/luchtvaart cockpit, toerenteller & RPM shift-LED's, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 Hold-to-Launch pods | `003182f6-3075-4783-b01d-6cf8892865e8` | `faces/velocita/` | `bin/Velocita.iq` / `.prg` |
+| **Focal** | v1 | Premium Top: optica & diafragma-lens, levende iris, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 sector-pods | `eb83756b-b302-4b59-a3cb-188375ac29f2` | `faces/focal/` | `bin/Focal.iq` / `.prg` |
+| **Kintsugi** | v1 | Premium Top: urushi-lak & gouden naden, zegel + 4 scherven, 5 stijlen (incl. `#000000`), 16+10 kleuren | `009e2b69-2dc3-4b2f-8c4e-8fb5a145c875` | `faces/kintsugi/` | `bin/Kintsugi.iq` / `.prg` |
+| **Deck** | v1 | Premium Top: hi-fi rack, VU-naalden & tellerband, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 slots | `9d174b57-1b6b-462c-a0b1-9c4d44f8132c` | `faces/deck/` | `bin/Deck.iq` / `.prg` |
+| **Trace** | v1 | Premium Top: printplaat-routing, chip & stroomlus, 5 stijlen (incl. `#000000`), 16+10 kleuren, 6 pads | `b25afda6-95aa-470e-a4f1-65eae5ee76cd` | `faces/trace/` | `bin/Trace.iq` / `.prg` |
+| **Folio** | v1 | Premium Top: letterpress-almanak op beenwit papier, dubbele paletten, 5 stijlen (incl. `#000000`), 16+10 kleuren, 5 slots | `438fbe84-6bd2-4656-a643-b33d21e4646b` | `faces/folio/` | `bin/Folio.iq` / `.prg` |
 
 Alle 18 controleren (resources + settings-drift) en strikt (`-l 3`) bouwen in één commando:
 ```bash
@@ -65,7 +72,7 @@ Of alleen Vesper:
 ./tools/build.sh
 ```
 Je kunt ook een enkele face meegeven: `./tools/build-all.sh onyx` (elk van de 18 slugs).
-Settings voor de 17 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` (met JSON-specs voor Onyx, Prisma, Terranova en Velocita in `tools/face_specs/<slug>.json`) en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>` (inclusief structurele controle van `resources/configs/watchface.xml`).
+Settings voor de 22 faces onder `faces/` worden gegenereerd met `python3 tools/gen_face_settings.py` (met JSON-specs voor Onyx, Prisma, Terranova, Velocita, Focal, Kintsugi, Deck, Trace en Folio in `tools/face_specs/<slug>.json`) en gecontroleerd met `python3 tools/check_face_resources.py faces/<naam>` (inclusief structurele controle van `resources/configs/watchface.xml`).
 
 Je kunt desgewenst env-vars meegeven: `GARMIN_KEY=/pad/naar/key.der`, `DEVICE=fenix847mm`, `OUT_DIR=bin`, `MONKEYC=/pad/naar/monkeyc`, `DEBUG=1` (houd debug-symbolen in `.prg`).
 

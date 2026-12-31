@@ -1,11 +1,11 @@
-# Vesper Collection (18 Watch Faces: v2 + Mosaic + 4 Premium Flagships) — Garmin Connect IQ Store invulvelden
+# Vesper Collection (23 Watch Faces: v2 + Mosaic + 4 Premium Flagships + 5 Premium Top) — Garmin Connect IQ Store invulvelden
 
-Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**18 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **flagship Mosaic** + **4 nieuwe Premium Collection flagships: Onyx, Prisma, Terranova en Velocita** met native fēnix 8 on-watch editor, Full AMOLED Black `#000000` en Hold-to-Launch; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
+Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**23 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **flagship Mosaic** + **4 Premium Collection flagships: Onyx, Prisma, Terranova en Velocita** + **5 nieuwe Premium Top faces: Focal, Kintsugi, Deck, Trace en Folio** met native fēnix 8 on-watch editor, Full AMOLED Black `#000000` en Hold-to-Launch; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
 
 > **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen `<` of `>`, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
-## Vaste antwoorden voor alle 18 faces
-- **Version:** **`2`** voor alle 13 losse v2-faces (Vesper, Solstice, Meridian, Atlas, Aurora, Pulse, Tempo, Chrono, Duo, Vantage, Tide, Luna, Ember); **`1`** voor **Mosaic** en de 4 nieuwe Premium Collection flagships (**Onyx**, **Prisma**, **Terranova**, **Velocita**).
+## Vaste antwoorden voor alle 23 faces
+- **Version:** **`2`** voor alle 13 losse v2-faces (Vesper, Solstice, Meridian, Atlas, Aurora, Pulse, Tempo, Chrono, Duo, Vantage, Tide, Luna, Ember); **`1`** voor **Mosaic**, de 4 Premium Collection flagships (**Onyx**, **Prisma**, **Terranova**, **Velocita**) en de 5 nieuwe Premium Top faces (**Focal**, **Kintsugi**, **Deck**, **Trace**, **Folio**).
 - **Beta App:** aangevinkt (privé beta, update op bestaande app met dezelfde app-ID en developer key)
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
@@ -772,3 +772,223 @@ Velocita is een motorsport- en luchtvaartcockpit-flagship wijzerplaat voor de Ga
 ```
 
 **Afbeeldingen (`docs/assets/`):** `velocita-hero-1440x720.png` (773.8 KB) · `velocita-cover-500x500.png` (108.2 KB) · `velocita-screen-01.png` (92.5 KB — Apex Tachometer, Scuderia Red) · `velocita-screen-02.png` (35.3 KB — AMOLED Black Pitwall, Full #000000) · `velocita-screen-03.png` (99.5 KB — Chrono GT, Carbon Gold)
+
+## 19. Focal — Version 1 (Premium Flagship Optics and Aperture Lens)
+- **Bestand:** `bin/Focal.iq` (`upload/Focal.iq`)
+- **Manifest AppID:** `eb83756b-b302-4b59-a3cb-188375ac29f2`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Analog` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Focal
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Focal is an optics and aperture flagship watch face for the Garmin fenix 8 AMOLED (454x454), shaped like a camera lens with a living octagonal iris at its center and full native on-watch customization with Hold-to-Launch complications.
+
+Five distinct on-watch styles surround the mechanical iris: Prime Hybrid pairs short faceted hands and a digital finder pill with the breathing iris, Rangefinder Digital places a bold 92 px hero time on a focus plate, Stopped-Down Analog fixes a six-blade iris at a constant opening, Wide-Open Digital opens the iris fully under a 104 px hero, and AMOLED Black Iris renders the lens as pure contours on an exact #000000 canvas. A knurled outer ring with minute ticks, hour batons and a bright focus index carries the seconds.
+
+Press and hold a sector pod to open its app on the watch; tap a pod in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 lens styles (including Full AMOLED Black #000000), 5 annulaire sector pods, 16 coating and index accent palettes (Lens Orange, Index Red, Coating Violet, Anodized Blue, Cyan Coating, and more), and 10 high-contrast data colors, with companion presets including a Pure AMOLED Black override
+- Official Hold-to-Launch navigation on all 5 sector pods across all 5 styles: press and hold any pod to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the prime sector slot
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status
+- Living iris motion at 15 fps: an eight-blade aperture opens and closes once per minute, a focus index sweeps the knurled ring as the seconds indicator, exposure arcs fill along each pod, and everything pauses automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), iris motion, time format, seconds index, date format, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display with a fixed iris hairline, dimmed hands or hero time, and optional burn-in shift
+
+Focal is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Focal: 5 lens-inspired on-watch styles (Prime Hybrid, Rangefinder Digital, Stopped-Down Analog, Wide-Open Digital, and AMOLED Black Iris #000000), a living octagonal iris, knurled focus ring, 5 tap-to-configure and hold-to-launch annulaire sector pods, 16 accent palettes, 10 data colors, smooth 15 fps High-Power motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Focal is een optica- en diafragma-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) in de vorm van een cameralens, met een levende octogonale iris als secondewijzer en volledige native on-watch aanpassing met Hold-to-Launch complicaties. Kies direct op het horloge uit 5 stijlen (Prime Hybrid, Rangefinder Digital, Stopped-Down Analog, Wide-Open Digital en AMOLED Black Iris #000000), 5 annulaire sector-pods, 16 coating- en index-accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert de pod. Met gekartelde buitenring, focus-index en exposurebogen, vloeiende 15 fps beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `focal-hero-1440x720.png` (213.0 KB) · `focal-cover-500x500.png` (103.0 KB) · `focal-screen-01.png` (64.9 KB — Prime Hybrid, Lens Orange) · `focal-screen-02.png` (59.9 KB — Rangefinder Digital, Anodized Blue) · `focal-screen-03.png` (49.5 KB — AMOLED Black Iris, Full #000000)
+
+---
+
+## 20. Kintsugi — Version 1 (Premium Flagship Urushi Lacquer and Golden Seams)
+- **Bestand:** `bin/Kintsugi.iq` (`upload/Kintsugi.iq`)
+- **Manifest AppID:** `009e2b69-2dc3-4b2f-8c4e-8fb5a145c875`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Analog` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Kintsugi
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Kintsugi is an urushi lacquer flagship watch face for the Garmin fenix 8 AMOLED (454x454), inspired by the Japanese art of mending broken pottery with gold: one black lacquer plate, four shards and a vermilion seal, joined only by golden seams.
+
+Five distinct on-watch styles share the same calm asymmetry: Urushi Analog places gold-staple hands over the plate, Kintsugi Digital sets a bold hero time above the seams, Shard Stack rearranges the shards into a roomier 2x2 grid, Mended Hybrid combines hands with an inset digital time, and AMOLED Black Lacquer renders the seams as pure gold hairlines on an exact #000000 canvas. A golden second-spark travels along the main seam, and a seam glints whenever its data changes.
+
+Press and hold a shard or the seal to open its app on the watch; tap it in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 lacquer styles (including Full AMOLED Black #000000), 5 configurable slots (vermilion seal plus 4 shards), 16 gold, vermilion, celadon and indigo accent palettes, and 10 high-contrast data colors, with companion presets including a Pure AMOLED Black override
+- Official Hold-to-Launch navigation on all 5 slots across all 5 styles: press and hold any shard or the seal to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the seal slot
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status
+- Ceremonial 12.5 fps motion: a golden spark travels the main seam once per minute, seams heal with a brief glint when values change, and progress lines ease under each shard, all pausing automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), seam shimmer, time format, seconds spark, date format, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display with the main seam as a hairline, dimmed hands or hero time, and optional burn-in shift
+
+Kintsugi is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Kintsugi: 5 urushi lacquer on-watch styles (Urushi Analog, Kintsugi Digital, Shard Stack, Mended Hybrid, and AMOLED Black Lacquer #000000), golden seams with a travelling second-spark, a vermilion seal plus 4 shards, 16 accent palettes, 10 data colors, ceremonial 12.5 fps motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Kintsugi is een urushi-lak flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454), geinspireerd op de Japanse kunst van het herstellen van gebroken aardewerk met goud: een zwarte lakplaat, vier scherven en een vermiljoen zegel, verbonden door gouden naden. Kies direct op het horloge uit 5 stijlen (Urushi Analog, Kintsugi Digital, Shard Stack, Mended Hybrid en AMOLED Black Lacquer #000000), 5 aanpasbare slots, 16 accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert het vlak. Met een gouden seconden-vonk over de hoofdnaad, naadglans bij dataverandering, rustige 12,5 fps beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `kintsugi-hero-1440x720.png` (122.8 KB) · `kintsugi-cover-500x500.png` (51.3 KB) · `kintsugi-screen-01.png` (25.8 KB — Urushi Analog, Kintsugi Gold) · `kintsugi-screen-02.png` (27.1 KB — Kintsugi Digital, Shu Vermilion) · `kintsugi-screen-03.png` (21.8 KB — AMOLED Black Lacquer, Full #000000)
+
+---
+
+## 21. Deck — Version 1 (Premium Flagship Hi-Fi Instrument Rack)
+- **Bestand:** `bin/Deck.iq` (`upload/Deck.iq`)
+- **Manifest AppID:** `9d174b57-1b6b-462c-a0b1-9c4d44f8132c`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Deck
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Deck is a hi-fi instrument rack watch face for the Garmin fenix 8 AMOLED (454x454): a mechanical counter band, two VU meters with spring-driven needles and a row of four level pods, all finished in charcoal, brushed aluminium and warm VFD amber.
+
+Five distinct on-watch styles cover the rack: Rack Digital combines the counter band with a seconds drum, Slide-Rule Analog replaces the counter with linear hour and minute scales, Reel-to-Reel shows two slowly turning tape reels around a compact counter, Studio Minimal strips the rack to hairlines, and AMOLED Black Rack renders everything as glowing hairlines on an exact #000000 canvas. A companion Dial style setting swaps the top band between counter and linear needles.
+
+Press and hold a VU window or pod to open its app on the watch; tap it in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 rack styles (including Full AMOLED Black #000000), 6 configurable slots (2 VU windows plus 4 pods), 16 VFD and tube accent palettes (VFD Amber, Tube Orange, Redline, Phosphor Green, Cyan VFD, and more), and 10 high-contrast data colors, with companion presets including a Pure AMOLED Black override
+- Official Hold-to-Launch navigation on all 6 slots across all 5 styles: press and hold any VU window or pod to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the left VU window
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status
+- Physical 12.5 fps motion: spring-damped VU needles with slight overshoot, cubic-eased level bars, a rolling seconds drum, and slow tape reels in Reel-to-Reel, all pausing automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), top band (counter or linear needles), needle motion, time format, seconds drum, date format, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display with the dimmed counter or linear scales, date and battery line, and optional burn-in shift
+
+Deck is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Deck: 5 hi-fi rack on-watch styles (Rack Digital, Slide-Rule Analog, Reel-to-Reel, Studio Minimal, and AMOLED Black Rack #000000), spring-driven VU needles, a tabular counter band with seconds drum, 6 tap-to-configure and hold-to-launch slots, 16 accent palettes, 10 data colors, physical 12.5 fps motion, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Deck is een hi-fi instrumentenrack wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met een mechanische tellerband, twee VU-meters met veergedempte naalden en vier level-pods, in houtskool, geborsteld aluminium en warm VFD-amber. Kies direct op het horloge uit 5 stijlen (Rack Digital, Slide-Rule Analog, Reel-to-Reel, Studio Minimal en AMOLED Black Rack #000000), 6 aanpasbare slots, 16 accentkleuren en 10 datakleuren, plus een Dial style instelling voor teller of lineaire naalden. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert het vlak. Met veergedempte VU-naalden, trommel-seconden, 12,5 fps beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `deck-hero-1440x720.png` (134.5 KB) · `deck-cover-500x500.png` (58.3 KB) · `deck-screen-01.png` (27.1 KB — Rack Digital, VFD Amber) · `deck-screen-02.png` (25.0 KB — Slide-Rule Analog, Phosphor Green) · `deck-screen-03.png` (23.4 KB — AMOLED Black Rack, Full #000000)
+
+---
+
+## 22. Trace — Version 1 (Premium Flagship PCB Signal Routing)
+- **Bestand:** `bin/Trace.iq` (`upload/Trace.iq`)
+- **Manifest AppID:** `b25afda6-95aa-470e-a4f1-65eae5ee76cd`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Utility` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Trace
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Trace is a printed circuit board watch face for the Garmin fenix 8 AMOLED (454x454): a matte black solder mask, a chamfered chip carrying the time at its center, six solder pads routed around it with 45-degree traces, and a current loop that circles the chip as the seconds indicator.
+
+Five distinct on-watch styles route the same board differently: Board Hybrid combines hands with an inset digital time inside the chip, Silkscreen Digital sets a bold hero time on the larger chip, Signal Paths keeps the analog chip with the date inside, Bare Board strips all texture to hairlines, and AMOLED Black Board renders the board in bright hairlines on an exact #000000 canvas. Current pulses travel a trace whenever its value changes.
+
+Press and hold a pad to open its app on the watch; tap a pad in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 board styles (including Full AMOLED Black #000000), 6 configurable solder pads, 16 signal and immersion accent palettes (Signal Green, Mask Teal, Cobalt, ENIG Gold, Immersion Silver, and more), and 10 high-contrast data colors, with companion presets including a Pure AMOLED Black override
+- Official Hold-to-Launch navigation on all 6 pads across all 5 styles: press and hold any pad to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the north crown pad
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status
+- Discrete 15 fps motion: a current dot circles the chamfered loop once per minute past 12 test points, pulses travel the traces on data changes, pads reflow briefly, and progress bars ease along the pad edges, all pausing automatically in sleep and edit mode
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), pulse motion, time format, seconds loop, date format, goals, always-on content, and burn-in shift
+- Pure-black dimmed always-on display with a hairline chip contour and dimmed hands or hero time, plus optional burn-in shift
+
+Trace is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Trace: 5 PCB on-watch styles (Board Hybrid, Silkscreen Digital, Signal Paths, Bare Board, and AMOLED Black Board #000000), chamfered chip with routed 45-degree traces, current-loop seconds indicator with pulses on data change, 6 tap-to-configure and hold-to-launch pads, 16 accent palettes, 10 data colors, and burn-in-safe always-on display.
+```
+
+**Description (NL, optioneel)**
+```text
+Trace is een printplaat wijzerplaat voor de Garmin fenix 8 AMOLED (454x454): matzwart soldeermasker, een afgeschuinde chip met de tijd in het midden, zes soldeerpads eromheen met 45-graden sporen en een stroomlus als secondewijzer. Kies direct op het horloge uit 5 stijlen (Board Hybrid, Silkscreen Digital, Signal Paths, Bare Board en AMOLED Black Board #000000), 6 aanpasbare pads, 16 accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert de pad. Met stroompulsen over de sporen bij dataverandering, 12 testpunten op de lus, vloeiende 15 fps beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `trace-hero-1440x720.png` (120.1 KB) · `trace-cover-500x500.png` (49.7 KB) · `trace-screen-01.png` (25.3 KB — Board Hybrid, Signal Green) · `trace-screen-02.png` (25.9 KB — Silkscreen Digital, Cobalt) · `trace-screen-03.png` (25.0 KB — AMOLED Black Board, Full #000000)
+
+---
+
+## 23. Folio — Version 1 (Premium Flagship Letterpress Almanac)
+- **Bestand:** `bin/Folio.iq` (`upload/Folio.iq`)
+- **Manifest AppID:** `438fbe84-6bd2-4656-a643-b33d21e4646b`
+- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **Category:** `Stylish` · **Subcategory:** *(leeg)*
+
+**Title**
+```text
+Folio
+```
+
+**Description** *(EN — geen HTML, geen emoji's)*
+```text
+Folio is a letterpress almanac watch face for the Garmin fenix 8 AMOLED (454x454): a bone-paper card with ink-black typography, a printed blue rule and a ledger of complications, flanked by two margin pods on the dark surround.
+
+Five distinct on-watch styles print the same page differently: Almanac Analog sets ink hands over a printed scale ring with the date inside the ring, Letterpress Digital sets a bold hero time with a blue rule, Broadside Analog shortens the card and drops the ledger to pods below, Rubric Minimal removes the paper texture and hairlines only, and AMOLED Black Folio prints the page in white ink on an exact #000000 canvas using the black palette table. Paper and black palette tables share one editor index, so one choice of 16 accents and 10 data colors renders correctly on both.
+
+Press and hold a ledger row or margin pod to open its app on the watch; tap it in the watch face editor to configure it.
+
+Key features:
+- Native fenix 8 on-watch editor (API 5.1.0): 5 almanac styles (including Full AMOLED Black #000000), 5 configurable slots (3 ledger rows plus 2 margin pods), dual paper and black palette tables behind 16 accents (Prussian Blue, Post Red, Forest, Plum, and more) and 10 data colors, with companion presets including a Pure AMOLED Black override that applies the black table to every style
+- Official Hold-to-Launch navigation on all 5 slots across all 5 styles: press and hold any ledger row or margin pod to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the top ledger row
+- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status
+- Paper-like one-shot motion at 12.5 fps: the page settles on waking, the blue rule presses in, and values flash their row rule on change; the timer stops itself at rest, the lightest motion budget in the collection
+- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), page motion, time format, date format, goals, always-on content, and burn-in shift
+- Always-black dimmed always-on display (also for the paper styles) with dimmed hands or hero time, a hairline rule, and optional burn-in shift
+
+Folio is fully offline, no data is transmitted. All settings stay locally on the watch.
+```
+
+**What's New**
+```text
+Initial release of Folio: 5 letterpress almanac on-watch styles (Almanac Analog, Letterpress Digital, Broadside Analog, Rubric Minimal, and AMOLED Black Folio #000000), bone-paper card with printed scale ring, dual paper and black palette tables, 3 ledger rows plus 2 margin pods with tap-to-configure and hold-to-launch, one-shot page motion that stops at rest, and an always-black burn-in-safe display.
+```
+
+**Description (NL, optioneel)**
+```text
+Folio is een letterpress-almanak wijzerplaat voor de Garmin fenix 8 AMOLED (454x454): een beenwitte kaart met inktzwarte typografie, een blauwe gedrukte regel en een ledger met complicaties, plus twee marge-pods op de donkere omgeving. Kies direct op het horloge uit 5 stijlen (Almanac Analog, Letterpress Digital, Broadside Analog, Rubric Minimal en AMOLED Black Folio #000000), 5 aanpasbare slots, dubbele papier- en zwart-palettabellen achter 16 accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert de rij. Met eenmalige paginabeweging die vanzelf stopt, en een altijd zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+```
+
+**Afbeeldingen (`docs/assets/`):** `folio-hero-1440x720.png` (93.2 KB) · `folio-cover-500x500.png` (34.7 KB) · `folio-screen-01.png` (17.8 KB — Almanac Analog, Prussian Blue) · `folio-screen-02.png` (22.0 KB — Letterpress Digital, Post Red) · `folio-screen-03.png` (18.4 KB — AMOLED Black Folio, Full #000000)
+
+---
