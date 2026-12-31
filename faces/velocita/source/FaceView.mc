@@ -44,6 +44,13 @@ class FaceView extends WatchUi.WatchFace {
     private var _subscribed as Boolean = false;
     private var _editingComplication as Boolean = false;
     private var _selectedSlotId as Number = -1;
+    private var _appSettingsLoaded as Boolean = false;
+    private var _compCb as Complications.ComplicationChangedCallback? = null;
+    private var _subscribedIds as Array<Complications.Id> = [] as Array<Complications.Id>;
+    private var _compDirty as Boolean = false;
+    private var _lastCompReqMs as Number = 0;
+    private var _hlRefs as Array<WatchUi.ComplicationDrawableRef?>;
+    private var _hlRectKeys as Array<String>;
 
     // High-power timer & monotonic anchors
     private var _animTimer as Timer.Timer? = null;
@@ -156,6 +163,26 @@ class FaceView extends WatchUi.WatchFace {
     private var _aodTimeFont as VectorFont? = null;
 
     // Reusable polygon buffers (zero per-frame heap allocations)
+    // Cached text widths (RC-7): slot widths per refresh/config, time/date per minute
+    private var _txtWCache as Array<String>;
+    private var _txtWCacheFontW as Array<Number>;
+    private var _txtWCacheVals as Array<Number>;
+    private var _timeWHH as Array<Number>;
+    private var _timeWMM as Array<Number>;
+    private var _timeWKeys as Array<Number>;
+    private var _dateWCache as Number = -1;
+    private var _dateWKey as Number = -1;
+
+    // Precomputed 60-tick trig table
+    private var _tickCos as Array<Float>;
+    private var _tickSin as Array<Float>;
+
+    // Cached carbon-weave chord/glint geometry, keyed by (cx, maxWeaveR)
+    private var _weaveA as Array<Number>;
+    private var _weaveB as Array<Number>;
+    private var _weaveGlints as Array<Number>;
+    private var _weaveKey as Number = -1;
+
     private var _chamferPts as Array<Array<Numeric>>;
     private var _facetA as Array<Array<Numeric>>;
     private var _facetB as Array<Array<Numeric>>;
@@ -187,6 +214,25 @@ class FaceView extends WatchUi.WatchFace {
         _slotIcons = [Cfg.ICON_BATT, Cfg.ICON_HR, Cfg.ICON_STEPS, Cfg.ICON_CAL, Cfg.ICON_BODY, Cfg.ICON_TEMP];
         _dispFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         _startFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+
+        _hlRefs = [null, null, null, null, null, null];
+        _hlRectKeys = ["", "", "", "", "", ""];
+        _txtWCache = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""];
+        _txtWCacheFontW = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+        _txtWCacheVals = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+        _timeWHH = [-1, -1, -1, -1];
+        _timeWMM = [-1, -1, -1, -1];
+        _timeWKeys = [-1, -1, -1, -1];
+        _tickCos = [] as Array<Float>;
+        _tickSin = [] as Array<Float>;
+        for (var ti = 0; ti < 60; ti++) {
+            var ta = (ti.toFloat() / 60.0) * TWO_PI - HALF_PI;
+            _tickCos.add(Math.cos(ta).toFloat());
+            _tickSin.add(Math.sin(ta).toFloat());
+        }
+        _weaveA = [] as Array<Number>;
+        _weaveB = [] as Array<Number>;
+        _weaveGlints = [] as Array<Number>;
 
         _chamferPts = [
             [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0],
@@ -274,23 +320,41 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function refreshAppSettings() as Void {
-        _colorTheme = Cfg.num("ColorTheme", Cfg.THEME_ON_WATCH);
-        _carbonDetail = Cfg.num("CarbonDetail", 0);
-        _timeFormat = Cfg.num("TimeFormat", 0);
-        _showSeconds = Cfg.flag("ShowSeconds", true);
-        _showDate = Cfg.flag("ShowDate", true);
-        _dateFormat = Cfg.num("DateFormat", 0);
-        _shiftLights = Cfg.flag("ShiftLights", true);
-        _podFrames = Cfg.flag("PodFrames", true);
-        _calGoal = Cfg.num("CalGoal", 2400);
-        _hrMax = Cfg.num("HrMax", 190);
-        _aodContent = Cfg.num("AodContent", 0);
-        _burnInShift = Cfg.flag("BurnInShift", true);
-        _lastTimeKey = -1;
-        _lastDateKey = -1;
-        _lastMetricSec = -1;
-        rebuildPaletteCache();
-        refreshAllComplications(false);
+        // RC-9: in edit mode never re-read Properties once loaded.
+        if (_editMode && _appSettingsLoaded) { return; }
+        var nColorTheme = Cfg.num("ColorTheme", Cfg.THEME_ON_WATCH);
+        var nCarbonDetail = Cfg.num("CarbonDetail", 0);
+        var nTimeFormat = Cfg.num("TimeFormat", 0);
+        var nShowSeconds = Cfg.flag("ShowSeconds", true);
+        var nShowDate = Cfg.flag("ShowDate", true);
+        var nDateFormat = Cfg.num("DateFormat", 0);
+        var nShiftLights = Cfg.flag("ShiftLights", true);
+        var nPodFrames = Cfg.flag("PodFrames", true);
+        var nCalGoal = Cfg.num("CalGoal", 2400);
+        var nHrMax = Cfg.num("HrMax", 190);
+        var nAodContent = Cfg.num("AodContent", 0);
+        var nBurnInShift = Cfg.flag("BurnInShift", true);
+        var changed = !_appSettingsLoaded || nColorTheme != _colorTheme || nCarbonDetail != _carbonDetail || nTimeFormat != _timeFormat || nShowSeconds != _showSeconds || nShowDate != _showDate || nDateFormat != _dateFormat || nShiftLights != _shiftLights || nPodFrames != _podFrames || nCalGoal != _calGoal || nHrMax != _hrMax || nAodContent != _aodContent || nBurnInShift != _burnInShift;
+        _colorTheme = nColorTheme;
+        _carbonDetail = nCarbonDetail;
+        _timeFormat = nTimeFormat;
+        _showSeconds = nShowSeconds;
+        _showDate = nShowDate;
+        _dateFormat = nDateFormat;
+        _shiftLights = nShiftLights;
+        _podFrames = nPodFrames;
+        _calGoal = nCalGoal;
+        _hrMax = nHrMax;
+        _aodContent = nAodContent;
+        _burnInShift = nBurnInShift;
+        _appSettingsLoaded = true;
+        if (changed) {
+            _lastTimeKey = -1;
+            _lastDateKey = -1;
+            _lastMetricSec = -1;
+            rebuildPaletteCache();
+            refreshAllComplications(false);
+        }
     }
 
     function onLayout(dc as Dc) as Void {
@@ -314,7 +378,7 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         if (!_editMode) {
-            subscribeAllComplications();
+            syncComplicationSubscriptions();
         }
     }
 
@@ -322,7 +386,7 @@ class FaceView extends WatchUi.WatchFace {
         _visible = true;
         refreshAppSettings();
         if (!_editMode && !_subscribed) {
-            subscribeAllComplications();
+            syncComplicationSubscriptions();
         }
         resetBarAnimation();
         if (!_lowPower && !_editMode) {
@@ -360,6 +424,10 @@ class FaceView extends WatchUi.WatchFace {
         if (!_visible || _lowPower || _editMode) {
             stopAnim();
             return;
+        }
+        if (_compDirty) {
+            _compDirty = false;
+            _lastCompReqMs = System.getTimer();
         }
         WatchUi.requestUpdate();
     }
@@ -405,28 +473,61 @@ class FaceView extends WatchUi.WatchFace {
         _barsAnimating = true;
     }
 
-    public function applyWatchFaceConfig(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?) as Void {
-        _style = Cfg.clampStyle(config.styleId);
+    public function setConfigId(id as WatchFaceConfig.Id?) as Void {
+        _configId = id;
+    }
 
+    public function setEditingSlot(slotId as Number) as Void {
+        _editingComplication = true;
+        _selectedSlotId = slotId;
+    }
+
+    // Applies WatchFaceConfig.Settings safely with null/invalid guards for every field.
+    // Full (committed) apply: diff-based palette/layout/slot refresh, one subscription sync.
+    public function applyWatchFaceConfig(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?) as Void {
+        applyWatchFaceConfigInternal(config, editedType, true);
+    }
+
+    // Preview apply while the editor is still uncommitted (RC-2): style/accent/data color
+    // and changed slots only; never unsubscribe/resubscribe, never a full refreshAll.
+    public function applyWatchFaceConfigPreview(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?) as Void {
+        applyWatchFaceConfigInternal(config, editedType, false);
+    }
+
+    private function applyWatchFaceConfigInternal(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?, committed as Boolean) as Void {
+        var newStyle = Cfg.clampStyle(config.styleId);
+
+        var newAcc = Cfg.DEFAULT_ACCENT;
         var accentObj = config.accentColor;
         if (accentObj != null && accentObj.color != null) {
-            _acc = Cfg.safeColor(accentObj.color as Number, Cfg.DEFAULT_ACCENT);
-        } else {
-            _acc = Cfg.DEFAULT_ACCENT;
+            newAcc = Cfg.safeColor(accentObj.color as Number, Cfg.DEFAULT_ACCENT);
         }
 
+        var newDataCol = Cfg.DEFAULT_DATA;
         var dataObj = config.complicationColor;
         if (dataObj != null && dataObj.color != null) {
-            _dataCol = Cfg.safeColor(dataObj.color as Number, Cfg.DEFAULT_DATA);
-        } else {
-            _dataCol = Cfg.DEFAULT_DATA;
+            newDataCol = Cfg.safeColor(dataObj.color as Number, Cfg.DEFAULT_DATA);
         }
 
-        rebuildPaletteCache();
-        TileLayout.fillScaled(_style, _screenW, _slotRects);
+        var styleChanged = (newStyle != _style);
+        var visualChanged = styleChanged || (newAcc != _acc) || (newDataCol != _dataCol);
+        _style = newStyle;
+        _acc = newAcc;
+        _dataCol = newDataCol;
 
-        var compSettings = config.complicationSettings;
+        if (visualChanged) {
+            rebuildPaletteCache();
+        }
+        if (styleChanged) {
+            TileLayout.fillScaled(_style, _screenW, _slotRects);
+            for (var h = 0; h < Cfg.SLOT_COUNT; h++) {
+                _hlRefs[h] = null;
+                _hlRectKeys[h] = "";
+            }
+        }
+
         var compsChanged = false;
+        var compSettings = config.complicationSettings;
         if (compSettings != null) {
             var count = compSettings.size();
             for (var i = 0; i < count; i++) {
@@ -444,26 +545,52 @@ class FaceView extends WatchUi.WatchFace {
                 if (prev == null || !prev.equals(cid)) {
                     _slotCompIds[slotIdx] = cid;
                     compsChanged = true;
+                    refreshSlot(slotIdx, false);
                 }
-                refreshSlot(slotIdx, false);
             }
         }
+        // Preview of the selected complication: refresh only that slot.
+        if (!committed && editedType == WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION
+            && _selectedSlotId >= 1 && _selectedSlotId <= Cfg.SLOT_COUNT) {
+            refreshSlot(_selectedSlotId - 1, false);
+        }
 
-        if (compsChanged && !_editMode) {
-            subscribeAllComplications();
+        if (committed && compsChanged && !_editMode) {
+            syncComplicationSubscriptions();
         }
 
         _editingComplication = (editedType == WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION);
         if (!_editingComplication) {
             _selectedSlotId = -1;
         }
-        WatchUi.requestUpdate();
+        if (visualChanged || compsChanged) {
+            WatchUi.requestUpdate();
+        }
     }
 
     public function endComplicationEditing() as Void {
         _editingComplication = false;
         _selectedSlotId = -1;
         WatchUi.requestUpdate();
+    }
+
+    private function tileUseCompact(val as String, w as Number, variant as Number) as Boolean {
+        var isNarrow = (w <= (96 * _screenW / 454));
+        return ((val.length() >= 5 && isNarrow) || val.length() >= 6 || (w <= (82 * _screenW / 454) && val.length() >= 4));
+    }
+
+    private function chooseTileFonts(val as String, w as Number, variant as Number) as Array<FontType> {
+        var useCompact = tileUseCompact(val, w, variant);
+        var vf = useCompact
+            ? pick(_podValCompactFont, Graphics.FONT_XTINY)
+            : pick(_podValFont, Graphics.FONT_SMALL);
+        var lf = pick(_podLblFont, Graphics.FONT_XTINY);
+        return [vf, lf];
+    }
+
+    private function rectKeyOf(rect as Array<Number>) as String {
+        return rect[0].toString() + "," + rect[1].toString() + "," + rect[2].toString() + ","
+            + rect[3].toString() + "," + rect[4].toString() + "," + rect[5].toString();
     }
 
     public function getHighlightDrawableRef(complication as WatchFaceConfig.ComplicationRef) as WatchUi.ComplicationDrawableRef or Null {
@@ -474,8 +601,11 @@ class FaceView extends WatchUi.WatchFace {
         var slotIdx = uid - 1;
         var cid = complication.complicationId;
         if (cid != null) {
-            _slotCompIds[slotIdx] = cid;
-            refreshSlot(slotIdx, false);
+            var prev = _slotCompIds[slotIdx];
+            if (prev == null || !prev.equals(cid)) {
+                _slotCompIds[slotIdx] = cid;
+                refreshSlot(slotIdx, false);
+            }
         }
 
         _editingComplication = true;
@@ -485,20 +615,25 @@ class FaceView extends WatchUi.WatchFace {
         var val = _slotVals[slotIdx];
         var lbl = _slotLbls[slotIdx];
         var frac = _slotFracs[slotIdx];
-        var isNarrow = (rect[2] <= (96 * _screenW / 454));
-        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6 || (rect[2] <= (82 * _screenW / 454) && val.length() >= 4))
-            ? pick(_podValCompactFont, Graphics.FONT_XTINY)
-            : pick(_podValFont, Graphics.FONT_SMALL);
-        var lf = pick(_podLblFont, Graphics.FONT_XTINY);
+        var fonts = chooseTileFonts(val, rect[2], rect[5]);
+        var vf = fonts[0];
+        var lf = fonts[1];
         var valCol = _slotLowBatt[slotIdx] ? Cfg.LOW_BATT_RED : _effData;
 
         _highlightDrawable.configure(rect, val, lbl, frac, _effAcc, _effSec, valCol, _pureBlack, vf, lf);
-        WatchUi.requestUpdate();
 
-        return new WatchUi.ComplicationDrawableRef({
+        var key = rectKeyOf(rect);
+        var cached = _hlRefs[slotIdx];
+        if (cached != null && _hlRectKeys[slotIdx].equals(key)) {
+            return cached;
+        }
+        var refr = new WatchUi.ComplicationDrawableRef({
             :drawable => _highlightDrawable,
             :boundingBox => _highlightDrawable.getBoundingBox()
         });
+        _hlRefs[slotIdx] = refr;
+        _hlRectKeys[slotIdx] = key;
+        return refr;
     }
 
     public function hitTestSlot(x as Number, y as Number) as Number? {
@@ -519,29 +654,77 @@ class FaceView extends WatchUi.WatchFace {
     public function getDataColor() as Number { return _effData; }
     public function isPureBlackMode() as Boolean { return _pureBlack; }
 
-    private function subscribeAllComplications() as Void {
+    // RC-3: diff-based subscription sync. Signature = ordered unique active IDs;
+    // unchanged signature is a no-op. Only removed IDs unsubscribe, only new IDs subscribe.
+    public function syncComplicationSubscriptions() as Void {
         if (!(Toybox has :Complications)) { return; }
-        unsubscribeAllComplications();
+        var desired = [] as Array<Complications.Id>;
+        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
+            var cid = _slotCompIds[i];
+            if (cid == null) { continue; }
+            var dup = false;
+            for (var j = 0; j < desired.size(); j++) {
+                if (desired[j].equals(cid)) {
+                    dup = true;
+                    break;
+                }
+            }
+            if (!dup) {
+                desired.add(cid);
+            }
+        }
+        var same = _subscribed && (desired.size() == _subscribedIds.size());
+        if (same) {
+            for (var k = 0; k < desired.size(); k++) {
+                if (!_subscribedIds[k].equals(desired[k])) {
+                    same = false;
+                    break;
+                }
+            }
+        }
+        if (same) { return; }
         try {
-            Complications.registerComplicationChangeCallback(method(:onComplicationChanged));
-            for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-                var cid = _slotCompIds[i];
-                if (cid == null) { continue; }
-                var dup = false;
-                for (var j = 0; j < i; j++) {
-                    var other = _slotCompIds[j];
-                    if (other != null && other.equals(cid)) {
-                        dup = true;
+            if (_compCb == null) {
+                _compCb = method(:onComplicationChanged);
+            }
+            Complications.registerComplicationChangeCallback(_compCb);
+            for (var o = 0; o < _subscribedIds.size(); o++) {
+                var oldId = _subscribedIds[o];
+                var kept = false;
+                for (var p = 0; p < desired.size(); p++) {
+                    if (desired[p].equals(oldId)) {
+                        kept = true;
                         break;
                     }
                 }
-                if (dup) { continue; }
-                try {
-                    Complications.subscribeToUpdates(cid);
-                } catch (e) {
-                    // Skip unavailable complications gracefully
+                if (!kept) {
+                    try {
+                        if (Complications has :unsubscribeFromUpdates) {
+                            Complications.unsubscribeFromUpdates(oldId);
+                        }
+                    } catch (e) {
+                        // Gracefully skip unavailable complications
+                    }
                 }
             }
+            for (var n = 0; n < desired.size(); n++) {
+                var newId = desired[n];
+                var already = false;
+                for (var q = 0; q < _subscribedIds.size(); q++) {
+                    if (_subscribedIds[q].equals(newId)) {
+                        already = true;
+                        break;
+                    }
+                }
+                if (!already) {
+                    try {
+                        Complications.subscribeToUpdates(newId);
+                    } catch (e) {
+                        // Gracefully skip unavailable complications
+                    }
+                }
+            }
+            _subscribedIds = desired;
             _subscribed = true;
         } catch (e) {
             _subscribed = false;
@@ -558,24 +741,37 @@ class FaceView extends WatchUi.WatchFace {
         } catch (e) {
             // Safe cleanup
         }
+        _subscribedIds = [] as Array<Complications.Id>;
         _subscribed = false;
     }
 
+    // RC-10: coalesce bursts - at most one requestUpdate per 50 ms, no bar animation in edit/low-power.
     public function onComplicationChanged(id as Complications.Id) as Void {
         var updated = false;
+        var animate = (!_editMode && !_lowPower);
         for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
             var cid = _slotCompIds[i];
             if (cid != null && cid.equals(id)) {
-                refreshSlot(i, true);
+                refreshSlot(i, animate);
                 updated = true;
             }
         }
-        if (updated && _visible && !_lowPower) {
-            WatchUi.requestUpdate();
+        if (updated) {
+            _compDirty = true;
+            flushCompDirty(System.getTimer());
         }
     }
 
+    private function flushCompDirty(nowMs as Number) as Void {
+        if (!_compDirty || !_visible || _lowPower) { return; }
+        if (nowMs - _lastCompReqMs < 50) { return; }
+        _compDirty = false;
+        _lastCompReqMs = nowMs;
+        WatchUi.requestUpdate();
+    }
+
     private function refreshAllComplications(animateBars as Boolean) as Void {
+        ComplicationStore.beginRefresh();
         var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
         _is24 = is24;
         for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
@@ -640,6 +836,44 @@ class FaceView extends WatchUi.WatchFace {
         }
     }
 
+    // RC-7: cached text widths. kind 0 = value, 1 = label, 2 = compact value.
+    private function textWidthCached(dc as Dc, slotIdx as Number, kind as Number, txt as String, f as FontType) as Number {
+        var idx = slotIdx * 3 + kind;
+        if (_txtWCacheVals[idx] >= 0 && _txtWCacheFontW[idx] == _fontW && _txtWCache[idx].equals(txt)) {
+            return _txtWCacheVals[idx];
+        }
+        var w = dc.getTextWidthInPixels(txt, f);
+        _txtWCache[idx] = txt;
+        _txtWCacheFontW[idx] = _fontW;
+        _txtWCacheVals[idx] = w;
+        return w;
+    }
+
+    private function timeTextWidths(dc as Dc, hf as FontType, tag as Number) as Array<Number> {
+        var key = _lastTimeKey + _fontW * 10000 + tag * 10000000;
+        if (_timeWKeys[tag] == key && _timeWHH[tag] >= 0) {
+            return [_timeWHH[tag], _timeWMM[tag]];
+        }
+        var timeWs = timeTextWidths(dc, hf, 0);
+        var hhW = timeWs[0];
+        var mmW = timeWs[1];
+        _timeWHH[tag] = hhW;
+        _timeWMM[tag] = mmW;
+        _timeWKeys[tag] = key;
+        return [hhW, mmW];
+    }
+
+    private function dateTextWidth(dc as Dc, df as FontType) as Number {
+        var key = _lastDateKey + _fontW * 10000;
+        if (_dateWKey == key && _dateWCache >= 0) {
+            return _dateWCache;
+        }
+        var w = dc.getTextWidthInPixels(_dateText, df);
+        _dateWCache = w;
+        _dateWKey = key;
+        return w;
+    }
+
     private function loadFonts(w as Number) as Void {
         if (w == _fontW) { return; }
         _fontW = w;
@@ -648,11 +882,11 @@ class FaceView extends WatchUi.WatchFace {
         _hudTimeFont = vfont(true, 88.0, w);
         _insetTimeFont = vfont(true, 30.0, w);
         _secFont = vfont(true, 22.5, w);
-        _dateFont = vfont(true, 17.5, w);
+        _dateFont = vfont(true, 18.5, w);
         _podValFont = vfont(true, 26.0, w);
-        _podValCompactFont = vfont(true, 20.5, w);
-        _podLblFont = vfont(true, 14.5, w);
-        _microFont = vfont(true, 13.5, w);
+        _podValCompactFont = vfont(true, 22.0, w);
+        _podLblFont = vfont(true, 16.0, w);
+        _microFont = vfont(true, 15.0, w);
         _aodTimeFont = vfont(true, 84.0, w);
     }
 
@@ -721,11 +955,13 @@ class FaceView extends WatchUi.WatchFace {
         }
 
         var nowMs = System.getTimer();
-        if (ct.sec != _lastMetricSec) {
+        if (!_editMode && ct.sec != _lastMetricSec) {
             _lastMetricSec = ct.sec;
-            refreshAllComplications(!_editMode);
+            refreshAllComplications(true);
         }
-        stepBarEasing(nowMs);
+        if (!_editMode) {
+            stepBarEasing(nowMs);
+        }
 
         if (ct.sec != _lastSec) {
             _lastSec = ct.sec;
@@ -772,6 +1008,58 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     // ==================== WOVEN CARBON-FIBER BACKDROP (skipped completely in Pure Black) ====================
+    private function buildWeaveCache(cx as Number, cy as Number, s as Float, maxWeaveR as Float) as Void {
+        var key = cx * 1000 + maxWeaveR.toNumber();
+        if (key == _weaveKey) { return; }
+        _weaveKey = key;
+        _weaveA = [] as Array<Number>;
+        _weaveB = [] as Array<Number>;
+        _weaveGlints = [] as Array<Number>;
+        var rMax = maxWeaveR * s;
+        var r2 = rMax * rMax;
+        var step = 14.0 * s;
+        if (step < 10.0) { step = 10.0; }
+        var u = -rMax + step;
+        while (u < rMax) {
+            var rem = r2 - u * u;
+            if (rem > 16.0) {
+                var hl = Math.sqrt(rem).toFloat();
+                _weaveA.add((cx.toFloat() + (u - hl) * INV_SQRT2).toNumber());
+                _weaveA.add((cy.toFloat() + (-u - hl) * INV_SQRT2).toNumber());
+                _weaveA.add((cx.toFloat() + (u + hl) * INV_SQRT2).toNumber());
+                _weaveA.add((cy.toFloat() + (-u + hl) * INV_SQRT2).toNumber());
+            }
+            u += step;
+        }
+        u = -rMax + step;
+        while (u < rMax) {
+            var rem2 = r2 - u * u;
+            if (rem2 > 16.0) {
+                var hl2 = Math.sqrt(rem2).toFloat();
+                _weaveB.add((cx.toFloat() + (u - hl2) * INV_SQRT2).toNumber());
+                _weaveB.add((cy.toFloat() + (u + hl2) * INV_SQRT2).toNumber());
+                _weaveB.add((cx.toFloat() + (u + hl2) * INV_SQRT2).toNumber());
+                _weaveB.add((cy.toFloat() + (u - hl2) * INV_SQRT2).toNumber());
+            }
+            u += step;
+        }
+        var pitch = (28 * s).toNumber();
+        if (pitch < 20) { pitch = 20; }
+        var lim = (rMax - 12.0 * s).toNumber();
+        var lim2 = lim * lim;
+        var rowIdx = 0;
+        for (var dy = -lim; dy <= lim; dy += pitch) {
+            var xOff = ((rowIdx % 2) == 0) ? 0 : (pitch / 2);
+            for (var dx = -lim + xOff; dx <= lim; dx += pitch) {
+                if (dx * dx + dy * dy <= lim2) {
+                    _weaveGlints.add(cx + dx);
+                    _weaveGlints.add(cy + dy);
+                }
+            }
+            rowIdx++;
+        }
+    }
+
     private function drawCarbonBackdrop(dc as Dc, cx as Number, cy as Number, s as Float, maxWeaveR as Float) as Void {
         if (_pureBlack) {
             return;
@@ -786,61 +1074,21 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(cx, cy, (130 * s).toNumber());
 
         if (_carbonDetail == 0) {
-            var rMax = maxWeaveR * s;
-            var r2 = rMax * rMax;
-            var step = 14.0 * s;
-            if (step < 10.0) { step = 10.0; }
+            buildWeaveCache(cx, cy, s, maxWeaveR);
             dc.setPenWidth(1);
-
-            // +45 deg carbon twill fibers (exact circle-clipped chords)
             dc.setColor(_carbonTwillA, CLEAR);
-            var u = -rMax + step;
-            while (u < rMax) {
-                var rem = r2 - u * u;
-                if (rem > 16.0) {
-                    var hl = Math.sqrt(rem).toFloat();
-                    var x0 = (cx.toFloat() + (u - hl) * INV_SQRT2).toNumber();
-                    var y0 = (cy.toFloat() + (-u - hl) * INV_SQRT2).toNumber();
-                    var x1 = (cx.toFloat() + (u + hl) * INV_SQRT2).toNumber();
-                    var y1 = (cy.toFloat() + (-u + hl) * INV_SQRT2).toNumber();
-                    dc.drawLine(x0, y0, x1, y1);
-                }
-                u += step;
+            for (var a = 0; a + 3 < _weaveA.size(); a += 4) {
+                dc.drawLine(_weaveA[a], _weaveA[a + 1], _weaveA[a + 2], _weaveA[a + 3]);
             }
-
-            // -45 deg cross-weave carbon fibers
             dc.setColor(_carbonTwillB, CLEAR);
-            u = -rMax + step;
-            while (u < rMax) {
-                var rem2 = r2 - u * u;
-                if (rem2 > 16.0) {
-                    var hl2 = Math.sqrt(rem2).toFloat();
-                    var x2 = (cx.toFloat() + (u - hl2) * INV_SQRT2).toNumber();
-                    var y2 = (cy.toFloat() + (u + hl2) * INV_SQRT2).toNumber();
-                    var x3 = (cx.toFloat() + (u + hl2) * INV_SQRT2).toNumber();
-                    var y3 = (cy.toFloat() + (u - hl2) * INV_SQRT2).toNumber();
-                    dc.drawLine(x2, y2, x3, y3);
-                }
-                u += step;
+            for (var b = 0; b + 3 < _weaveB.size(); b += 4) {
+                dc.drawLine(_weaveB[b], _weaveB[b + 1], _weaveB[b + 2], _weaveB[b + 3]);
             }
-
-            // Alternating 2x2 twill micro-specular glints
             dc.setColor(_carbonSpec, CLEAR);
-            var pitch = (28 * s).toNumber();
-            if (pitch < 20) { pitch = 20; }
-            var lim = (rMax - 12.0 * s).toNumber();
-            var lim2 = lim * lim;
             var gw = (3 * s).toNumber();
             if (gw < 2) { gw = 2; }
-            var rowIdx = 0;
-            for (var dy = -lim; dy <= lim; dy += pitch) {
-                var xOff = ((rowIdx % 2) == 0) ? 0 : (pitch / 2);
-                for (var dx = -lim + xOff; dx <= lim; dx += pitch) {
-                    if (dx * dx + dy * dy <= lim2) {
-                        dc.fillRectangle(cx + dx, cy + dy, gw, 1);
-                    }
-                }
-                rowIdx++;
+            for (var g = 0; g + 1 < _weaveGlints.size(); g += 2) {
+                dc.fillRectangle(_weaveGlints[g], _weaveGlints[g + 1], gw, 1);
             }
         }
     }
@@ -958,10 +1206,12 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(_podBorderInner, CLEAR);
             dc.drawCircle(cx, dcy, (rDial - 2.0 * s).toNumber());
 
-            var sheenDeg = (132.0 - sheen * 84.0).toNumber();
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_podSpec, CLEAR);
-            dc.drawArc(cx, dcy, rDial.toNumber(), Graphics.ARC_CLOCKWISE, sheenDeg + 16, sheenDeg - 16);
+            if (!_editMode) {
+                var sheenDeg = (132.0 - sheen * 84.0).toNumber();
+                dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+                dc.setColor(_podSpec, CLEAR);
+                dc.drawArc(cx, dcy, rDial.toNumber(), Graphics.ARC_CLOCKWISE, sheenDeg + 16, sheenDeg - 16);
+            }
         }
 
         // Inner dial redline sector arc (2 o'clock to 4 o'clock: 30 deg -> 330 deg)
@@ -1057,8 +1307,9 @@ class FaceView extends WatchUi.WatchFace {
         // Bold racing-dash digital clock (HH:MM) + glowing chamfered seconds chrono box
         var ty = (156 * s).toNumber();
         var hf = pick(_heroTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var hhW = dc.getTextWidthInPixels(_hhStr, hf);
-        var mmW = dc.getTextWidthInPixels(_mmStr, hf);
+        var timeWs = timeTextWidths(dc, hf, 1);
+        var hhW = timeWs[0];
+        var mmW = timeWs[1];
         var colonGap = (22 * s).toNumber();
         var totalW = hhW + colonGap + mmW;
         var startX = cx - totalW / 2 - (_showSeconds ? (16 * s).toNumber() : 0);
@@ -1233,11 +1484,13 @@ class FaceView extends WatchUi.WatchFace {
             dc.drawLine(railL, ry, railL + tickL, ry);
             dc.drawLine(railR - tickL, ry, railR, ry);
         }
-        // Gentle vertical HUD scan shimmer bead on both tape rails
-        var scanY = railTop + ((railBot - railTop).toFloat() * sheen).toNumber();
-        dc.setColor(_effAcc, CLEAR);
-        dc.fillRectangle(railL - 1, scanY - 3, 3, 6);
-        dc.fillRectangle(railR - 1, scanY - 3, 3, 6);
+        // Gentle vertical HUD scan shimmer bead on both tape rails (skipped in edit mode, RC-5)
+        if (!_editMode) {
+            var scanY = railTop + ((railBot - railTop).toFloat() * sheen).toNumber();
+            dc.setColor(_effAcc, CLEAR);
+            dc.fillRectangle(railL - 1, scanY - 3, 3, 6);
+            dc.fillRectangle(railR - 1, scanY - 3, 3, 6);
+        }
 
         // Date / Zulu flight stamp header above clock
         if (_showDate) {
@@ -1246,8 +1499,9 @@ class FaceView extends WatchUi.WatchFace {
 
         // High-contrast HUD digital clock with dark contrast window + fighter boresight brackets
         var hf = pick(_hudTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var hhW = dc.getTextWidthInPixels(_hhStr, hf);
-        var mmW = dc.getTextWidthInPixels(_mmStr, hf);
+        var timeWs = timeTextWidths(dc, hf, 2);
+        var hhW = timeWs[0];
+        var mmW = timeWs[1];
         var colonGap = (18 * s).toNumber();
         var totalW = hhW + colonGap + mmW;
         var startX = cx - totalW / 2;
@@ -1334,10 +1588,12 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(_podBorderOuter, CLEAR);
             dc.drawCircle(cx, cy, rIn);
 
-            var sheenDeg = (135.0 - sheen * 90.0).toNumber();
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_podSpec, CLEAR);
-            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, sheenDeg + 14, sheenDeg - 14);
+            if (!_editMode) {
+                var sheenDeg = (135.0 - sheen * 90.0).toNumber();
+                dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+                dc.setColor(_podSpec, CLEAR);
+                dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, sheenDeg + 14, sheenDeg - 14);
+            }
         } else {
             dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
             dc.setColor(_blackPodBorder, CLEAR);
@@ -1368,8 +1624,8 @@ class FaceView extends WatchUi.WatchFace {
         // 60 inner railway chrono ticks + 12 applied motorsport batons inside r = 191*s
         for (var i = 0; i < 60; i++) {
             var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
-            var ca = Math.cos(a).toFloat();
-            var sa = Math.sin(a).toFloat();
+            var ca = _tickCos[i];
+            var sa = _tickSin[i];
             if (i % 5 == 0) {
                 var isCard = (i % 15 == 0);
                 if (i == 0) {
@@ -1541,13 +1797,15 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(WHITE, CLEAR);
         dc.fillRectangle(markerX - 1, y - segH / 2 - 2, 3, segH + 4);
 
-        // Subtle animated HR-zone pulse dot at right endcap
-        var dotX = x0 + totalW + (10 * s).toNumber();
-        var activeCol = Cfg.HR_ZONE_COLORS[activeZone] as Number;
-        var dotR = (3 * s).toNumber();
-        if (dotR < 2) { dotR = 2; }
-        dc.setColor(Cfg.lerp(activeCol, WHITE, 0.45 * secPulse), CLEAR);
-        dc.fillCircle(dotX, y, dotR);
+        // Subtle animated HR-zone pulse dot at right endcap (skipped in edit mode, RC-5)
+        if (!_editMode) {
+            var dotX = x0 + totalW + (10 * s).toNumber();
+            var activeCol = Cfg.HR_ZONE_COLORS[activeZone] as Number;
+            var dotR = (3 * s).toNumber();
+            if (dotR < 2) { dotR = 2; }
+            dc.setColor(Cfg.lerp(activeCol, WHITE, 0.45 * secPulse), CLEAR);
+            dc.fillCircle(dotX, y, dotR);
+        }
 
         // Subtle moving telemetry scan pixel on active zone
         var activeX = x0 + activeZone * (segW + gap) + (segW.toFloat() * sheen).toNumber();
@@ -1564,8 +1822,8 @@ class FaceView extends WatchUi.WatchFace {
 
         for (var i = 0; i < 60; i++) {
             var a = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
-            var ca = Math.cos(a).toFloat();
-            var sa = Math.sin(a).toFloat();
+            var ca = _tickCos[i];
+            var sa = _tickSin[i];
             var isCard = (i % 15 == 0);
             var isHr = (i % 5 == 0);
             if (isCard) {
@@ -1603,7 +1861,7 @@ class FaceView extends WatchUi.WatchFace {
         var df = pick(_dateFont, Graphics.FONT_XTINY);
         dc.setColor(_pureBlack ? _effData : _lblCol, CLEAR);
         dc.drawText(cx, y, df, _dateText, JUST);
-        var tw = dc.getTextWidthInPixels(_dateText, df);
+        var tw = dateTextWidth(dc, df);
         var gap = (8 * s).toNumber();
         var dash = (14 * s).toNumber();
         dc.setPenWidth(1);
@@ -1753,11 +2011,9 @@ class FaceView extends WatchUi.WatchFace {
             }
         }
 
-        var isNarrow = (w <= (96 * s).toNumber());
-        var vf = ((val.length() >= 5 && isNarrow) || val.length() >= 6 || (w <= (82 * s).toNumber() && val.length() >= 4))
-            ? pick(_podValCompactFont, Graphics.FONT_XTINY)
-            : pick(_podValFont, Graphics.FONT_SMALL);
-        var lf = pick(_podLblFont, Graphics.FONT_XTINY);
+        var tileFonts = chooseTileFonts(val, w, variant);
+        var vf = tileFonts[0];
+        var lf = tileFonts[1];
         var mcx = x + w / 2;
 
         if (variant == 1) {
@@ -1765,8 +2021,8 @@ class FaceView extends WatchUi.WatchFace {
             var useVf1 = (val.length() >= 5 && w <= (152 * s).toNumber())
                 ? pick(_podValCompactFont, Graphics.FONT_XTINY)
                 : vf;
-            var lw1 = dc.getTextWidthInPixels(lbl, lf);
-            var vw1 = dc.getTextWidthInPixels(val, useVf1);
+            var lw1 = textWidthCached(dc, idx, 1, lbl, lf);
+            var vw1 = textWidthCached(dc, idx, 2, val, useVf1);
             var iconW1 = (icon != Cfg.ICON_NONE) ? (14 * s).toNumber() : 0;
             var icGap1 = (iconW1 > 0) ? (5 * s).toNumber() : 0;
             var midGap1 = (8 * s).toNumber();
@@ -1801,7 +2057,7 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(valCol, CLEAR);
             dc.drawText(mcx, valY, useVf, val, JUST);
 
-            var lw = dc.getTextWidthInPixels(lbl, lf);
+            var lw = textWidthCached(dc, idx, 1, lbl, lf);
             var iconW = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber()) ? (11 * s).toNumber() : 0;
             if (iconW > 0) {
                 var icGap = (4 * s).toNumber();

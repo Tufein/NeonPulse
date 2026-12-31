@@ -19,6 +19,13 @@ class TileHighlightDrawable extends WatchUi.Drawable {
     private var _pureBlack as Boolean = false;
     private var _valFont as FontType = Graphics.FONT_SMALL;
     private var _lblFont as FontType = Graphics.FONT_XTINY;
+    // RC-6: colors and bounding box precomputed once in configure().
+    private var _fillCol as Number = 0;
+    private var _specCol as Number = 0;
+    private var _lblColCached as Number = 0;
+    private var _lblColCapsule as Number = 0;
+    private var _barDimCol as Number = 0;
+    private var _bbox as Graphics.BoundingBox? = null;
     private var _pts as Array<Array<Numeric>>;
 
     function initialize() {
@@ -54,11 +61,23 @@ class TileHighlightDrawable extends WatchUi.Drawable {
         _pureBlack = pureBlack;
         _valFont = valFont;
         _lblFont = lblFont;
+        _fillCol = _pureBlack ? 0x000000 : Cfg.lerp(Cfg.POD_BG_ALT, _acc, 0.12);
+        _specCol = Cfg.lerp(_secAcc, 0xFFFFFF, 0.45);
+        _lblColCached = Cfg.lerp(Cfg.MUTED_LABEL, _secAcc, 0.22);
+        _lblColCapsule = Cfg.lerp(Cfg.MUTED_LABEL, _secAcc, 0.25);
+        _barDimCol = Cfg.dim(_acc, 0.24);
+        var box = new Graphics.BoundingBox();
+        box.addRectangle(locX.toNumber(), locY.toNumber(), width.toNumber(), height.toNumber());
+        _bbox = box;
     }
 
     function getBoundingBox() as Graphics.BoundingBox {
+        if (_bbox != null) {
+            return _bbox as Graphics.BoundingBox;
+        }
         var box = new Graphics.BoundingBox();
         box.addRectangle(locX.toNumber(), locY.toNumber(), width.toNumber(), height.toNumber());
+        _bbox = box;
         return box;
     }
 
@@ -89,7 +108,7 @@ class TileHighlightDrawable extends WatchUi.Drawable {
         var h = height.toNumber();
         if (w <= 0 || h <= 0) { return; }
 
-        var fillCol = _pureBlack ? 0x000000 : Cfg.lerp(Cfg.POD_BG_ALT, _acc, 0.12);
+        var fillCol = _fillCol;
         if (_variant == 3) {
             var rad = (_rad > 1) ? (_rad - 1) : _rad;
             dc.setColor(fillCol, CLEAR);
@@ -112,14 +131,14 @@ class TileHighlightDrawable extends WatchUi.Drawable {
         var padTop = (_rad > 6) ? _rad : 6;
         if (w > padTop * 2 + 8) {
             dc.setPenWidth(1);
-            dc.setColor(Cfg.lerp(_secAcc, 0xFFFFFF, 0.45), CLEAR);
+            dc.setColor(_specCol, CLEAR);
             dc.drawLine(x + padTop, y + 3, x + w - padTop, y + 3);
         }
 
         var mcx = x + w / 2;
         if (_variant == 1) {
             var midY = (_frac >= 0.0) ? (y + (h * 43) / 100) : (y + h / 2);
-            dc.setColor(Cfg.lerp(Cfg.MUTED_LABEL, _secAcc, 0.25), CLEAR);
+            dc.setColor(_lblColCapsule, CLEAR);
             dc.drawText(x + (w * 30) / 100, midY, _lblFont, _lbl, JUST);
             dc.setColor(_dataCol, CLEAR);
             dc.drawText(x + (w * 70) / 100, midY, _valFont, _val, JUST);
@@ -128,7 +147,7 @@ class TileHighlightDrawable extends WatchUi.Drawable {
             var lblY = y + (h * 71) / 100;
             dc.setColor(_dataCol, CLEAR);
             dc.drawText(mcx, valY, _valFont, _val, JUST);
-            dc.setColor(Cfg.lerp(Cfg.MUTED_LABEL, _secAcc, 0.22), CLEAR);
+            dc.setColor(_lblColCached, CLEAR);
             dc.drawText(mcx, lblY, _lblFont, _lbl, JUST);
         }
 
@@ -146,7 +165,7 @@ class TileHighlightDrawable extends WatchUi.Drawable {
                 for (var sIdx = 0; sIdx < segs; sIdx++) {
                     var sc = (sIdx < lit)
                         ? ((sIdx >= segs - 2) ? _acc : _secAcc)
-                        : Cfg.dim(_acc, 0.24);
+                        : _barDimCol;
                     dc.setColor(sc, CLEAR);
                     dc.fillRectangle(sx, barY, segW, 3);
                     sx += segW + gap;

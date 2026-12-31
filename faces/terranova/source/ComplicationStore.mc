@@ -8,6 +8,53 @@ import Toybox.Weather;
 
 // Complication data formatting, unit conversion, and safe offline date/clock helpers for Terranova.
 module ComplicationStore {
+    // RC-4: per-refresh-cycle platform context, captured once by beginRefresh().
+    var _ctxEpoch as Number = -1;
+    var _ctxStatDist as Boolean = false;
+    var _ctxStatElev as Boolean = false;
+    var _ctxStatTemp as Boolean = false;
+    var _ctxCharging as Boolean = false;
+    var _ctxStepGoal as Number = 10000;
+    var _ctxFloorsGoal as Number = 10;
+
+    function beginRefresh() as Void {
+        var epoch = Time.now().value() as Number;
+        if (epoch == _ctxEpoch) { return; }
+        _ctxEpoch = epoch;
+        var ds = System.getDeviceSettings();
+        _ctxStatDist = (ds.distanceUnits == System.UNIT_STATUTE);
+        _ctxStatElev = (ds has :elevationUnits) ? (ds.elevationUnits == System.UNIT_STATUTE) : _ctxStatDist;
+        _ctxStatTemp = (ds.temperatureUnits == System.UNIT_STATUTE);
+        var sysStats = System.getSystemStats();
+        _ctxCharging = (sysStats has :charging) && sysStats.charging;
+        var info = ActivityMonitor.getInfo();
+        _ctxStepGoal = (info != null && info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
+        _ctxFloorsGoal = (info != null && (info has :floorsClimbedGoal) && info.floorsClimbedGoal != null && (info.floorsClimbedGoal as Number) > 0)
+            ? (info.floorsClimbedGoal as Number) : 10;
+    }
+
+    // Single-entry format cache keyed by (type,value,unit,labels,ranges,context).
+    var _fmtCacheKey as String = "";
+    var _fmtCacheResult as Array<Object> = [] as Array<Object>;
+
+    function formatCacheKey(compType as Complications.Type?, val as Complications.Value?,
+                            unit as Complications.Unit or String or Null,
+                            shortLbl as String?, longLbl as String?,
+                            ranges as Complications.Ranges?,
+                            is24 as Boolean, calGoal as Number, hrMax as Number) as String {
+        var t = (compType != null) ? (compType as Number).toString() : "null";
+        var v = (val != null) ? (val as Object).toString() : "null";
+        var u = (unit != null) ? (unit as Object).toString() : "null";
+        var rg = "null";
+        if (ranges != null && ranges.size() > 0) {
+            rg = ranges.size().toString() + ":" + (ranges[0] as Object).toString() + ":" + (ranges[ranges.size() - 1] as Object).toString();
+        }
+        return t + "|" + v + "|" + u + "|" + (shortLbl != null ? shortLbl : "") + "|" + (longLbl != null ? longLbl : "")
+            + "|" + rg + "|" + (is24 ? "24" : "12")
+            + "|" + (_ctxStatDist ? "1" : "0") + "|" + (_ctxStatElev ? "1" : "0") + "|" + (_ctxStatTemp ? "1" : "0")
+            + "|" + calGoal.toString() + "|" + hrMax.toString() + "|" + _ctxStepGoal.toString() + "|" + _ctxFloorsGoal.toString()
+            + "|" + (_ctxCharging ? "1" : "0");
+    }
     function isNum(v as Object?) as Boolean {
         return (v instanceof Number) || (v instanceof Float) || (v instanceof Long) || (v instanceof Double);
     }
@@ -406,25 +453,28 @@ module ComplicationStore {
         if (compId == null) {
             return ["--", "EMPTY", -1.0, false, Cfg.ICON_NONE];
         }
-        var ds = System.getDeviceSettings();
-        var isStatDist = (ds.distanceUnits == System.UNIT_STATUTE);
-        var isStatElev = (ds has :elevationUnits) ? (ds.elevationUnits == System.UNIT_STATUTE) : isStatDist;
-        var isStatTemp = (ds.temperatureUnits == System.UNIT_STATUTE);
-        var sysStats = System.getSystemStats();
-        var isCharging = (sysStats has :charging) && sysStats.charging;
-
-        var info = ActivityMonitor.getInfo();
-        var stepGoal = (info != null && info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
-        var floorsGoal = (info != null && (info has :floorsClimbedGoal) && info.floorsClimbedGoal != null && (info.floorsClimbedGoal as Number) > 0)
-            ? (info.floorsClimbedGoal as Number) : 10;
+        beginRefresh();
+        var isStatDist = _ctxStatDist;
+        var isStatElev = _ctxStatElev;
+        var isStatTemp = _ctxStatTemp;
+        var isCharging = _ctxCharging;
+        var stepGoal = _ctxStepGoal;
+        var floorsGoal = _ctxFloorsGoal;
 
         try {
             var c = Complications.getComplication(compId);
-            return formatParts(
+            var key = formatCacheKey(c.getType(), c.value, c.unit, c.shortLabel, c.longLabel, c.ranges, is24, calGoal, hrMax);
+            if (_fmtCacheResult.size() > 0 && _fmtCacheKey.equals(key)) {
+                return _fmtCacheResult;
+            }
+            var formatted = formatParts(
                 c.getType(), c.value, c.unit, c.shortLabel, c.longLabel, c.ranges,
                 is24, isStatDist, isStatElev, isStatTemp,
                 calGoal, hrMax, stepGoal, floorsGoal, isCharging
             );
+            _fmtCacheKey = key;
+            _fmtCacheResult = formatted;
+            return formatted;
         } catch (e instanceof Complications.ComplicationNotFoundException) {
             var ct = compId.getType();
             return ["--", defaultLabelForType(ct), -1.0, false, iconForType(ct)];

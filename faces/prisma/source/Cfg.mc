@@ -52,11 +52,11 @@ module Cfg {
 
     // Vector font sizes (454x454 baseline) tuned for crisp AMOLED glanceability
     const FONT_INSET_TIME = 29.0;
-    const FONT_SEC = 22.5;
-    const FONT_DATE = 17.5;
+    const FONT_SEC = 23.0;
+    const FONT_DATE = 18.5;
     const FONT_TILE_VAL = 26.0;
-    const FONT_TILE_VAL_COMPACT = 21.0;
-    const FONT_TILE_LBL = 14.5;
+    const FONT_TILE_VAL_COMPACT = 22.0;
+    const FONT_TILE_LBL = 16.0;
 
     // Exact 16 on-watch accent colors (must match resources/configs/watchface.xml accentColors)
     const ACCENT_PALETTE = [

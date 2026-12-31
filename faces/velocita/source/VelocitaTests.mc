@@ -329,3 +329,67 @@ function testAmoledReadabilityLabelContrast(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test)
+function testBeginRefreshContextAndFormatCache(logger as Test.Logger) as Boolean {
+    // RC-4: beginRefresh captures the platform context once per cycle and is
+    // idempotent within the same second; repeated reads return identical parts.
+    ComplicationStore.beginRefresh();
+    ComplicationStore.beginRefresh();
+    var cid = new Complications.Id(Complications.COMPLICATION_TYPE_BATTERY);
+    var a = ComplicationStore.readLive(cid, true, 2400, 190);
+    var b = ComplicationStore.readLive(cid, true, 2400, 190);
+    Test.assertEqual(a[0], b[0]);
+    Test.assertEqual(a[1], b[1]);
+    Test.assertEqual(a[2], b[2]);
+    return true;
+}
+
+(:test)
+function testSyncSubscriptionsAndPreviewApply(logger as Test.Logger) as Boolean {
+    // RC-2/RC-3: subscription sync is signature-based (second call is a no-op)
+    // and the uncommitted preview path applies style/accent/data colors.
+    var view = new FaceView(true, null);
+    view.syncComplicationSubscriptions();
+    view.syncComplicationSubscriptions();
+
+    var cfg = new WatchFaceConfig.Settings();
+    cfg.styleId = Cfg.DEFAULT_STYLE;
+    var accCol = new WatchFaceConfig.Color();
+    accCol.color = 0x00F0FF;
+    cfg.accentColor = accCol;
+    cfg.complicationColor = null;
+    view.applyWatchFaceConfigPreview(cfg, $.Toybox.WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION);
+    Test.assertEqual(0x00F0FF, view.getAccentColor());
+
+    view.applyWatchFaceConfig(cfg, null);
+    Test.assertEqual(0x00F0FF, view.getAccentColor());
+    view.cleanup();
+    return true;
+}
+
+(:test)
+function testHighlightRefCache(logger as Test.Logger) as Boolean {
+    // RC-1: repeated highlight requests for the same slot/rect return the
+    // cached ComplicationDrawableRef; invalid slots return null.
+    var view = new FaceView(true, null);
+    var cref = new WatchFaceConfig.ComplicationRef();
+    cref.uniqueIdentifier = 1;
+    cref.complicationId = new Complications.Id(Complications.COMPLICATION_TYPE_BATTERY);
+    var r1 = view.getHighlightDrawableRef(cref);
+    var r2 = view.getHighlightDrawableRef(cref);
+    if (r1 == null || r2 == null) {
+        logger.error("Highlight ref cache returned null");
+        return false;
+    }
+    Test.assertEqual(true, r1.equals(r2));
+    var bad = new WatchFaceConfig.ComplicationRef();
+    bad.uniqueIdentifier = 99;
+    bad.complicationId = null;
+    if (view.getHighlightDrawableRef(bad) != null) {
+        logger.error("Invalid highlight slot should return null");
+        return false;
+    }
+    view.cleanup();
+    return true;
+}

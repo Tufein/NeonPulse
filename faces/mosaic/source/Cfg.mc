@@ -53,11 +53,11 @@ module Cfg {
     const FONT_HERO_TIME = 96.0;
     const FONT_MIN_TIME = 104.0;
     const FONT_INSET_TIME = 31.0;
-    const FONT_SEC = 22.0;
-    const FONT_DATE = 18.0;
+    const FONT_SEC = 23.0;
+    const FONT_DATE = 19.0;
     const FONT_TILE_VAL = 26.0;
-    const FONT_TILE_VAL_COMPACT = 21.0;
-    const FONT_TILE_LBL = 15.0;
+    const FONT_TILE_VAL_COMPACT = 22.0;
+    const FONT_TILE_LBL = 16.0;
     const FONT_AOD_TIME = 86.0;
 
     // Curated 18-color accent table (must match watchface.xml accentColors)

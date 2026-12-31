@@ -27,11 +27,20 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         }
         var id = options[:configId] as WatchFaceConfig.Id?;
         var editedType = options[:type] as WatchUi.WatchFaceConfigType?;
-        var settings = WatchFaceConfig.getSettings(id);
-        if (settings != null) {
-            _view.applyWatchFaceConfig(settings, editedType);
-        } else if (editedType == null) {
+        var committed = options[:committed] as Boolean;
+        _view.setConfigId(id);
+        if (editedType == null) {
             _view.endComplicationEditing();
+            return;
+        }
+        var settings = WatchFaceConfig.getSettings(id);
+        if (settings == null) {
+            return;
+        }
+        if (committed) {
+            _view.applyWatchFaceConfig(settings, editedType);
+        } else {
+            _view.applyWatchFaceConfigPreview(settings, editedType);
         }
     }
 
@@ -49,6 +58,7 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
         }
         var slotId = _view.hitTestSlot(coords[0] as Number, coords[1] as Number);
         if (slotId != null) {
+            _view.setEditingSlot(slotId);
             try {
                 setSelectedComplication(slotId);
                 return true;

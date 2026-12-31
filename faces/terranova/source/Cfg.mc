@@ -49,12 +49,12 @@ module Cfg {
     const MUTED_LABEL = 0xB4C0C8; // Brightened expedition silver-slate for 454x454 AMOLED legibility
 
     // Readability-calibrated vector font sizes at 454x454 logical pixels
-    const FONT_BAY_LBL = 14.5;
+    const FONT_BAY_LBL = 16.0;
     const FONT_BAY_VAL = 26.0;
-    const FONT_BAY_VAL_COMPACT = 20.5;
-    const FONT_DEG = 13.5;
+    const FONT_BAY_VAL_COMPACT = 22.0;
+    const FONT_DEG = 15.0;
     const FONT_CARDINAL = 18.0;
-    const FONT_DATE = 17.5;
+    const FONT_DATE = 18.5;
     const FONT_SEC = 21.5;
     const FONT_INSET_TIME = 29.0;
 

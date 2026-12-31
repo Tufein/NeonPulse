@@ -279,12 +279,12 @@ function testMissingAndInvalidComplicationsSafe(logger as Test.Logger) as Boolea
 
 (:test)
 function testReadabilityConstantsAndLabelContrast(logger as Test.Logger) as Boolean {
-    if (Cfg.FONT_BAY_LBL < 14.0 || Cfg.FONT_BAY_VAL < 25.0 || Cfg.FONT_BAY_VAL_COMPACT < 20.0) {
+    if (Cfg.FONT_BAY_LBL < 16.0 || Cfg.FONT_BAY_VAL < 26.0 || Cfg.FONT_BAY_VAL_COMPACT < 22.0) {
         logger.error("Bay readability fonts below AMOLED target minimums");
         return false;
     }
-    if (Cfg.FONT_DEG < 13.0 || Cfg.FONT_CARDINAL < 17.5 || Cfg.FONT_DATE < 17.0 ||
-        Cfg.FONT_SEC < 21.0 || Cfg.FONT_INSET_TIME < 28.0) {
+    if (Cfg.FONT_DEG < 15.0 || Cfg.FONT_CARDINAL < 17.5 || Cfg.FONT_DATE < 18.5 ||
+        Cfg.FONT_SEC < 21.5 || Cfg.FONT_INSET_TIME < 29.0) {
         logger.error("Compass/date/time readability fonts below AMOLED target minimums");
         return false;
     }
@@ -296,5 +296,69 @@ function testReadabilityConstantsAndLabelContrast(logger as Test.Logger) as Bool
         logger.error("MUTED_LABEL contrast too dim for 454x454 AMOLED");
         return false;
     }
+    return true;
+}
+
+(:test)
+function testBeginRefreshContextAndFormatCache(logger as Test.Logger) as Boolean {
+    // RC-4: beginRefresh captures the platform context once per cycle and is
+    // idempotent within the same second; repeated reads return identical parts.
+    ComplicationStore.beginRefresh();
+    ComplicationStore.beginRefresh();
+    var cid = new Complications.Id(Complications.COMPLICATION_TYPE_BATTERY);
+    var a = ComplicationStore.readLive(cid, true, 2400, 190);
+    var b = ComplicationStore.readLive(cid, true, 2400, 190);
+    Test.assertEqual(a[0], b[0]);
+    Test.assertEqual(a[1], b[1]);
+    Test.assertEqual(a[2], b[2]);
+    return true;
+}
+
+(:test)
+function testSyncSubscriptionsAndPreviewApply(logger as Test.Logger) as Boolean {
+    // RC-2/RC-3: subscription sync is signature-based (second call is a no-op)
+    // and the uncommitted preview path applies style/accent/data colors.
+    var view = new FaceView(true, null);
+    view.syncComplicationSubscriptions();
+    view.syncComplicationSubscriptions();
+
+    var cfg = new WatchFaceConfig.Settings();
+    cfg.styleId = Cfg.DEFAULT_STYLE;
+    var accCol = new WatchFaceConfig.Color();
+    accCol.color = 0x00F0FF;
+    cfg.accentColor = accCol;
+    cfg.complicationColor = null;
+    view.applyWatchFaceConfigPreview(cfg, $.Toybox.WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION);
+    Test.assertEqual(0x00F0FF, view.getAccentColor());
+
+    view.applyWatchFaceConfig(cfg, null);
+    Test.assertEqual(0x00F0FF, view.getAccentColor());
+    view.cleanup();
+    return true;
+}
+
+(:test)
+function testHighlightRefCache(logger as Test.Logger) as Boolean {
+    // RC-1: repeated highlight requests for the same slot/rect return the
+    // cached ComplicationDrawableRef; invalid slots return null.
+    var view = new FaceView(true, null);
+    var cref = new WatchFaceConfig.ComplicationRef();
+    cref.uniqueIdentifier = 1;
+    cref.complicationId = new Complications.Id(Complications.COMPLICATION_TYPE_BATTERY);
+    var r1 = view.getHighlightDrawableRef(cref);
+    var r2 = view.getHighlightDrawableRef(cref);
+    if (r1 == null || r2 == null) {
+        logger.error("Highlight ref cache returned null");
+        return false;
+    }
+    Test.assertEqual(true, r1.equals(r2));
+    var bad = new WatchFaceConfig.ComplicationRef();
+    bad.uniqueIdentifier = 99;
+    bad.complicationId = null;
+    if (view.getHighlightDrawableRef(bad) != null) {
+        logger.error("Invalid highlight slot should return null");
+        return false;
+    }
+    view.cleanup();
     return true;
 }
