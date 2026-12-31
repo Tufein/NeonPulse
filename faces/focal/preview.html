@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focal — Optics &amp; Aperture Watch Face Preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 32px 56px; background: #07090c; color: #f2f4f7;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, .grid { max-width: 1260px; margin: 0 auto; }
+  header { margin-bottom: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+  h1 span { color: #FF6A2B; }
+  .sub { margin: 0; color: #9aa7b8; }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  figure { margin: 0; padding: 16px; background: #0b0d10; border: 1px solid #232830; border-radius: 18px; }
+  canvas { display: block; width: 100%; height: auto; border-radius: 50%; background: #000; }
+  figcaption { margin-top: 12px; }
+  .t { font-size: 14px; font-weight: 600; }
+  .d { margin-top: 3px; font-size: 12.5px; color: #9aa7b8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Focal <span>— Optics &amp; Aperture Watch Face Preview</span></h1>
+  <p class="sub">Five on-watch styles (prime hybrid, rangefinder digital, stopped-down analog, wide-open digital and Full AMOLED Black #000000), 16 accent palettes, 10 data colors, a living octagonal iris and five annulaire sector pods, rendered at 454 &times; 454 from <code>faces/focal/source/FaceView.mc</code>.</p>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+"use strict";
+const ACC="#FF6A2B", SEC="#9B7BFF", DAT="#F2F4F7", LBL="#AEB7C2";
+const SECTORS=[[162,198],[202,238],[122,158],[242,278],[82,118]];
+const ANCHORS=[[227,385],[136,351],[318,351],[76,239],[378,239]];
+const SAMPLE=[{v:"86%",l:"BAT",f:.86},{v:"8.2K",l:"STEPS",f:.82},{v:"72",l:"HR",f:.38},{v:"68",l:"BODY",f:.68},{v:"1840",l:"KCAL",f:.77}];
+function txt(ctx,t,x,y,size,col){ctx.fillStyle=col;ctx.font='700 '+size+'px "Roboto Condensed", Roboto, sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(t,x,y);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function hand(ctx,cx,cy,len,hw,ang,col){const ca=Math.cos(ang),sa=Math.sin(ang);
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(cx-sa*hw,cy+ca*hw);ctx.lineTo(cx+ca*len-sa*hw*.28,cy+sa*len+ca*hw*.28);
+  ctx.lineTo(cx+ca*len+sa*hw*.28,cy+sa*len-ca*hw*.28);ctx.lineTo(cx+sa*hw,cy-ca*hw);ctx.closePath();ctx.fill();}
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];}
+function render(ctx,style){
+  const black=style===5, cx=227, cy=227;
+  ctx.fillStyle=black?"#000000":"#0B0D10";ctx.fillRect(0,0,454,454);
+  if(!black){ctx.strokeStyle="#1d2126";ctx.lineWidth=1;[150,170,190].forEach(r=>{ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();});}
+  // outer ring
+  for(let i=0;i<12;i++){const p0=polar(cx,cy,i%3?200:196,i*30),p1=polar(cx,cy,210,i*30);
+    ctx.strokeStyle=i%3?SEC:ACC;ctx.globalAlpha=i%3?.8:1;ctx.lineWidth=i%3?3:4;
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();ctx.globalAlpha=1;}
+  ctx.strokeStyle=LBL;ctx.lineWidth=1;
+  for(let i=0;i<60;i++){if(i%5===0)continue;const p0=polar(cx,cy,204,i*6),p1=polar(cx,cy,210,i*6);
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();}
+  ctx.strokeStyle="#2a2f36";
+  for(let i=0;i<120;i++){const p0=polar(cx,cy,205,i*3),p1=polar(cx,cy,209,i*3);
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();}
+  txt(ctx,"12",227,77,16,DAT); txt(ctx,"3",377,227,16,DAT);
+  if(style===1||style===3||style===5)txt(ctx,"SUN 22 NOV",227,59,18,LBL);
+  // seconds index at ~10:09:36 position (222 deg compass)
+  const sp0=polar(cx,cy,192,222),sp1=polar(cx,cy,210,222);
+  ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sp0[0],sp0[1]);ctx.lineTo(sp1[0],sp1[1]);ctx.stroke();
+  // iris
+  const blades=style===3?6:8;
+  let rOpen=70;
+  if(style===1||style===5)rOpen=52+44*0.62;
+  if(style===2)rOpen=60+60*0.62;
+  if(style===4)rOpen=96;
+  if(style===4){ctx.strokeStyle=SEC;ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,96,0,7);ctx.stroke();}
+  else{
+    const tw=(1-(rOpen-(style===2?60:52))/(style===2?60:44))*0.55;
+    for(let k=0;k<blades;k++){
+      const a0=k*360/blades, a1=a0+360/blades;
+      const pts=[polar(cx,cy,112,a0),polar(cx,cy,112,a1),polar(cx,cy,rOpen,a1+tw*57.3),polar(cx,cy,rOpen,a0+tw*57.3)];
+      ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+      if(!black){ctx.fillStyle="#1B2028";ctx.fill();}
+      ctx.strokeStyle=black?SEC:ACC;ctx.globalAlpha=.75;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
+  // sector pods
+  SECTORS.forEach((sec,i)=>{
+    const d=SAMPLE[i], pts=[];
+    for(let k2=0;k2<5;k2++)pts.push(polar(cx,cy,190,sec[0]+(sec[1]-sec[0])*k2/4));
+    for(let k2=0;k2<5;k2++)pts.push(polar(cx,cy,112,sec[1]-(sec[1]-sec[0])*k2/4));
+    ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+    if(!black&&style!==3){ctx.fillStyle="#12151A";ctx.fill();}
+    ctx.strokeStyle=ACC;ctx.globalAlpha=.65;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1;
+    ctx.strokeStyle=SEC;ctx.lineWidth=3;ctx.beginPath();
+    ctx.arc(cx,cy,118,(sec[0]-90)*Math.PI/180,(sec[0]-90+36*d.f)*Math.PI/180);ctx.stroke();
+    const ax=ANCHORS[i][0], ay=ANCHORS[i][1];
+    if(style===4){txt(ctx,d.v,ax+8,ay,26,DAT);}
+    else{txt(ctx,d.v,ax,ay-11,26,DAT);txt(ctx,d.l,ax,ay+11,16,LBL);}
+  });
+  // time
+  if(style===2){
+    ctx.fillStyle="#12151A";rr(ctx,119,136,216,120,12);ctx.fill();
+    ctx.strokeStyle=ACC;ctx.lineWidth=1;rr(ctx,119,136,216,120,12);ctx.stroke();
+    const hh="10",mm="09";ctx.font='700 92px "Roboto Condensed", Roboto, sans-serif';
+    const hw=ctx.measureText(hh).width,mw=ctx.measureText(mm).width,tot=hw+18+mw,sx=227-tot/2;
+    txt(ctx,hh,sx+hw/2,196,92,DAT);txt(ctx,mm,sx+hw+18+mw/2,196,92,ACC);
+    txt(ctx,"SUN 22 NOV",227,246,18,LBL);
+  }else if(style===4){
+    const hh="10",mm="09";ctx.font='700 104px "Roboto Condensed", Roboto, sans-serif';
+    const hw=ctx.measureText(hh).width,mw=ctx.measureText(mm).width,tot=hw+18+mw,sx=227-tot/2;
+    txt(ctx,hh,sx+hw/2,200,104,DAT);txt(ctx,mm,sx+hw+18+mw/2,200,104,ACC);
+  }else{
+    hand(ctx,cx,cy,72,5.4,(10.15/12)*2*Math.PI-Math.PI/2,DAT);
+    hand(ctx,cx,cy,100,3.8,(9.5/60)*2*Math.PI-Math.PI/2,"#FFFFFF");
+    ctx.fillStyle=ACC;ctx.beginPath();ctx.arc(cx,cy,6,0,7);ctx.fill();
+    if(style===1){ctx.fillStyle="#12151A";rr(ctx,177,288,100,32,9);ctx.fill();
+      ctx.strokeStyle=ACC;ctx.lineWidth=1;rr(ctx,177,288,100,32,9);ctx.stroke();
+      txt(ctx,"10:09",227,304,31,DAT);}
+  }
+}
+const STYLES=[
+  ["Prime Hybrid","Iris with hands and finder pill over five sector pods."],
+  ["Rangefinder Digital","Hero time on a focus plate inside the iris."],
+  ["Stopped-Down Analog","Six fixed blades, hairline sector pods."],
+  ["Wide-Open Digital","Hero 104 over a wide-open iris ring, compact pods."],
+  ["AMOLED Black Iris","Pure #000000 contour iris with luminous hands."]
+];
+function boot(doc){
+  const grid=doc.getElementById("grid"); if(!grid)return;
+  STYLES.forEach((st,i)=>{
+    const fig=doc.createElement("figure");
+    const cv=doc.createElement("canvas"); cv.width=454; cv.height=454;
+    const cap=doc.createElement("figcaption");
+    cap.innerHTML='<div class="t">'+st[0]+'</div><div class="d">'+st[1]+'</div>';
+    fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    render(cv.getContext("2d"), i+1);
+  });
+}
+if(typeof document!=="undefined"){document.addEventListener("DOMContentLoaded",()=>boot(document));}
+if(typeof window!=="undefined"){window.__focalRender=render;window.__focalBoot=boot;window.__focalStyles=STYLES;}
+</script>
+</body>
+</html>

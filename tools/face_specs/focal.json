@@ -1,0 +1,132 @@
+{
+  "app_name": "Focal",
+  "extra_strings": {
+    "StylePrimeHybrid": "Prime Hybrid",
+    "StyleRangefinderDigital": "Rangefinder Digital",
+    "StyleAnalog": "Stopped-Down Analog",
+    "StyleDigital": "Wide-Open Digital",
+    "StyleAmoledBlackIris": "AMOLED Black Iris",
+    "ColLensOrange": "Lens Orange",
+    "ColIndexRed": "Index Red",
+    "ColCoatingViolet": "Coating Violet",
+    "ColCoatingMagenta": "Coating Magenta",
+    "ColHeliopanYellow": "Heliopan Yellow",
+    "ColRangefinderWhite": "Rangefinder White",
+    "ColAnodizedBlue": "Anodized Blue",
+    "ColCyanCoating": "Cyan Coating",
+    "ColEmerald": "Emerald",
+    "ColLime": "Lime",
+    "ColAmber": "Amber",
+    "ColRose": "Rose",
+    "ColCopper": "Copper",
+    "ColIce": "Ice",
+    "ColSlate": "Slate",
+    "ColTitanium": "Titanium",
+    "DataEngravingWhite": "Engraving White",
+    "DataPureWhite": "Pure White",
+    "DataWarmWhite": "Warm White",
+    "DataIceTint": "Ice Tint",
+    "DataSilver": "Silver",
+    "DataSand": "Sand",
+    "DataMint": "Mint",
+    "DataLilac": "Lilac",
+    "DataAmberTint": "Amber Tint",
+    "DataSlate": "Slate"
+  },
+  "settings": [
+    [
+      "ColorTheme",
+      "Color palette preset",
+      "list",
+      0,
+      [
+        "On-watch colors",
+        "Lens Orange",
+        "Coating Violet",
+        "Anodized Blue",
+        "Titanium Mono",
+        "Pure AMOLED Black"
+      ]
+    ],
+    [
+      "IrisMotion",
+      "Iris motion",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "TimeFormat",
+      "Time format",
+      "list",
+      0,
+      [
+        "Watch setting",
+        "12 hour",
+        "24 hour"
+      ]
+    ],
+    [
+      "ShowSeconds",
+      "Show seconds",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "ShowDate",
+      "Show date",
+      "boolean",
+      true,
+      null
+    ],
+    [
+      "DateFormat",
+      "Date format",
+      "list",
+      0,
+      [
+        "SUN 22 NOV",
+        "22 NOV",
+        "22.11"
+      ]
+    ],
+    [
+      "CalGoal",
+      "Daily calorie goal",
+      "number",
+      2400,
+      [
+        1000,
+        8000
+      ]
+    ],
+    [
+      "HrMax",
+      "Max heart rate",
+      "number",
+      190,
+      [
+        120,
+        220
+      ]
+    ],
+    [
+      "AodContent",
+      "Always-on content",
+      "list",
+      0,
+      [
+        "Style match + battery",
+        "Minimal time only"
+      ]
+    ],
+    [
+      "BurnInShift",
+      "Shift always-on screen",
+      "boolean",
+      true,
+      null
+    ]
+  ]
+}
