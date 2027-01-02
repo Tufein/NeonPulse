@@ -209,7 +209,7 @@ class FaceView extends WatchUi.WatchFace {
         _colTime = Cfg.color("TimeColor");
         _colDate = Cfg.dateTint(Cfg.color("DateColor"));
         _colTick = Cfg.color("TickColor");
-        _colTickHi = Cfg.dim(Cfg.lerp(_colTick, 0xFFFFFF, 0.25), 0.72);
+        _colTickHi = Cfg.dim(Cfg.lerp(_colTick, 0xFFFFFF, 0.30), 0.85);
         _colSec = Cfg.color("SecColor");
         _topField = Cfg.num("TopField", 0);
         _rightField = Cfg.num("RightField", 0);
@@ -236,12 +236,12 @@ class FaceView extends WatchUi.WatchFace {
         if (!(Graphics has :getVectorFont)) { return; }
         var ls = _labelScaleF;
         var ts = _topScaleF;
-        _arcFont = vfont(true, 19 * ls, w);
-        _widValFont = vfont(true, 23 * ls, w);
-        _widLblFont = vfont(true, 16.5 * ls, w);
+        _arcFont = vfont(true, 20 * ls, w);
+        _widValFont = vfont(true, 25 * ls, w);
+        _widLblFont = vfont(true, 17.5 * ls, w);
         _dateFont = vfont(true, 24 * ls, w);
         _topValFont = vfont(true, 34 * ts, w);
-        _topLblFont = vfont(true, 17 * ts, w);
+        _topLblFont = vfont(true, 18 * ts, w);
     }
 
     // Roboto Condensed vector font; size is in pixels on the 454px screen.
@@ -370,6 +370,12 @@ class FaceView extends WatchUi.WatchFace {
             dc.setColor(Cfg.dim(col, 0.16), CLEAR);
             dc.drawLine(bx.toNumber(), by.toNumber(), tx.toNumber(), ty.toNumber());
         }
+        if (!glow) {
+            // crisp dark outline pass keeps the hand readable over busy arcs
+            dc.setPenWidth((hwBase + 2.0).toNumber() < 3 ? 3 : (hwBase + 2.0).toNumber());
+            dc.setColor(0x000000, CLEAR);
+            dc.drawLine(bx.toNumber(), by.toNumber(), tx.toNumber(), ty.toNumber());
+        }
         dc.setColor(col, CLEAR);
         dc.fillPolygon(_handPoly as Array<Point2D>);
         // Luminous skeleton slot along mid-shaft
@@ -385,7 +391,7 @@ class FaceView extends WatchUi.WatchFace {
     private function drawAnalogRing(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
         var timeCol = _colTime;
         dc.setPenWidth(1);
-        dc.setColor(Cfg.dim(_colTick, 0.55), CLEAR);
+        dc.setColor(Cfg.dim(_colTick, 0.70), CLEAR);
         dc.drawCircle(cx, cy, (148 * s).toNumber());
         for (var h = 0; h < 12; h++) {
             if (h == 0 && _topStyle != 2) { continue; } // keep top battery readout clear
@@ -394,7 +400,7 @@ class FaceView extends WatchUi.WatchFace {
             var hIn = (h % 3 == 0 ? 128.0 : 137.0) * s;
             var hOut = 148.0 * s;
             dc.setPenWidth(((h % 3 == 0 ? 3 : 2) * s).toNumber() < 1 ? 1 : ((h % 3 == 0 ? 3 : 2) * s).toNumber());
-            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.85) : Cfg.dim(_colTick, 0.72), CLEAR);
+            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.90) : Cfg.dim(_colTick, 0.85), CLEAR);
             dc.drawLine(
                 (cx.toFloat() + ca * hIn).toNumber(),
                 (cy.toFloat() - sa * hIn).toNumber(),
@@ -432,7 +438,7 @@ class FaceView extends WatchUi.WatchFace {
                 dc.setColor(Cfg.dim(secCol, 0.20), CLEAR);
                 dc.drawLine(sx0, sy0, sx1, sy1);
             }
-            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
+            dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
             dc.setColor(secCol, CLEAR);
             dc.drawLine(sx0, sy0, sx1, sy1);
             if (_secStyle == 1) {
@@ -479,10 +485,10 @@ class FaceView extends WatchUi.WatchFace {
     // Wide dim underlay that reads as a neon glow on the AMOLED panel.
     private function glowArc(dc as Dc, cx as Number, cy as Number, r as Number, startDeg as Number,
                              endDeg as Number, attr as Graphics.ArcDirection, pen as Number, col as Number) as Void {
-        dc.setPenWidth((pen * 2.6).toNumber());
-        dc.setColor(Cfg.dim(col, 0.14), CLEAR);
+        dc.setPenWidth((pen * 2.2).toNumber());
+        dc.setColor(Cfg.dim(col, 0.12), CLEAR);
         dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(endDeg));
-        var cap = pen * 1.3;
+        var cap = pen * 1.15;
         dc.fillCircle(px(cx, startDeg.toFloat(), r.toFloat()), py(cy, startDeg.toFloat(), r.toFloat()), cap);
         dc.fillCircle(px(cx, endDeg.toFloat(), r.toFloat()), py(cy, endDeg.toFloat(), r.toFloat()), cap);
     }
@@ -505,7 +511,7 @@ class FaceView extends WatchUi.WatchFace {
 
         if (frac > 0.01) {
             var fillEnd = startDeg + dir * span * frac;
-            dc.setColor(col, CLEAR);
+            dc.setColor(Cfg.lerp(col, 0xFFFFFF, 0.12), CLEAR);
             if (span * frac >= 1.0) {
                 dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(fillEnd.toNumber()));
             }
@@ -537,8 +543,8 @@ class FaceView extends WatchUi.WatchFace {
             var inner = (hour ? 212 : 219) * s;
             var ca = _tickCos[i];
             var sa = _tickSin[i];
-            dc.setColor(hour ? tick : Cfg.dim(tick, 0.72), CLEAR);
-            dc.setPenWidth(((hour ? 4 : 2) * s).toNumber());
+            dc.setColor(hour ? tick : Cfg.dim(tick, 0.85), CLEAR);
+            dc.setPenWidth(((hour ? 4 : 3) * s).toNumber());
             dc.drawLine((cx.toFloat() + ca * inner).toNumber(), (cy.toFloat() - sa * inner).toNumber(),
                         (cx.toFloat() + ca * outer).toNumber(), (cy.toFloat() - sa * outer).toNumber());
         }
@@ -556,7 +562,7 @@ class FaceView extends WatchUi.WatchFace {
                 }
                 dc.fillCircle((cx.toFloat() + caS * sr).toNumber(), (cy.toFloat() - saS * sr).toNumber(), 5 * s);
             } else {
-                dc.setPenWidth((4 * s).toNumber());
+                dc.setPenWidth((5 * s).toNumber());
                 dc.drawLine((cx.toFloat() + caS * 207 * s).toNumber(), (cy.toFloat() - saS * 207 * s).toNumber(),
                             (cx.toFloat() + caS * outer).toNumber(), (cy.toFloat() - saS * outer).toNumber());
             }
@@ -733,8 +739,8 @@ class FaceView extends WatchUi.WatchFace {
         var tiny = (r < 43 * s);
         var iconY = tiny ? (16 + 5 * ls) : (18 + 6 * ls);
         var iconH = tiny ? ((ls > 1.1 ? 5.0 : 5.5) * s) : ((ls > 1.1 ? 6.0 : 6.8) * s);
-        var valY = units ? (tiny ? -1 : -2) : 5;
-        var lblY = tiny ? (5 + 12 * ls) : (7 + 12 * ls);
+        var valY = units ? (tiny ? 0 : -1) : 6;
+        var lblY = tiny ? (7 + 12 * ls) : (9 + 12 * ls);
         drawIconColored(dc, id, x, y - (iconY * s).toNumber(), iconH, col);
         dc.setColor(col, CLEAR);
         dc.drawText(x, y + (valY * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);

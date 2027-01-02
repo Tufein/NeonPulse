@@ -123,13 +123,13 @@ function stroke(ctx, pts, width, color, alpha) {
 function gauge(ctx, r, start, span, cw, frac, color, o) {
   const pen = 6;
   const full = arcPoints(CX, CY, r, start, span, cw);
-  if (o.glow) stroke(ctx, full, pen * 2.6, dim(color, 0.14));
+  if (o.glow) stroke(ctx, full, pen * 2.2, dim(color, 0.12));
   stroke(ctx, full, pen, dim(color, 0.2));
-  if (frac > 0.01) stroke(ctx, arcPoints(CX, CY, r, start, span * frac, cw), pen, hex(color));
+  if (frac > 0.01) stroke(ctx, arcPoints(CX, CY, r, start, span * frac, cw), pen, hex(lerp(color, 0xFFFFFF, 0.12)));
 }
 
 function drawTicks(ctx, o) {
-  const tickNum = dimNum(lerp(o.tick, 0xFFFFFF, 0.25), 0.72);
+  const tickNum = dimNum(lerp(o.tick, 0xFFFFFF, 0.30), 0.85);
   const tick = hex(tickNum);
   const sec = o.sec === "dot" ? 18 : -1;
   for (let i = 0; i < 60; i++) {
@@ -139,8 +139,8 @@ function drawTicks(ctx, o) {
     const inner = (hour ? 212 : 219);
     const a = deg * Math.PI / 180;
     ctx.save();
-    ctx.strokeStyle = hour ? tick : dim(tickNum, 0.62);
-    ctx.lineWidth = hour ? 4 : 2;
+    ctx.strokeStyle = hour ? tick : dim(tickNum, 0.85);
+    ctx.lineWidth = hour ? 4 : 3;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(CX + Math.cos(a) * inner, CY - Math.sin(a) * inner);
@@ -267,11 +267,11 @@ function drawWidget(ctx, x, y, r, o, w) {
   const lblY = tiny ? 17 : 19;
   drawIcon(ctx, w.icon, x, y - iconY, iconH, hex(color));
   ctx.save();
-  ctx.fillStyle = hex(color); ctx.font = labelFont(23, 700);
+  ctx.fillStyle = hex(color); ctx.font = labelFont(25, 700);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   ctx.fillText(w.value, x, y + valY);
-  ctx.fillStyle = labelTint(color); ctx.font = labelFont(15.5, 700);
+  ctx.fillStyle = labelTint(color); ctx.font = labelFont(17.5, 700);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   ctx.fillText(w.label, x, y + lblY);
   ctx.restore();
@@ -283,6 +283,12 @@ function drawSkeletonHand(ctx, cx, cy, ang, len, tail, hwBase, hwTip, col, inner
   if (glow) {
     ctx.save();
     ctx.strokeStyle = dim(col, 0.16); ctx.lineWidth = 8; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.restore();
+  }
+  if (!glow) {
+    ctx.save();
+    ctx.strokeStyle = "#000"; ctx.lineWidth = Math.max(3, hwBase + 2); ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.restore();
   }
@@ -397,12 +403,12 @@ function drawFace(ctx, o) {
   gauge(ctx, 200, 220, 100, false, 0.76, o.accent, o);
 
   // Right rim: value + unit running down.
-  radial(ctx, "58 BPM", 0, 170, true, labelFont(18, 700), hex(o.right));
+  radial(ctx, "58 BPM", 0, 170, true, labelFont(20, 700), hex(o.right));
 
   // Left rim: three values in one row, centered at 168 degrees.
   const texts = ["42", "7842", "512"];
   const cols = [hex(o.l1), hex(o.l2), hex(o.l3)];
-  ctx.font = labelFont(18, 700);
+  ctx.font = labelFont(20, 700);
   const widths = texts.map(t => ctx.measureText(t).width);
   const gap = 12;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (texts.length - 1);
@@ -410,12 +416,12 @@ function drawFace(ctx, o) {
   let a = 168 + total * degPerPx / 2;
   for (let i = 0; i < texts.length; i++) {
     const half = widths[i] * degPerPx / 2;
-    radial(ctx, texts[i], a - half, 157, true, labelFont(18, 700), cols[i]);
+    radial(ctx, texts[i], a - half, 157, true, labelFont(20, 700), cols[i]);
     a -= 2 * half + gap * degPerPx;
   }
 
   // Bottom rim: unit + value reading left to right.
-  radial(ctx, "BODY  76", 270, 170, false, labelFont(18, 700), hex(o.accent));
+  radial(ctx, "BODY  76", 270, 170, false, labelFont(20, 700), hex(o.accent));
 
   if (o.analog) {
     ctx.fillStyle = hex(dateTint(o.tick));

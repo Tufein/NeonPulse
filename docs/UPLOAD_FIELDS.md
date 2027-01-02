@@ -32,7 +32,7 @@ Vesper
 
 **Description** *(EN — geen HTML, geen emoji's)*
 ```text
-Vesper is a customizable ring-style watch face for the Garmin fenix 8 AMOLED (454x454), now with a new analog dial as the default in version 2 while keeping the original digital style.
+Vesper is a customizable ring-style watch face for the Garmin fenix 8 AMOLED (454x454), refined for sharper legibility with bolder labels, brighter ticks and cleaner arc finishes while keeping the analog dial as default and the original digital style.
 
 Six rounded gauge arcs (top, right, three left, bottom) and three circular progress widgets surround luminous skeletonized analog hands and a smooth sweeping seconds needle (or pulse dot), with dim tracks, bright fills, and optional neon glow. Switch anytime between Analog and Digital under Settings - Dial style.
 
@@ -48,7 +48,7 @@ Vesper is fully offline, no data is transmitted. All settings stay locally on th
 
 **What's New**
 ```text
-Version 2 introduces a custom analog dial as the new default with luminous skeletonized hands and smooth sweeping seconds inside the 6 gauge arcs and 3 ring widgets. The original digital layout remains available under Settings - Dial style.
+Refined edition: the Version 2 analog dial (default) and original digital layout return with larger, higher-contrast labels and ticks, cleaner rounded arc caps, and more elegant luminous hands. Switch anytime under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
@@ -56,7 +56,7 @@ Version 2 introduces a custom analog dial as the new default with luminous skele
 Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Versie 2 introduceert een nieuwe analoge wijzerplaat als standaard (skeletwijzers met vloeiende secondewijzer binnen de 6 bogen en 3 widgets), terwijl de originele digitale weergave volledig beschikbaar blijft via Instellingen - Dial style. Inclusief 4 kleurthema's, neongloed, statusbadges en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (690.2 KB) · `vesper-cover-500x500.png` (99.1 KB) · `vesper-screen-01.png` (76.9 KB — Analog v2) · `vesper-screen-02.png` (62.9 KB — Digital) · `vesper-screen-03.png` (9.1 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (242.7 KB) · `vesper-cover-500x500.png` (120.4 KB) · `vesper-screen-01.png` (76.9 KB — Analog v2) · `vesper-screen-02.png` (62.9 KB — Digital) · `vesper-screen-03.png` (9.1 KB — Always-on Analog)
 
 ---
 
