@@ -5,7 +5,7 @@ Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer
 > **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen `<` of `>`, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
 ## Vaste antwoorden voor alle 23 faces
-- **Version:** **`1`** voor alle 23 faces. De bestaande 18 faces hebben verse app-ID's gekregen (nieuwe apps, gesigneerd met de huidige lokale developer key); de 5 Premium Top faces behouden hun app-ID's uit de vorige ronde.
+- **Version:** **`3`** voor Vesper en **`2`** voor de overige 22 faces (bijgewerkt op 2 januari 2027 met de overlap-/leesbaarheidsronde; app-ID's ongewijzigd).
 - **Beta App:** niet aangevinkt voor de 18 vernieuwde faces (nieuwe apps met verse app-ID's); aangevinkt voor de 5 Premium Top faces
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
@@ -19,10 +19,10 @@ Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer
 
 ---
 
-## 1. Vesper — Version 1 (Analog default + Digital kept)
+## 1. Vesper — Version 3 (Analog default + Digital kept)
 - **Bestand:** `bin/Vesper.iq` (`upload/Vesper.iq`)
 - **Manifest AppID:** `08139aa5-ebc3-4348-bd5c-cc5e07a249b9`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`3`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -60,10 +60,10 @@ Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454
 
 ---
 
-## 2. Solstice — Version 1 (Analog default + Digital added)
+## 2. Solstice — Version 2 (Analog default + Digital added)
 - **Bestand:** `bin/Solstice.iq` (`upload/Solstice.iq`)
 - **Manifest AppID:** `6e0b827d-4714-4380-befa-3f6d5571aee9`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Stylish` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -103,10 +103,10 @@ Solstice v2 is een minimalistische wijzerplaat voor de Garmin fenix 8 AMOLED (45
 
 ---
 
-## 3. Meridian — Version 1 (Analog default + Digital kept)
+## 3. Meridian — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Meridian.iq` (`upload/Meridian.iq`)
 - **Manifest AppID:** `ad360097-7650-4fff-85fa-e77e3ac58596`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -145,10 +145,10 @@ Meridian v2 introduceert een typografische analoge wijzerplaat met 12/3/6/9-cijf
 
 ---
 
-## 4. Atlas — Version 1 (Analog default + Digital kept)
+## 4. Atlas — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Atlas.iq` (`upload/Atlas.iq`)
 - **Manifest AppID:** `beffbd18-1e50-44cb-9a08-222e553aa8b8`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -186,10 +186,10 @@ Atlas v2 voegt een strakke vierkante tactische analoge wijzerplaat (zonder bogen
 
 ---
 
-## 5. Aurora — Version 1 (Analog default + Digital kept)
+## 5. Aurora — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Aurora.iq` (`upload/Aurora.iq`)
 - **Manifest AppID:** `8a162d2d-fa3c-4f17-9582-5bf5ebf17057`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Nature` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -227,10 +227,10 @@ Aurora v2 combineert de vloeiende noorderlichtgordijnen en Arctische fjord met e
 
 ---
 
-## 6. Pulse — Version 1 (Analog default + Digital kept)
+## 6. Pulse — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Pulse.iq` (`upload/Pulse.iq`)
 - **Manifest AppID:** `828a9cb2-9dfc-47a1-ba28-01f68fcace96`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -268,10 +268,10 @@ Pulse v2 introduceert een klinische analoge wijzerplaat met spuitwijzers en klop
 
 ---
 
-## 7. Tempo — Version 1 (Analog default + Digital kept)
+## 7. Tempo — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Tempo.iq` (`upload/Tempo.iq`)
 - **Manifest AppID:** `a5039f72-c0e8-40eb-aa28-77aeb6881234`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -309,10 +309,10 @@ Tempo v2 introduceert een motorsport-toerenteller als analoge wijzerplaat met re
 
 ---
 
-## 8. Chrono — Version 1 (Analog default + Digital added)
+## 8. Chrono — Version 2 (Analog default + Digital added)
 - **Bestand:** `bin/Chrono.iq` (`upload/Chrono.iq`)
 - **Manifest AppID:** `dfce4c60-49d8-44c1-84ae-ea2d05b40501`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -351,10 +351,10 @@ Chrono v2 is een klassieke dress-chronograaf zonder neon voor de Garmin fenix 8 
 
 ---
 
-## 9. Duo — Version 1 (Analog GMT default + Digital kept)
+## 9. Duo — Version 2 (Analog GMT default + Digital kept)
 - **Bestand:** `bin/Duo.iq` (`upload/Duo.iq`)
 - **Manifest AppID:** `25cd2380-f0a1-4a2c-9bf4-2c73261eb2ca`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Around the world` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -391,10 +391,10 @@ Duo v2 introduceert een tweekleurige 24-uurs dag/nacht GMT analoge wijzerplaat m
 
 ---
 
-## 10. Vantage — Version 1 (Analog HUD default + Digital kept)
+## 10. Vantage — Version 2 (Analog HUD default + Digital kept)
 - **Bestand:** `bin/Vantage.iq` (`upload/Vantage.iq`)
 - **Manifest AppID:** `c8ff60f6-3672-42b1-9c3b-746e04256324`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -432,10 +432,10 @@ Vantage v2 introduceert tactische broad-arrow analoge wijzers en een 360-graden 
 
 ---
 
-## 11. Tide — Version 1 (Analog default + Digital kept)
+## 11. Tide — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Tide.iq` (`upload/Tide.iq`)
 - **Manifest AppID:** `b6d91827-ce32-4606-9201-747b6e3f1ff9`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Marine` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -473,10 +473,10 @@ Tide v2 voegt contrasterende nautische bladwijzers en een boei-kleurige secondew
 
 ---
 
-## 12. Luna — Version 1 (Analog default + Digital kept)
+## 12. Luna — Version 2 (Analog default + Digital kept)
 - **Bestand:** `bin/Luna.iq` (`upload/Luna.iq`)
 - **Manifest AppID:** `c7b99beb-c459-4c48-8dac-38583137f66d`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Nature` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -514,10 +514,10 @@ Luna v2 introduceert antieke Breguet-wijzers en een gegraveerde hemelring rondom
 
 ---
 
-## 13. Ember — Version 1 (Ana-Digi default + Digital kept)
+## 13. Ember — Version 2 (Ana-Digi default + Digital kept)
 - **Bestand:** `bin/Ember.iq` (`upload/Ember.iq`)
 - **Manifest AppID:** `47cb72ca-7d36-4832-9e77-73a87a86d276`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Retro` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -555,10 +555,10 @@ Ember v2 introduceert een retro jaren-80 ana-digi layout met een analoge quartz-
 
 ---
 
-## 14. Mosaic — Version 1 (Flagship On-Watch Customizable & Hold to Launch)
+## 14. Mosaic — Version 2 (Flagship On-Watch Customizable & Hold to Launch)
 - **Bestand:** `bin/Mosaic.iq` (`upload/Mosaic.iq`)
 - **Manifest AppID:** `d962e800-b12b-47e7-ab97-ff3058558c5a`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -599,10 +599,10 @@ Mosaic is de flagship modulaire wijzerplaat van de Vesper Collection voor de Gar
 
 ---
 
-## 15. Onyx — Version 1 (Premium Flagship Haute Horlogerie & Tourbillon)
+## 15. Onyx — Version 2 (Premium Flagship Haute Horlogerie & Tourbillon)
 - **Bestand:** `bin/Onyx.iq` (`upload/Onyx.iq`)
 - **Manifest AppID:** `ba5e2401-528e-4c94-a297-25d5cf10ed53`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -643,10 +643,10 @@ Onyx is een haute horlogerie obsidiaan- en keramiek-flagship wijzerplaat voor de
 
 ---
 
-## 16. Prisma — Version 1 (Premium Flagship Kinetic Glass & Light Refraction)
+## 16. Prisma — Version 2 (Premium Flagship Kinetic Glass & Light Refraction)
 - **Bestand:** `bin/Prisma.iq` (`upload/Prisma.iq`)
 - **Manifest AppID:** `b7651515-ff72-4485-8b79-2931a900a417`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Stylish` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -687,10 +687,10 @@ Prisma is een kinetische glas- en prismalicht-flagship wijzerplaat voor de Garmi
 
 ---
 
-## 17. Terranova — Version 1 (Premium Flagship Luxury Expedition & Topography)
+## 17. Terranova — Version 2 (Premium Flagship Luxury Expedition & Topography)
 - **Bestand:** `bin/Terranova.iq` (`upload/Terranova.iq`)
 - **Manifest AppID:** `fd7f25aa-0d0c-4d2d-a9d4-00f4a2c95816`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Nature` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -731,10 +731,10 @@ Terranova is een luxe expeditie- en topografie-flagship wijzerplaat voor de Garm
 
 ---
 
-## 18. Velocita — Version 1 (Premium Flagship Motorsport & Avionics Cockpit)
+## 18. Velocita — Version 2 (Premium Flagship Motorsport & Avionics Cockpit)
 - **Bestand:** `bin/Velocita.iq` (`upload/Velocita.iq`)
 - **Manifest AppID:** `caab9662-45ee-4eb1-bbd3-53f6cd30942a`
-- **App Version (portal):** **`1`** (Beta App niet aangevinkt)
+- **App Version (portal):** **`2`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -773,10 +773,10 @@ Velocita is een motorsport- en luchtvaartcockpit-flagship wijzerplaat voor de Ga
 
 **Afbeeldingen (`docs/assets/`):** `velocita-hero-1440x720.png` (681.7 KB) · `velocita-cover-500x500.png` (119.8 KB) · `velocita-screen-01.png` (107.2 KB — Apex Tachometer, Scuderia Red) · `velocita-screen-02.png` (40.9 KB — AMOLED Black Pitwall, Full #000000) · `velocita-screen-03.png` (114.2 KB — Chrono GT, Carbon Gold)
 
-## 19. Focal — Version 1 (Premium Flagship Optics and Aperture Lens)
+## 19. Focal — Version 2 (Premium Flagship Optics and Aperture Lens)
 - **Bestand:** `bin/Focal.iq` (`upload/Focal.iq`)
 - **Manifest AppID:** `eb83756b-b302-4b59-a3cb-188375ac29f2`
-- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -817,10 +817,10 @@ Focal is een optica- en diafragma-flagship wijzerplaat voor de Garmin fenix 8 AM
 
 ---
 
-## 20. Kintsugi — Version 1 (Premium Flagship Urushi Lacquer and Golden Seams)
+## 20. Kintsugi — Version 2 (Premium Flagship Urushi Lacquer and Golden Seams)
 - **Bestand:** `bin/Kintsugi.iq` (`upload/Kintsugi.iq`)
 - **Manifest AppID:** `009e2b69-2dc3-4b2f-8c4e-8fb5a145c875`
-- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Analog` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -861,10 +861,10 @@ Kintsugi is een urushi-lak flagship wijzerplaat voor de Garmin fenix 8 AMOLED (4
 
 ---
 
-## 21. Deck — Version 1 (Premium Flagship Hi-Fi Instrument Rack)
+## 21. Deck — Version 2 (Premium Flagship Hi-Fi Instrument Rack)
 - **Bestand:** `bin/Deck.iq` (`upload/Deck.iq`)
 - **Manifest AppID:** `9d174b57-1b6b-462c-a0b1-9c4d44f8132c`
-- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -905,10 +905,10 @@ Deck is een hi-fi instrumentenrack wijzerplaat voor de Garmin fenix 8 AMOLED (45
 
 ---
 
-## 22. Trace — Version 1 (Premium Flagship PCB Signal Routing)
+## 22. Trace — Version 2 (Premium Flagship PCB Signal Routing)
 - **Bestand:** `bin/Trace.iq` (`upload/Trace.iq`)
 - **Manifest AppID:** `b25afda6-95aa-470e-a4f1-65eae5ee76cd`
-- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 
 **Title**
@@ -949,10 +949,10 @@ Trace is een printplaat wijzerplaat voor de Garmin fenix 8 AMOLED (454x454): mat
 
 ---
 
-## 23. Folio — Version 1 (Premium Flagship Letterpress Almanac)
+## 23. Folio — Version 2 (Premium Flagship Letterpress Almanac)
 - **Bestand:** `bin/Folio.iq` (`upload/Folio.iq`)
 - **Manifest AppID:** `438fbe84-6bd2-4656-a643-b33d21e4646b`
-- **App Version (portal):** **`1`** (Beta App aangevinkt)
+- **App Version (portal):** **`2`** (Beta App aangevinkt)
 - **Category:** `Stylish` · **Subcategory:** *(leeg)*
 
 **Title**
