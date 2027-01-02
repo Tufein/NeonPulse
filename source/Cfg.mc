@@ -1,43 +1,126 @@
 import Toybox.Application;
-import Toybox.Graphics;
+import Toybox.Complications;
 import Toybox.Lang;
 
-// Reads user settings and maps list indexes to colors and sizes.
+// Configuration constants, palettes, property readers and color math for Vesper (flagship edition).
 module Cfg {
-    // Color list used by every "... color" setting. 10 and 11 are the two custom hex colors.
-    const PALETTE = [
-        0xFFFFFF, // White
-        0x00E5A0, // Mint
-        0xFF3B5C, // Red
-        0xFFB000, // Amber
-        0x2FA8FF, // Blue
-        0xFF4FA3, // Pink
-        0xB070FF, // Purple
-        0xFF7A1A, // Orange
-        0xFFE000, // Yellow
-        0x98A2B0  // Grey
-    ];
-    const CUSTOM_1 = 10;
-    const CUSTOM_2 = 11;
+    const STYLE_HYBRID = 1;      // Hybrid Analog (default): analog dial + digital inset + 6 tiles
+    const STYLE_DIGITAL = 2;     // Digital: hero clock + 6 tiles
+    const STYLE_DRESS = 3;       // Analog Dress: full analog + 12-spoke detail + 6 subdial tiles
+    const STYLE_MINIMAL = 4;     // Minimal: editorial digital + 6 slim tiles
+    const STYLE_BLACK = 5;       // Full AMOLED Black (#000000) Hybrid
 
-    // Background list: Black, Charcoal, Navy, Plum, Forest.
-    const BACKGROUNDS = [0x000000, 0x0E1116, 0x0A1028, 0x140A22, 0x07160F];
+    const SLOT_COUNT = 6;
 
-    // Theme presets, 11 colors each: top/bottom accent, right, left 1-3, widget 1-3,
-    // time, tick/date and seconds. Row 0 is "Custom" (element colors) and unused.
-    const THEME_COLORS = 11;
-    const THEMES = [
-        0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF,
-        0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, // Custom
-        0x00E5FF, 0xFF00AA, 0xB070FF, 0x7C8CFF, 0x2FA8FF, 0x00E5A0, 0x00E5FF,
-        0xFFB000, 0xFFFFFF, 0x999EA7, 0xFFB000, // Neon
-        0xFF7A1A, 0xFF3B5C, 0xFFB000, 0xFF4FA3, 0xFF8A5C, 0xFFD166, 0xFF7A1A,
-        0xFFE000, 0xFFFFFF, 0xA39999, 0xFFE000, // Sunset
-        0x7FDBFF, 0x4FA3FF, 0xA0E8D0, 0xC8F0FF, 0x6FC3FF, 0x8FE3FF, 0x7FDBFF,
-        0xE8FBFF, 0xFFFFFF, 0x98A3AB, 0xE8FBFF, // Arctic
-        0xFFFFFF, 0xC0C6CE, 0x8A9099, 0xA8AEB7, 0xD6DAE0, 0xFFFFFF, 0xE6E9ED,
-        0xC0C6CE, 0xFFFFFF, 0x96999E, 0xFFFFFF  // Mono
+    const THEME_ON_WATCH = 0;
+    const THEME_NEON = 1;
+    const THEME_SUNSET = 2;
+    const THEME_ARCTIC = 3;
+    const THEME_MONO = 4;
+    const THEME_PURE_BLACK = 5;
+
+    const ICON_NONE = 0;
+    const ICON_BATT = 1;
+    const ICON_STEPS = 2;
+    const ICON_HR = 3;
+    const ICON_TEMP = 4;
+    const ICON_BODY = 5;
+    const ICON_CAL = 6;
+    const ICON_WEATHER = 7;
+    const ICON_TIME = 8;
+    const ICON_TREND = 9;
+    const ICON_MSG = 10;
+
+    const DEFAULT_STYLE = STYLE_HYBRID;
+    const DEFAULT_ACCENT = 0x00E5FF;
+    const DEFAULT_DATA = 0xF2F4F7;
+    const TILE_BG = 0x0E1116;
+    const TILE_BG_ALT = 0x12161D;
+    const LOW_BATT_RED = 0xFF4557;
+    const MUTED_LABEL = 0xC8CCD2;
+
+    const FONT_HERO_TIME = 96.0;
+    const FONT_MIN_TIME = 104.0;
+    const FONT_INSET_TIME = 31.0;
+    const FONT_SEC = 23.0;
+    const FONT_DATE = 19.0;
+    const FONT_TILE_VAL = 26.0;
+    const FONT_TILE_VAL_COMPACT = 22.0;
+    const FONT_TILE_LBL = 16.0;
+    const FONT_AOD_TIME = 86.0;
+
+    // Curated 16-color accent table (must match watchface.xml accentColors)
+    // and paired harmonic secondary accent for dual-tone depth.
+    const ACCENT_PALETTE = [
+        0x00E5FF, 0x00E5A0, 0x3BE38A, 0x2FE0D8, 0x2FA8FF, 0x4D7CFF, 0x9B6BFF, 0xFF4FA3,
+        0xFF3B5C, 0xFF7A1A, 0xFFB000, 0xFFE000, 0xC8F53B, 0xF5C842, 0xC9D1D6, 0xE6E9ED
     ];
+    const SECONDARY_PALETTE = [
+        0xFF00AA, 0xB070FF, 0xC9D1D6, 0x2FA8FF, 0x00E5A0, 0x9B6BFF, 0xFF4FA3, 0xFFB000,
+        0xFFB000, 0xFF3B5C, 0xFF7A1A, 0x00E5A0, 0x3BE38A, 0xFF7A1A, 0x8FE3FF, 0x98A2B0
+    ];
+
+    // Default native complications for slots 1..6 (0-indexed array)
+    const DEFAULT_COMP_TYPES = [
+        Complications.COMPLICATION_TYPE_BATTERY,
+        Complications.COMPLICATION_TYPE_STEPS,
+        Complications.COMPLICATION_TYPE_HEART_RATE,
+        Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE,
+        Complications.COMPLICATION_TYPE_BODY_BATTERY,
+        Complications.COMPLICATION_TYPE_CALORIES
+    ];
+
+    function clampStyle(styleId as Number?) as Number {
+        if (styleId == null) { return DEFAULT_STYLE; }
+        if (styleId < STYLE_HYBRID || styleId > STYLE_BLACK) { return DEFAULT_STYLE; }
+        return styleId;
+    }
+
+    function isPureBlackStyle(styleId as Number) as Boolean {
+        return styleId == STYLE_BLACK;
+    }
+
+    function baseLayoutStyle(styleId as Number) as Number {
+        if (styleId == STYLE_BLACK) { return STYLE_HYBRID; }
+        return clampStyle(styleId);
+    }
+
+    function isAnalogStyle(styleId as Number) as Boolean {
+        var b = baseLayoutStyle(styleId);
+        return (b == STYLE_HYBRID || b == STYLE_DRESS);
+    }
+
+    function harmonicSecondary(acc as Number) as Number {
+        var clean = acc & 0xFFFFFF;
+        var n = ACCENT_PALETTE.size();
+        for (var i = 0; i < n; i++) {
+            if ((ACCENT_PALETTE[i] as Number) == clean) {
+                return SECONDARY_PALETTE[i] as Number;
+            }
+        }
+        var r = (clean >> 16) & 0xFF;
+        var g = (clean >> 8) & 0xFF;
+        var b = clean & 0xFF;
+        var nr = ((r * 75 + b * 25) / 100);
+        var ng = ((g * 78 + r * 22) / 100);
+        var nb = ((b * 75 + g * 25) / 100);
+        var shifted = (nr << 16) | (ng << 8) | nb;
+        return lerp(shifted, 0xFFFFFF, 0.18);
+    }
+
+    // Returns [accent, secondary, dataColor] for presets 1..4, else null.
+    function themeColors(themeId as Number) as Array<Number>? {
+        if (themeId == THEME_NEON) { return [0x00E5FF, 0xFF00AA, 0xFFFFFF]; }
+        if (themeId == THEME_SUNSET) { return [0xFF7A1A, 0xFF3B5C, 0xFFE000]; }
+        if (themeId == THEME_ARCTIC) { return [0x7FDBFF, 0x4FA3FF, 0xE8FBFF]; }
+        if (themeId == THEME_MONO) { return [0xFFFFFF, 0xC0C6CE, 0xFFFFFF]; }
+        return null;
+    }
+
+    function safeColor(col as Number?, fallback as Number) as Number {
+        if (col == null) { return fallback; }
+        return col & 0xFFFFFF;
+    }
 
     function value(key as String) as Application.Properties.ValueType? {
         try {
@@ -57,89 +140,21 @@ module Cfg {
         return (v instanceof Boolean) ? v : def;
     }
 
-    // Selected theme index; 0 means the per-element colors apply.
-    function theme() as Number {
-        var i = num("Theme", 0);
-        return (i > 0 && i * THEME_COLORS < THEMES.size()) ? i : 0;
+    function clamp01(v as Float) as Float {
+        if (v < 0.0) { return 0.0; }
+        if (v > 1.0) { return 1.0; }
+        return v;
     }
 
-    // Theme slot for an element color key; -1 when the key has no theme slot.
-    function role(key as String) as Number {
-        if (key.equals("TopColor") || key.equals("BottomColor")) { return 0; }
-        if (key.equals("RightColor")) { return 1; }
-        if (key.equals("Left1Color")) { return 2; }
-        if (key.equals("Left2Color")) { return 3; }
-        if (key.equals("Left3Color")) { return 4; }
-        if (key.equals("W1Color")) { return 5; }
-        if (key.equals("W2Color")) { return 6; }
-        if (key.equals("W3Color")) { return 7; }
-        if (key.equals("TimeColor")) { return 8; }
-        if (key.equals("DateColor") || key.equals("TickColor")) { return 9; }
-        if (key.equals("SecColor")) { return 10; }
-        return -1;
-    }
-
-    function color(key as String) as Number {
-        var t = theme();
-        if (t > 0) {
-            var r = role(key);
-            if (r >= 0) { return THEMES[t * THEME_COLORS + r] as Number; }
-        }
-        var i = num(key, 0);
-        if (i == CUSTOM_1) { return hex("CustomColor1", 0x00E5FF); }
-        if (i == CUSTOM_2) { return hex("CustomColor2", 0xFF00AA); }
-        if (i < 0 || i >= PALETTE.size()) { i = 0; }
-        return PALETTE[i] as Number;
-    }
-
-    // Parses "RRGGBB" or "#RRGGBB"; returns def when the text is not a valid color.
-    function hex(key as String, def as Number) as Number {
-        var v = value(key);
-        if (!(v instanceof String)) { return def; }
-        var t = v as String;
-        if (t.length() > 0) {
-            var first = t.substring(0, 1);
-            if (first != null && first.equals("#")) {
-                var rest = t.substring(1, t.length());
-                t = (rest != null) ? rest : "";
-            }
-        }
-        if (t.length() != 6) { return def; }
-        var n = t.toNumberWithBase(16);
-        return (n != null) ? n : def;
-    }
-
-    function background() as Number {
-        var i = num("BgColor", 0);
-        if (i < 0 || i >= BACKGROUNDS.size()) { i = 0; }
-        return BACKGROUNDS[i] as Number;
-    }
-
-    // Small / Medium / Large list setting as a size factor.
-    function scale(key as String) as Float {
-        var i = num(key, 1);
-        if (i == 0) { return 0.92; }
-        if (i == 2) { return 1.18; }
-        return 1.0;
-    }
-
-    // Thin / Normal / Thick arcs.
-    function arcScale() as Float {
-        var i = num("ArcWidth", 1);
-        if (i == 0) { return 0.7; }
-        if (i == 2) { return 1.4; }
-        return 1.0;
-    }
-
-    // Darkens a color (f from 0.0 to 1.0) for gauge tracks and the always-on face.
     function dim(c as Number, f as Float) as Number {
+        if (f < 0.0) { f = 0.0; }
+        if (f > 1.0) { f = 1.0; }
         var r = (((c >> 16) & 0xFF) * f).toNumber();
         var g = (((c >> 8) & 0xFF) * f).toNumber();
         var b = ((c & 0xFF) * f).toNumber();
         return (r << 16) | (g << 8) | b;
     }
 
-    // Linearly blends two 24-bit RGB colors (t from 0.0 to 1.0).
     function lerp(c1 as Number, c2 as Number, t as Float) as Number {
         if (t <= 0.0) { return c1; }
         if (t >= 1.0) { return c2; }
@@ -150,15 +165,5 @@ module Cfg {
         var g = (g1 + (((c2 >> 8) & 0xFF) - g1) * t).toNumber();
         var b = (b1 + ((c2 & 0xFF) - b1) * t).toNumber();
         return (r << 16) | (g << 8) | b;
-    }
-
-    // High-contrast label tint that preserves hue without turning orange/amber into brown on black.
-    function labelTint(c as Number) as Number {
-        return lerp(dim(c, 0.92), 0xDCE4EE, 0.38);
-    }
-
-    // Lifts dark theme tick/date colors so date text stays crisp on AMOLED.
-    function dateTint(c as Number) as Number {
-        return lerp(c, 0xFFFFFF, 0.40);
     }
 }

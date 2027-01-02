@@ -69,8 +69,68 @@ SETTINGS = [
     ("Theme", "Color theme", "list", 0, ["Custom", "Neon", "Sunset", "Arctic", "Mono"]),
 ]
 
+# Flagship companion settings (native on-watch editor takes precedence when set).
+# Read via Cfg.num/flag in FaceView.refreshSettings; kept in sync by check_resources.
+FLAGSHIP_SETTINGS = [
+    ("ColorTheme", "Color palette preset", "list", 0,
+     ["On-watch colors", "Neon Pulse", "Sunset Ember", "Arctic Ice", "Titanium Mono", "Pure AMOLED Black"]),
+    ("TimeFormat", "Time format", "list", 0, ["Watch setting", "12 hour", "24 hour"]),
+    ("ShowSeconds", "Show seconds", "boolean", True, None),
+    ("ShowDate", "Show date", "boolean", True, None),
+    ("DateFormat", "Date format", "list", 0, ["SUN 22 NOV", "22 NOV", "22.11"]),
+    ("AmbientGlow", "Ambient glow", "boolean", True, None),
+    ("TileFrames", "Show tile frames", "boolean", True, None),
+    ("CalGoal", "Daily calorie goal", "number", 2400, (1000, 8000)),
+    ("CalorieGoal", "Calorie goal (metrics)", "number", 2500, (500, 10000)),
+    ("HrMax", "Max heart rate", "number", 190, (120, 220)),
+    ("AodContent", "Always-on content", "list", 0,
+     ["Style match + battery", "Minimal time only"]),
+    ("BurnInShift", "Shift always-on screen", "boolean", True, None),
+]
+
+# The flagship settings replace the legacy v2-only companions above; the legacy
+# per-element keys are kept out of the generated companion UI.
+SETTINGS = [s for s in SETTINGS if s[0] not in {
+    "TimeFormat", "ShowSeconds", "ShowDate", "DateFormat", "CalorieGoal",
+    "HrMax", "AodContent", "BurnInShift", "Theme"}] + FLAGSHIP_SETTINGS
+
+EXTRA_STRINGS = {
+    "StyleHybrid": "Hybrid Analog",
+    "StyleDigital": "Digital Hero",
+    "StyleDress": "Analog Dress",
+    "StyleMinimal": "Minimal Editorial",
+    "StyleBlack": "AMOLED Black Hybrid",
+    "ColCyan": "Electric Cyan",
+    "ColMint": "Mint Glow",
+    "ColSignal": "Signal Green",
+    "ColLagoon": "Lagoon Teal",
+    "ColBlue": "Sky Blue",
+    "ColCobalt": "Cobalt Pulse",
+    "ColViolet": "Royal Violet",
+    "ColPink": "Neon Pink",
+    "ColRed": "Alert Red",
+    "ColOrange": "Ember Orange",
+    "ColAmber": "Warm Amber",
+    "ColYellow": "Solar Yellow",
+    "ColLime": "Volt Lime",
+    "ColGold": "Solar Gold",
+    "ColSilver": "Brushed Silver",
+    "ColMono": "Titanium Mono",
+    "DataWhite": "Frost White",
+    "DataPureWhite": "Pure White",
+    "DataIce": "Ice Tint",
+    "DataMint": "Mint Mist",
+    "DataSilver": "Soft Silver",
+    "DataSand": "Warm Sand",
+    "DataAmberTint": "Amber Tint",
+    "DataLilac": "Lilac Mist",
+    "DataSlate": "Cool Slate",
+    "DataMono": "Mono White",
+}
+
 def main():
     strings = {"AppName": "Vesper"}
+    strings.update(EXTRA_STRINGS)
     option_ids = {}  # option text -> string id (shared between settings)
     props, sets = [], []
 

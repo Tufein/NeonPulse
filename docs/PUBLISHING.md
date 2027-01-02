@@ -31,6 +31,8 @@ Deze repo bevat een collectie van **23 zelfstandige wijzerplaten**, elk met een 
 >
 > **Nieuwe Premium Collection flagships (v1 — Onyx, Prisma, Terranova, Velocita):** Vier verkoopwaardige flagship-wijzerplaten (`minApiLevel="5.1.0"`) met de volledige interactieve stack: native fēnix 8 on-watch wijzerplaat-editor (`resources/configs/watchface.xml`), elk 5 duidelijk onderscheidende stijlen incl. een geverifieerde Full AMOLED Black `#000000`-stijl, 5–6 aanpasbare complicatie-vlakken (waaronder een `allowAny` kroonvlak voor third-party complicaties), 16 gelabelde accentkleuren, 10 datakleuren, officiële **Hold-to-Launch** (`WatchFaceDelegate.onPress` + `Complications.exitTo`), vloeiende 15 fps High-Power animaties en een burn-in-veilige 0-px-diff Always-On modus. Uploadpakket: `upload/Premium-Collection-Upload.zip`.
 >
+> **Flagship Vesper (v1):** Vesper is herbouwd als flagship met native on-watch editor (API 5.1.0): 5 stijlen incl. geverifieerde Full AMOLED Black `#000000`, 6 complicatietegels (slot 1 `allowAny`), 16 accentkleuren, 10 datakleuren, Hold-to-Launch en vloeiende 15 fps beweging. Upload als nieuwe app (Version 1, Beta App niet aangevinkt) met de verse app-ID hierboven; de vorige v2-build is daarmee vervangen.
+>
 > **Flagship Mosaic (v1):** **Mosaic** (`minApiLevel="5.1.0"`) biedt 7 on-watch stijlen (4 architecturale stijlen + 3 Full AMOLED Black `#000000` varianten), 6 complicatie-vlakken, 18 accentkleuren, 12 datakleuren en Hold-to-Launch.
 >
 > **Tweede versie (v2 — Analoog & Digitaal op alle 13 faces):** Alle **13 losse v2-faces** bieden een expliciete keuze tussen **Analog** en **Digital** (`Settings - Dial style`). De 11 eerder digitale faces hebben een eigen analoge standaard en behouden Digitaal; **Solstice** en **Chrono** behouden hun analoge standaard en voegen een volwaardige digitale modus toe. **Mosaic**, **Onyx**, **Prisma**, **Terranova** en **Velocita** hebben native analoge en digitale stijlen direct op het horloge.
@@ -41,7 +43,7 @@ Deze repo bevat een collectie van **23 zelfstandige wijzerplaten**, elk met een 
 
 | Face | Versie | Stijl | App-ID | Bronmap | Artefacten |
 | --- | --- | --- | --- | --- | --- |
-| **Vesper** | v2 | Ring-stijl: 6 bogen + 3 widgets, analoog standaard + digitaal | `4f5861d4-5c77-42f6-8928-e4de12089b5e` | `.` (root) | `bin/Vesper.iq` / `.prg` |
+| **Vesper** | v1 | Flagship (API 5.1.0): 5 stijlen (Hybrid analoog standaard, Digital Hero, Analog Dress, Minimal, AMOLED Black Hybrid `#000000`), 6 Hold-to-Launch tegels, 16+10 kleuren | `4f5861d4-5c77-42f6-8928-e4de12089b5e` | `.` (root) | `bin/Vesper.iq` / `.prg` |
 | **Solstice** | v2 | Minimalistisch + zonboog: analoog standaard + digitale modus | `6e0b827d-4714-4380-befa-3f6d5571aee9` | `faces/solstice/` | `bin/Solstice.iq` / `.prg` |
 | **Meridian** | v2 | Typografisch 12/3/6/9 analoog + balken (digitaal behouden) | `ad360097-7650-4fff-85fa-e77e3ac58596` | `faces/meridian/` | `bin/Meridian.iq` / `.prg` |
 | **Atlas** | v2 | Vierkant tactisch analoog in 2×2-raster (digitaal behouden) | `beffbd18-1e50-44cb-9a08-222e553aa8b8` | `faces/atlas/` | `bin/Atlas.iq` / `.prg` |
