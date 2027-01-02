@@ -196,10 +196,6 @@ function drawAnalogAurora(ctx, cx, cy, P, aod) {
       ctx.beginPath(); ctx.arc(ix, iy, 2.2, 0, Math.PI * 2); ctx.fill();
     }
   }
-  if (!aod) {
-    ctx.fillStyle = lerp(P.muted, P.ink, 0.34); ctx.font = "500 18px " + ROB_M; ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 90, 322);
-    ctx.fillStyle = lerp(P.rib1, P.ink, 0.18); ctx.font = "500 15px " + ROB_M; ctx.textAlign = "right"; ctx.fillText("58 BPM · 86%", 364, 322);
-  }
   const sec = aod ? 0 : 24, minF = (9 + sec / 60) / 60, hrF = (10 + minF) / 12;
   if (!aod) {
     drawSpearHand(ctx, cx, cy, hrF * Math.PI * 2 - Math.PI / 2, 96, 18, 11.5, hex(P.fjord));
@@ -217,6 +213,11 @@ function drawAnalogAurora(ctx, cx, cy, P, aod) {
   }
   ctx.fillStyle = aod ? dim(P.rib1, 0.36) : hex(P.rib1); ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = aod ? "#000" : hex(P.fjord); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+  if (!aod) {
+    ctx.fillStyle = hex(P.fjord); ctx.fillRect(84, 311, 116, 22); ctx.fillRect(204, 311, 160, 22);
+    ctx.fillStyle = lerp(P.muted, P.ink, 0.34); ctx.font = "500 18px " + ROB_M; ctx.textAlign = "left"; ctx.fillText("SUN 22 NOV", 90, 322);
+    ctx.fillStyle = lerp(P.rib1, P.ink, 0.18); ctx.font = "500 15px " + ROB_M; ctx.textAlign = "right"; ctx.fillText("58 BPM · 86%", 364, 322);
+  }
 }
 
 const PANELS = [

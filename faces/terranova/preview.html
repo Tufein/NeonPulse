@@ -775,7 +775,7 @@ function drawFace(ctx, o) {
     const colX = startX + hhW + colonGap / 2;
     drawDiamond(ctx, colX, ty - 15, 4, lerpCol(p.sec, p.accBright, 0.65));
     drawDiamond(ctx, colX, ty + 14, 4, lerpCol(p.sec, p.accBright, 0.65));
-    drawSecondsBadge(ctx, startX + totalW + 26, ty + 10, smoothSec, p);
+    drawSecondsBadge(ctx, startX + totalW + 30, ty + 10, smoothSec, p);
 
     // Animated terrain contour wave band
     const midY = 226, wHalf = 166, segs = 28, stepX = (wHalf * 2) / segs;
@@ -901,7 +901,7 @@ function drawFace(ctx, o) {
     drawDiamond(ctx, colX, ty - 14, 3.8, lerpCol(p.sec, p.accBright, 0.65));
     drawDiamond(ctx, colX, ty + 13, 3.8, lerpCol(p.sec, p.accBright, 0.65));
     ctx.fillStyle = hex(p.acc); ctx.fillText("09", startX + hhW + colonGap + mmW / 2, ty);
-    drawSecondsBadge(ctx, startX + totalW + 25, ty + 9, smoothSec, p);
+    drawSecondsBadge(ctx, startX + totalW + 29, ty + 9, smoothSec, p);
 
     // 3-layer parallax alpine mountain range silhouette (y = 218..274)
     const baseY = 274, xL = CX - 186, span = 372;

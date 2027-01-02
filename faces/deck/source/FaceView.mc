@@ -1175,10 +1175,27 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(hubX, hubY, (4 * s).toNumber() < 3 ? 3 : (4 * s).toNumber());
 
         var fonts = chooseTileFonts(val, w, 0);
+        var vf = fonts[0];
+        var lf = fonts[1];
+        var compactVf = pick(_tileValCompactFont, Graphics.FONT_XTINY);
+        var vw = textWidthCached(dc, idx, 0, val, vf);
+        if (!tileUseCompact(val, w, 0) && vw > (w - (16 * s).toNumber())) {
+            vf = compactVf;
+            vw = textWidthCached(dc, idx, 2, val, vf);
+        }
+        var lw = textWidthCached(dc, idx, 1, lbl, lf);
+        // Clear readout window keeps ticks and the sweeping needle clear of the numbers.
+        var plateCol = _pureBlack ? BLACK : ((_style == Cfg.STYLE_MINIMAL) ? Cfg.CANVAS : _vuFace);
+        var txtW = (vw > lw) ? vw : lw;
+        var plateW = txtW + (12 * s).toNumber();
+        var maxPlateW = w - (20 * s).toNumber();
+        if (plateW > maxPlateW) { plateW = maxPlateW; }
+        dc.setColor(plateCol, CLEAR);
+        dc.fillRoundedRectangle(mcx - plateW / 2, y + (12 * s).toNumber(), plateW, (50 * s).toNumber(), (8 * s).toNumber());
         dc.setColor(isLow ? Cfg.LOW_BATT_RED : _effData, CLEAR);
-        dc.drawText(mcx, y + (30 * s).toNumber(), fonts[0], val, JUST);
+        dc.drawText(mcx, y + (30 * s).toNumber(), vf, val, JUST);
         dc.setColor(_lblCol, CLEAR);
-        dc.drawText(mcx, y + (52 * s).toNumber(), fonts[1], lbl, JUST);
+        dc.drawText(mcx, y + (52 * s).toNumber(), lf, lbl, JUST);
     }
 
     private function drawPod(dc as Dc, idx as Number, s as Float) as Void {

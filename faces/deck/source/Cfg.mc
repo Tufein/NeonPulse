@@ -45,7 +45,7 @@ module Cfg {
 
     // Typography sizes (454x454 baseline)
     const FONT_HERO_TIME = 76.0;
-    const FONT_MIN_TIME = 48.0;
+    const FONT_MIN_TIME = 44.0;
     const FONT_INSET_TIME = 31.0;
     const FONT_SEC = 36.0;
     const FONT_DATE = 18.0;

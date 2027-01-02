@@ -93,6 +93,7 @@ function drawSubdial(ctx, P, sx, sy, sr, frac, txt, lbl) {
   ctx.beginPath(); ctx.moveTo(sx - 6 * Math.cos(ha), sy - 6 * Math.sin(ha)); ctx.lineTo(sx + (sr - 11) * Math.cos(ha), sy + (sr - 11) * Math.sin(ha)); ctx.stroke();
   ctx.fillStyle = hex(P.sInk); ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
   ctx.textAlign = "center";
+  ctx.fillStyle = hex(P.sub); ctx.fillRect(sx - 30, sy - 27, 60, 15); ctx.fillRect(sx - 32, sy + 10, 64, 20);
   ctx.fillStyle = hex(P.sMut); ctx.font = "500 13.5px " + ROB_M; ctx.fillText(lbl, sx, sy - 19);
   ctx.fillStyle = hex(P.sInk); ctx.font = "700 20px " + ROB_CB; ctx.fillText(txt, sx, sy + 19);
 }
@@ -140,7 +141,7 @@ function drawFace(ctx, o) {
       ctx.fillStyle = dim(0xF5EFE3, 0.46); ctx.font = "400 78px " + ROB_CR; ctx.fillText(timeStr, hcx, hcy - 4);
       ctx.strokeStyle = dim(0xF5EFE3, 0.25); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(hcx - 42, hcy + 36); ctx.lineTo(hcx + 42, hcy + 36); ctx.stroke();
-      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", hcx, hcy + 56);
+      ctx.fillStyle = dim(P.aod, 0.44); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV", hcx, hcy + 56);
     } else {
       drawDauphine(ctx, hcx, hcy, hrAng, 102, 16, 7.5, dim(0xF5EFE3, 0.46), dim(0xF5EFE3, 0.46));
       drawDauphine(ctx, hcx, hcy, minAng, 156, 20, 6.0, dim(P.aod, 0.44), dim(P.aod, 0.44));
@@ -180,8 +181,8 @@ function drawFace(ctx, o) {
     ctx.textAlign = "center";
     ctx.fillStyle = hex(P.muted); ctx.font = "500 13.5px " + ROB_M; ctx.fillText("CHRONOGRAPH", CX, 80);
     ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 2;
-    ctx.fillRect(CX - 50, 102, 100, 28); ctx.strokeRect(CX - 50, 102, 100, 28);
-    ctx.fillStyle = hex(P.sInk); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", CX, 116);
+    ctx.fillRect(CX - 62, 102, 124, 28); ctx.strokeRect(CX - 62, 102, 124, 28);
+    ctx.fillStyle = hex(P.sInk); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 116);
 
     // Central beveled Chronoscope Aperture
     const aw = 304, ah = 90, ax = CX - aw / 2, ay = 152;
@@ -258,8 +259,8 @@ function drawFace(ctx, o) {
   ctx.textAlign = "center";
   ctx.fillStyle = hex(P.muted); ctx.font = "500 13.5px " + ROB_M; ctx.fillText("CHRONOGRAPH", CX, 88);
   ctx.fillStyle = hex(P.sub); ctx.strokeStyle = hex(P.bat); ctx.lineWidth = 2;
-  ctx.fillRect(CX - 48, 111, 96, 28); ctx.strokeRect(CX - 48, 111, 96, 28);
-  ctx.fillStyle = hex(P.ink); ctx.font = "500 17px " + ROB_M; ctx.fillText("22 NOV", CX, 125);
+  ctx.fillRect(CX - 62, 111, 124, 28); ctx.strokeRect(CX - 62, 111, 124, 28);
+  ctx.fillStyle = hex(P.ink); ctx.font = "500 17px " + ROB_M; ctx.fillText("SUN 22 NOV", CX, 125);
 
   drawSubdial(ctx, P, CX - 84, CY, 52, 24 / 60, "24", "SEC");
   drawSubdial(ctx, P, CX + 84, CY, 52, 10.15 / 24, "10H", "24H");

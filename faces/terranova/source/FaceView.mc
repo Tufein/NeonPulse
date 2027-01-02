@@ -1398,7 +1398,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Rugged chamfered seconds badge to right of clock
         if (_showSeconds) {
-            drawSecondsBadge(dc, startX + totalW + (26 * s).toNumber(), ty + (10 * s).toNumber(), s, smoothSec, secPulse);
+            drawSecondsBadge(dc, startX + totalW + (30 * s).toNumber(), ty + (10 * s).toNumber(), s, smoothSec, secPulse);
         }
 
         // Live animated topographic terrain ridge & contour waves sweeping gently across middle band
@@ -1674,7 +1674,7 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(startX + hhW + colonGap + mmW / 2, ty, sf, _mmStr, JUST);
 
         if (_showSeconds) {
-            drawSecondsBadge(dc, startX + totalW + (25 * s).toNumber(), ty + (9 * s).toNumber(), s, smoothSec, secPulse);
+            drawSecondsBadge(dc, startX + totalW + (29 * s).toNumber(), ty + (9 * s).toNumber(), s, smoothSec, secPulse);
         }
 
         // Layered parallax alpine mountain ridge silhouette spanning middle horizon (y = 218..274)
@@ -1980,16 +1980,36 @@ class FaceView extends WatchUi.WatchFace {
         if (variant == 1) {
             // Horizontal crown bay: [icon] [LABEL] ... [VALUE] + bottom bar
             var midY = hasBar ? (y + (h * 43) / 100) : (y + h / 2);
+            var compactVf1 = pick(_bayValCompactFont, Graphics.FONT_XTINY);
+            var valCx1 = x + (w * 73) / 100;
+            var rightPad1 = (8 * s).toNumber();
+            var vw1 = textWidthCached(dc, idx, 0, val, vf);
+            if (vf != compactVf1 && (vw1 > (60 * s).toNumber() || valCx1 + vw1 / 2 > x + w - rightPad1)) {
+                vf = compactVf1;
+                vw1 = textWidthCached(dc, idx, 2, val, vf);
+            }
+            if (valCx1 + vw1 / 2 > x + w - rightPad1) {
+                valCx1 = x + w - rightPad1 - vw1 / 2;
+            }
+            var icX1 = x + (w * 15) / 100;
             if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, x + (w * 15) / 100, midY, s * 1.22, iconCol);
+                drawMicroIcon(dc, icon, icX1, midY, s * 1.22, iconCol);
+            }
+            var iconW1 = (icon != Cfg.ICON_NONE) ? (8 * s).toNumber() : 0;
+            var lblMinX1 = (icon != Cfg.ICON_NONE) ? (icX1 + iconW1 + (4 * s).toNumber()) : (x + (8 * s).toNumber());
+            var lblPct1 = (icon != Cfg.ICON_NONE) ? 36 : 29;
+            var lblCx1 = x + (w * lblPct1) / 100;
+            var gap1 = (6 * s).toNumber();
+            var lw1 = textWidthCached(dc, idx, 1, lbl, lf);
+            var valLeft1 = valCx1 - vw1 / 2;
+            if (lw1 <= valLeft1 - gap1 - lblMinX1) {
+                if (lblCx1 - lw1 / 2 < lblMinX1) { lblCx1 = lblMinX1 + lw1 / 2; }
+                if (lblCx1 + lw1 / 2 > valLeft1 - gap1) { lblCx1 = valLeft1 - gap1 - lw1 / 2; }
                 dc.setColor(_lblCol, CLEAR);
-                dc.drawText(x + (w * 36) / 100, midY, lf, lbl, JUST);
-            } else {
-                dc.setColor(_lblCol, CLEAR);
-                dc.drawText(x + (w * 29) / 100, midY, lf, lbl, JUST);
+                dc.drawText(lblCx1, midY, lf, lbl, JUST);
             }
             dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 73) / 100, midY, vf, val, JUST);
+            dc.drawText(valCx1, midY, vf, val, JUST);
         } else if (variant == 2) {
             // Rugged mid-flank pod: [icon] top, bold [VALUE] center, [LABEL] bottom
             var icY = y + (h * 19) / 100;

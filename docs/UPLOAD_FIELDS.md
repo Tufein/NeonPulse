@@ -56,7 +56,7 @@ Refined edition: the Version 2 analog dial (default) and original digital layout
 Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Versie 2 introduceert een nieuwe analoge wijzerplaat als standaard (skeletwijzers met vloeiende secondewijzer binnen de 6 bogen en 3 widgets), terwijl de originele digitale weergave volledig beschikbaar blijft via Instellingen - Dial style. Inclusief 4 kleurthema's, neongloed, statusbadges en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (242.7 KB) · `vesper-cover-500x500.png` (120.4 KB) · `vesper-screen-01.png` (76.9 KB — Analog v2) · `vesper-screen-02.png` (62.9 KB — Digital) · `vesper-screen-03.png` (9.1 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (251.9 KB) · `vesper-cover-500x500.png` (125.2 KB) · `vesper-screen-01.png` (82.0 KB — Analog v2) · `vesper-screen-02.png` (69.5 KB — Digital) · `vesper-screen-03.png` (9.2 KB — Always-on Analog)
 
 ---
 
@@ -99,7 +99,7 @@ Version 2 adds a dedicated Digital mode alongside the existing Analog dial. Swit
 Solstice v2 is een minimalistische wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met keuze tussen de bestaande analoge stijl (standaard) en een nieuwe digitale modus via Instellingen - Dial style. Inclusief daglicht-zonboog, vloeiende animaties, 3 thema's, 3-stat footer en burn-in-veilige always-on modus voor zowel analoog als digitaal. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `solstice-hero-1440x720.png` (588.4 KB) · `solstice-cover-500x500.png` (43.8 KB) · `solstice-screen-01.png` (26.5 KB — Analog) · `solstice-screen-02.png` (26.5 KB — Digital v2) · `solstice-screen-03.png` (7.4 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `solstice-hero-1440x720.png` (602.9 KB) · `solstice-cover-500x500.png` (48.2 KB) · `solstice-screen-01.png` (30.7 KB — Analog) · `solstice-screen-02.png` (30.6 KB — Digital v2) · `solstice-screen-03.png` (7.4 KB — Always-on Analog)
 
 ---
 
@@ -141,7 +141,7 @@ Version 2 introduces a typographic analog dial with 12/3/6/9 numerals, rectangul
 Meridian v2 introduceert een typografische analoge wijzerplaat met 12/3/6/9-cijfers, rechthoekige architecturale wijzers en vloeiende secondewijzer, gecombineerd met de verticale balken en 3 chips. De originele digitale stijl blijft behouden via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `meridian-hero-1440x720.png` (565.8 KB) · `meridian-cover-500x500.png` (35.3 KB) · `meridian-screen-01.png` (19.8 KB — Analog v2) · `meridian-screen-02.png` (20.1 KB — Digital) · `meridian-screen-03.png` (6.0 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `meridian-hero-1440x720.png` (574.2 KB) · `meridian-cover-500x500.png` (38.9 KB) · `meridian-screen-01.png` (23.2 KB — Analog v2) · `meridian-screen-02.png` (23.7 KB — Digital) · `meridian-screen-03.png` (6.4 KB — Always-on Analog)
 
 ---
 
@@ -182,7 +182,7 @@ Version 2 introduces a rectilinear square analog tactical dial inside the 2x2 fl
 Atlas v2 voegt een strakke vierkante tactische analoge wijzerplaat (zonder bogen of cirkels) toe binnen het 2x2-raster met vlakke balkjes. De originele digitale weergave blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `atlas-hero-1440x720.png` (552.1 KB) · `atlas-cover-500x500.png` (35.1 KB) · `atlas-screen-01.png` (19.2 KB — Analog v2) · `atlas-screen-02.png` (20.2 KB — Digital) · `atlas-screen-03.png` (7.3 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `atlas-hero-1440x720.png` (558.8 KB) · `atlas-cover-500x500.png` (37.3 KB) · `atlas-screen-01.png` (21.3 KB — Analog v2) · `atlas-screen-02.png` (22.0 KB — Digital) · `atlas-screen-03.png` (8.2 KB — Always-on Analog)
 
 ---
 
@@ -223,7 +223,7 @@ Version 2 introduces a floating star-diamond analog dial with tapered Nordic spe
 Aurora v2 combineert de vloeiende noorderlichtgordijnen en Arctische fjord met een zwevende ster-wijzerplaat, ranke speerwijzers en komeet-secondewijzer. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `aurora-hero-1440x720.png` (610.9 KB) · `aurora-cover-500x500.png` (43.1 KB) · `aurora-screen-01.png` (28.0 KB — Analog v2) · `aurora-screen-02.png` (27.1 KB — Digital) · `aurora-screen-03.png` (5.6 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `aurora-hero-1440x720.png` (552.9 KB) · `aurora-cover-500x500.png` (41.4 KB) · `aurora-screen-01.png` (28.4 KB — Analog v2) · `aurora-screen-02.png` (27.2 KB — Digital) · `aurora-screen-03.png` (5.3 KB — Always-on Analog)
 
 ---
 
@@ -264,7 +264,7 @@ Version 2 introduces a clinical analog crosshair dial with syringe hands, pulsin
 Pulse v2 introduceert een klinische analoge wijzerplaat met spuitwijzers en kloppend centrum boven de live ECG-oscilloscoop en 3 verticale balkmeters. De originele digitale monitor blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `pulse-hero-1440x720.png` (563.0 KB) · `pulse-cover-500x500.png` (37.7 KB) · `pulse-screen-01.png` (22.8 KB — Analog v2) · `pulse-screen-02.png` (21.4 KB — Digital) · `pulse-screen-03.png` (6.3 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `pulse-hero-1440x720.png` (571.8 KB) · `pulse-cover-500x500.png` (41.2 KB) · `pulse-screen-01.png` (26.2 KB — Analog v2) · `pulse-screen-02.png` (24.6 KB — Digital) · `pulse-screen-03.png` (6.4 KB — Always-on Analog)
 
 ---
 
@@ -305,7 +305,7 @@ Version 2 introduces a motorsport tachometer analog dial with redline zone indic
 Tempo v2 introduceert een motorsport-toerenteller als analoge wijzerplaat met redline-zone, spitse racewijzers, 10-bloks F1 RPM-balk en diagonaal gedeeld telemetrievak. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `tempo-hero-1440x720.png` (586.6 KB) · `tempo-cover-500x500.png` (42.4 KB) · `tempo-screen-01.png` (27.7 KB — Analog v2) · `tempo-screen-02.png` (24.4 KB — Digital) · `tempo-screen-03.png` (8.8 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `tempo-hero-1440x720.png` (586.9 KB) · `tempo-cover-500x500.png` (44.0 KB) · `tempo-screen-01.png` (29.4 KB — Analog v2) · `tempo-screen-02.png` (25.6 KB — Digital) · `tempo-screen-03.png` (9.1 KB — Always-on Analog)
 
 ---
 
@@ -347,7 +347,7 @@ Version 2 adds a dedicated Digital chronoscope mode alongside the classic Analog
 Chrono v2 is een klassieke dress-chronograaf zonder neon voor de Garmin fenix 8 AMOLED (454x454) met keuze tussen de bestaande analoge chronograaf (standaard) en een nieuwe digitale chronoscoop via Instellingen - Dial style. Inclusief alle 4 horlogethema's (o.a. Champagne Enamel en contrasterende Silver Panda), twin telemetriekaarten, 24u-schaal, vloeiende animaties en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `chrono-hero-1440x720.png` (678.1 KB) · `chrono-cover-500x500.png` (93.5 KB) · `chrono-screen-01.png` (74.2 KB — Analog) · `chrono-screen-02.png` (46.2 KB — Digital v2, Silver Panda) · `chrono-screen-03.png` (7.2 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `chrono-hero-1440x720.png` (654.1 KB) · `chrono-cover-500x500.png` (107.8 KB) · `chrono-screen-01.png` (93.5 KB — Analog) · `chrono-screen-02.png` (61.7 KB — Digital v2, Silver Panda) · `chrono-screen-03.png` (7.4 KB — Always-on Analog)
 
 ---
 
@@ -387,7 +387,7 @@ Version 2 introduces a bi-color 24-hour day/night GMT analog bezel, hollow-arrow
 Duo v2 introduceert een tweekleurige 24-uurs dag/nacht GMT analoge wijzerplaat met eigen GMT-wijzer en Solari wereldtijdplaatje. Het originele split-flap vertrekbord blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `duo-hero-1440x720.png` (607.1 KB) · `duo-cover-500x500.png` (46.0 KB) · `duo-screen-01.png` (31.4 KB — Analog GMT v2) · `duo-screen-02.png` (16.9 KB — Digital) · `duo-screen-03.png` (8.2 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `duo-hero-1440x720.png` (608.3 KB) · `duo-cover-500x500.png` (47.4 KB) · `duo-screen-01.png` (33.2 KB — Analog GMT v2) · `duo-screen-02.png` (17.9 KB — Digital) · `duo-screen-03.png` (8.4 KB — Always-on Analog)
 
 ---
 
@@ -428,7 +428,7 @@ Version 2 introduces tactical broad-arrow analog hands and a 360-degree reticle 
 Vantage v2 introduceert tactische broad-arrow analoge wijzers en een 360-graden vizierplaat onder de schuivende HUD-kompasband met afgeschuinde telemetrievakken. De originele digitale HUD blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `vantage-hero-1440x720.png` (573.5 KB) · `vantage-cover-500x500.png` (41.9 KB) · `vantage-screen-01.png` (27.5 KB — Analog HUD v2) · `vantage-screen-02.png` (24.1 KB — Digital) · `vantage-screen-03.png` (7.3 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `vantage-hero-1440x720.png` (585.2 KB) · `vantage-cover-500x500.png` (48.6 KB) · `vantage-screen-01.png` (35.0 KB — Analog HUD v2) · `vantage-screen-02.png` (31.1 KB — Digital) · `vantage-screen-03.png` (7.8 KB — Always-on Analog)
 
 ---
 
@@ -469,7 +469,7 @@ Version 2 introduces outlined nautical leaf analog hands, pearl indices, and a b
 Tide v2 voegt contrasterende nautische bladwijzers en een boei-kleurige secondewijzer toe boven de drie rollende zeegolven. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `tide-hero-1440x720.png` (686.3 KB) · `tide-cover-500x500.png` (44.3 KB) · `tide-screen-01.png` (26.9 KB — Analog v2) · `tide-screen-02.png` (23.7 KB — Digital) · `tide-screen-03.png` (5.1 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `tide-hero-1440x720.png` (689.6 KB) · `tide-cover-500x500.png` (46.9 KB) · `tide-screen-01.png` (29.3 KB — Analog v2) · `tide-screen-02.png` (26.3 KB — Digital) · `tide-screen-03.png` (5.2 KB — Always-on Analog)
 
 ---
 
@@ -510,7 +510,7 @@ Version 2 introduces an observatory analog chapter ring with antique Breguet-rin
 Luna v2 introduceert antieke Breguet-wijzers en een gegraveerde hemelring rondom de kratermaan en gekantelde messing omloopbaan. De originele digitale stijl blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `luna-hero-1440x720.png` (659.9 KB) · `luna-cover-500x500.png` (55.8 KB) · `luna-screen-01.png` (41.4 KB — Analog v2) · `luna-screen-02.png` (31.2 KB — Digital) · `luna-screen-03.png` (7.9 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `luna-hero-1440x720.png` (611.6 KB) · `luna-cover-500x500.png` (59.2 KB) · `luna-screen-01.png` (46.8 KB — Analog v2) · `luna-screen-02.png` (34.4 KB — Digital) · `luna-screen-03.png` (7.9 KB — Always-on Analog)
 
 ---
 
@@ -551,7 +551,7 @@ Version 2 introduces a retro 1980s ana-digi hybrid layout combining a beveled qu
 Ember v2 introduceert een retro jaren-80 ana-digi layout met een analoge quartz-wijzerplaat naast een 7-segment secondenvenster en ghost-segmenten. De originele volledige 7-segment digitale LCD blijft beschikbaar via Instellingen - Dial style. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `ember-hero-1440x720.png` (557.8 KB) · `ember-cover-500x500.png` (31.3 KB) · `ember-screen-01.png` (16.6 KB — Ana-Digi v2) · `ember-screen-02.png` (15.8 KB — Digital) · `ember-screen-03.png` (4.6 KB — Always-on Analog)
+**Afbeeldingen (`docs/assets/`):** `ember-hero-1440x720.png` (560.4 KB) · `ember-cover-500x500.png` (31.7 KB) · `ember-screen-01.png` (16.8 KB — Ana-Digi v2) · `ember-screen-02.png` (15.5 KB — Digital) · `ember-screen-03.png` (4.9 KB — Always-on Analog)
 
 ---
 
@@ -595,7 +595,7 @@ Initial release of Mosaic: 7 native on-watch styles including 4 rich architectur
 Mosaic is de flagship modulaire wijzerplaat van de Vesper Collection voor de Garmin fenix 8 AMOLED (454x454), met rijke horologische diepte, 3 echte Full AMOLED Black (#000000) stijlen, uitgebreide kleurkeuzes direct op het horloge en officiële Hold-to-Launch complicaties. Kies in de native fenix 8 watchface-editor uit 7 stijlen (Studio Hybrid, Grid Digital, Chrono Analog, Minimal Editorial, AMOLED Black Studio, AMOLED Black Grid en AMOLED Black Chrono), 6 aanpasbare complicatie-vlakken met micro-iconen en tweekleurige voortgangsbalken, 18 harmonische accentkleuren en 12 datakleuren. Houd een vlak ingedrukt op het horloge om de bijbehorende app of widget te openen; tik op een vlak in de watchface-editor om het vlak in te stellen. Inclusief guilloche-wijzerplaten, vloeiende High-Power animaties en een puur zwarte, burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `mosaic-hero-1440x720.png` (779.2 KB) · `mosaic-cover-500x500.png` (107.9 KB) · `mosaic-screen-01.png` (92.6 KB — Studio Hybrid, Luminous Teal) · `mosaic-screen-02.png` (33.7 KB — AMOLED Black Grid, Full #000000) · `mosaic-screen-03.png` (85.1 KB — Chrono Analog, Solar Gold)
+**Afbeeldingen (`docs/assets/`):** `mosaic-hero-1440x720.png` (648.4 KB) · `mosaic-cover-500x500.png` (116.6 KB) · `mosaic-screen-01.png` (104.0 KB — Studio Hybrid, Luminous Teal) · `mosaic-screen-02.png` (37.5 KB — AMOLED Black Grid, Full #000000) · `mosaic-screen-03.png` (91.9 KB — Chrono Analog, Solar Gold)
 
 ---
 
@@ -639,7 +639,7 @@ Initial release of Onyx: 5 haute horlogerie on-watch styles (Tourbillon Open-Hea
 Onyx is een haute horlogerie obsidiaan- en keramiek-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 luxe stijlen (Tourbillon Open-Heart, Obsidian Ceramic Hybrid, Grand Complication Digital, Skeleton Noir en Full AMOLED Black Tourbillon #000000), 5 aanpasbare keramische registers met micro-iconen, 16 edelmetaal- en emaille-accentkleuren en 10 datakleuren. Met gegraveerde guilloche, een levend open-heart tourbillon-echappement met robijnlager, gelumde wijzers, vloeiende 15 fps High-Power beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `onyx-hero-1440x720.png` (823.6 KB) · `onyx-cover-500x500.png` (131.4 KB) · `onyx-screen-01.png` (115.4 KB — Tourbillon Open-Heart, Champagne Gold) · `onyx-screen-02.png` (69.9 KB — AMOLED Black Tourbillon, Full #000000) · `onyx-screen-03.png` (98.5 KB — Skeleton Noir, Royal Sapphire)
+**Afbeeldingen (`docs/assets/`):** `onyx-hero-1440x720.png` (718.3 KB) · `onyx-cover-500x500.png` (133.7 KB) · `onyx-screen-01.png` (118.4 KB — Tourbillon Open-Heart, Champagne Gold) · `onyx-screen-02.png` (72.7 KB — AMOLED Black Tourbillon, Full #000000) · `onyx-screen-03.png` (82.9 KB — Skeleton Noir, Royal Sapphire)
 
 ---
 
@@ -683,7 +683,7 @@ Initial release of Prisma: 5 kinetic glass on-watch styles (Prism Editorial, Sta
 Prisma is een kinetische glas- en prismalicht-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454), met iriserende lichtbreking, gedurfde editorial typografie, volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 stijlen (Prism Editorial, Stained Glass Stack, Spectral Wave, Facet Chrono en Full AMOLED Black Prism #000000), 6 aanpasbare kristalvlakken met micro-iconen en tweekleurige spectrumbalken, 16 tri-spectrale accentpaletten en 10 datakleuren. Inclusief vloeiende 15 fps lichtanimaties en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `prisma-hero-1440x720.png` (707.5 KB) · `prisma-cover-500x500.png` (78.7 KB) · `prisma-screen-01.png` (63.1 KB — Prism Editorial, Prism Cyan) · `prisma-screen-02.png` (35.3 KB — AMOLED Black Prism, Full #000000) · `prisma-screen-03.png` (63.9 KB — Spectral Wave, Ultraviolet)
+**Afbeeldingen (`docs/assets/`):** `prisma-hero-1440x720.png` (619.7 KB) · `prisma-cover-500x500.png` (82.8 KB) · `prisma-screen-01.png` (69.9 KB — Prism Editorial, Prism Cyan) · `prisma-screen-02.png` (38.7 KB — AMOLED Black Prism, Full #000000) · `prisma-screen-03.png` (70.7 KB — Spectral Wave, Ultraviolet)
 
 ---
 
@@ -727,7 +727,7 @@ Initial release of Terranova: 5 luxury expedition on-watch styles (Alpine Expedi
 Terranova is een luxe expeditie- en topografie-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 stijlen (Alpine Expedition, Topo Digital, Compass Rose Hybrid, Summit Horizon en Full AMOLED Black Field #000000), 5 afgeschuinde expeditie-vlakken (standaard batterij, hoogte, temperatuur, stappen en hartslag), 16 aardse outdoor-accentkleuren en 10 datakleuren. Met gegraveerde hoogtelijnen, 360 graden kompasrand, zonboog en bergsilhouet, vloeiende 15 fps High-Power animaties en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `terranova-hero-1440x720.png` (792.9 KB) · `terranova-cover-500x500.png` (99.5 KB) · `terranova-screen-01.png` (84.4 KB — Alpine Expedition, Expedition Copper) · `terranova-screen-02.png` (46.0 KB — AMOLED Black Field, Full #000000) · `terranova-screen-03.png` (64.2 KB — Summit Horizon, Summit Gold)
+**Afbeeldingen (`docs/assets/`):** `terranova-hero-1440x720.png` (654.5 KB) · `terranova-cover-500x500.png` (108.7 KB) · `terranova-screen-01.png` (95.7 KB — Alpine Expedition, Expedition Copper) · `terranova-screen-02.png` (55.3 KB — AMOLED Black Field, Full #000000) · `terranova-screen-03.png` (70.5 KB — Summit Horizon, Summit Gold)
 
 ---
 
@@ -771,7 +771,7 @@ Initial release of Velocita: 5 motorsport and avionics on-watch styles (Apex Tac
 Velocita is een motorsport- en luchtvaartcockpit-flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met volledige native on-watch editor en Hold-to-Launch complicaties. Kies direct op het horloge uit 5 technische stijlen (Apex Tachometer, Pitwall Telemetry, Avionics HUD, Chrono GT en Full AMOLED Black Pitwall #000000), 6 aanpasbare telemetrie-pods met gesegmenteerde LED-balken, 16 motorsport-accentkleuren en 10 datakleuren. Met 270 graden toerenteller, live RPM shift-light LED's, 5-zone HR-balk, vloeiende 15 fps High-Power beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `velocita-hero-1440x720.png` (773.8 KB) · `velocita-cover-500x500.png` (108.2 KB) · `velocita-screen-01.png` (92.5 KB — Apex Tachometer, Scuderia Red) · `velocita-screen-02.png` (35.3 KB — AMOLED Black Pitwall, Full #000000) · `velocita-screen-03.png` (99.5 KB — Chrono GT, Carbon Gold)
+**Afbeeldingen (`docs/assets/`):** `velocita-hero-1440x720.png` (681.7 KB) · `velocita-cover-500x500.png` (119.8 KB) · `velocita-screen-01.png` (107.2 KB — Apex Tachometer, Scuderia Red) · `velocita-screen-02.png` (40.9 KB — AMOLED Black Pitwall, Full #000000) · `velocita-screen-03.png` (114.2 KB — Chrono GT, Carbon Gold)
 
 ## 19. Focal — Version 1 (Premium Flagship Optics and Aperture Lens)
 - **Bestand:** `bin/Focal.iq` (`upload/Focal.iq`)
@@ -901,7 +901,7 @@ Initial release of Deck: 5 hi-fi rack on-watch styles (Rack Digital, Slide-Rule 
 Deck is een hi-fi instrumentenrack wijzerplaat voor de Garmin fenix 8 AMOLED (454x454) met een mechanische tellerband, twee VU-meters met veergedempte naalden en vier level-pods, in houtskool, geborsteld aluminium en warm VFD-amber. Kies direct op het horloge uit 5 stijlen (Rack Digital, Slide-Rule Analog, Reel-to-Reel, Studio Minimal en AMOLED Black Rack #000000), 6 aanpasbare slots, 16 accentkleuren en 10 datakleuren, plus een Dial style instelling voor teller of lineaire naalden. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert het vlak. Met veergedempte VU-naalden, trommel-seconden, 12,5 fps beweging en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `deck-hero-1440x720.png` (134.5 KB) · `deck-cover-500x500.png` (58.3 KB) · `deck-screen-01.png` (27.1 KB — Rack Digital, VFD Amber) · `deck-screen-02.png` (25.0 KB — Slide-Rule Analog, Phosphor Green) · `deck-screen-03.png` (23.4 KB — AMOLED Black Rack, Full #000000)
+**Afbeeldingen (`docs/assets/`):** `deck-hero-1440x720.png` (133.0 KB) · `deck-cover-500x500.png` (57.6 KB) · `deck-screen-01.png` (26.7 KB — Rack Digital, VFD Amber) · `deck-screen-02.png` (24.6 KB — Slide-Rule Analog, Phosphor Green) · `deck-screen-03.png` (22.7 KB — AMOLED Black Rack, Full #000000)
 
 ---
 
@@ -989,6 +989,6 @@ Initial release of Folio: 5 letterpress almanac on-watch styles (Almanac Analog,
 Folio is een letterpress-almanak wijzerplaat voor de Garmin fenix 8 AMOLED (454x454): een beenwitte kaart met inktzwarte typografie, een blauwe gedrukte regel en een ledger met complicaties, plus twee marge-pods op de donkere omgeving. Kies direct op het horloge uit 5 stijlen (Almanac Analog, Letterpress Digital, Broadside Analog, Rubric Minimal en AMOLED Black Folio #000000), 5 aanpasbare slots, dubbele papier- en zwart-palettabellen achter 16 accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert de rij. Met eenmalige paginabeweging die vanzelf stopt, en een altijd zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `folio-hero-1440x720.png` (93.2 KB) · `folio-cover-500x500.png` (34.7 KB) · `folio-screen-01.png` (17.8 KB — Almanac Analog, Prussian Blue) · `folio-screen-02.png` (22.0 KB — Letterpress Digital, Post Red) · `folio-screen-03.png` (18.4 KB — AMOLED Black Folio, Full #000000)
+**Afbeeldingen (`docs/assets/`):** `folio-hero-1440x720.png` (93.4 KB) · `folio-cover-500x500.png` (34.7 KB) · `folio-screen-01.png` (17.8 KB — Almanac Analog, Prussian Blue) · `folio-screen-02.png` (22.2 KB — Letterpress Digital, Post Red) · `folio-screen-03.png` (18.5 KB — AMOLED Black Folio, Full #000000)
 
 ---

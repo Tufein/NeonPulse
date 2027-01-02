@@ -143,11 +143,12 @@ function drawFace(ctx, o) {
       ctx.lineWidth = hi % 3 === 0 ? 3 : 2;
       ctx.beginPath(); ctx.moveTo(CX + hc * hIn, CY + hs * hIn); ctx.lineTo(CX + hc * 186, CY + hs * 186); ctx.stroke();
     }
+    drawAnalogLunaHands(ctx, CX, CY, P, false);
+    ctx.fillStyle = hex(P.sky); ctx.fillRect(141, 276, 172, 48); ctx.fillRect(92, 326, 112, 58); ctx.fillRect(250, 326, 112, 58);
     ctx.fillStyle = hex(P.br); ctx.font = "500 15px " + ROB_M; ctx.fillText("WAX GIBB · 82%", CX, 286);
     ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("22 NOV · DAY 326", CX, 310);
     ctx.fillStyle = hex(P.ink); ctx.font = "500 26px " + ROB_M; ctx.fillText("76", 148, 342); ctx.fillText("58", 306, 342);
     ctx.fillStyle = hex(P.muted); ctx.font = "500 14px " + ROB_M; ctx.fillText("BODY", 148, 370); ctx.fillText("BPM", 306, 370);
-    drawAnalogLunaHands(ctx, CX, CY, P, false);
     ctx.restore(); return;
   }
 

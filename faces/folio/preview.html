@@ -72,11 +72,11 @@ function render(ctx,style){
   }else{
     const hh="10",mm="09";ctx.font='700 88px "Roboto Condensed", Roboto, sans-serif';
     const hw=ctx.measureText(hh).width,mw=ctx.measureText(mm).width,tot=hw+16+mw,sx=227-tot/2;
-    if(!black)txt(ctx,"10:09",228,146,88,SHADOW);
-    txt(ctx,hh,sx+hw/2,144,88,ink);txt(ctx,mm,sx+hw+16+mw/2,144,88,acc);
+    if(!black)txt(ctx,"10:09",228,140,88,SHADOW);
+    txt(ctx,hh,sx+hw/2,138,88,ink);txt(ctx,mm,sx+hw+16+mw/2,138,88,acc);
     ctx.strokeStyle=acc;ctx.lineWidth=3;ctx.beginPath();
-    ctx.moveTo(227-tot*0.54,196);ctx.lineTo(227+tot*0.54,196);ctx.stroke();
-    txt(ctx,"SUN 22 NOV",227,200,18,acc);
+    ctx.moveTo(227-tot*0.54,201);ctx.lineTo(227+tot*0.54,201);ctx.stroke();
+    txt(ctx,"SUN 22 NOV",227,184,18,acc);
   }
   // ledger rows / pods (slots 1-3) + margin pods (4-5)
   const ledger = style===3

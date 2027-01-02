@@ -631,7 +631,7 @@ function drawFace(ctx, o) {
     drawDiamond(ctx, colX, ty - 16, 4.2, pipCol);
     drawDiamond(ctx, colX, ty + 14, 4.2, pipCol);
 
-    const sx = Math.min(startX + totalW + 27, 392);
+    const sx = Math.min(startX + totalW + 31, 392);
     const bw = 46, bh = 36, bx = sx - bw/2, by = ty + 12 - bh/2;
     if (p.pureBlack) {
       ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill();

@@ -76,6 +76,13 @@ module Metrics {
         return (st has :charging) && st.charging;
     }
 
+    function formatCompact(v as Number) as String {
+        if (v >= 10000 || v <= -10000) {
+            return (v / 1000).toString() + "K";
+        }
+        return v.toString();
+    }
+
     // Cell ids: 0 none, 1 date, 2 battery, 3 steps, 4 heart rate, 5 calories, 6 body battery, 7 floors, 8 distance, 9 temp, 10 notifications, 11 stress
     // Returns [label, bigValue, frac 0..1 or -1.0 when non-bar]
     function cell(id as Number) as Array {
@@ -91,21 +98,21 @@ module Metrics {
         } else if (id == 3) {
             var goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
             var v = (info.steps != null) ? (info.steps as Number) : 0;
-            return ["STEPS", v.toString(), clamp(v.toFloat() / goal.toFloat())];
+            return ["STEPS", formatCompact(v), clamp(v.toFloat() / goal.toFloat())];
         } else if (id == 4) {
             var hr = heartRate();
             var frac = (hr != null) ? clamp((hr - 40.0) / 150.0) : 0.0;
             return ["HR BPM", (hr != null) ? hr.toString() : "--", frac];
         } else if (id == 5) {
             var v = (info.calories != null) ? (info.calories as Number) : 0;
-            return ["KCAL", v.toString(), clamp(v.toFloat() / 2500.0)];
+            return ["KCAL", formatCompact(v), clamp(v.toFloat() / 2500.0)];
         } else if (id == 6) {
             var bb = bodyBattery();
             return ["BODY", (bb != null) ? bb.toString() : "--", (bb != null) ? clamp(bb / 100.0) : 0.0];
         } else if (id == 7) {
             var goal = (info.floorsClimbedGoal != null && (info.floorsClimbedGoal as Number) > 0) ? (info.floorsClimbedGoal as Number) : 10;
             var v = (info.floorsClimbed != null) ? (info.floorsClimbed as Number) : 0;
-            return ["FLOORS", v.toString(), clamp(v.toFloat() / goal.toFloat())];
+            return ["FLOORS", formatCompact(v), clamp(v.toFloat() / goal.toFloat())];
         } else if (id == 8) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
             if (snapDs().distanceUnits == System.UNIT_STATUTE) {
@@ -129,10 +136,10 @@ module Metrics {
             return ["TEMP", t, -1.0];
         } else if (id == 10) {
             var n = snapDs().notificationCount;
-            return ["ALERTS", (n != null ? n : 0).toString(), -1.0];
+            return ["ALERTS", formatCompact((n != null ? n : 0)), -1.0];
         } else if (id == 11) {
             var s = (info has :stressScore) ? info.stressScore : null;
-            return ["STRESS", (s != null) ? s.toString() : "--", (s != null) ? clamp(s / 100.0) : 0.0];
+            return ["STRESS", (s != null) ? formatCompact(s as Number) : "--", (s != null) ? clamp(s / 100.0) : 0.0];
         }
         return ["", "", -1.0];
     }

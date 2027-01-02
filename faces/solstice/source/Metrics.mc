@@ -102,6 +102,13 @@ module Metrics {
         return clamp((nowSec - dayStart) / (dayEnd - dayStart));
     }
 
+    function formatCompact(v as Number) as String {
+        if (v >= 10000 || v <= -10000) {
+            return (v / 1000).toString() + "K";
+        }
+        return v.toString();
+    }
+
     // Footer stat ids: 0 none, 1 battery, 2 steps, 3 heart rate, 4 calories, 5 body battery, 6 floors, 7 distance
     function stat(id as Number) as Array<String> {
         var info = snapInfo();
@@ -111,19 +118,19 @@ module Metrics {
             return [st.battery.toNumber() + "%", isChg ? "CHG" : "BATT"];
         } else if (id == 2) {
             var v = (info.steps != null) ? info.steps as Number : 0;
-            return [v.toString(), "STEPS"];
+            return [formatCompact(v), "STEPS"];
         } else if (id == 3) {
             var hr = heartRate();
             return [(hr != null) ? hr.toString() : "--", "BPM"];
         } else if (id == 4) {
             var v = (info.calories != null) ? info.calories as Number : 0;
-            return [v.toString(), "KCAL"];
+            return [formatCompact(v), "KCAL"];
         } else if (id == 5) {
             var bb = bodyBattery();
             return [(bb != null) ? bb.toString() : "--", "BODY"];
         } else if (id == 6) {
             var v = (info.floorsClimbed != null) ? info.floorsClimbed as Number : 0;
-            return [v.toString(), "FLR"];
+            return [formatCompact(v), "FLR"];
         } else if (id == 7) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
             if (snapDs().distanceUnits == System.UNIT_STATUTE) {

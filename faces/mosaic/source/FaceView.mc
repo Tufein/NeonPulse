@@ -1218,7 +1218,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Compact beveled seconds capsule with live 60s micro-progress bar
         if (_showSeconds) {
-            var sx = startX + totalW + (27 * s).toNumber();
+            var sx = startX + totalW + (31 * s).toNumber();
             var maxSx = (392 * s).toNumber();
             if (sx > maxSx) { sx = maxSx; }
             var bw = (46 * s).toNumber();
@@ -1709,13 +1709,36 @@ class FaceView extends WatchUi.WatchFace {
         if (variant == 1) {
             // Horizontal crown capsule: [icon] [LABEL] ... [VALUE] + bottom luminous bar
             var midY = hasBar ? (y + (h * 41) / 100) : (y + h / 2);
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, x + (w * 14) / 100, midY, s, iconCol);
+            var compactVf1 = pick(_tileValCompactFont, Graphics.FONT_XTINY);
+            var valCx1 = x + (w * 72) / 100;
+            var rightPad1 = (10 * s).toNumber();
+            var vw1 = textWidthCached(dc, idx, 0, val, vf);
+            if (vf != compactVf1 && (vw1 > (60 * s).toNumber() || valCx1 + vw1 / 2 > x + w - rightPad1)) {
+                vf = compactVf1;
+                vw1 = textWidthCached(dc, idx, 2, val, vf);
             }
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(x + (w * 35) / 100, midY, lf, lbl, JUST);
+            if (valCx1 + vw1 / 2 > x + w - rightPad1) {
+                valCx1 = x + w - rightPad1 - vw1 / 2;
+            }
+            var icX1 = x + (w * 14) / 100;
+            if (icon != Cfg.ICON_NONE) {
+                drawMicroIcon(dc, icon, icX1, midY, s, iconCol);
+            }
+            var iconW1 = (icon != Cfg.ICON_NONE) ? (11 * s).toNumber() : 0;
+            var lblMinX1 = icX1 + iconW1 + (4 * s).toNumber();
+            if (icon == Cfg.ICON_NONE) { lblMinX1 = x + (8 * s).toNumber(); }
+            var gap1 = (6 * s).toNumber();
+            var lw1 = textWidthCached(dc, idx, 1, lbl, lf);
+            var valLeft1 = valCx1 - vw1 / 2;
+            if (lw1 <= valLeft1 - gap1 - lblMinX1) {
+                var lblCx1 = x + (w * 35) / 100;
+                if (lblCx1 - lw1 / 2 < lblMinX1) { lblCx1 = lblMinX1 + lw1 / 2; }
+                if (lblCx1 + lw1 / 2 > valLeft1 - gap1) { lblCx1 = valLeft1 - gap1 - lw1 / 2; }
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(lblCx1, midY, lf, lbl, JUST);
+            }
             dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 72) / 100, midY, vf, val, JUST);
+            dc.drawText(valCx1, midY, vf, val, JUST);
         } else if (variant == 2) {
             // Tall side wing card: [icon] top, bold [VALUE] center, [LABEL] below, luminous bar bottom
             var icY = y + (h * 17) / 100;

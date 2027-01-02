@@ -586,7 +586,7 @@ function drawFace(ctx, o) {
     ctx.beginPath(); ctx.arc(colX, ty - 17, 1.3, 0, TWO_PI); ctx.fill();
     ctx.beginPath(); ctx.arc(colX, ty + 15, 1.3, 0, TWO_PI); ctx.fill();
 
-    const sx = Math.min(startX + totalW + 26, 390);
+    const sx = Math.min(startX + totalW + 30, 390);
     const bw = 48, bh = 40, bx = sx - bw / 2, by = ty + 11 - bh / 2;
     if (p.pureBlack) {
       ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();

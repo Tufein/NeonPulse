@@ -73,11 +73,11 @@ function reelBand(ctx,black){
   reel(ctx,122,124); reel(ctx,332,124);
   ctx.fillStyle="#101114"; rr(ctx,168,106,118,52,12); ctx.fill();
   ctx.strokeStyle=ACC; ctx.lineWidth=1; ctx.stroke();
-  txt(ctx,"10:09",227,132,48,DAT);
+  txt(ctx,"10:09",227,132,44,DAT);
 }
-function vu(ctx,x,y,w,h,d){
-  ctx.fillStyle=d.black?"#000":"#17181C"; rr(ctx,x,y,w,h,12); ctx.fill();
-  ctx.strokeStyle=d.black?"#8a5a20":ACC; ctx.globalAlpha=.7; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
+function vu(ctx,x,y,w,h,d,black,minimal){
+  ctx.fillStyle=black?"#000":"#17181C"; rr(ctx,x,y,w,h,12); ctx.fill();
+  ctx.strokeStyle=black?"#8a5a20":ACC; ctx.globalAlpha=.7; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
   const hx=x+w/2, hy=y+h-16, R=62;
   for(let k=0;k<=10;k++){const th=(-60+k*12)*Math.PI/180, tl=k%5?5:10;
     ctx.strokeStyle=k>=9?RED:LBL;ctx.beginPath();
@@ -86,6 +86,10 @@ function vu(ctx,x,y,w,h,d){
   const th=(-60+d.f*120)*Math.PI/180;
   ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.sin(th)*(R-8),hy-Math.cos(th)*(R-8));ctx.stroke();
   ctx.fillStyle=DAT;ctx.beginPath();ctx.arc(hx,hy,4,0,7);ctx.fill();
+  ctx.font='700 26px "Roboto Condensed", Roboto, sans-serif'; const vw=ctx.measureText(d.v).width;
+  ctx.font='700 16px "Roboto Condensed", Roboto, sans-serif'; const lw=ctx.measureText(d.l).width;
+  const pw=Math.min(w-20, Math.max(vw,lw)+12);
+  ctx.fillStyle=black?"#000":(minimal?"#141416":"#17181C"); rr(ctx,hx-pw/2,y+12,pw,50,8); ctx.fill();
   txt(ctx,d.v,hx,y+30,26,DAT); txt(ctx,d.l,hx,y+52,16,LBL);
 }
 function pod(ctx,x,y,w,h,d,black,minimal){
@@ -104,7 +108,7 @@ function render(ctx,style){
   else if(style===2||style===1&&false)linearBand(ctx,black);
   else if(style===1||style===4||style===5)counterBand(ctx,black,minimal);
   else linearBand(ctx,black);
-  vu(ctx,76,170,144,104,SAMPLE[0]); vu(ctx,234,170,144,104,SAMPLE[1]);
+  vu(ctx,76,170,144,104,SAMPLE[0],black,minimal); vu(ctx,234,170,144,104,SAMPLE[1],black,minimal);
   pod(ctx,59,282,78,70,SAMPLE[2],black,minimal); pod(ctx,145,282,78,70,SAMPLE[3],black,minimal);
   pod(ctx,231,282,78,70,SAMPLE[4],black,minimal); pod(ctx,317,282,78,70,SAMPLE[5],black,minimal);
 }

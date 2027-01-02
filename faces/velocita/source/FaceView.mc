@@ -1333,7 +1333,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Glowing chamfered seconds chrono box
         if (_showSeconds) {
-            var sx = startX + totalW + (30 * s).toNumber();
+            var sx = startX + totalW + (34 * s).toNumber();
             var maxSx = (392 * s).toNumber();
             if (sx > maxSx) { sx = maxSx; }
             var bw = (50 * s).toNumber();
@@ -2028,14 +2028,27 @@ class FaceView extends WatchUi.WatchFace {
             var midGap1 = (8 * s).toNumber();
             var leftSpan = iconW1 + icGap1 + lw1;
             var totalSpan = leftSpan + midGap1 + vw1;
-            var startX = mcx - totalSpan / 2;
-            if (iconW1 > 0) {
-                drawMicroIcon(dc, icon, startX + iconW1 / 2, midY, s, iconCol);
+            var maxSpan1 = w - (12 * s).toNumber();
+            if (totalSpan > maxSpan1 && iconW1 > 0) {
+                iconW1 = 0;
+                icGap1 = 0;
+                leftSpan = lw1;
+                totalSpan = leftSpan + midGap1 + vw1;
             }
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(startX + iconW1 + icGap1 + lw1 / 2, midY, lf, lbl, JUST);
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(startX + leftSpan + midGap1 + vw1 / 2, midY, useVf1, val, JUST);
+            if (totalSpan > maxSpan1) {
+                // Keep the number clear and centered when icon + label + value cannot fit.
+                dc.setColor(valCol, CLEAR);
+                dc.drawText(mcx, midY, useVf1, val, JUST);
+            } else {
+                var startX = mcx - totalSpan / 2;
+                if (iconW1 > 0) {
+                    drawMicroIcon(dc, icon, startX + iconW1 / 2, midY, s, iconCol);
+                }
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(startX + iconW1 + icGap1 + lw1 / 2, midY, lf, lbl, JUST);
+                dc.setColor(valCol, CLEAR);
+                dc.drawText(startX + leftSpan + midGap1 + vw1 / 2, midY, useVf1, val, JUST);
+            }
         } else if (variant == 2) {
             var icY = y + (h * 19) / 100;
             var valY = y + (h * 47) / 100;

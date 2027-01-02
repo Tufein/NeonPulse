@@ -182,6 +182,13 @@ module Metrics {
         return v.toString();
     }
 
+    function formatCompact(v as Number) as String {
+        if (v >= 10000 || v <= -10000) {
+            return (v / 1000).toString() + "K";
+        }
+        return v.toString();
+    }
+
     // Standard field ids:
     // 0 none, 1 battery, 2 steps, 3 heart rate, 4 calories, 5 active minutes,
     // 6 body battery, 7 floors, 8 distance, 9 temperature, 10 notifications, 11 stress, 12 altitude
@@ -198,16 +205,16 @@ module Metrics {
             return [(hr != null) ? hr.toString() : "--", "BPM"];
         } else if (id == 4) {
             var v = (info.calories != null) ? (info.calories as Number) : 0;
-            return [v.toString(), "KCAL"];
+            return [formatCompact(v), "KCAL"];
         } else if (id == 5) {
             var am = activeMinutes();
-            return [(am != null) ? am.toString() : "--", "ACT"];
+            return [(am != null) ? formatCompact(am as Number) : "--", "ACT"];
         } else if (id == 6) {
             var bb = bodyBattery();
             return [(bb != null) ? bb.toString() : "--", "BODY"];
         } else if (id == 7) {
             var v = (info.floorsClimbed != null) ? (info.floorsClimbed as Number) : 0;
-            return [v.toString(), "FLR"];
+            return [formatCompact(v), "FLR"];
         } else if (id == 8) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
             if (snapDs().distanceUnits == System.UNIT_STATUTE) {
@@ -218,15 +225,22 @@ module Metrics {
             return [temperatureStr(), "TEMP"];
         } else if (id == 10) {
             var n = snapDs().notificationCount;
-            return [((n != null) ? n : 0).toString(), "MSG"];
+            return [formatCompact((n != null) ? n : 0), "MSG"];
         } else if (id == 11) {
             var s = (info has :stressScore) ? info.stressScore : null;
-            return [(s != null) ? s.toString() : "--", "STR"];
+            return [(s != null) ? formatCompact(s as Number) : "--", "STR"];
         } else if (id == 12) {
             var alt = altitudeMeters();
             if (alt == null) { return ["--", "ALT"]; }
             if (snapDs().distanceUnits == System.UNIT_STATUTE) {
-                return [(alt * 3.28084).toNumber().toString() + "ft", "ALT"];
+                var ft = alt * 3.28084;
+                if (ft >= 10000.0 || ft <= -10000.0) {
+                    return [(ft / 1000.0).toNumber().toString() + "kft", "ALT"];
+                }
+                return [ft.toNumber().toString() + "ft", "ALT"];
+            }
+            if (alt >= 10000.0 || alt <= -10000.0) {
+                return [(alt / 1000.0).toNumber().toString() + "km", "ALT"];
             }
             return [alt.toNumber().toString() + "m", "ALT"];
         }

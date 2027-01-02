@@ -389,7 +389,17 @@ class FaceView extends WatchUi.WatchFace {
                             (cx.toFloat() + hc * 186.0 * s).toNumber(), (cy.toFloat() + hs * 186.0 * s).toNumber());
             }
 
-            // Moon metadata & observatory fields positioned calmly inside lower hemisphere
+            drawAnalogLunaHands(dc, cx, cy, s, ct, smoothSec, false);
+
+            // Sky-coloured knockouts keep the sweeping hands clear of the observatory numbers.
+            dc.setColor(_sky, CLEAR);
+            dc.fillRoundedRectangle((cx - 86 * s).toNumber(), (276 * s).toNumber(), (172 * s).toNumber(), (48 * s).toNumber(), (12 * s).toNumber());
+            if (_field1 > 0) {
+                dc.fillRoundedRectangle((92 * s).toNumber(), (326 * s).toNumber(), (112 * s).toNumber(), (58 * s).toNumber(), (12 * s).toNumber());
+            }
+            if (_field2 > 0) {
+                dc.fillRoundedRectangle((250 * s).toNumber(), (326 * s).toNumber(), (112 * s).toNumber(), (58 * s).toNumber(), (12 * s).toNumber());
+            }
             dc.setColor(_brass, CLEAR);
             dc.drawText(cx, (286 * s).toNumber(), pick(_metaFont, Graphics.FONT_XTINY), _moonMeta, JUST);
             if (_showDate) {
@@ -408,8 +418,6 @@ class FaceView extends WatchUi.WatchFace {
                 dc.setColor(_muted, CLEAR);
                 dc.drawText((306 * s).toNumber(), (370 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), _f2Lbl, JUST);
             }
-
-            drawAnalogLunaHands(dc, cx, cy, s, ct, smoothSec, false);
             return;
         }
 

@@ -1121,13 +1121,30 @@ class FaceView extends WatchUi.WatchFace {
             }
 
             if (_style == Cfg.STYLE_WIDE) {
-                // compact pods: icon + value only, no label
+                // compact pods: icon + value only, no label; keep long values inside the sector
+                var fonts = chooseTileFonts(val, (100 * s).toNumber(), 0);
+                var vf = fonts[0];
+                var compactVf = pick(_tileValCompactFont, Graphics.FONT_XTINY);
+                var vw = textWidthCached(dc, idx, 0, val, vf);
+                if (vf != compactVf && vw > (70 * s).toNumber()) {
+                    vf = compactVf;
+                    vw = textWidthCached(dc, idx, 2, val, vf);
+                }
                 var icon = _slotIcons[idx];
-                if (icon != Cfg.ICON_NONE) {
-                    drawMicroIcon(dc, icon, axp - (30 * s).toNumber(), ayp, s, _effSec);
+                var iconW = (icon != Cfg.ICON_NONE) ? (12 * s) : 0.0;
+                var icGap = (iconW > 0.0) ? (5 * s) : 0.0;
+                var totalW = iconW + icGap + vw;
+                if (totalW > (76 * s) && iconW > 0.0) {
+                    iconW = 0.0;
+                    icGap = 0.0;
+                    totalW = vw;
+                }
+                var startX = axp.toFloat() - totalW / 2.0;
+                if (iconW > 0.0) {
+                    drawMicroIcon(dc, icon, (startX + iconW / 2.0).toNumber(), ayp, s, _effSec);
                 }
                 dc.setColor(isLow ? Cfg.LOW_BATT_RED : _effData, CLEAR);
-                dc.drawText(axp + (8 * s).toNumber(), ayp, pick(_tileValFont, Graphics.FONT_SMALL), val, JUST);
+                dc.drawText((startX + iconW + icGap + vw / 2.0).toNumber(), ayp, vf, val, JUST);
             } else {
                 var fonts = chooseTileFonts(val, (100 * s).toNumber(), 0);
                 dc.setColor(isLow ? Cfg.LOW_BATT_RED : _effData, CLEAR);

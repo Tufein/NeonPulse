@@ -76,11 +76,19 @@ module Metrics {
         return (st has :charging) && st.charging;
     }
 
+    function formatCompact(v as Number) as String {
+        if (v >= 10000 || v <= -10000) {
+            return (v / 1000).toString() + "K";
+        }
+        return v.toString();
+    }
+
     function stepsPair() as Array {
         var info = snapInfo();
         var goal = (info.stepGoal != null && (info.stepGoal as Number) > 0) ? (info.stepGoal as Number) : 10000;
         var v = (info.steps != null) ? (info.steps as Number) : 0;
-        var txt = (v >= 1000) ? ((v / 1000.0).format("%.1f") + "K") : v.toString();
+        var txt = (v >= 10000) ? ((v / 1000.0).format("%.0f") + "K")
+            : ((v >= 1000) ? ((v / 1000.0).format("%.1f") + "K") : v.toString());
         return [clamp(v.toFloat() / goal.toFloat()), txt, "STEPS"];
     }
 
@@ -108,13 +116,13 @@ module Metrics {
             return [(hr != null) ? hr.toString() : "--", "BPM"];
         } else if (id == 2) {
             var v = (info.calories != null) ? (info.calories as Number) : 0;
-            return [v.toString(), "KCAL"];
+            return [formatCompact(v), "KCAL"];
         } else if (id == 3) {
             var bb = bodyBattery();
             return [(bb != null) ? bb.toString() : "--", "BODY"];
         } else if (id == 4) {
             var v = (info.floorsClimbed != null) ? (info.floorsClimbed as Number) : 0;
-            return [v.toString(), "FLR"];
+            return [formatCompact(v), "FLR"];
         } else if (id == 5) {
             var cm = (info.distance != null) ? (info.distance as Number).toFloat() : 0.0;
             if (snapDs().distanceUnits == System.UNIT_STATUTE) {
@@ -136,10 +144,10 @@ module Metrics {
             return [t, "TEMP"];
         } else if (id == 7) {
             var n = snapDs().notificationCount;
-            return [(n != null ? n : 0).toString(), "NOTIF"];
+            return [formatCompact((n != null ? n : 0)), "NOTIF"];
         } else if (id == 8) {
             var s = (info has :stressScore) ? info.stressScore : null;
-            return [(s != null) ? s.toString() : "--", "STR"];
+            return [(s != null) ? formatCompact(s as Number) : "--", "STR"];
         }
         return ["", ""];
     }

@@ -235,10 +235,12 @@ class FaceView extends WatchUi.WatchFace {
         _fontKey = key;
         if (!(Graphics has :getVectorFont)) { return; }
         var ls = _labelScaleF;
+        var wls = (ls > 1.0) ? 1.0 : ls;
+        var lblSize = (ls > 1.0) ? 17.0 : (17.5 * wls);
         var ts = _topScaleF;
         _arcFont = vfont(true, 20 * ls, w);
         _widValFont = vfont(true, 25 * ls, w);
-        _widLblFont = vfont(true, 17.5 * ls, w);
+        _widLblFont = vfont(true, lblSize, w);
         _dateFont = vfont(true, 24 * ls, w);
         _topValFont = vfont(true, 34 * ts, w);
         _topLblFont = vfont(true, 18 * ts, w);
@@ -736,11 +738,12 @@ class FaceView extends WatchUi.WatchFace {
         }
         var units = _showUnits;
         var ls = _labelScaleF;
+        var wls = (ls > 1.0) ? 1.0 : ls; // keep ring text inside the fixed 41px widget circle
         var tiny = (r < 43 * s);
-        var iconY = tiny ? (16 + 5 * ls) : (18 + 6 * ls);
-        var iconH = tiny ? ((ls > 1.1 ? 5.0 : 5.5) * s) : ((ls > 1.1 ? 6.0 : 6.8) * s);
+        var iconY = tiny ? (16 + 5 * wls) : (18 + 6 * wls);
+        var iconH = tiny ? ((wls > 1.1 ? 5.0 : 5.5) * s) : ((wls > 1.1 ? 6.0 : 6.8) * s);
         var valY = units ? (tiny ? 0 : -1) : 6;
-        var lblY = tiny ? (7 + 12 * ls) : (9 + 12 * ls);
+        var lblY = tiny ? (7 + 12 * wls) : (9 + 12 * wls);
         drawIconColored(dc, id, x, y - (iconY * s).toNumber(), iconH, col);
         dc.setColor(col, CLEAR);
         dc.drawText(x, y + (valY * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);

@@ -267,7 +267,14 @@ module ComplicationStore {
         }
         if (uEnum == Complications.UNIT_ELEVATION || uEnum == Complications.UNIT_HEIGHT) {
             if (isStatElev) {
-                return (numVal * 3.28084).toNumber().toString() + "ft";
+                var ft = numVal * 3.28084;
+                if (ft >= 10000.0 || ft <= -10000.0) {
+                    return (ft / 1000.0).toNumber().toString() + "kft";
+                }
+                return ft.toNumber().toString() + "ft";
+            }
+            if (numVal >= 10000.0 || numVal <= -10000.0) {
+                return (numVal / 1000.0).toNumber().toString() + "km";
             }
             return numVal.toNumber().toString() + "m";
         }
@@ -390,7 +397,16 @@ module ComplicationStore {
             txt = fmtSecondsOfDay(asNumber(val), is24);
         } else if (t == Complications.COMPLICATION_TYPE_ALTITUDE && numOk) {
             var altM = asFloat(val);
-            txt = isStatElev ? ((altM * 3.28084).toNumber().toString() + "ft") : (altM.toNumber().toString() + "m");
+            if (isStatElev) {
+                var ft = altM * 3.28084;
+                txt = (ft >= 10000.0 || ft <= -10000.0)
+                    ? ((ft / 1000.0).toNumber().toString() + "kft")
+                    : (ft.toNumber().toString() + "ft");
+            } else {
+                txt = (altM >= 10000.0 || altM <= -10000.0)
+                    ? ((altM / 1000.0).toNumber().toString() + "km")
+                    : (altM.toNumber().toString() + "m");
+            }
         } else if (t == Complications.COMPLICATION_TYPE_SEA_LEVEL_PRESSURE && numOk) {
             var pa = asFloat(val);
             txt = (pa / 100.0).toNumber().toString();

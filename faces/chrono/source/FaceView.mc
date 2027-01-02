@@ -337,7 +337,10 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_subInk, CLEAR);
         dc.fillCircle(sx, sy, (3 * s).toNumber());
 
-        // Crisp label & value inside subdial
+        // Face-coloured knockout plates keep the pointer clear of the label and value.
+        dc.setColor(_subDial, CLEAR);
+        dc.fillRoundedRectangle(sx - (30 * s).toNumber(), sy - (28 * s).toNumber(), (60 * s).toNumber(), (16 * s).toNumber(), (4 * s).toNumber());
+        dc.fillRoundedRectangle(sx - (32 * s).toNumber(), sy + (9 * s).toNumber(), (64 * s).toNumber(), (21 * s).toNumber(), (4 * s).toNumber());
         dc.setColor(_subMuted, CLEAR);
         dc.drawText(sx, sy - (19 * s).toNumber(), pick(_subLblFont, Graphics.FONT_XTINY), lbl, JUST);
         dc.setColor(_subInk, CLEAR);
@@ -428,7 +431,7 @@ class FaceView extends WatchUi.WatchFace {
         dc.setColor(_muted, CLEAR);
         dc.drawText(cx, (88 * s).toNumber(), pick(_trackFont, Graphics.FONT_XTINY), "CHRONOGRAPH", JUST);
         if (_showDate) {
-            var dw = (96 * s).toNumber();
+            var dw = (124 * s).toNumber();
             var dh = (28 * s).toNumber();
             var dy = (125 * s).toNumber();
             var framePen = (2 * s).toNumber();
@@ -572,7 +575,7 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawText(cx, (80 * s).toNumber(), pick(_trackFont, Graphics.FONT_XTINY), "CHRONOGRAPH", JUST);
         var cardAcc = ((((_subDial >> 16) & 0xFF) < 80) && (((_baton >> 16) & 0xFF) < 80)) ? _subInk : _baton;
         if (_showDate) {
-            var dw = (100 * s).toNumber();
+            var dw = (124 * s).toNumber();
             var dh = (28 * s).toNumber();
             var dy = (116 * s).toNumber();
             dc.setColor(_subDial, CLEAR);

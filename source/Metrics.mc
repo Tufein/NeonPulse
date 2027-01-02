@@ -130,6 +130,13 @@ module Metrics {
         return computeGet(id);
     }
 
+    function formatCompact(v as Number) as String {
+        if (v >= 10000 || v <= -10000) {
+            return (v / 1000).toString() + "K";
+        }
+        return v.toString();
+    }
+
     function computeGet(id as Number) as Array {
         var info = snapInfo();
         if (id == 1) {
@@ -145,15 +152,15 @@ module Metrics {
             var goal = (stepGoal != null && stepGoal > 0) ? stepGoal : 10000;
             var steps = info.steps;
             var v = (steps != null) ? steps : 0;
-            return [clamp(v.toFloat() / goal), v.toString(), "STEPS"];
+            return [clamp(v.toFloat() / goal), formatCompact(v as Number), "STEPS"];
         } else if (id == 4) {
             var calories = info.calories;
             var v = (calories != null) ? calories : 0;
-            return [clamp(v.toFloat() / Cfg.num("CalorieGoal", 2500)), v.toString(), "KCAL"];
+            return [clamp(v.toFloat() / Cfg.num("CalorieGoal", 2500)), formatCompact(v as Number), "KCAL"];
         } else if (id == 5) {
             var am = info.activeMinutesDay;
             var v = (am != null) ? am.total : 0;
-            return [clamp(v.toFloat() / 30.0), v.toString(), "MIN"];
+            return [clamp(v.toFloat() / 30.0), formatCompact(v as Number), "MIN"];
         } else if (id == 6) {
             var bb = bodyBattery();
             if (bb == null) { return [0.0, "--", "BODY"]; }
@@ -163,7 +170,7 @@ module Metrics {
             var goal = (floorsGoal != null && floorsGoal > 0) ? floorsGoal : 10;
             var floors = info.floorsClimbed;
             var v = (floors != null) ? floors : 0;
-            return [clamp(v.toFloat() / goal), v.toString(), "FLOORS"];
+            return [clamp(v.toFloat() / goal), formatCompact(v as Number), "FLOORS"];
         } else if (id == 8) {
             var distance = info.distance;
             var cm = (distance != null) ? distance.toFloat() : 0.0;
@@ -216,7 +223,7 @@ module Metrics {
             return [t, WIDGET_LABEL[id], -1.0];
         } else if (id == 8) {
             var n = snapDs().notificationCount;
-            return [(n != null ? n : 0).toString(), WIDGET_LABEL[id], -1.0];
+            return [formatCompact((n != null ? n : 0)), WIDGET_LABEL[id], -1.0];
         }
         var m = get(WIDGET_SOURCE[id] as Number);
         return [m[1], WIDGET_LABEL[id], m[0]];

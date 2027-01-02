@@ -1040,7 +1040,7 @@ class FaceView extends WatchUi.WatchFace {
         }
         // digital styles 2/4/5: hero with ink shadow + accent rule + date
         var hf = pick(_heroTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var heroY = (144 * s).toNumber() + settleDy;
+        var heroY = (138 * s).toNumber() + settleDy;
         if (!_pureBlack) {
             dc.setColor(Cfg.CARD_SHADOW, CLEAR);
             dc.drawText(cx + (1 * s).toNumber(), heroY + (2 * s).toNumber(), hf, _timeStr, JUST);
@@ -1060,11 +1060,11 @@ class FaceView extends WatchUi.WatchFace {
             var ruleW2 = ((totalW.toFloat() * 1.08) * pressFrac).toNumber();
             dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
             dc.setColor(_effAcc, CLEAR);
-            dc.drawLine(cx - ruleW2 / 2, heroY + (52 * s).toNumber(), cx + ruleW2 / 2, heroY + (52 * s).toNumber());
+            dc.drawLine(cx - ruleW2 / 2, heroY + (63 * s).toNumber(), cx + ruleW2 / 2, heroY + (63 * s).toNumber());
         }
         if (_showDate) {
             dc.setColor(_effAcc, CLEAR);
-            dc.drawText(cx, (200 * s).toNumber() + settleDy, pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
+            dc.drawText(cx, (184 * s).toNumber() + settleDy, pick(_dateFont, Graphics.FONT_XTINY), _dateText, JUST);
         }
     }
 

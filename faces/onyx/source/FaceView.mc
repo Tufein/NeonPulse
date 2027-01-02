@@ -1950,18 +1950,24 @@ class FaceView extends WatchUi.WatchFace {
             // Horizontal top crown capsule: [icon] [LABEL] ... [VALUE] + thin reserve track
             var midY = hasBar ? (y + (h * 42) / 100) : (y + h / 2);
             var icX = x + (w * 14) / 100;
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, icX, midY, s, iconCol);
-            }
             var lblX = (icon != Cfg.ICON_NONE) ? (icX + (11 * s).toNumber()) : (x + (13 * s).toNumber());
             var valX = x + w - (13 * s).toNumber();
+            var gap1 = (6 * s).toNumber();
             var lw1 = textWidthCached(dc, idx, 1, lbl, lf);
             var vw1 = textWidthCached(dc, idx, 0, val, vf);
-            if (vf != compactVf && (lw1 + vw1 + (6 * s).toNumber()) > (valX - lblX)) {
+            if (vf != compactVf && (lw1 + vw1 + gap1) > (valX - lblX)) {
                 vf = compactVf;
+                vw1 = textWidthCached(dc, idx, 2, val, vf);
             }
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(lblX, midY, lf, lbl, JUST_L);
+            var showLbl1 = (lw1 + vw1 + gap1) <= (valX - lblX);
+            var showIc1 = (icon != Cfg.ICON_NONE && (valX - vw1) >= (icX + (8 * s).toNumber()));
+            if (showIc1) {
+                drawMicroIcon(dc, icon, icX, midY, s, iconCol);
+            }
+            if (showLbl1) {
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(lblX, midY, lf, lbl, JUST_L);
+            }
             dc.setColor(valCol, CLEAR);
             dc.drawText(valX, midY, vf, val, JUST_R);
         } else if (variant == 2) {

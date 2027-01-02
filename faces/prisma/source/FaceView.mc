@@ -1183,7 +1183,7 @@ class FaceView extends WatchUi.WatchFace {
 
         // Floating luminous seconds crystal badge
         if (_showSeconds) {
-            var sx = startX + totalW + (26 * s).toNumber();
+            var sx = startX + totalW + (30 * s).toNumber();
             var maxSx = (390 * s).toNumber();
             if (sx > maxSx) { sx = maxSx; }
             var bw = (48 * s).toNumber();
@@ -1884,13 +1884,26 @@ class FaceView extends WatchUi.WatchFace {
         if (isWide) {
             var midY = hasBar ? (y + (h * 41) / 100) : (y + h / 2);
             var icX = x + (w * 14) / 100;
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, icX, midY, s, iconCol);
-            }
             var lblX = (icon != Cfg.ICON_NONE) ? (icX + (11 * s).toNumber()) : (x + (15 * s).toNumber());
             var valX = x + w - (((variant == 1) ? 16 : 14) * s).toNumber();
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(lblX, midY, lf, lbl, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            var compactVf1 = pick(_tileValCompactFont, Graphics.FONT_XTINY);
+            var lw1 = textWidthCached(dc, idx, 1, lbl, lf);
+            var vw1 = textWidthCached(dc, idx, 0, val, vf);
+            var gap1 = (8 * s).toNumber();
+            if (vf != compactVf1 && (lw1 + vw1 + gap1) > (valX - lblX)) {
+                vf = compactVf1;
+                vw1 = textWidthCached(dc, idx, 2, val, vf);
+            }
+            var showLbl1 = (lw1 + vw1 + gap1) <= (valX - lblX);
+            var iconRight1 = icX + (8 * s).toNumber();
+            var showIc1 = (icon != Cfg.ICON_NONE && (valX - vw1) >= (iconRight1 + (4 * s).toNumber()));
+            if (showIc1) {
+                drawMicroIcon(dc, icon, icX, midY, s, iconCol);
+            }
+            if (showLbl1) {
+                dc.setColor(_lblCol, CLEAR);
+                dc.drawText(lblX, midY, lf, lbl, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
             dc.setColor(valCol, CLEAR);
             dc.drawText(valX, midY, vf, val, Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER);
         } else if (variant == 2) {

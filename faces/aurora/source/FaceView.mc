@@ -581,17 +581,6 @@ class FaceView extends WatchUi.WatchFace {
             }
         }
 
-        // Clean metadata tucked neatly in calm fjord lower deck (non-overlapping with bar)
-        if (!aod) {
-            if (_showDate) {
-                dc.setColor(Cfg.lerp(_muted, _ink, 0.34), CLEAR);
-                dc.drawText((90 * s).toNumber(), (322 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
-            }
-            var batLabel = (_bottomField > 0) ? (_botVal + " " + _botLbl + " · " + _batStr) : _batStr;
-            dc.setColor(_lowBat ? 0xFF5A6E : Cfg.lerp(_rib1, _ink, 0.18), CLEAR);
-            dc.drawText((364 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), batLabel, RIGHT_VC);
-        }
-
         var secFrac = aod ? 0.0 : (smoothSec / 60.0);
         var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
         var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
@@ -625,6 +614,20 @@ class FaceView extends WatchUi.WatchFace {
         dc.fillCircle(cx, cy, (6 * s).toNumber());
         dc.setColor(aod ? 0x000000 : _fjord, CLEAR);
         dc.fillCircle(cx, cy, (3 * s).toNumber());
+
+        // Draw fjord-coloured plates over the hands, then the metadata, so the numbers stay clear.
+        if (!aod) {
+            dc.setColor(_fjord, CLEAR);
+            dc.fillRectangle((84 * s).toNumber(), (311 * s).toNumber(), (116 * s).toNumber(), (22 * s).toNumber());
+            dc.fillRectangle((204 * s).toNumber(), (311 * s).toNumber(), (160 * s).toNumber(), (22 * s).toNumber());
+            if (_showDate) {
+                dc.setColor(Cfg.lerp(_muted, _ink, 0.34), CLEAR);
+                dc.drawText((90 * s).toNumber(), (322 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStr, LEFT_VC);
+            }
+            var batLabel = (_bottomField > 0) ? (_botVal + " " + _botLbl + " · " + _batStr) : _batStr;
+            dc.setColor(_lowBat ? 0xFF5A6E : Cfg.lerp(_rib1, _ink, 0.18), CLEAR);
+            dc.drawText((364 * s).toNumber(), (322 * s).toNumber(), pick(_lblFont, Graphics.FONT_XTINY), batLabel, RIGHT_VC);
+        }
     }
 
     private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
