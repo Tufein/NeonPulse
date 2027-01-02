@@ -1,326 +1,126 @@
-import Toybox.Application;
-import Toybox.Application.WatchFaceConfig;
-import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Vesper: flagship customizable watch face for Garmin fenix 8 AMOLED (454x454).
-// Features 5 native on-watch styles (hybrid analog + digital hero + dress analog +
-// minimal editorial + Full AMOLED Black #000000), 6 native on-watch configurable
-// complication tiles (WatchFaceConfig API 5.1.0), 16 accent palettes + 10 data colors,
-// official Hold-to-Launch navigation via WatchFaceDelegate.onPress + Complications.exitTo,
-// smooth ~15 fps High-Power motion, and burn-in-safe 0-px-diff Always-On Display.
+// Layout is designed for the 454x454 round AMOLED of the Fenix 8 51mm and scales to other sizes.
+// All coordinates below are in 454px units and multiplied by s.
+// Angles follow Garmin's convention: 0 = 3 o'clock, counter-clockwise positive.
 class FaceView extends WatchUi.WatchFace {
-    private const ANIM_INTERVAL_MS = 67;      // ~15 fps (above Garmin's 50 ms minimum)
-    private const BAR_ANIM_MS = 650;
+    private const ANIM_INTERVAL_MS = 67; // ~15 fps sweeping analog seconds
     private const TWO_PI = 6.283185307179586;
     private const HALF_PI = 1.5707963267948966;
 
-    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-    private const CLEAR = Graphics.COLOR_TRANSPARENT;
-    private const WHITE = 0xFFFFFF;
-    private const BLACK = 0x000000;
-
-    // Lifecycle & mode state
-    private var _editMode as Boolean = false;
-    private var _configId as WatchFaceConfig.Id? = null;
     private var _lowPower as Boolean = false;
     private var _visible as Boolean = false;
-    private var _subscribed as Boolean = false;
-    private var _editingComplication as Boolean = false;
-    private var _selectedSlotId as Number = -1;
-    private var _appSettingsLoaded as Boolean = false;
-    private var _compCb as Complications.ComplicationChangedCallback? = null;
-    private var _subscribedIds as Array<Complications.Id> = [] as Array<Complications.Id>;
-    private var _compDirty as Boolean = false;
-    private var _lastCompReqMs as Number = 0;
-    private var _hlRefs as Array<WatchUi.ComplicationDrawableRef?>;
-    private var _hlRectKeys as Array<String>;
-
-    // High-power timer & monotonic anchors
     private var _animTimer as Timer.Timer? = null;
     private var _timerRunning as Boolean = false;
-    private var _animAnchorMs as Number = 0;
     private var _secAnchorMs as Number = 0;
     private var _lastSec as Number = -1;
+    private var _dialStyle as Number = 0; // 0 = Analog (v2 default), 1 = Digital
+    private var _handPoly as Array<Array<Numeric>>;
+    // Per-frame copy of the glow setting, read by several drawing helpers.
+    private var _glow as Boolean = true;
 
-    // Native WatchFaceConfig state (style, accent, data color, 6 complication IDs)
-    private var _style as Number = Cfg.DEFAULT_STYLE;
-    private var _acc as Number = Cfg.DEFAULT_ACCENT;
-    private var _dataCol as Number = Cfg.DEFAULT_DATA;
-    private var _slotCompIds as Array<Complications.Id?>;
-
-    // Effective resolved palette (honors companion ColorTheme override when non-zero)
-    private var _effAcc as Number = Cfg.DEFAULT_ACCENT;
-    private var _effSec as Number = 0x38B6FF;
-    private var _effData as Number = Cfg.DEFAULT_DATA;
-    private var _pureBlack as Boolean = false;
-
-    // Pre-computed palette cache (zero per-frame recomputation)
-    private var _accDim48 as Number = 0;
-    private var _accDim28 as Number = 0;
-    private var _secDim65 as Number = 0;
-    private var _secDim40 as Number = 0;
-    private var _lblCol as Number = 0;
-    private var _mutedDim65 as Number = 0;
-    private var _mutedDim42 as Number = 0;
-    private var _lowDim25 as Number = 0;
-
-    // Vesper surface cache (painted only when !_pureBlack)
-    private var _accBright as Number = 0;
-    private var _secDim22 as Number = 0;
-    private var _dataDim34 as Number = 0;
-    private var _mutedDim24 as Number = 0;
-    private var _panelCol as Number = 0;
-    private var _panelTop as Number = 0;
-    private var _dialPlate as Number = 0;
-    private var _dialInner as Number = 0;
-    private var _bezelRim as Number = 0;
-    private var _blackTileBorder as Number = 0;
-    private var _diamondPts as Array<Array<Numeric>>;
-    private var _handPts as Array<Array<Numeric>>;
-    private var _triPts as Array<Array<Numeric>>;
-    private var _batonPts as Array<Array<Numeric>>;
-    private var _tickCos as Array<Float>;
-    private var _tickSin as Array<Float>;
-
-    // Phone-side Connect IQ settings cache
-    private var _colorTheme as Number = Cfg.THEME_ON_WATCH;
-    private var _ambientGlow as Boolean = true;
-    private var _tileFrames as Boolean = true;    private var _timeFormat as Number = 0;
-    private var _showSeconds as Boolean = true;
+    // Cached settings snapshot: refreshSettings() reads every Property once;
+    // drawing helpers read these fields and never touch Properties per frame.
     private var _showDate as Boolean = true;
+    private var _showSeconds as Boolean = true;
+    private var _showUnits as Boolean = true;
+    private var _widgetRing as Boolean = true;
+    private var _tickStyle as Number = 0;
+    private var _secStyle as Number = 0;
+    private var _topStyle as Number = 0;
+    private var _timeFormat as Number = 0;
     private var _dateFormat as Number = 0;
-    private var _calGoal as Number = 2400;
-    private var _hrMax as Number = 190;
     private var _aodContent as Number = 0;
     private var _burnInShift as Boolean = true;
+    private var _lowBattWarn as Boolean = true;
+    private var _phoneAlert as Boolean = true;
+    private var _timeBig as Boolean = false;
+    private var _labelScaleIdx as Number = 1;
+    private var _topScaleIdx as Number = 1;
+    private var _labelScaleF as Float = 1.0;
+    private var _topScaleF as Float = 1.0;
+    private var _arcScaleF as Float = 1.0;
+    private var _bgColor as Number = 0x000000;
+    private var _colTop as Number = 0xFFFFFF;
+    private var _colRight as Number = 0xFFFFFF;
+    private var _colLeft1 as Number = 0xFFFFFF;
+    private var _colLeft2 as Number = 0xFFFFFF;
+    private var _colLeft3 as Number = 0xFFFFFF;
+    private var _colBottom as Number = 0xFFFFFF;
+    private var _colW1 as Number = 0xFFFFFF;
+    private var _colW2 as Number = 0xFFFFFF;
+    private var _colW3 as Number = 0xFFFFFF;
+    private var _colTime as Number = 0xFFFFFF;
+    private var _colDate as Number = 0xFFFFFF;
+    private var _colTick as Number = 0xFFFFFF;
+    private var _colTickHi as Number = 0xFFFFFF;
+    private var _colSec as Number = 0xFFFFFF;
+    private var _topField as Number = 0;
+    private var _rightField as Number = 0;
+    private var _bottomField as Number = 0;
+    private var _gaugeFields as Array<Number>;
+    private var _gaugeCols as Array<Number>;
+    private var _wFields as Array<Number>;
+    private var _wCols as Array<Number>;
 
-    // Screen geometry & pre-allocated tile buffers
-    private var _screenW as Number = 454;
-    private var _slotRects as Array<Array<Number>>;
-    private var _slotVals as Array<String>;
-    private var _slotLbls as Array<String>;
-    private var _slotFracs as Array<Float>;
-    private var _slotLowBatt as Array<Boolean>;
-    private var _slotIcons as Array<Number>;
-
-    // Smooth bar easing state (cubic ease-out)
-    private var _barAnimStartMs as Number = -1;
-    private var _barsAnimating as Boolean = false;
-    private var _dispFracs as Array<Float>;
-    private var _startFracs as Array<Float>;
-
-    // Cached time & date strings
-    private var _lastTimeKey as Number = -1;
-    private var _lastDateKey as Number = -1;
-    private var _lastSecStrVal as Number = -1;
-    private var _lastMetricSec as Number = -1;
+    // Cached per-minute clock text + side-text widths + tick trig/icon buffers
+    private var _clockMinKey as Number = -1;
     private var _is24 as Boolean = true;
-    private var _hhStr as String = "10";
-    private var _mmStr as String = "09";
-    private var _timeStr as String = "10:09";
-    private var _secStr as String = "00";
-    private var _dateText as String = "";
+    private var _dateStrCache as String = "";
+    private var _sideKey as String = "";
+    private var _sideWidths as Array<Float>;
+    private var _tickCos as Array<Float>;
+    private var _tickSin as Array<Float>;
+    private var _iconPts3 as Array<Array<Numeric>>;
+    private var _iconPts4 as Array<Array<Numeric>>;
+    private var _iconPts6 as Array<Array<Numeric>>;
+    private const WARN_COLOR = 0xFF3B5C;
 
-    // Fonts
-    private var _fontW as Number = -1;
-    private var _heroTimeFont as VectorFont? = null;
-    private var _minTimeFont as VectorFont? = null;
-    private var _insetTimeFont as VectorFont? = null;
-    private var _secFont as VectorFont? = null;
+    // Vector fonts, rebuilt when a text size setting changes.
+    private var _fontKey as Number = -1;
+    private var _arcFont as VectorFont? = null;    // drawRadialText needs a vector font
+    private var _widValFont as VectorFont? = null;
+    private var _widLblFont as VectorFont? = null;
+    private var _topValFont as VectorFont? = null;
+    private var _topLblFont as VectorFont? = null;
     private var _dateFont as VectorFont? = null;
-    private var _tileValFont as VectorFont? = null;
-    private var _tileValCompactFont as VectorFont? = null;
-    private var _tileLblFont as VectorFont? = null;
-    private var _aodTimeFont as VectorFont? = null;
 
-    // Cached text widths (RC-7): slot widths per refresh/config, time/date per minute
-    private var _txtWCache as Array<String>;
-    private var _txtWCacheFontW as Array<Number>;
-    private var _txtWCacheVals as Array<Number>;
-    private var _timeWHH as Array<Number>;
-    private var _timeWMM as Array<Number>;
-    private var _timeWKeys as Array<Number>;
-    private var _dateWCache as Number = -1;
-    private var _dateWKey as Number = -1;
+    private const JUST = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+    private const CLEAR = Graphics.COLOR_TRANSPARENT;
 
-    // Reusable geometry & highlight drawable (zero per-frame allocations)
-    private var _highlightDrawable as TileHighlightDrawable;
-
-    function initialize(editMode as Boolean, configId as WatchFaceConfig.Id?) {
+    function initialize() {
         WatchFace.initialize();
-        _editMode = editMode;
-        _configId = configId;
-        _animAnchorMs = System.getTimer();
-        _secAnchorMs = _animAnchorMs;
-
-        _slotCompIds = [null, null, null, null, null, null];
-        _slotRects = [
-            [0, 0, 96, 64, 16, 0],
-            [0, 0, 96, 64, 16, 0],
-            [0, 0, 96, 64, 16, 0],
-            [0, 0, 96, 64, 16, 0],
-            [0, 0, 96, 64, 16, 0],
-            [0, 0, 96, 64, 16, 0]
-        ];
-        _slotVals = ["--", "--", "--", "--", "--", "--"];
-        _slotLbls = ["BAT", "STEPS", "HR", "TEMP", "BODY", "KCAL"];
-        _slotFracs = [-1.0, -1.0, -1.0, -1.0, -1.0, -1.0];
-        _slotLowBatt = [false, false, false, false, false, false];
-        _slotIcons = [Cfg.ICON_BATT, Cfg.ICON_STEPS, Cfg.ICON_HR, Cfg.ICON_TEMP, Cfg.ICON_BODY, Cfg.ICON_CAL];
-        _dispFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-        _startFracs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-
-        _hlRefs = [null, null, null, null, null, null];
-        _hlRectKeys = ["", "", "", "", "", ""];
-        _txtWCache = ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""];
-        _txtWCacheFontW = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-        _txtWCacheVals = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
-        _timeWHH = [-1, -1, -1, -1];
-        _timeWMM = [-1, -1, -1, -1];
-        _timeWKeys = [-1, -1, -1, -1];
-        _triPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
-        _diamondPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
-        _handPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
-        _batonPts = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _secAnchorMs = System.getTimer();
+        _handPoly = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _gaugeFields = [0, 0, 0, 0, 0, 0];
+        _gaugeCols = [0, 0, 0, 0, 0, 0];
+        _wFields = [0, 0, 0];
+        _wCols = [0, 0, 0];
+        _sideWidths = [] as Array<Float>;
         _tickCos = [] as Array<Float>;
         _tickSin = [] as Array<Float>;
         for (var ti = 0; ti < 60; ti++) {
-            var ta = (ti.toFloat() / 60.0) * TWO_PI - HALF_PI;
+            var ta = Math.toRadians((90 - ti * 6).toFloat());
             _tickCos.add(Math.cos(ta).toFloat());
             _tickSin.add(Math.sin(ta).toFloat());
         }
-        _highlightDrawable = new TileHighlightDrawable();
-
-        initDefaultComplications();
-        refreshAppSettings();
-        rebuildPaletteCache();
-        VesperLayout.fillScaled(_style, _screenW, _slotRects);
-    }
-
-    private function initDefaultComplications() as Void {
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            var defType = Cfg.DEFAULT_COMP_TYPES[i] as Complications.Type;
-            _slotCompIds[i] = new Complications.Id(defType);
-            _slotLbls[i] = ComplicationStore.defaultLabelForType(defType);
-            _slotIcons[i] = ComplicationStore.iconForType(defType);
-        }
-    }
-
-    private function rebuildPaletteCache() as Void {
-        _pureBlack = Cfg.isPureBlackStyle(_style) || (_colorTheme == Cfg.THEME_PURE_BLACK);
-
-        var preset = Cfg.themeColors(_colorTheme);
-        if (preset != null) {
-            _effAcc = preset[0];
-            _effSec = preset[1];
-            _effData = preset[2];
-        } else {
-            _effAcc = _acc;
-            _effSec = Cfg.harmonicSecondary(_acc);
-            _effData = _dataCol;
-        }
-
-        _accBright = Cfg.lerp(_effAcc, 0xFFFFFF, 0.42);
-        _accDim48 = Cfg.dim(_effAcc, 0.62);
-        _accDim28 = Cfg.dim(_effAcc, 0.40);
-        _secDim65 = Cfg.dim(_effSec, 0.72);
-        _secDim40 = Cfg.dim(_effSec, 0.48);
-        _secDim22 = Cfg.dim(_effSec, 0.28);
-        _dataDim34 = Cfg.dim(_effData, 0.42);
-        _lblCol = Cfg.lerp(Cfg.MUTED_LABEL, _effSec, 0.15);
-        _mutedDim65 = Cfg.dim(_lblCol, 0.82);
-        _mutedDim42 = Cfg.dim(_lblCol, 0.70);
-        _mutedDim24 = Cfg.dim(_lblCol, 0.42);
-        _lowDim25 = Cfg.dim(Cfg.LOW_BATT_RED, 0.35);
-
-        _panelCol = _pureBlack ? 0x000000 : Cfg.lerp(Cfg.TILE_BG, _effSec, 0.06);
-        _panelTop = _pureBlack ? 0x000000 : Cfg.lerp(0x19212E, _effAcc, 0.08);
-        _dialPlate = _pureBlack ? 0x000000 : Cfg.lerp(0x0E1624, _effAcc, 0.07);
-        _dialInner = _pureBlack ? 0x000000 : Cfg.lerp(0x131F31, _effSec, 0.08);
-        _bezelRim = _pureBlack ? 0x000000 : Cfg.lerp(0x31455E, _effSec, 0.34);
-        _blackTileBorder = Cfg.lerp(Cfg.dim(_effAcc, 0.72), _effSec, 0.28);
-    }
-
-    public function refreshAppSettings() as Void {
-        // RC-9: in edit mode never re-read Properties once loaded.
-        if (_editMode && _appSettingsLoaded) { return; }
-        var nColorTheme = Cfg.num("ColorTheme", Cfg.THEME_ON_WATCH);
-        var nTimeFormat = Cfg.num("TimeFormat", 0);
-        var nShowSeconds = Cfg.flag("ShowSeconds", true);
-        var nShowDate = Cfg.flag("ShowDate", true);
-        var nDateFormat = Cfg.num("DateFormat", 0);
-        var nAmbientGlow = Cfg.flag("AmbientGlow", true);
-        var nTileFrames = Cfg.flag("TileFrames", true);
-        var nCalGoal = Cfg.num("CalGoal", 2400);
-        var nHrMax = Cfg.num("HrMax", 190);
-        var nAodContent = Cfg.num("AodContent", 0);
-        var nBurnInShift = Cfg.flag("BurnInShift", true);
-        var changed = !_appSettingsLoaded
-            || nColorTheme != _colorTheme || nTimeFormat != _timeFormat
-            || nShowSeconds != _showSeconds || nShowDate != _showDate
-            || nDateFormat != _dateFormat || nAmbientGlow != _ambientGlow
-            || nTileFrames != _tileFrames || nCalGoal != _calGoal
-            || nHrMax != _hrMax || nAodContent != _aodContent || nBurnInShift != _burnInShift;
-        _colorTheme = nColorTheme;
-        _timeFormat = nTimeFormat;
-        _showSeconds = nShowSeconds;
-        _showDate = nShowDate;
-        _dateFormat = nDateFormat;
-        _ambientGlow = nAmbientGlow;
-        _tileFrames = nTileFrames;
-        _calGoal = nCalGoal;
-        _hrMax = nHrMax;
-        _aodContent = nAodContent;
-        _burnInShift = nBurnInShift;
-        _appSettingsLoaded = true;
-        if (changed) {
-            _lastTimeKey = -1;
-            _lastDateKey = -1;
-            _lastMetricSec = -1;
-            rebuildPaletteCache();
-            refreshAllComplications(false);
-        }
-    }
-
-    function onLayout(dc as Dc) as Void {
-        _screenW = dc.getWidth();
-        loadFonts(_screenW);
-
-        if (Toybox.Application has :WatchFaceConfig) {
-            var settings = WatchFaceConfig.getSettings(_configId);
-            if (settings == null && _configId != null) {
-                settings = WatchFaceConfig.getSettings(null);
-            }
-            if (settings != null) {
-                applyWatchFaceConfig(settings, null);
-            } else {
-                VesperLayout.fillScaled(_style, _screenW, _slotRects);
-                refreshAllComplications(false);
-            }
-        } else {
-            VesperLayout.fillScaled(_style, _screenW, _slotRects);
-            refreshAllComplications(false);
-        }
-
-        if (!_editMode) {
-            syncComplicationSubscriptions();
-        }
+        _iconPts3 = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _iconPts4 = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        _iconPts6 = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]];
+        refreshSettings();
     }
 
     function onShow() as Void {
         _visible = true;
-        refreshAppSettings();
-        if (!_editMode && !_subscribed) {
-            syncComplicationSubscriptions();
-        }
-        resetBarAnimation();
-        if (!_lowPower && !_editMode) {
+        refreshSettings();
+        if (!_lowPower && _dialStyle == 0) {
             startAnim();
         }
     }
@@ -339,41 +139,25 @@ class FaceView extends WatchUi.WatchFace {
     function onExitSleep() as Void {
         _lowPower = false;
         _lastSec = -1;
-        _lastTimeKey = -1;
-        _lastDateKey = -1;
-        _lastSecStrVal = -1;
-        _lastMetricSec = -1;
-        refreshAllComplications(true);
-        resetBarAnimation();
-        if (_visible && !_editMode) {
+        if (_visible && _dialStyle == 0) {
             startAnim();
         }
         WatchUi.requestUpdate();
     }
 
     function onAnimTick() as Void {
-        if (!_visible || _lowPower || _editMode) {
+        if (!_visible || _lowPower || _dialStyle != 0) {
             stopAnim();
             return;
-        }
-        if (_compDirty) {
-            _compDirty = false;
-            _lastCompReqMs = System.getTimer();
         }
         WatchUi.requestUpdate();
     }
 
     private function startAnim() as Void {
-        if (_timerRunning || !_visible || _lowPower || _editMode) {
-            return;
-        }
-        var nowMs = System.getTimer();
-        _animAnchorMs = nowMs;
-        _secAnchorMs = nowMs;
+        if (_timerRunning || !_visible || _lowPower || _dialStyle != 0) { return; }
+        _secAnchorMs = System.getTimer();
         _lastSec = -1;
-        if (_animTimer == null) {
-            _animTimer = new Timer.Timer();
-        }
+        if (_animTimer == null) { _animTimer = new Timer.Timer(); }
         _timerRunning = true;
         try {
             (_animTimer as Timer.Timer).start(method(:onAnimTick), ANIM_INTERVAL_MS, true);
@@ -383,1212 +167,702 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     public function stopAnim() as Void {
-        var wasRunning = _timerRunning;
+        var was = _timerRunning;
         _timerRunning = false;
-        if (wasRunning && _animTimer != null) {
+        if (was && _animTimer != null) {
             (_animTimer as Timer.Timer).stop();
         }
     }
 
-    public function cleanup() as Void {
-        stopAnim();
-        unsubscribeAllComplications();
-    }
-
-    private function resetBarAnimation() as Void {
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            _dispFracs[i] = 0.0;
-            _startFracs[i] = 0.0;
-        }
-        _barAnimStartMs = -1;
-        _barsAnimating = true;
-    }
-
-    public function setConfigId(id as WatchFaceConfig.Id?) as Void {
-        _configId = id;
-    }
-
-    public function setEditingSlot(slotId as Number) as Void {
-        _editingComplication = true;
-        _selectedSlotId = slotId;
-    }
-
-    // Applies WatchFaceConfig.Settings safely with null/invalid guards for every field.
-    // Full (committed) apply: diff-based palette/layout/slot refresh, one subscription sync.
-    public function applyWatchFaceConfig(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?) as Void {
-        applyWatchFaceConfigInternal(config, editedType, true);
-    }
-
-    // Preview apply while the editor is still uncommitted (RC-2): style/accent/data color
-    // and changed slots only; never unsubscribe/resubscribe, never a full refreshAll.
-    public function applyWatchFaceConfigPreview(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?) as Void {
-        applyWatchFaceConfigInternal(config, editedType, false);
-    }
-
-    private function applyWatchFaceConfigInternal(config as WatchFaceConfig.Settings, editedType as WatchUi.WatchFaceConfigType?, committed as Boolean) as Void {
-        var newStyle = Cfg.clampStyle(config.styleId);
-
-        var newAcc = Cfg.DEFAULT_ACCENT;
-        var accentObj = config.accentColor;
-        if (accentObj != null && accentObj.color != null) {
-            newAcc = Cfg.safeColor(accentObj.color as Number, Cfg.DEFAULT_ACCENT);
-        }
-
-        var newDataCol = Cfg.DEFAULT_DATA;
-        var dataObj = config.complicationColor;
-        if (dataObj != null && dataObj.color != null) {
-            newDataCol = Cfg.safeColor(dataObj.color as Number, Cfg.DEFAULT_DATA);
-        }
-
-        var styleChanged = (newStyle != _style);
-        var visualChanged = styleChanged || (newAcc != _acc) || (newDataCol != _dataCol);
-        _style = newStyle;
-        _acc = newAcc;
-        _dataCol = newDataCol;
-
-        if (visualChanged) {
-            rebuildPaletteCache();
-        }
-        if (styleChanged) {
-            VesperLayout.fillScaled(_style, _screenW, _slotRects);
-            for (var h = 0; h < Cfg.SLOT_COUNT; h++) {
-                _hlRefs[h] = null;
-                _hlRectKeys[h] = "";
-            }
-        }
-
-        var compsChanged = false;
-        var compSettings = config.complicationSettings;
-        if (compSettings != null) {
-            var count = compSettings.size();
-            for (var i = 0; i < count; i++) {
-                var item = compSettings[i];
-                var uid = item.uniqueIdentifier;
-                if (uid == null || uid < 1 || uid > Cfg.SLOT_COUNT) {
-                    continue;
-                }
-                var slotIdx = uid - 1;
-                var cid = item.complicationId;
-                if (cid == null) {
-                    cid = new Complications.Id(Cfg.DEFAULT_COMP_TYPES[slotIdx] as Complications.Type);
-                }
-                var prev = _slotCompIds[slotIdx];
-                if (prev == null || !prev.equals(cid)) {
-                    _slotCompIds[slotIdx] = cid;
-                    compsChanged = true;
-                    refreshSlot(slotIdx, false);
-                }
-            }
-        }
-        // Preview of the selected complication: refresh only that slot.
-        if (!committed && editedType == WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION
-            && _selectedSlotId >= 1 && _selectedSlotId <= Cfg.SLOT_COUNT) {
-            refreshSlot(_selectedSlotId - 1, false);
-        }
-
-        if (committed && compsChanged && !_editMode) {
-            syncComplicationSubscriptions();
-        }
-
-        _editingComplication = (editedType == WatchUi.WATCH_FACE_CONFIG_TYPE_COMPLICATION);
-        if (!_editingComplication) {
-            _selectedSlotId = -1;
-        }
-        if (visualChanged || compsChanged) {
-            WatchUi.requestUpdate();
+    public function refreshSettings() as Void {
+        _dialStyle = Cfg.num("DialStyle", 0);
+        _glow = Cfg.flag("Glow", true);
+        _showDate = Cfg.flag("ShowDate", true);
+        _showSeconds = Cfg.flag("ShowSeconds", true);
+        _showUnits = Cfg.flag("ShowUnits", true);
+        _widgetRing = Cfg.flag("WidgetRing", true);
+        _tickStyle = Cfg.num("TickStyle", 0);
+        _secStyle = Cfg.num("SecStyle", 0);
+        _topStyle = Cfg.num("TopStyle", 0);
+        _timeFormat = Cfg.num("TimeFormat", 0);
+        _dateFormat = Cfg.num("DateFormat", 0);
+        _aodContent = Cfg.num("AodContent", 0);
+        _burnInShift = Cfg.flag("BurnInShift", true);
+        _lowBattWarn = Cfg.flag("LowBatteryWarn", true);
+        _phoneAlert = Cfg.flag("PhoneAlert", true);
+        _timeBig = (Cfg.num("TimeSize", 0) == 1);
+        _labelScaleIdx = Cfg.num("LabelSize", 1);
+        _topScaleIdx = Cfg.num("TopTextSize", 1);
+        _labelScaleF = Cfg.scale("LabelSize");
+        _topScaleF = Cfg.scale("TopTextSize");
+        _arcScaleF = Cfg.arcScale();
+        _bgColor = Cfg.background();
+        _colTop = Cfg.color("TopColor");
+        _colRight = Cfg.color("RightColor");
+        _colLeft1 = Cfg.color("Left1Color");
+        _colLeft2 = Cfg.color("Left2Color");
+        _colLeft3 = Cfg.color("Left3Color");
+        _colBottom = Cfg.color("BottomColor");
+        _colW1 = Cfg.color("W1Color");
+        _colW2 = Cfg.color("W2Color");
+        _colW3 = Cfg.color("W3Color");
+        _colTime = Cfg.color("TimeColor");
+        _colDate = Cfg.dateTint(Cfg.color("DateColor"));
+        _colTick = Cfg.color("TickColor");
+        _colTickHi = Cfg.dim(Cfg.lerp(_colTick, 0xFFFFFF, 0.25), 0.72);
+        _colSec = Cfg.color("SecColor");
+        _topField = Cfg.num("TopField", 0);
+        _rightField = Cfg.num("RightField", 0);
+        _bottomField = Cfg.num("BottomField", 0);
+        _gaugeFields = [_topField, _rightField, Cfg.num("Left1Field", 0), Cfg.num("Left2Field", 0), Cfg.num("Left3Field", 0), _bottomField];
+        _gaugeCols = [_colTop, _colRight, _colLeft1, _colLeft2, _colLeft3, _colBottom];
+        _wFields = [Cfg.num("W1Field", 0), Cfg.num("W2Field", 0), Cfg.num("W3Field", 0)];
+        _wCols = [_colW1, _colW2, _colW3];
+        _clockMinKey = -1;
+        _sideKey = "";
+        if (_dialStyle == 0 && _visible && !_lowPower) {
+            startAnim();
+        } else {
+            stopAnim();
         }
     }
 
-    public function endComplicationEditing() as Void {
-        _editingComplication = false;
-        _selectedSlotId = -1;
-        WatchUi.requestUpdate();
-    }
-
-    // Single tile-font decision shared by drawTile() and the editor highlight (RC-7):
-    // compact when len>=6, or len>=5 in narrow/capsule tiles, or len>=4 in very narrow tiles.
-    private function tileUseCompact(val as String, w as Number, variant as Number) as Boolean {
-        var isNarrow = (w <= (94 * _screenW / 454));
-        var isVeryNarrow = (w <= (76 * _screenW / 454));
-        return ((val.length() >= 5 && (isNarrow || variant == 1)) ||
-                (val.length() >= 4 && isVeryNarrow) ||
-                val.length() >= 6);
-    }
-
-    private function chooseTileFonts(val as String, w as Number, variant as Number) as Array<FontType> {
-        var useCompact = tileUseCompact(val, w, variant);
-        var vf = useCompact
-            ? pick(_tileValCompactFont, Graphics.FONT_XTINY)
-            : pick(_tileValFont, Graphics.FONT_SMALL);
-        var lf = pick(_tileLblFont, Graphics.FONT_XTINY);
-        return [vf, lf];
-    }
-
-    private function rectKeyOf(rect as Array<Number>) as String {
-        return rect[0].toString() + "," + rect[1].toString() + "," + rect[2].toString() + ","
-            + rect[3].toString() + "," + rect[4].toString() + "," + rect[5].toString();
-    }
-
-    // Native Watch Face Editor: returns highlight drawable + bounding box for a complication slot.
-    // Cache-only (RC-1): never requests an update; refreshes the slot only when its cid changed.
-    public function getHighlightDrawableRef(complication as WatchFaceConfig.ComplicationRef) as WatchUi.ComplicationDrawableRef or Null {
-        var uid = complication.uniqueIdentifier;
-        if (uid == null || uid < 1 || uid > Cfg.SLOT_COUNT) {
-            return null;
-        }
-        var slotIdx = uid - 1;
-        var cid = complication.complicationId;
-        if (cid != null) {
-            var prev = _slotCompIds[slotIdx];
-            if (prev == null || !prev.equals(cid)) {
-                _slotCompIds[slotIdx] = cid;
-                refreshSlot(slotIdx, false);
-            }
-        }
-
-        _editingComplication = true;
-        _selectedSlotId = uid;
-
-        var rect = _slotRects[slotIdx];
-        var val = _slotVals[slotIdx];
-        var lbl = _slotLbls[slotIdx];
-        var frac = _slotFracs[slotIdx];
-        var fonts = chooseTileFonts(val, rect[2], rect[5]);
-        var vf = fonts[0];
-        var lf = fonts[1];
-        var valCol = _slotLowBatt[slotIdx] ? Cfg.LOW_BATT_RED : _effData;
-
-        _highlightDrawable.configure(rect, val, lbl, frac, _effAcc, _effSec, valCol, _pureBlack, vf, lf);
-
-        var key = rectKeyOf(rect);
-        var cached = _hlRefs[slotIdx];
-        if (cached != null && _hlRectKeys[slotIdx].equals(key)) {
-            return cached;
-        }
-        var refr = new WatchUi.ComplicationDrawableRef({
-            :drawable => _highlightDrawable,
-            :boundingBox => _highlightDrawable.getBoundingBox()
-        });
-        _hlRefs[slotIdx] = refr;
-        _hlRectKeys[slotIdx] = key;
-        return refr;
-    }
-
-    // Returns 1..6 if (x, y) lies within a tile in the active style, otherwise null.
-    public function hitTestSlot(x as Number, y as Number) as Number? {
-        return VesperLayout.hitTest(_slotRects, x, y);
-    }
-
-    // Returns active Complications.Id at screen coordinates (x, y), or null.
-    public function getComplicationIdAt(x as Number, y as Number) as Complications.Id? {
-        var slotId = VesperLayout.hitTest(_slotRects, x, y);
-        if (slotId == null || slotId < 1 || slotId > Cfg.SLOT_COUNT) {
-            return null;
-        }
-        return _slotCompIds[slotId - 1];
-    }
-
-    public function getStyle() as Number {
-        return _style;
-    }
-
-    public function getAccentColor() as Number {
-        return _effAcc;
-    }
-
-    public function getSecondaryColor() as Number {
-        return _effSec;
-    }
-
-    public function getDataColor() as Number {
-        return _effData;
-    }
-
-    public function isPureBlackMode() as Boolean {
-        return _pureBlack;
-    }
-
-    // RC-3: diff-based subscription sync. Signature = ordered unique active IDs;
-    // unchanged signature is a no-op. Only removed IDs unsubscribe, only new IDs subscribe.
-    public function syncComplicationSubscriptions() as Void {
-        if (!(Toybox has :Complications)) { return; }
-        var desired = [] as Array<Complications.Id>;
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            var cid = _slotCompIds[i];
-            if (cid == null) { continue; }
-            var dup = false;
-            for (var j = 0; j < desired.size(); j++) {
-                if (desired[j].equals(cid)) {
-                    dup = true;
-                    break;
-                }
-            }
-            if (!dup) {
-                desired.add(cid);
-            }
-        }
-        var same = _subscribed && (desired.size() == _subscribedIds.size());
-        if (same) {
-            for (var k = 0; k < desired.size(); k++) {
-                if (!_subscribedIds[k].equals(desired[k])) {
-                    same = false;
-                    break;
-                }
-            }
-        }
-        if (same) { return; }
-        try {
-            if (_compCb == null) {
-                _compCb = method(:onComplicationChanged);
-            }
-            Complications.registerComplicationChangeCallback(_compCb);
-            for (var o = 0; o < _subscribedIds.size(); o++) {
-                var oldId = _subscribedIds[o];
-                var kept = false;
-                for (var p = 0; p < desired.size(); p++) {
-                    if (desired[p].equals(oldId)) {
-                        kept = true;
-                        break;
-                    }
-                }
-                if (!kept) {
-                    try {
-                        if (Complications has :unsubscribeFromUpdates) {
-                            Complications.unsubscribeFromUpdates(oldId);
-                        }
-                    } catch (e) {
-                        // Gracefully skip unavailable complications
-                    }
-                }
-            }
-            for (var n = 0; n < desired.size(); n++) {
-                var newId = desired[n];
-                var already = false;
-                for (var q = 0; q < _subscribedIds.size(); q++) {
-                    if (_subscribedIds[q].equals(newId)) {
-                        already = true;
-                        break;
-                    }
-                }
-                if (!already) {
-                    try {
-                        Complications.subscribeToUpdates(newId);
-                    } catch (e) {
-                        // Gracefully skip unavailable complications
-                    }
-                }
-            }
-            _subscribedIds = desired;
-            _subscribed = true;
-        } catch (e) {
-            _subscribed = false;
-        }
-    }
-
-    private function unsubscribeAllComplications() as Void {
-        if (!(Toybox has :Complications)) { return; }
-        try {
-            if (Complications has :unsubscribeFromAllUpdates) {
-                Complications.unsubscribeFromAllUpdates();
-            }
-            Complications.registerComplicationChangeCallback(null);
-        } catch (e) {
-            // Safe cleanup
-        }
-        _subscribedIds = [] as Array<Complications.Id>;
-        _subscribed = false;
-    }
-
-    // RC-10: coalesce bursts - at most one requestUpdate per 50 ms, no bar animation in edit/low-power.
-    public function onComplicationChanged(id as Complications.Id) as Void {
-        var updated = false;
-        var animate = (!_editMode && !_lowPower);
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            var cid = _slotCompIds[i];
-            if (cid != null && cid.equals(id)) {
-                refreshSlot(i, animate);
-                updated = true;
-            }
-        }
-        if (updated) {
-            _compDirty = true;
-            flushCompDirty(System.getTimer());
-        }
-    }
-
-    private function flushCompDirty(nowMs as Number) as Void {
-        if (!_compDirty || !_visible || _lowPower) { return; }
-        if (nowMs - _lastCompReqMs < 50) { return; }
-        _compDirty = false;
-        _lastCompReqMs = nowMs;
-        WatchUi.requestUpdate();
-    }
-
-    private function refreshAllComplications(animateBars as Boolean) as Void {
-        ComplicationStore.beginRefresh();
-        var is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-        _is24 = is24;
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            refreshSlot(i, animateBars);
-        }
-    }
-
-    private function refreshSlot(slotIdx as Number, animateBars as Boolean) as Void {
-        if (slotIdx < 0 || slotIdx >= Cfg.SLOT_COUNT) { return; }
-        var cid = _slotCompIds[slotIdx];
-        var res = ComplicationStore.readLive(cid, _is24, _calGoal, _hrMax);
-        _slotVals[slotIdx] = res[0] as String;
-        _slotLbls[slotIdx] = res[1] as String;
-        var newFrac = res[2] as Float;
-        var prevFrac = _slotFracs[slotIdx];
-        _slotFracs[slotIdx] = newFrac;
-        _slotLowBatt[slotIdx] = res[3] as Boolean;
-        _slotIcons[slotIdx] = res[4] as Number;
-
-        if (!animateBars || _editMode || _lowPower) {
-            _dispFracs[slotIdx] = (newFrac >= 0.0) ? newFrac : 0.0;
-            _startFracs[slotIdx] = _dispFracs[slotIdx];
-        } else if (newFrac >= 0.0) {
-            var diff = newFrac - prevFrac;
-            if (diff < 0.0) { diff = -diff; }
-            if (_barAnimStartMs < 0 || diff > 0.005) {
-                for (var k = 0; k < Cfg.SLOT_COUNT; k++) {
-                    _startFracs[k] = _dispFracs[k];
-                }
-                _barAnimStartMs = System.getTimer();
-                _barsAnimating = true;
-            }
-        }
-    }
-
-    private function stepBarEasing(nowMs as Number) as Void {
-        if (_editMode || !_barsAnimating || _barAnimStartMs < 0) {
-            for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-                _dispFracs[i] = (_slotFracs[i] >= 0.0) ? _slotFracs[i] : 0.0;
-            }
-            _barsAnimating = false;
-            return;
-        }
-        var elapsed = nowMs - _barAnimStartMs;
-        if (elapsed < 0 || elapsed >= BAR_ANIM_MS) {
-            for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-                _dispFracs[i] = (_slotFracs[i] >= 0.0) ? _slotFracs[i] : 0.0;
-            }
-            _barsAnimating = false;
-            return;
-        }
-        var p = elapsed.toFloat() / BAR_ANIM_MS.toFloat();
-        var inv = 1.0 - p;
-        // Damped-spring ease-out with slight overshoot (VU needle ballistics).
-        var ease = 1.0 - 2.70158 * inv * inv * inv + 1.70158 * inv * inv;
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            var tgt = (_slotFracs[i] >= 0.0) ? _slotFracs[i] : 0.0;
-            _dispFracs[i] = _startFracs[i] + (tgt - _startFracs[i]) * ease;
-        }
-    }
-
-    // RC-7: cached text widths. kind 0 = value, 1 = label, 2 = compact value.
-    private function textWidthCached(dc as Dc, slotIdx as Number, kind as Number, txt as String, f as FontType) as Number {
-        var idx = slotIdx * 3 + kind;
-        if (_txtWCacheVals[idx] >= 0 && _txtWCacheFontW[idx] == _fontW && _txtWCache[idx].equals(txt)) {
-            return _txtWCacheVals[idx];
-        }
-        var w = dc.getTextWidthInPixels(txt, f);
-        _txtWCache[idx] = txt;
-        _txtWCacheFontW[idx] = _fontW;
-        _txtWCacheVals[idx] = w;
-        return w;
-    }
-
-    private function timeTextWidths(dc as Dc, hf as FontType, tag as Number) as Array<Number> {
-        var key = _lastTimeKey + _fontW * 10000 + tag * 10000000;
-        if (_timeWKeys[tag] == key && _timeWHH[tag] >= 0) {
-            return [_timeWHH[tag], _timeWMM[tag]];
-        }
-        var hhW = dc.getTextWidthInPixels(_hhStr, hf);
-        var mmW = dc.getTextWidthInPixels(_mmStr, hf);
-        _timeWHH[tag] = hhW;
-        _timeWMM[tag] = mmW;
-        _timeWKeys[tag] = key;
-        return [hhW, mmW];
-    }
-
-    private function dateTextWidth(dc as Dc, df as FontType) as Number {
-        var key = _lastDateKey + _fontW * 10000;
-        if (_dateWKey == key && _dateWCache >= 0) {
-            return _dateWCache;
-        }
-        var w = dc.getTextWidthInPixels(_dateText, df);
-        _dateWCache = w;
-        _dateWKey = key;
-        return w;
-    }
+    // ---- fonts -------------------------------------------------------------
 
     private function loadFonts(w as Number) as Void {
-        if (w == _fontW) { return; }
-        _fontW = w;
+        var key = w * 100 + _labelScaleIdx * 10 + _topScaleIdx;
+        if (key == _fontKey) { return; }
+        _fontKey = key;
         if (!(Graphics has :getVectorFont)) { return; }
-        _heroTimeFont = vfont(true, Cfg.FONT_HERO_TIME, w);
-        _minTimeFont = vfont(true, Cfg.FONT_MIN_TIME, w);
-        _insetTimeFont = vfont(true, Cfg.FONT_INSET_TIME, w);
-        _secFont = vfont(true, Cfg.FONT_SEC, w);
-        _dateFont = vfont(true, Cfg.FONT_DATE, w);
-        _tileValFont = vfont(true, Cfg.FONT_TILE_VAL, w);
-        _tileValCompactFont = vfont(true, Cfg.FONT_TILE_VAL_COMPACT, w);
-        _tileLblFont = vfont(true, Cfg.FONT_TILE_LBL, w);
-        _aodTimeFont = vfont(true, Cfg.FONT_AOD_TIME, w);
+        var ls = _labelScaleF;
+        var ts = _topScaleF;
+        _arcFont = vfont(true, 19 * ls, w);
+        _widValFont = vfont(true, 23 * ls, w);
+        _widLblFont = vfont(true, 16.5 * ls, w);
+        _dateFont = vfont(true, 24 * ls, w);
+        _topValFont = vfont(true, 34 * ts, w);
+        _topLblFont = vfont(true, 17 * ts, w);
     }
 
+    // Roboto Condensed vector font; size is in pixels on the 454px screen.
     private function vfont(bold as Boolean, size as Float, w as Number) as VectorFont? {
         var faces = bold ? ["RobotoCondensedBold", "RobotoCondensedRegular", "RobotoRegular"]
                          : ["RobotoCondensedRegular", "RobotoCondensedBold", "RobotoRegular"];
-        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454.0).toNumber() });
+        return Graphics.getVectorFont({ :face => faces, :size => (size * w / 454).toNumber() });
     }
 
+    // Vector font when available, otherwise the given system font.
     private function pick(v as VectorFont?, fallback as FontType) as FontType {
         return (v != null) ? v : fallback;
     }
 
-    private function updateClockStrings(ct as System.ClockTime) as Void {
-        var timeKey = ct.hour * 60 + ct.min;
-        if (timeKey != _lastTimeKey) {
-            _lastTimeKey = timeKey;
-            _is24 = (_timeFormat == 0) ? System.getDeviceSettings().is24Hour : (_timeFormat == 2);
-            var h = ct.hour;
-            if (!_is24) {
-                h = h % 12;
-                if (h == 0) { h = 12; }
-            }
-            _hhStr = _is24 ? h.format("%02d") : h.format("%d");
-            _mmStr = ct.min.format("%02d");
-            _timeStr = _hhStr + ":" + _mmStr;
-        }
-        if (ct.sec != _lastSecStrVal) {
-            _lastSecStrVal = ct.sec;
-            _secStr = ct.sec.format("%02d");
-        }
-        var dateKey = timeKey;
-        if (dateKey != _lastDateKey) {
-            _lastDateKey = dateKey;
-            if (_showDate) {
-                _dateText = ComplicationStore.dateLabel(_dateFormat);
-            }
-        }
-    }
+    // ---- main face ---------------------------------------------------------
 
     function onUpdate(dc as Dc) as Void {
         var w = dc.getWidth();
         var cx = w / 2;
         var cy = dc.getHeight() / 2;
-        var s = w.toFloat() / 454.0;
-        if (w != _screenW) {
-            _screenW = w;
-            VesperLayout.fillScaled(_style, _screenW, _slotRects);
-        }
+        var s = w / 454.0;
         loadFonts(w);
+        Metrics.beginRefresh();
 
         var ct = System.getClockTime();
-        updateClockStrings(ct);
+        var minKey = ct.hour * 60 + ct.min;
+        if (minKey != _clockMinKey) {
+            _clockMinKey = minKey;
+            _is24 = (_timeFormat == 0) ? Metrics.is24Hour() : (_timeFormat == 2);
+            if (_showDate) { _dateStrCache = buildDateString(); }
+        }
 
-        if (_lowPower && !_editMode) {
+        if (_lowPower) {
             stopAnim();
-            dc.setColor(WHITE, BLACK);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
             if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
-            drawAlwaysOn(dc, cx, cy, s, ct);
+            drawLowPower(dc, cx, cy, s);
             return;
         }
+        if (_dialStyle == 0) {
+            if (_visible && !_timerRunning) { startAnim(); }
+        } else {
+            stopAnim();
+        }
+        dc.setColor(Graphics.COLOR_WHITE, _bgColor);
+        dc.clear();
+        if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
 
         var nowMs = System.getTimer();
-        if (!_editMode && ct.sec != _lastMetricSec) {
-            _lastMetricSec = ct.sec;
-            refreshAllComplications(true);
-        }
-        if (!_editMode) {
-            stepBarEasing(nowMs);
-        }
-
         if (ct.sec != _lastSec) {
             _lastSec = ct.sec;
             _secAnchorMs = nowMs;
         }
-        var subMs = _editMode ? 0 : (nowMs - _secAnchorMs);
-        if (subMs < 0 || subMs > 1200) {
-            _secAnchorMs = nowMs;
-            subMs = 0;
-        }
+        var subMs = nowMs - _secAnchorMs;
+        if (subMs < 0 || subMs > 1200) { subMs = 0; }
         var smoothSec = ct.sec.toFloat() + (subMs.toFloat() / 1000.0);
 
-        var animMs = nowMs - _animAnchorMs;
-        if (animMs < 0) {
-            _animAnchorMs = nowMs;
-            animMs = 0;
-        }
-        var breath = _editMode ? 0.5 : (0.5 - 0.5 * Math.cos(((animMs % 3200).toFloat() / 3200.0) * TWO_PI)).toFloat();
-        var secPulse = 0.0;
-        if (!_editMode && subMs < 600) {
-            var sp = subMs.toFloat() / 600.0;
-            var inv = 1.0 - sp;
-            secPulse = inv * inv;
-        }
+        drawTicks(dc, cx, cy, s, ct.sec);
 
-        dc.setColor(WHITE, BLACK);
-        dc.clear();
-        if (dc has :setAntiAlias) { dc.setAntiAlias(true); }
+        var aw = _arcScaleF;
+        if (_topStyle != 1) { gauge(dc, cx, cy, s, _gaugeFields[0], _gaugeCols[0], 200, 135, 90, true, 10 * aw); }
+        gauge(dc, cx, cy, s, _gaugeFields[1], _gaugeCols[1], 200, -30, 60, false, 10 * aw);
+        gauge(dc, cx, cy, s, _gaugeFields[2], _gaugeCols[2], 200, 210, 60, true, 8 * aw);
+        gauge(dc, cx, cy, s, _gaugeFields[3], _gaugeCols[3], 186, 210, 60, true, 8 * aw);
+        gauge(dc, cx, cy, s, _gaugeFields[4], _gaugeCols[4], 172, 210, 60, true, 8 * aw);
+        gauge(dc, cx, cy, s, _gaugeFields[5], _gaugeCols[5], 200, 220, 100, false, 10 * aw);
 
-        var baseStyle = Cfg.baseLayoutStyle(_style);
-        if (baseStyle == Cfg.STYLE_DIGITAL) {
-            drawStyleDigital(dc, cx, cy, s, smoothSec, breath, secPulse);
-        } else if (baseStyle == Cfg.STYLE_DRESS) {
-            drawStyleDress(dc, cx, cy, s, ct, smoothSec, breath);
-        } else if (baseStyle == Cfg.STYLE_MINIMAL) {
-            drawStyleMinimal(dc, cx, cy, s, smoothSec, breath, secPulse);
+        if (_topStyle != 2) { drawTopText(dc, cx, s); }
+        if (Metrics.charging()) {
+            drawChargeBadge(dc, cx, (50 * s).toNumber(), s);
+        } else if (_phoneAlert && !Metrics.phoneConnected()) {
+            drawPhoneBadge(dc, cx, (50 * s).toNumber(), s);
+        }
+        drawSideText(dc, cx, cy, s);
+
+        if (_dialStyle == 0) {
+            // Draw inner analog ring & ticks BEFORE lower widgets so widgets sit cleanly on top
+            if (_showDate) {
+                dc.setColor(_colDate, CLEAR);
+                dc.drawText(cx, (148 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStrCache, JUST);
+            }
+            drawAnalogRing(dc, cx, cy, s);
+            var wyA = cy + (82 * s).toNumber();
+            var wrA = (41 * s).toNumber();
+            var wdxA = (94 * s).toNumber();
+            drawWidget(dc, cx - wdxA, wyA, wrA, s, 0);
+            drawWidget(dc, cx, wyA, wrA, s, 1);
+            drawWidget(dc, cx + wdxA, wyA, wrA, s, 2);
+
+            drawAnalogHands(dc, cx, cy, s, ct, smoothSec, false);
         } else {
-            drawStyleHybrid(dc, cx, cy, s, ct, smoothSec, breath, secPulse);
+            if (_showDate) {
+                dc.setColor(_colDate, CLEAR);
+                dc.drawText(cx, (138 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStrCache, JUST);
+            }
+            drawTime(dc, cx, cy, s, ct, _colTime,
+                _timeBig ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, 0, 0);
+
+            var wy = cy + (88 * s).toNumber();
+            var wr = (46 * s).toNumber();
+            var wdx = (104 * s).toNumber();
+            drawWidget(dc, cx - wdx, wy, wr, s, 0);
+            drawWidget(dc, cx, wy, wr, s, 1);
+            drawWidget(dc, cx + wdx, wy, wr, s, 2);
         }
     }
 
-    // ==================== SHARED VESPER PRIMITIVES ====================
-    private function drawVesperHand(dc as Dc, cx as Number, cy as Number, ang as Float, len as Float, tail as Float, hwBase as Float, hwTip as Float, col as Number, glowCol as Number) as Void {
-        var ca = Math.cos(ang).toFloat();
-        var sa = Math.sin(ang).toFloat();
+    private function drawSkeletonHand(dc as Dc, cx as Number, cy as Number, angRad as Float,
+                                      len as Float, tail as Float, hwBase as Float, hwTip as Float,
+                                      col as Number, innerCol as Number, glow as Boolean) as Void {
+        var ca = Math.cos(angRad).toFloat();
+        var sa = Math.sin(angRad).toFloat();
         var pxv = -sa;
         var pyv = ca;
-        var p0 = _handPts[0]; p0[0] = cx.toFloat() - ca * tail + pxv * hwBase; p0[1] = cy.toFloat() - sa * tail + pyv * hwBase;
-        var p1 = _handPts[1]; p1[0] = cx.toFloat() + ca * len + pxv * hwTip; p1[1] = cy.toFloat() + sa * len + pyv * hwTip;
-        var p2 = _handPts[2]; p2[0] = cx.toFloat() + ca * len - pxv * hwTip; p2[1] = cy.toFloat() + sa * len - pyv * hwTip;
-        var p3 = _handPts[3]; p3[0] = cx.toFloat() - ca * tail - pxv * hwBase; p3[1] = cy.toFloat() - sa * tail - pyv * hwBase;
-        if (glowCol != 0) {
-            dc.setPenWidth((9 * 1.0).toNumber());
-            dc.setColor(glowCol, CLEAR);
-            dc.drawLine((cx.toFloat() - ca * tail).toNumber(), (cy.toFloat() - sa * tail).toNumber(),
-                        (cx.toFloat() + ca * len).toNumber(), (cy.toFloat() + sa * len).toNumber());
+        var bx = cx.toFloat() - ca * tail;
+        var by = cy.toFloat() - sa * tail;
+        var tx = cx.toFloat() + ca * len;
+        var ty = cy.toFloat() + sa * len;
+        var p0 = _handPoly[0]; p0[0] = bx + pxv * hwBase; p0[1] = by + pyv * hwBase;
+        var p1 = _handPoly[1]; p1[0] = tx + pxv * hwTip;  p1[1] = ty + pyv * hwTip;
+        var p2 = _handPoly[2]; p2[0] = tx - pxv * hwTip;  p2[1] = ty - pyv * hwTip;
+        var p3 = _handPoly[3]; p3[0] = bx - pxv * hwBase; p3[1] = by - pyv * hwBase;
+        if (glow) {
+            dc.setPenWidth(8);
+            dc.setColor(Cfg.dim(col, 0.16), CLEAR);
+            dc.drawLine(bx.toNumber(), by.toNumber(), tx.toNumber(), ty.toNumber());
         }
         dc.setColor(col, CLEAR);
-        dc.fillPolygon(_handPts as Array<Point2D>);
+        dc.fillPolygon(_handPoly as Array<Point2D>);
+        // Luminous skeleton slot along mid-shaft
+        var s0x = (cx.toFloat() + ca * (len * 0.22)).toNumber();
+        var s0y = (cy.toFloat() + sa * (len * 0.22)).toNumber();
+        var s1x = (cx.toFloat() + ca * (len * 0.78)).toNumber();
+        var s1y = (cy.toFloat() + sa * (len * 0.78)).toNumber();
+        dc.setPenWidth((hwBase * 0.65).toNumber() < 2 ? 2 : (hwBase * 0.65).toNumber());
+        dc.setColor(innerCol, CLEAR);
+        dc.drawLine(s0x, s0y, s1x, s1y);
     }
 
-    private function drawBaton(dc as Dc, cx as Number, cy as Number, ang as Float, rIn as Float, rOut as Float, hw as Float, col as Number) as Void {
-        var ca = Math.cos(ang).toFloat();
-        var sa = Math.sin(ang).toFloat();
-        var pxv = -sa;
-        var pyv = ca;
-        var p0 = _batonPts[0]; p0[0] = cx.toFloat() + ca * rIn + pxv * hw; p0[1] = cy.toFloat() + sa * rIn + pyv * hw;
-        var p1 = _batonPts[1]; p1[0] = cx.toFloat() + ca * rOut + pxv * hw; p1[1] = cy.toFloat() + sa * rOut + pyv * hw;
-        var p2 = _batonPts[2]; p2[0] = cx.toFloat() + ca * rOut - pxv * hw; p2[1] = cy.toFloat() + sa * rOut - pyv * hw;
-        var p3 = _batonPts[3]; p3[0] = cx.toFloat() + ca * rIn - pxv * hw; p3[1] = cy.toFloat() + sa * rIn - pyv * hw;
-        dc.setColor(col, CLEAR);
-        dc.fillPolygon(_batonPts as Array<Point2D>);
-    }
-
-    private function drawOuterTicks(dc as Dc, cx as Number, cy as Number, s as Float, breath as Float) as Void {
-        var rOut = 224.0 * s;
-        if (!_pureBlack) {
-            dc.setPenWidth(1);
-            dc.setColor(_bezelRim, CLEAR);
-            dc.drawCircle(cx, cy, rOut.toNumber());
-            dc.setColor(_mutedDim24, CLEAR);
-            dc.drawCircle(cx, cy, (214 * s).toNumber());
-        }
-        for (var i = 0; i < 60; i++) {
-            var ca = _tickCos[i];
-            var sa = _tickSin[i];
-            if (i % 5 == 0) {
-                var cardinal = (i % 15 == 0);
-                var col = (i == 0) ? Cfg.lerp(_effAcc, 0xFFFFFF, 0.35 * breath) : (cardinal ? _effAcc : _secDim65);
-                drawBaton(dc, cx, cy, (i.toFloat() / 60.0) * TWO_PI - HALF_PI, rOut - (cardinal ? 10.5 : 8.5) * s, rOut - 1.5 * s, (cardinal ? 1.9 : 1.2) * s, col);
-            } else {
-                dc.setPenWidth(1);
-                dc.setColor(_mutedDim24, CLEAR);
-                dc.drawLine((cx.toFloat() + ca * (rOut - 4.5 * s)).toNumber(), (cy.toFloat() + sa * (rOut - 4.5 * s)).toNumber(),
-                            (cx.toFloat() + ca * (rOut - 1.0 * s)).toNumber(), (cy.toFloat() + sa * (rOut - 1.0 * s)).toNumber());
-            }
-        }
-    }
-
-    private function drawDateEyebrow(dc as Dc, cx as Number, y as Number, s as Float) as Void {
-        var df = pick(_dateFont, Graphics.FONT_XTINY);
-        dc.setColor(_pureBlack ? _effData : _lblCol, CLEAR);
-        dc.drawText(cx, y, df, _dateText, JUST);
-        var tw = dateTextWidth(dc, df);
-        var gap = (10 * s).toNumber();
-        var dash = (14 * s).toNumber();
+    private function drawAnalogRing(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
+        var timeCol = _colTime;
         dc.setPenWidth(1);
-        dc.setColor(_accDim48, CLEAR);
-        dc.drawLine(cx - tw / 2 - gap - dash, y, cx - tw / 2 - gap, y);
-        dc.drawLine(cx + tw / 2 + gap, y, cx + tw / 2 + gap + dash, y);
+        dc.setColor(Cfg.dim(_colTick, 0.55), CLEAR);
+        dc.drawCircle(cx, cy, (148 * s).toNumber());
+        for (var h = 0; h < 12; h++) {
+            if (h == 0 && _topStyle != 2) { continue; } // keep top battery readout clear
+            var ca = _tickCos[h * 5];
+            var sa = _tickSin[h * 5];
+            var hIn = (h % 3 == 0 ? 128.0 : 137.0) * s;
+            var hOut = 148.0 * s;
+            dc.setPenWidth(((h % 3 == 0 ? 3 : 2) * s).toNumber() < 1 ? 1 : ((h % 3 == 0 ? 3 : 2) * s).toNumber());
+            dc.setColor(h % 3 == 0 ? Cfg.dim(timeCol, 0.85) : Cfg.dim(_colTick, 0.72), CLEAR);
+            dc.drawLine(
+                (cx.toFloat() + ca * hIn).toNumber(),
+                (cy.toFloat() - sa * hIn).toNumber(),
+                (cx.toFloat() + ca * hOut).toNumber(),
+                (cy.toFloat() - sa * hOut).toNumber()
+            );
+        }
     }
 
-    private function drawSecondDot(dc as Dc, cx as Number, cy as Number, r as Float, smoothSec as Float, s as Float) as Void {
-        if (!_showSeconds || _editMode) { return; }
-        var ang = (smoothSec / 60.0) * TWO_PI - HALF_PI;
-        var ca = Math.cos(ang).toFloat();
-        var sa = Math.sin(ang).toFloat();
-        var pxp = (cx.toFloat() + ca * r * s).toNumber();
-        var pyp = (cy.toFloat() + sa * r * s).toNumber();
-        dc.setColor(_effAcc, CLEAR);
-        dc.fillCircle(pxp, pyp, (4 * s).toNumber() < 3 ? 3 : (4 * s).toNumber());
-        dc.setColor(0xFFFFFF, CLEAR);
-        dc.fillCircle(pxp, pyp, (2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-    }
+    private function drawAnalogHands(dc as Dc, cx as Number, cy as Number, s as Float,
+                                     ct as System.ClockTime, smoothSec as Float, aod as Boolean) as Void {
+        var bgCol = aod ? 0x000000 : _bgColor;
+        var timeCol = aod ? Cfg.dim(_colTime, 0.55) : _colTime;
+        var topCol = aod ? Cfg.dim(_colTop, 0.45) : _colTop;
+        var secCol = _colSec;
+        var doGlow = _glow && !aod;
 
-    // ==================== STYLE 1/5: HYBRID ANALOG ====================
-    private function drawStyleHybrid(dc as Dc, cx as Number, cy as Number, s as Float,
-                                     ct as System.ClockTime, smoothSec as Float, breath as Float, secPulse as Float) as Void {
-        drawOuterTicks(dc, cx, cy, s, breath);
-        drawAllTiles(dc, s);
-
-        var dcy = (198 * s).toNumber();
-        var rDial = 86.0 * s;
-        if (!_pureBlack) {
-            dc.setColor(0x04070B, CLEAR);
-            dc.fillCircle(cx, dcy, (rDial + 5.0 * s).toNumber());
-            dc.setColor(_dialPlate, CLEAR);
-            dc.fillCircle(cx, dcy, rDial.toNumber());
-            dc.setColor(_dialInner, CLEAR);
-            dc.fillCircle(cx, dcy, (rDial * 0.72).toNumber());
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_accDim48, CLEAR);
-            dc.drawCircle(cx, dcy, rDial.toNumber());
-            dc.setPenWidth(1);
-            dc.setColor(_secDim40, CLEAR);
-            dc.drawCircle(cx, dcy, (rDial - 5.0 * s).toNumber());
-        } else {
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_blackTileBorder, CLEAR);
-            dc.drawCircle(cx, dcy, rDial.toNumber());
-            dc.setPenWidth(1);
-            dc.setColor(_accDim28, CLEAR);
-            dc.drawCircle(cx, dcy, (rDial - 5.0 * s).toNumber());
-        }
-        // hour batons inside the dial
-        for (var i = 0; i < 12; i++) {
-            var ca = _tickCos[i * 5];
-            var sa = _tickSin[i * 5];
-            var cardinal = (i % 3 == 0);
-            dc.setPenWidth(cardinal ? ((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber()) : 1);
-            dc.setColor(cardinal ? _effAcc : _mutedDim65, CLEAR);
-            dc.drawLine((cx.toFloat() + ca * (rDial - (cardinal ? 13.0 : 8.5) * s)).toNumber(), (dcy.toFloat() + sa * (rDial - (cardinal ? 13.0 : 8.5) * s)).toNumber(),
-                        (cx.toFloat() + ca * (rDial - 3.0 * s)).toNumber(), (dcy.toFloat() + sa * (rDial - 3.0 * s)).toNumber());
-        }
-        // digital inset pill
-        var insetY = dcy + (32 * s).toNumber();
-        var pillW = (98 * s).toNumber();
-        var pillH = (32 * s).toNumber();
-        if (!_pureBlack) {
-            dc.setColor(0x070C14, CLEAR);
-            dc.fillRoundedRectangle(cx - pillW / 2, insetY - pillH / 2, pillW, pillH, (9 * s).toNumber());
-            dc.setPenWidth(1);
-            dc.setColor(_secDim40, CLEAR);
-            dc.drawRoundedRectangle(cx - pillW / 2, insetY - pillH / 2, pillW, pillH, (9 * s).toNumber());
-        }
-        dc.setColor(_effData, CLEAR);
-        dc.drawText(cx, insetY, pick(_insetTimeFont, Graphics.FONT_SMALL), _timeStr, JUST);
-        if (_showSeconds) {
-            dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
-            dc.drawText(cx, dcy + (59 * s).toNumber(), pick(_tileLblFont, Graphics.FONT_XTINY), _secStr, JUST);
-        }
-        var secFrac = smoothSec / 60.0;
+        var secFrac = aod ? 0.0 : (smoothSec / 60.0);
         var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
         var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
-        var glowOn = (_ambientGlow && !_pureBlack);
-        drawVesperHand(dc, cx, dcy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 13.0 * s, 5.6 * s, 2.2 * s, _effData, glowOn ? _dataDim34 : 0);
-        drawVesperHand(dc, cx, dcy, minFrac * TWO_PI - HALF_PI, rDial * 0.82, 15.0 * s, 4.2 * s, 1.8 * s, 0xFFFFFF, glowOn ? _secDim22 : 0);
-        dc.setColor(_effAcc, CLEAR);
-        dc.fillCircle(cx, dcy, (6 * s).toNumber() < 3 ? 3 : (6 * s).toNumber());
-    }
 
-    // ==================== STYLE 2: DIGITAL ====================
-    private function drawStyleDigital(dc as Dc, cx as Number, cy as Number, s as Float,
-                                      smoothSec as Float, breath as Float, secPulse as Float) as Void {
-        drawOuterTicks(dc, cx, cy, s, breath);
-        if (_showDate) {
-            drawDateEyebrow(dc, cx, (84 * s).toNumber(), s);
-        }
-        // hero clock (two-tone, minute-cached widths)
-        var hf = pick(_heroTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var timeWs = timeTextWidths(dc, hf, 0);
-        var hhW = timeWs[0];
-        var mmW = timeWs[1];
-        var colonGap = (22 * s).toNumber();
-        var totalW = hhW + colonGap + mmW;
-        var startX = cx - totalW / 2;
-        var ty = (140 * s).toNumber();
-        if (_ambientGlow && !_pureBlack) {
-            dc.setColor(_accDim28, CLEAR);
-            dc.drawText(startX + hhW + colonGap + mmW / 2, ty + (2 * s).toNumber(), hf, _mmStr, JUST);
-            dc.setColor(_secDim22, CLEAR);
-            dc.drawText(startX + hhW / 2, ty + (2 * s).toNumber(), hf, _hhStr, JUST);
-        }
-        dc.setColor(_effData, CLEAR);
-        dc.drawText(startX + hhW / 2, ty, hf, _hhStr, JUST);
-        dc.setColor(_effAcc, CLEAR);
-        dc.drawText(startX + hhW + colonGap + mmW / 2, ty, hf, _mmStr, JUST);
-        var colX = startX + hhW + colonGap / 2;
-        dc.setColor(Cfg.lerp(_effSec, _accBright, 0.35 + 0.65 * breath), CLEAR);
-        dc.fillCircle(colX, ty - (16 * s).toNumber(), (4 * s).toNumber() < 2 ? 2 : (4 * s).toNumber());
-        dc.fillCircle(colX, ty + (14 * s).toNumber(), (4 * s).toNumber() < 2 ? 2 : (4 * s).toNumber());
-        // seconds capsule right of the hero
-        if (_showSeconds) {
-            var sx = startX + totalW + (27 * s).toNumber();
-            var maxSx = (392 * s).toNumber();
-            if (sx > maxSx) { sx = maxSx; }
-            var bw = (46 * s).toNumber();
-            var bh = (36 * s).toNumber();
-            var bx = sx - bw / 2;
-            var by = ty + (12 * s).toNumber() - bh / 2;
-            var brad = (9 * s).toNumber();
-            if (_pureBlack) {
-                dc.setColor(BLACK, CLEAR);
-                dc.fillRoundedRectangle(bx, by, bw, bh, brad);
-                dc.setPenWidth(1);
-                dc.setColor(_blackTileBorder, CLEAR);
-                dc.drawRoundedRectangle(bx, by, bw, bh, brad);
-            } else {
-                dc.setColor(_panelCol, CLEAR);
-                dc.fillRoundedRectangle(bx, by, bw, bh, brad);
-                dc.setPenWidth(1);
-                dc.setColor(_secDim40, CLEAR);
-                dc.drawRoundedRectangle(bx, by, bw, bh, brad);
-            }
-            dc.setColor(Cfg.lerp(_effAcc, _accBright, 0.35 * secPulse), CLEAR);
-            dc.drawText(sx, by + (bh * 43) / 100, pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
-            var sBarW = bw - (12 * s).toNumber();
-            var sBarX = bx + (6 * s).toNumber();
-            var sBarY = by + bh - (5 * s).toNumber();
-            dc.setColor(_accDim28, CLEAR);
-            dc.fillRoundedRectangle(sBarX, sBarY, sBarW, 2, 1);
-            var sFill = (sBarW.toFloat() * Cfg.clamp01(smoothSec / 60.0)).toNumber();
-            if (sFill > 2) {
-                dc.setColor(_effSec, CLEAR);
-                dc.fillRoundedRectangle(sBarX, sBarY, sFill, 2, 1);
-            }
-        }
-        // horizon bridge with breathing pulse
-        var ruleY = (194 * s).toNumber();
-        var spanH = (158 * s).toNumber();
-        dc.setPenWidth(1);
-        dc.setColor(_mutedDim24, CLEAR);
-        dc.drawLine(cx - spanH, ruleY, cx + spanH, ruleY);
-        var pHalf = ((34.0 + 24.0 * breath + 16.0 * secPulse) * s).toNumber();
-        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_effSec, CLEAR);
-        dc.drawLine(cx - pHalf, ruleY, cx + pHalf, ruleY);
-        dc.setColor(_effAcc, CLEAR);
-        dc.drawLine(cx - (pHalf * 60) / 100, ruleY, cx + (pHalf * 60) / 100, ruleY);
+        drawSkeletonHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, 88.0 * s, 18.0 * s, 7.0 * s, 2.5 * s, timeCol, bgCol, doGlow);
+        drawSkeletonHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, 128.0 * s, 22.0 * s, 5.2 * s, 1.8 * s, aod ? timeCol : topCol, bgCol, doGlow);
 
-        drawAllTiles(dc, s);
-    }
-
-    // ==================== STYLE 3: ANALOG DRESS ====================
-    private function drawStyleDress(dc as Dc, cx as Number, cy as Number, s as Float,
-                                    ct as System.ClockTime, smoothSec as Float, breath as Float) as Void {
-        var rOut = (218 * s).toNumber();
-        var rIn = (190 * s).toNumber();
-        if (!_pureBlack) {
-            dc.setColor(_panelCol, CLEAR);
-            dc.fillCircle(cx, cy, rOut);
-            dc.setColor(0x070B12, CLEAR);
-            dc.fillCircle(cx, cy, rIn);
-            dc.setColor(_dialPlate, CLEAR);
-            dc.fillCircle(cx, cy, (160 * s).toNumber());
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_bezelRim, CLEAR);
-            dc.drawCircle(cx, cy, rOut);
-            dc.setPenWidth(1);
-            dc.setColor(_secDim40, CLEAR);
-            dc.drawCircle(cx, cy, rIn);
-            // 12-spoke guilloche crosshair
-            dc.setColor(_dialInner, CLEAR);
-            for (var sp = 0; sp < 12; sp++) {
-                var spa = (sp.toFloat() / 12.0) * TWO_PI;
-                dc.drawLine((cx + Math.cos(spa).toFloat() * 20.0 * s).toNumber(),
-                            (cy + Math.sin(spa).toFloat() * 20.0 * s).toNumber(),
-                            (cx + Math.cos(spa).toFloat() * (rIn - 6.0 * s)).toNumber(),
-                            (cy + Math.sin(spa).toFloat() * (rIn - 6.0 * s)).toNumber());
-            }
-        } else {
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_blackTileBorder, CLEAR);
-            dc.drawCircle(cx, cy, rOut);
-            dc.setPenWidth(1);
-            dc.setColor(_accDim28, CLEAR);
-            dc.drawCircle(cx, cy, rIn);
-        }
-        // 60 railway ticks + 12 batons (tick tables)
-        for (var i = 0; i < 60; i++) {
-            var ca = _tickCos[i];
-            var sa = _tickSin[i];
-            if (i % 5 == 0) {
-                var cardinal = (i % 15 == 0);
-                var ang = (i.toFloat() / 60.0) * TWO_PI - HALF_PI;
-                if (i == 0) {
-                    var c12 = Cfg.lerp(_effAcc, 0xFFFFFF, 0.28 * breath);
-                    drawBaton(dc, cx, cy, ang - 0.022, rOut - 21.0 * s, rOut - 3.0 * s, 2.0 * s, c12);
-                    drawBaton(dc, cx, cy, ang + 0.022, rOut - 21.0 * s, rOut - 3.0 * s, 2.0 * s, c12);
-                } else {
-                    var len = cardinal ? 20.0 * s : 14.0 * s;
-                    var hw = cardinal ? 2.8 * s : 2.0 * s;
-                    var col = cardinal ? _effAcc : _effData;
-                    drawBaton(dc, cx, cy, ang, rOut - len, rOut - 3.0 * s, hw, col);
-                }
-            } else {
-                dc.setPenWidth(1);
-                dc.setColor(_mutedDim42, CLEAR);
-                dc.drawLine((cx.toFloat() + ca * (rOut - 7.0 * s)).toNumber(), (cy.toFloat() + sa * (rOut - 7.0 * s)).toNumber(),
-                            (cx.toFloat() + ca * (rOut - 2.0 * s)).toNumber(), (cy.toFloat() + sa * (rOut - 2.0 * s)).toNumber());
-            }
-        }
-        // calendar aperture
-        if (_showDate) {
-            var dw = (116 * s).toNumber();
-            var dh = (26 * s).toNumber();
-            var dy = (128 * s).toNumber();
-            dc.setColor(_pureBlack ? BLACK : _panelCol, CLEAR);
-            dc.fillRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, (7 * s).toNumber());
-            dc.setPenWidth(1);
-            dc.setColor(_pureBlack ? _blackTileBorder : _secDim40, CLEAR);
-            dc.drawRoundedRectangle(cx - dw / 2, dy - dh / 2, dw, dh, (7 * s).toNumber());
-            dc.setColor(_effData, CLEAR);
-            dc.drawText(cx, dy, pick(_tileLblFont, Graphics.FONT_XTINY), _dateText, JUST);
-        }
-        drawAllTiles(dc, s);
-
-        var secFrac = smoothSec / 60.0;
-        var minFrac = (ct.min.toFloat() + secFrac) / 60.0;
-        var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
-        drawVesperHand(dc, cx, cy, hrFrac * TWO_PI - HALF_PI, 110.0 * s, 20.0 * s, 6.8 * s, 2.8 * s, _effData, 0);
-        drawVesperHand(dc, cx, cy, minFrac * TWO_PI - HALF_PI, 164.0 * s, 24.0 * s, 5.0 * s, 2.2 * s, 0xFFFFFF, 0);
-        if (_showSeconds && !_editMode) {
+        if (!aod && _showSeconds) {
             var sAng = secFrac * TWO_PI - HALF_PI;
-            var sca = Math.cos(sAng).toFloat();
-            var ssa = Math.sin(sAng).toFloat();
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_effSec, CLEAR);
-            dc.drawLine((cx.toFloat() - sca * 32.0 * s).toNumber(), (cy.toFloat() - ssa * 32.0 * s).toNumber(),
-                        (cx.toFloat() + sca * 188.0 * s).toNumber(), (cy.toFloat() + ssa * 188.0 * s).toNumber());
-        }
-        dc.setColor(_effAcc, CLEAR);
-        dc.fillCircle(cx, cy, (8 * s).toNumber() < 4 ? 4 : (8 * s).toNumber());
-    }
-
-    // ==================== STYLE 4: MINIMAL EDITORIAL ====================
-    private function drawStyleMinimal(dc as Dc, cx as Number, cy as Number, s as Float,
-                                      smoothSec as Float, breath as Float, secPulse as Float) as Void {
-        if (!_pureBlack) {
-            dc.setColor(_panelCol, CLEAR);
-            dc.fillCircle(cx, cy, (222 * s).toNumber());
-        }
-        var rOut = (219 * s).toNumber();
-        var rIn = (211 * s).toNumber();
-        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_pureBlack ? _accDim28 : _mutedDim24, CLEAR);
-        dc.drawCircle(cx, cy, rOut);
-        dc.setPenWidth(1);
-        dc.setColor(_mutedDim24, CLEAR);
-        dc.drawCircle(cx, cy, rIn);
-        for (var i = 0; i < 12; i++) {
-            var ca = _tickCos[i * 5];
-            var sa = _tickSin[i * 5];
-            var pxp = (cx.toFloat() + ca * rIn).toNumber();
-            var pyp = (cy.toFloat() + sa * rIn).toNumber();
-            var cardinal = (i % 3 == 0);
-            dc.setColor(cardinal ? _effAcc : _mutedDim65, CLEAR);
-            dc.fillCircle(pxp, pyp, cardinal ? ((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber()) : 1);
-        }
-        // tapered comet seconds arc (skipped in edit mode)
-        if (_showSeconds) {
-            var degHead = 90.0 - (smoothSec / 60.0) * 360.0;
-            var degTail = degHead + 36.0;
-            var degMid = degHead + 18.0;
-            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-            dc.setColor(_secDim65, CLEAR);
-            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, degTail.toNumber(), degMid.toNumber());
-            dc.setPenWidth((3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
-            dc.setColor(_effAcc, CLEAR);
-            dc.drawArc(cx, cy, rOut, Graphics.ARC_CLOCKWISE, degMid.toNumber(), degHead.toNumber());
-            if (!_editMode) {
-                var headRad = (smoothSec / 60.0) * TWO_PI - HALF_PI;
-                var hx = (cx.toFloat() + Math.cos(headRad).toFloat() * rOut).toNumber();
-                var hy = (cy.toFloat() + Math.sin(headRad).toFloat() * rOut).toNumber();
-                dc.setColor(0xFFFFFF, CLEAR);
-                dc.fillCircle(hx, hy, (3 * s).toNumber() < 2 ? 2 : (3 * s).toNumber());
+            var sc = Math.cos(sAng).toFloat();
+            var ss = Math.sin(sAng).toFloat();
+            var sx0 = (cx.toFloat() - sc * 28.0 * s).toNumber();
+            var sy0 = (cy.toFloat() - ss * 28.0 * s).toNumber();
+            var sx1 = (cx.toFloat() + sc * 140.0 * s).toNumber();
+            var sy1 = (cy.toFloat() + ss * 140.0 * s).toNumber();
+            if (doGlow) {
+                dc.setPenWidth((6 * s).toNumber() < 3 ? 3 : (6 * s).toNumber());
+                dc.setColor(Cfg.dim(secCol, 0.20), CLEAR);
+                dc.drawLine(sx0, sy0, sx1, sy1);
             }
-        }
-        if (_showDate) {
-            drawDateEyebrow(dc, cx, (132 * s).toNumber(), s);
-        }
-        // giant editorial time (minute-cached widths)
-        var mf = pick(_minTimeFont, Graphics.FONT_NUMBER_THAI_HOT);
-        var timeWs = timeTextWidths(dc, mf, 1);
-        var hhW = timeWs[0];
-        var mmW = timeWs[1];
-        var colonGap = (22 * s).toNumber();
-        var totalW = hhW + colonGap + mmW;
-        var startX = cx - totalW / 2;
-        var ty = (210 * s).toNumber();
-        dc.setColor(_effData, CLEAR);
-        dc.drawText(startX + hhW / 2, ty, mf, _hhStr, JUST);
-        dc.setColor(0xFFFFFF, CLEAR);
-        dc.drawText(startX + hhW + colonGap + mmW / 2, ty, mf, _mmStr, JUST);
-        var colX = startX + hhW + colonGap / 2;
-        dc.setColor(Cfg.lerp(_effSec, _accBright, 0.30 + 0.70 * breath), CLEAR);
-        dc.fillCircle(colX, ty - (18 * s).toNumber(), (4 * s).toNumber() < 2 ? 2 : (4 * s).toNumber());
-        dc.fillCircle(colX, ty + (16 * s).toNumber(), (4 * s).toNumber() < 2 ? 2 : (4 * s).toNumber());
-        var lineY = (273 * s).toNumber();
-        var halfLine = ((44.0 + 18.0 * breath + 10.0 * secPulse) * s).toNumber();
-        dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
-        dc.setColor(_effSec, CLEAR);
-        dc.drawLine(cx - halfLine, lineY, cx + halfLine, lineY);
-        dc.setColor(_effAcc, CLEAR);
-        dc.drawLine(cx - (halfLine * 58) / 100, lineY, cx + (halfLine * 58) / 100, lineY);
-        if (_showSeconds) {
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(cx, (296 * s).toNumber(), pick(_secFont, Graphics.FONT_XTINY), _secStr, JUST);
-        }
-        drawAllTiles(dc, s);
-    }
-
-    private function drawAllTiles(dc as Dc, s as Float) as Void {
-        for (var i = 0; i < Cfg.SLOT_COUNT; i++) {
-            if (_editingComplication && _selectedSlotId == (i + 1)) {
-                continue;
-            }
-            drawTile(dc, i, s);
-        }
-    }
-
-    private function drawTile(dc as Dc, idx as Number, s as Float) as Void {
-        var r = _slotRects[idx];
-        var x = r[0];
-        var y = r[1];
-        var w = r[2];
-        var h = r[3];
-        var rad = r[4];
-        var variant = r[5];
-        var val = _slotVals[idx];
-        var lbl = _slotLbls[idx];
-        var icon = _slotIcons[idx];
-        var hasBar = (_slotFracs[idx] >= 0.0);
-        var isLow = _slotLowBatt[idx];
-
-        if (_tileFrames) {
-            if (_pureBlack) {
-                dc.setColor(BLACK, CLEAR);
-                dc.fillRoundedRectangle(x, y, w, h, rad);
-                dc.setPenWidth(1);
-                dc.setColor(isLow ? Cfg.LOW_BATT_RED : _blackTileBorder, CLEAR);
-                dc.drawRoundedRectangle(x, y, w, h, rad);
-            } else {
-                dc.setColor(_panelCol, CLEAR);
-                dc.fillRoundedRectangle(x, y, w, h, rad);
-                dc.setColor(_panelTop, CLEAR);
-                var topH = (variant == 1) ? (h * 42) / 100 : (h * 40) / 100;
-                if (topH > 8 && w > 8) {
-                    dc.fillRoundedRectangle(x + 1, y + 1, w - 2, topH, (rad > 2 ? rad - 2 : rad));
+            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
+            dc.setColor(secCol, CLEAR);
+            dc.drawLine(sx0, sy0, sx1, sy1);
+            if (_secStyle == 1) {
+                if (doGlow) {
+                    dc.setColor(Cfg.dim(secCol, 0.28), CLEAR);
+                    dc.fillCircle(sx1, sy1, (8 * s).toNumber());
                 }
-                dc.setPenWidth(1);
-                dc.setColor(isLow ? Cfg.LOW_BATT_RED : _accDim48, CLEAR);
-                dc.drawRoundedRectangle(x, y, w, h, rad);
+                dc.setColor(secCol, CLEAR);
+                dc.fillCircle(sx1, sy1, (4 * s).toNumber());
             }
         }
 
-        var fonts = chooseTileFonts(val, w, variant);
-        var vf = fonts[0];
-        var lf = fonts[1];
-        if (!tileUseCompact(val, w, variant) && textWidthCached(dc, idx, 0, val, vf) > (w - (14 * s).toNumber())) {
-            vf = pick(_tileValCompactFont, Graphics.FONT_XTINY);
-        }
-        var mcx = x + w / 2;
-        var valCol = isLow ? Cfg.LOW_BATT_RED : _effData;
+        // Hub cap
+        dc.setColor(aod ? Cfg.dim(topCol, 0.7) : topCol, CLEAR);
+        dc.fillCircle(cx, cy, (7 * s).toNumber());
+        dc.setColor(bgCol, CLEAR);
+        dc.fillCircle(cx, cy, (3 * s).toNumber());
+    }
 
-        if (variant == 1) {
-            var midY = hasBar ? (y + (h * 44) / 100) : (y + h / 2);
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, x + (w * 15) / 100, midY, s, _effSec);
+    // ---- drawing helpers -----------------------------------------------------
+
+    private function norm(a as Number) as Number {
+        return ((a % 360) + 360) % 360;
+    }
+
+    private function px(cx as Number, deg as Float, r as Float) as Float {
+        return (cx + Math.cos(Math.toRadians(deg)) * r).toFloat();
+    }
+
+    private function py(cy as Number, deg as Float, r as Float) as Float {
+        return (cy - Math.sin(Math.toRadians(deg)) * r).toFloat();
+    }
+
+    private function lowBattery() as Boolean {
+        return _lowBattWarn && !Metrics.charging() && Metrics.batteryPct() <= 20;
+    }
+
+    // Slot color, switched to the warning red while the battery is low.
+    private function fieldColVal(col as Number, isBattery as Boolean) as Number {
+        if (isBattery && lowBattery()) { return WARN_COLOR; }
+        return col;
+    }
+
+    // Wide dim underlay that reads as a neon glow on the AMOLED panel.
+    private function glowArc(dc as Dc, cx as Number, cy as Number, r as Number, startDeg as Number,
+                             endDeg as Number, attr as Graphics.ArcDirection, pen as Number, col as Number) as Void {
+        dc.setPenWidth((pen * 2.6).toNumber());
+        dc.setColor(Cfg.dim(col, 0.14), CLEAR);
+        dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(endDeg));
+        var cap = pen * 1.3;
+        dc.fillCircle(px(cx, startDeg.toFloat(), r.toFloat()), py(cy, startDeg.toFloat(), r.toFloat()), cap);
+        dc.fillCircle(px(cx, endDeg.toFloat(), r.toFloat()), py(cy, endDeg.toFloat(), r.toFloat()), cap);
+    }
+
+    // Arc with rounded ends: dim full-length track, bright fill for the metric's fraction.
+    private function arcRounded(dc as Dc, cx as Number, cy as Number, r as Number, startDeg as Number,
+                                span as Number, cw as Boolean, pen as Number, col as Number, frac as Float) as Void {
+        var attr = cw ? Graphics.ARC_CLOCKWISE : Graphics.ARC_COUNTER_CLOCKWISE;
+        var dir = cw ? -1 : 1;
+        var endDeg = startDeg + dir * span;
+        var cap = pen / 2.0;
+
+        if (_glow) { glowArc(dc, cx, cy, r, startDeg, endDeg, attr, pen, col); }
+
+        dc.setPenWidth(pen);
+        dc.setColor(Cfg.dim(col, 0.2), CLEAR);
+        dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(endDeg));
+        dc.fillCircle(px(cx, startDeg.toFloat(), r.toFloat()), py(cy, startDeg.toFloat(), r.toFloat()), cap);
+        dc.fillCircle(px(cx, endDeg.toFloat(), r.toFloat()), py(cy, endDeg.toFloat(), r.toFloat()), cap);
+
+        if (frac > 0.01) {
+            var fillEnd = startDeg + dir * span * frac;
+            dc.setColor(col, CLEAR);
+            if (span * frac >= 1.0) {
+                dc.drawArc(cx, cy, r, attr, norm(startDeg), norm(fillEnd.toNumber()));
             }
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(x + (w * 36) / 100, midY, lf, lbl, JUST);
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(x + (w * 72) / 100, midY, vf, val, JUST);
-        } else if (variant == 2) {
-            var icY = y + (h * 17) / 100;
-            var valY = hasBar ? (y + (h * 44) / 100) : (y + (h * 46) / 100);
-            var lblY = hasBar ? (y + (h * 72) / 100) : (y + (h * 75) / 100);
-            if (icon != Cfg.ICON_NONE) {
-                drawMicroIcon(dc, icon, mcx, icY, s, _effSec);
+            dc.fillCircle(px(cx, startDeg.toFloat(), r.toFloat()), py(cy, startDeg.toFloat(), r.toFloat()), cap);
+            dc.fillCircle(px(cx, fillEnd.toFloat(), r.toFloat()), py(cy, fillEnd.toFloat(), r.toFloat()), cap);
+        }
+    }
+
+    private function gauge(dc as Dc, cx as Number, cy as Number, s as Float, fieldId as Number, col as Number,
+                           radius as Number, startDeg as Number, span as Number,
+                           cw as Boolean, pen as Float) as Void {
+        if (fieldId == 0) { return; }
+        var m = Metrics.get(fieldId);
+        var p = (pen * s).toNumber();
+        if (p < 2) { p = 2; }
+        arcRounded(dc, cx, cy, (radius * s).toNumber(), startDeg, span, cw, p,
+            fieldColVal(col, fieldId == 1), m[0] as Float);
+    }
+
+    private function drawTicks(dc as Dc, cx as Number, cy as Number, s as Float, sec as Number) as Void {
+        var style = _tickStyle; // 0 all minutes, 1 hours only, 2 none
+        var tick = _colTickHi;
+        var showSec = _showSeconds;
+        var outer = 226 * s;
+        for (var i = 0; i < 60; i++) {
+            var hour = (i % 5 == 0);
+            if (style == 2 || (style == 1 && !hour)) { continue; }
+            if (showSec && i == sec) { continue; } // the seconds marker replaces this tick
+            var inner = (hour ? 212 : 219) * s;
+            var ca = _tickCos[i];
+            var sa = _tickSin[i];
+            dc.setColor(hour ? tick : Cfg.dim(tick, 0.72), CLEAR);
+            dc.setPenWidth(((hour ? 4 : 2) * s).toNumber());
+            dc.drawLine((cx.toFloat() + ca * inner).toNumber(), (cy.toFloat() - sa * inner).toNumber(),
+                        (cx.toFloat() + ca * outer).toNumber(), (cy.toFloat() - sa * outer).toNumber());
+        }
+        if (showSec) {
+            var caS = _tickCos[sec];
+            var saS = _tickSin[sec];
+            var col = _colSec;
+            var sr = 219 * s;
+            dc.setColor(col, CLEAR);
+            if (_secStyle == 1) { // pulse dot
+                if (_glow) {
+                    dc.setColor(Cfg.dim(col, 0.25), CLEAR);
+                    dc.fillCircle((cx.toFloat() + caS * sr).toNumber(), (cy.toFloat() - saS * sr).toNumber(), 9 * s);
+                    dc.setColor(col, CLEAR);
+                }
+                dc.fillCircle((cx.toFloat() + caS * sr).toNumber(), (cy.toFloat() - saS * sr).toNumber(), 5 * s);
+            } else {
+                dc.setPenWidth((4 * s).toNumber());
+                dc.drawLine((cx.toFloat() + caS * 207 * s).toNumber(), (cy.toFloat() - saS * 207 * s).toNumber(),
+                            (cx.toFloat() + caS * outer).toNumber(), (cy.toFloat() - saS * outer).toNumber());
             }
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(mcx, valY, vf, val, JUST);
-            dc.setColor(_lblCol, CLEAR);
-            dc.drawText(mcx, lblY, lf, lbl, JUST);
+        }
+    }
+
+    // Text bent along the circle, falling back to plain text if unsupported.
+    private function radial(dc as Dc, cx as Number, cy as Number, text as String,
+                            angle as Number, radius as Number, cw as Boolean) as Void {
+        var vf = _arcFont;
+        if (vf != null && (dc has :drawRadialText)) {
+            dc.drawRadialText(cx, cy, vf, text, Graphics.TEXT_JUSTIFY_CENTER, angle, radius,
+                cw ? Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE : Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE);
         } else {
-            var isSlim = (variant == 4);
-            var valY2 = hasBar ? (y + (h * (isSlim ? 29 : 34)) / 100) : (y + (h * 40) / 100);
-            var lblY2 = hasBar ? (y + (h * (isSlim ? 67 : 68)) / 100) : (y + (h * 72) / 100);
-            var useVf = isSlim ? pick(_tileValCompactFont, Graphics.FONT_XTINY) : vf;
-            dc.setColor(valCol, CLEAR);
-            dc.drawText(mcx, valY2, useVf, val, JUST);
-            var lw = textWidthCached(dc, idx, 1, lbl, lf);
-            var hasIcon = (icon != Cfg.ICON_NONE && w >= (88 * s).toNumber());
-            if (hasIcon) {
-                var icW = (12 * s).toNumber();
-                var icGap = (4 * s).toNumber();
-                var pairX = mcx - (icW + icGap + lw) / 2;
-                drawMicroIcon(dc, icon, pairX + icW / 2, lblY2, s * 0.95, _effSec);
-                dc.setColor(_lblCol, CLEAR);
-                dc.drawText(pairX + icW + icGap + lw / 2, lblY2, lf, lbl, JUST);
+            var a = angle.toFloat();
+            dc.drawText(px(cx, a, radius.toFloat()), py(cy, a, radius.toFloat()), Graphics.FONT_XTINY, text, JUST);
+        }
+    }
+
+    // Value of the top arc (battery by default) with its unit/status underneath.
+    private function drawTopText(dc as Dc, cx as Number, s as Float) as Void {
+        var id = _topField;
+        if (id == 0) { return; }
+        var m = Metrics.get(id);
+        var col = fieldColVal(_colTop, id == 1);
+        var ts = _topScaleF;
+        var units = _showUnits;
+        var vy = units ? 82 : 88;
+        dc.setColor(col, CLEAR);
+        dc.drawText(cx, (vy * s).toNumber(), pick(_topValFont, Graphics.FONT_TINY), m[1] as String, JUST);
+        if (units) {
+            dc.setColor(Cfg.labelTint(col), CLEAR);
+            dc.drawText(cx, ((82 + 24 * ts) * s).toNumber(), pick(_topLblFont, Graphics.FONT_XTINY), m[2] as String, JUST);
+        }
+    }
+
+    // Small circle with a lightning bolt, shown at 12 o'clock while charging.
+    private function drawChargeBadge(dc as Dc, x as Number, y as Number, s as Float) as Void {
+        var col = _colTop;
+        var r = 13 * s;
+        dc.setColor(Cfg.dim(col, 0.25), CLEAR);
+        dc.fillCircle(x, y, r);
+        dc.setColor(col, CLEAR);
+        dc.setPenWidth((2 * s).toNumber());
+        dc.drawCircle(x, y, r);
+        drawIcon(dc, 6, x, y, 8 * s);
+    }
+
+    // Small circle with a slashed handset, shown at 12 o'clock when the phone is away.
+    private function drawPhoneBadge(dc as Dc, x as Number, y as Number, s as Float) as Void {
+        var col = _colTop;
+        var r = 13 * s;
+        dc.setColor(Cfg.dim(col, 0.25), CLEAR);
+        dc.fillCircle(x, y, r);
+        dc.setColor(col, CLEAR);
+        dc.setPenWidth((2 * s).toNumber());
+        dc.drawCircle(x, y, r);
+        drawIcon(dc, 10, x, y, 8 * s);
+    }
+
+    private function drawSideText(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
+        var units = _showUnits;
+        // Right: value + unit running downward.
+        var id = _rightField;
+        if (id != 0) {
+            var m = Metrics.get(id);
+            dc.setColor(fieldColVal(_colRight, id == 1), CLEAR);
+            radial(dc, cx, cy, units ? (m[1] as String) + " " + (m[2] as String) : (m[1] as String), 0, (170 * s).toNumber(), true);
+        }
+        // Left: up to three values in a row along the rim (outer arc lowest), each in its
+        // arc color. Spaced by their real widths and centered at 168 deg so they stay clear
+        // of the date above and the widget row below. Widths cached per text set (RC-7).
+        var texts = [] as Array<String>;
+        var cols = [] as Array<Number>;
+        for (var i = 0; i < 3; i++) {
+            var lid = _gaugeFields[2 + i];
+            if (lid == 0) { continue; }
+            texts.add(Metrics.get(lid)[1] as String);
+            cols.add(fieldColVal(_gaugeCols[2 + i], lid == 1));
+        }
+        if (texts.size() > 0) {
+            var lr = (157 * s).toNumber();
+            var wf = pick(_arcFont, Graphics.FONT_XTINY);
+            var gap = 12 * s;
+            var sideKey = "";
+            for (var ti = 0; ti < texts.size(); ti++) { sideKey += texts[ti] + "|"; }
+            var widths = _sideWidths;
+            var total = gap * (texts.size() - 1);
+            if (sideKey.equals(_sideKey) && widths.size() == texts.size()) {
+                for (var wi = 0; wi < texts.size(); wi++) { total += widths[wi]; }
             } else {
-                dc.setColor(_lblCol, CLEAR);
-                dc.drawText(mcx, lblY2, lf, lbl, JUST);
+                widths = [] as Array<Float>;
+                for (var j = 0; j < texts.size(); j++) {
+                    var tw = dc.getTextWidthInPixels(texts[j], wf).toFloat();
+                    widths.add(tw);
+                    total += tw;
+                }
+                _sideWidths = widths;
+                _sideKey = sideKey;
+            }
+            var degPerPx = 180.0 / (Math.PI * lr);
+            var a = 168.0 + total * degPerPx / 2.0; // clockwise text runs from high to low angle
+            for (var k = 0; k < texts.size(); k++) {
+                var half = widths[k] * degPerPx / 2.0;
+                dc.setColor(cols[k], CLEAR);
+                radial(dc, cx, cy, texts[k], (a - half).toNumber(), lr, true);
+                a -= 2.0 * half + gap * degPerPx;
             }
         }
+        // Bottom: unit + value reading left to right.
+        var bid = _bottomField;
+        if (bid != 0) {
+            var bm = Metrics.get(bid);
+            dc.setColor(fieldColVal(_colBottom, bid == 1), CLEAR);
+            radial(dc, cx, cy, units ? (bm[2] as String) + "  " + (bm[1] as String) : (bm[1] as String), 270, (170 * s).toNumber(), false);
+        }
+    }
 
-        if (hasBar && _tileFrames) {
-            var pad = (variant == 1) ? (w * 15) / 100 : (w * 17) / 100;
-            var barW = w - pad * 2;
-            var barH = (3 * s).toNumber();
-            if (barH < 2) { barH = 2; }
-            var barY = y + h - ((7 * s).toNumber() < 4 ? 4 : (7 * s).toNumber());
-            if (barW > 8) {
-                dc.setColor(isLow ? _lowDim25 : _accDim28, CLEAR);
-                dc.fillRoundedRectangle(x + pad, barY, barW, barH, 1);
-                var fillW = (barW.toFloat() * Cfg.clamp01(_dispFracs[idx])).toNumber();
-                if (fillW > 2) {
-                    dc.setColor(isLow ? Cfg.LOW_BATT_RED : _effSec, CLEAR);
-                    dc.fillRoundedRectangle(x + pad, barY, fillW, barH, 1);
-                    var headW = (fillW > 6) ? (fillW * 56) / 100 : fillW;
-                    dc.setColor(isLow ? Cfg.LOW_BATT_RED : _effAcc, CLEAR);
-                    dc.fillRoundedRectangle(x + pad + (fillW - headW), barY, headW, barH, 1);
+    private function buildDateString() as String {
+        var fmt = _dateFormat; // 0 "SUN 1 NOV", 1 "1 NOV", 2 "01/11"
+        if (fmt == 2) {
+            var n = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+            return (n.day as Number).format("%02d") + "/" + (n.month as Number).format("%02d");
+        }
+        var i = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        if (fmt == 1) {
+            return (i.day + " " + i.month).toUpper();
+        }
+        return (i.day_of_week + " " + i.day + " " + i.month).toUpper();
+    }
+
+    private function drawTime(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime, color as Number,
+                              font as FontType, dx as Number, dy as Number) as Void {
+        var t = ct;
+        var h = t.hour;
+        if (!_is24) {
+            h = h % 12;
+            if (h == 0) { h = 12; }
+        }
+        dc.setColor(color, CLEAR);
+        dc.drawText(cx + dx, cy - (20 * s).toNumber() + dy, font,
+            h.format("%d") + ":" + t.min.format("%02d"), JUST);
+    }
+
+    // Round widget: progress ring (or plain ring), small icon, value and label.
+    private function drawWidget(dc as Dc, x as Number, y as Number, r as Number, s as Float, idx as Number) as Void {
+        var id = _wFields[idx];
+        if (id == 0) { return; }
+        var col = fieldColVal(_wCols[idx], id == 2); // widget 2 is battery
+        var wd = Metrics.widget(id);
+        var frac = wd[2] as Float;
+        var pen = (4 * s).toNumber();
+
+        if (_widgetRing) {
+            if (_glow) {
+                dc.setPenWidth((pen * 2.6).toNumber());
+                dc.setColor(Cfg.dim(col, 0.14), CLEAR);
+                dc.drawCircle(x, y, r);
+            }
+            dc.setPenWidth(pen);
+            if (frac < 0.0) {
+                dc.setColor(Cfg.dim(col, 0.55), CLEAR);
+                dc.drawCircle(x, y, r);
+            } else {
+                dc.setColor(Cfg.dim(col, 0.2), CLEAR);
+                dc.drawCircle(x, y, r);
+                if (frac > 0.01) {
+                    arcRounded(dc, x, y, r, 90, (360 * frac).toNumber(), true, pen, col, 1.0);
                 }
             }
         }
-    }
-
-    private function drawMicroIcon(dc as Dc, kind as Number, cx as Number, cy as Number, s as Float, col as Number) as Void {
-        var k = s * 1.25;
-        var r = (4.0 * k);
+        var units = _showUnits;
+        var ls = _labelScaleF;
+        var tiny = (r < 43 * s);
+        var iconY = tiny ? (16 + 5 * ls) : (18 + 6 * ls);
+        var iconH = tiny ? ((ls > 1.1 ? 5.0 : 5.5) * s) : ((ls > 1.1 ? 6.0 : 6.8) * s);
+        var valY = units ? (tiny ? -1 : -2) : 5;
+        var lblY = tiny ? (5 + 12 * ls) : (7 + 12 * ls);
+        drawIconColored(dc, id, x, y - (iconY * s).toNumber(), iconH, col);
         dc.setColor(col, CLEAR);
-        dc.setPenWidth(1);
-
-        if (kind == Cfg.ICON_BATT) {
-            var bw = (9 * k).toNumber();
-            var bh = (5 * k).toNumber();
-            if (bw < 8) { bw = 8; }
-            if (bh < 5) { bh = 5; }
-            dc.drawRoundedRectangle(cx - bw / 2, cy - bh / 2, bw, bh, 1);
-            dc.fillRectangle(cx + bw / 2, cy - 1, 2, 3);
-            var fillW = ((bw - 3) * 65) / 100;
-            if (fillW < 3) { fillW = 3; }
-            dc.fillRectangle(cx - bw / 2 + 2, cy - bh / 2 + 1, fillW, bh - 2);
-        } else if (kind == Cfg.ICON_STEPS) {
-            var dr = (2.0 * k).toNumber();
-            if (dr < 2) { dr = 2; }
-            dc.fillCircle(cx - (2 * k).toNumber(), cy - (1 * k).toNumber(), dr);
-            dc.fillCircle(cx + (2 * k).toNumber(), cy + (2 * k).toNumber(), dr);
-            dc.drawLine(cx - (3 * k).toNumber(), cy - (4 * k).toNumber(), cx - (1 * k).toNumber(), cy - (4 * k).toNumber());
-            dc.drawLine(cx + (1 * k).toNumber(), cy - (1 * k).toNumber(), cx + (3 * k).toNumber(), cy - (1 * k).toNumber());
-        } else if (kind == Cfg.ICON_HR) {
-            var hr = (2.3 * k).toNumber();
-            if (hr < 2) { hr = 2; }
-            dc.fillCircle(cx - hr + 1, cy - 1, hr);
-            dc.fillCircle(cx + hr - 1, cy - 1, hr);
-            var t0 = _triPts[0]; t0[0] = (cx - 2 * hr + 1).toFloat(); t0[1] = cy.toFloat();
-            var t1 = _triPts[1]; t1[0] = (cx + 2 * hr - 1).toFloat(); t1[1] = cy.toFloat();
-            var t2 = _triPts[2]; t2[0] = cx.toFloat(); t2[1] = (cy + (4.5 * k)).toFloat();
-            dc.fillPolygon(_triPts as Array<Point2D>);
-        } else if (kind == Cfg.ICON_TEMP) {
-            var br = (2.3 * k).toNumber();
-            if (br < 2) { br = 2; }
-            dc.fillCircle(cx, cy + (2 * k).toNumber(), br);
-            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
-            dc.drawLine(cx, cy - (4 * k).toNumber(), cx, cy + (2 * k).toNumber());
-        } else if (kind == Cfg.ICON_BODY) {
-            // Crisp energy bolt
-            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
-            dc.drawLine(cx + (1 * k).toNumber(), cy - (4 * k).toNumber(), cx - (2 * k).toNumber(), cy);
-            dc.drawLine(cx - (2 * k).toNumber(), cy, cx + (2 * k).toNumber(), cy);
-            dc.drawLine(cx + (2 * k).toNumber(), cy, cx - (1 * k).toNumber(), cy + (4 * k).toNumber());
-        } else if (kind == Cfg.ICON_CAL) {
-            // Sculpted flame diamond with luminous center
-            drawDiamond(dc, cx, cy, r, col);
-            dc.setColor(WHITE, CLEAR);
-            dc.fillCircle(cx, cy + 1, 1);
-        } else if (kind == Cfg.ICON_WEATHER) {
-            var sr = (2.2 * k).toNumber();
-            if (sr < 2) { sr = 2; }
-            dc.fillCircle(cx, cy, sr);
-            var d = (4.5 * k).toNumber();
-            dc.drawLine(cx - d, cy, cx - sr - 1, cy);
-            dc.drawLine(cx + sr + 1, cy, cx + d, cy);
-            dc.drawLine(cx, cy - d, cx, cy - sr - 1);
-            dc.drawLine(cx, cy + sr + 1, cx, cy + d);
-        } else if (kind == Cfg.ICON_TIME) {
-            dc.drawLine(cx - (4 * k).toNumber(), cy + (2 * k).toNumber(), cx + (4 * k).toNumber(), cy + (2 * k).toNumber());
-            dc.drawArc(cx, cy + (2 * k).toNumber(), (3 * k).toNumber(), Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
-        } else if (kind == Cfg.ICON_MSG) {
-            var mw = (8 * k).toNumber();
-            var mh = (6 * k).toNumber();
-            dc.drawRoundedRectangle(cx - mw / 2, cy - mh / 2, mw, mh, 1);
-            dc.drawLine(cx - mw / 2 + 1, cy - mh / 2 + 1, cx, cy);
-            dc.drawLine(cx, cy, cx + mw / 2 - 1, cy - mh / 2 + 1);
-        } else if (kind == Cfg.ICON_TREND) {
-            dc.setPenWidth((2 * s).toNumber() < 2 ? 2 : (2 * s).toNumber());
-            dc.drawLine(cx - (3 * k).toNumber(), cy + (3 * k).toNumber(), cx - (3 * k).toNumber(), cy + (1 * k).toNumber());
-            dc.drawLine(cx, cy + (3 * k).toNumber(), cx, cy - (1 * k).toNumber());
-            dc.drawLine(cx + (3 * k).toNumber(), cy + (3 * k).toNumber(), cx + (3 * k).toNumber(), cy - (3 * k).toNumber());
+        dc.drawText(x, y + (valY * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), wd[0] as String, JUST);
+        if (units) {
+            dc.setColor(Cfg.labelTint(col), CLEAR);
+            dc.drawText(x, y + (lblY * s).toNumber(), pick(_widLblFont, Graphics.FONT_XTINY), wd[1] as String, JUST);
         }
     }
 
-    private function drawDiamond(dc as Dc, cx as Number, cy as Number, r as Float, col as Number) as Void {
-        var d0 = _diamondPts[0]; d0[0] = cx.toFloat(); d0[1] = cy.toFloat() - r;
-        var d1 = _diamondPts[1]; d1[0] = cx.toFloat() + r; d1[1] = cy.toFloat();
-        var d2 = _diamondPts[2]; d2[0] = cx.toFloat(); d2[1] = cy.toFloat() + r;
-        var d3 = _diamondPts[3]; d3[0] = cx.toFloat() - r; d3[1] = cy.toFloat();
+    private function drawIconColored(dc as Dc, id as Number, x as Number, y as Number, h as Float, col as Number) as Void {
         dc.setColor(col, CLEAR);
-        dc.fillPolygon(_diamondPts as Array<Point2D>);
+        drawIcon(dc, id, x, y, h);
     }
 
-    // AlwaysOn: pure #000000, dimmed content only, minute-stepped burn-in shift (0 px diff).
-    private function drawAlwaysOn(dc as Dc, cx as Number, cy as Number, s as Float, ct as System.ClockTime) as Void {
+    // Tiny line-art icons, h = half height. ids follow the widget list.
+    private function drawIcon(dc as Dc, id as Number, x as Number, y as Number, h as Float) as Void {
+        var pw = (h / 3.5).toNumber();
+        if (pw < 1) { pw = 1; }
+        dc.setPenWidth(pw);
+        if (id == 1) { // thermometer
+            dc.drawRoundedRectangle(x - h * 0.3, y - h, h * 0.6, h * 1.3, h * 0.3);
+            dc.fillCircle(x, y + h * 0.55, h * 0.45);
+        } else if (id == 2) { // battery
+            dc.drawRectangle(x - h, y - h * 0.5, h * 1.8, h);
+            dc.fillRectangle(x + h * 0.8, y - h * 0.25, h * 0.3, h * 0.5);
+            dc.fillRectangle(x - h * 0.75, y - h * 0.28, h * 1.1, h * 0.56);
+        } else if (id == 3) { // heart
+            dc.fillCircle(x - h * 0.45, y - h * 0.25, h * 0.5);
+            dc.fillCircle(x + h * 0.45, y - h * 0.25, h * 0.5);
+            var hp = _iconPts3;
+            hp[0][0] = x - h * 0.93; hp[0][1] = y - h * 0.05;
+            hp[1][0] = x + h * 0.93; hp[1][1] = y - h * 0.05;
+            hp[2][0] = x; hp[2][1] = y + h;
+            dc.fillPolygon(hp as Array<Point2D>);
+        } else if (id == 4) { // steps: two footprints
+            dc.fillEllipse(x - h * 0.4, y - h * 0.15, h * 0.3, h * 0.55);
+            dc.fillEllipse(x + h * 0.4, y + h * 0.15, h * 0.3, h * 0.55);
+        } else if (id == 5) { // calories: flame
+            dc.fillCircle(x, y + h * 0.35, h * 0.6);
+            var fp = _iconPts3;
+            fp[0][0] = x - h * 0.58; fp[0][1] = y + h * 0.25;
+            fp[1][0] = x + h * 0.58; fp[1][1] = y + h * 0.25;
+            fp[2][0] = x + h * 0.1; fp[2][1] = y - h;
+            dc.fillPolygon(fp as Array<Point2D>);
+        } else if (id == 6) { // body battery / charging: lightning bolt
+            var bp = _iconPts6;
+            bp[0][0] = x + h * 0.2; bp[0][1] = y - h;
+            bp[1][0] = x - h * 0.6; bp[1][1] = y + h * 0.15;
+            bp[2][0] = x - h * 0.05; bp[2][1] = y + h * 0.15;
+            bp[3][0] = x - h * 0.2; bp[3][1] = y + h;
+            bp[4][0] = x + h * 0.6; bp[4][1] = y - h * 0.15;
+            bp[5][0] = x + h * 0.05; bp[5][1] = y - h * 0.15;
+            dc.fillPolygon(bp as Array<Point2D>);
+        } else if (id == 7) { // floors: stairs
+            var st = h * 0.66;
+            dc.fillRectangle(x - h, y + h - st, st, st);
+            dc.fillRectangle(x - h + st, y + h - 2 * st, st, 2 * st);
+            dc.fillRectangle(x - h + 2 * st, y - h, st, 3 * st);
+        } else if (id == 8) { // notifications: bell
+            var blp = _iconPts4;
+            blp[0][0] = x - h * 0.55; blp[0][1] = y + h * 0.5;
+            blp[1][0] = x + h * 0.55; blp[1][1] = y + h * 0.5;
+            blp[2][0] = x + h * 0.45; blp[2][1] = y - h * 0.4;
+            blp[3][0] = x - h * 0.45; blp[3][1] = y - h * 0.4;
+            dc.fillPolygon(blp as Array<Point2D>);
+            dc.fillCircle(x, y - h * 0.4, h * 0.45);
+            dc.fillRectangle(x - h * 0.85, y + h * 0.45, h * 1.7, h * 0.2);
+            dc.fillCircle(x, y + h * 0.85, h * 0.2);
+        } else if (id == 9) { // stress: zig-zag line
+            dc.drawLine(x - h, y, x - h * 0.5, y);
+            dc.drawLine(x - h * 0.5, y, x - h * 0.2, y - h * 0.8);
+            dc.drawLine(x - h * 0.2, y - h * 0.8, x + h * 0.2, y + h * 0.8);
+            dc.drawLine(x + h * 0.2, y + h * 0.8, x + h * 0.5, y);
+            dc.drawLine(x + h * 0.5, y, x + h, y);
+        } else if (id == 10) { // phone: handset with a slash
+            dc.drawRoundedRectangle(x - h * 0.45, y - h * 0.9, h * 0.9, h * 1.8, h * 0.25);
+            dc.drawLine(x - h * 0.9, y + h * 0.9, x + h * 0.9, y - h * 0.9);
+        }
+    }
+
+    // Always-on display: black background, dimmed hands (analog) or time (digital),
+    // shifted each minute to limit AMOLED burn-in.
+    private function drawLowPower(dc as Dc, cx as Number, cy as Number, s as Float) as Void {
+        var ct = System.getClockTime();
         var m = ct.min;
         var dx = 0;
         var dy = 0;
         if (_burnInShift) {
-            dx = (((m % 5) - 2) * 3 * s).toNumber();
-            dy = ((((m / 5) % 5) - 2) * 3 * s).toNumber();
+            dx = (((m % 5) - 2) * 4 * s).toNumber();
+            dy = ((((m / 5) % 5) - 2) * 4 * s).toNumber();
         }
-        var ax = cx + dx;
-        var ay = cy + dy;
-        var inkDim = Cfg.dim(_effData, 0.55);
-        var accDim = Cfg.dim(_effAcc, 0.55);
-
-        if (Cfg.isAnalogStyle(_style)) {
-            var dcy = ay + ((_style == Cfg.STYLE_DRESS) ? 0 : (198 - 227) * s).toNumber();
-            var rDial = (_style == Cfg.STYLE_DRESS) ? 150.0 * s : 136.0 * s;
-            for (var i = 0; i < 12; i++) {
-                var ca = _tickCos[i * 5];
-                var sa = _tickSin[i * 5];
-                var tickLen = (i % 3 == 0) ? 12.0 * s : 6.0 * s;
-                dc.setPenWidth((i % 3 == 0) ? 2 : 1);
-                dc.setColor((i == 0) ? accDim : Cfg.dim(_lblCol, 0.55), CLEAR);
-                dc.drawLine((ax.toFloat() + ca * (rDial - tickLen)).toNumber(), (dcy.toFloat() + sa * (rDial - tickLen)).toNumber(),
-                            (ax.toFloat() + ca * rDial).toNumber(), (dcy.toFloat() + sa * rDial).toNumber());
+        var aod = _aodContent; // 0 time/date/battery, 1 time/battery, 2 time only
+        if (_dialStyle == 0) {
+            var acx = cx + dx;
+            var acy = cy + dy;
+            // Subtle dimmed cardinal ticks in AOD
+            dc.setPenWidth((2 * s).toNumber() < 1 ? 1 : (2 * s).toNumber());
+            dc.setColor(Cfg.dim(_colTick, 0.35), CLEAR);
+            for (var q = 0; q < 4; q++) {
+                var qa = q * HALF_PI;
+                var qc = Math.cos(qa).toFloat();
+                var qs = Math.sin(qa).toFloat();
+                dc.drawLine((acx + qc * 138 * s).toNumber(), (acy + qs * 138 * s).toNumber(),
+                            (acx + qc * 150 * s).toNumber(), (acy + qs * 150 * s).toNumber());
             }
-            var minFrac = ct.min.toFloat() / 60.0;
-            var hrFrac = ((ct.hour % 12).toFloat() + minFrac) / 12.0;
-            drawVesperHand(dc, ax, dcy, hrFrac * TWO_PI - HALF_PI, rDial * 0.56, 12.0 * s, 5.2 * s, 2.2 * s, inkDim, 0);
-            drawVesperHand(dc, ax, dcy, minFrac * TWO_PI - HALF_PI, rDial * 0.84, 14.0 * s, 3.8 * s, 2.0 * s, accDim, 0);
-        } else {
-            dc.setColor(inkDim, CLEAR);
-            dc.drawText(ax, ay - (6 * s).toNumber(), pick(_aodTimeFont, Graphics.FONT_NUMBER_THAI_HOT), _timeStr, JUST);
+            if (aod == 0 && _showDate) {
+                dc.setColor(Cfg.dim(_colDate, 0.55), CLEAR);
+                dc.drawText(acx, acy - (68 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), _dateStrCache, JUST);
+            }
+            if (aod != 2) {
+                var batt = Metrics.batteryPct();
+                dc.setColor(Cfg.dim(_colTop, 0.42), CLEAR);
+                dc.drawText(acx, acy + (72 * s).toNumber(), pick(_widValFont, Graphics.FONT_XTINY), batt + "%", JUST);
+            }
+            drawAnalogHands(dc, acx, acy, s, ct, 0.0, true);
+            return;
         }
-
-        if (_aodContent == 0) {
-            var batt = System.getSystemStats().battery.toNumber();
-            var sub = _showDate ? (_dateText + "  ·  " + batt + "%") : (batt + "%");
-            dc.setColor(Cfg.dim(_lblCol, 0.55), CLEAR);
-            dc.drawText(ax, ay + (96 * s).toNumber(), pick(_dateFont, Graphics.FONT_XTINY), sub, JUST);
+        drawTime(dc, cx, cy, s, ct, Cfg.dim(_colTime, 0.6),
+            _timeBig ? Graphics.FONT_NUMBER_MEDIUM : Graphics.FONT_NUMBER_MILD, dx, dy);
+        if (aod == 0 && _showDate) {
+            dc.setColor(Cfg.dim(_colDate, 0.55), CLEAR);
+            dc.drawText(cx + dx, (138 * s).toNumber() + dy, pick(_dateFont, Graphics.FONT_XTINY), _dateStrCache, JUST);
+        }
+        if (aod != 2) {
+            var batt2 = Metrics.batteryPct();
+            dc.setColor(Cfg.dim(_colTop, 0.45), CLEAR);
+            dc.drawText(cx + dx, cy + (80 * s).toNumber() + dy, pick(_widValFont, Graphics.FONT_XTINY), batt2 + "%", JUST);
         }
     }
+
 }

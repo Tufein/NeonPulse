@@ -266,6 +266,11 @@
 <listEntry value="0">@Strings.Opt32</listEntry>
 <listEntry value="1">@Strings.Opt29</listEntry>
 </settingConfig></setting>
+<setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormat"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt33</listEntry>
+<listEntry value="1">@Strings.Opt34</listEntry>
+<listEntry value="2">@Strings.Opt35</listEntry>
+</settingConfig></setting>
 <setting propertyKey="@Properties.DateColor" title="@Strings.DateColor"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt12</listEntry>
 <listEntry value="1">@Strings.Opt13</listEntry>
@@ -280,6 +285,12 @@
 <listEntry value="10">@Strings.Opt22</listEntry>
 <listEntry value="11">@Strings.Opt23</listEntry>
 </settingConfig></setting>
+<setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormat"><settingConfig type="list">
+<listEntry value="0">@Strings.Opt36</listEntry>
+<listEntry value="1">@Strings.Opt37</listEntry>
+<listEntry value="2">@Strings.Opt38</listEntry>
+</settingConfig></setting>
+<setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDate"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.LabelSize" title="@Strings.LabelSize"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt27</listEntry>
 <listEntry value="1">@Strings.Opt28</listEntry>
@@ -287,13 +298,13 @@
 </settingConfig></setting>
 <setting propertyKey="@Properties.ShowUnits" title="@Strings.ShowUnits"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.ArcWidth" title="@Strings.ArcWidth"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt33</listEntry>
+<listEntry value="0">@Strings.Opt39</listEntry>
 <listEntry value="1">@Strings.Opt32</listEntry>
-<listEntry value="2">@Strings.Opt34</listEntry>
+<listEntry value="2">@Strings.Opt40</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.TickStyle" title="@Strings.TickStyle"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt35</listEntry>
-<listEntry value="1">@Strings.Opt36</listEntry>
+<listEntry value="0">@Strings.Opt41</listEntry>
+<listEntry value="1">@Strings.Opt42</listEntry>
 <listEntry value="2">@Strings.Opt2</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.TickColor" title="@Strings.TickColor"><settingConfig type="list">
@@ -310,6 +321,7 @@
 <listEntry value="10">@Strings.Opt22</listEntry>
 <listEntry value="11">@Strings.Opt23</listEntry>
 </settingConfig></setting>
+<setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSeconds"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.SecColor" title="@Strings.SecColor"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt12</listEntry>
 <listEntry value="1">@Strings.Opt13</listEntry>
@@ -325,50 +337,35 @@
 <listEntry value="11">@Strings.Opt23</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.BgColor" title="@Strings.BgColor"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt37</listEntry>
-<listEntry value="1">@Strings.Opt38</listEntry>
-<listEntry value="2">@Strings.Opt39</listEntry>
-<listEntry value="3">@Strings.Opt40</listEntry>
-<listEntry value="4">@Strings.Opt41</listEntry>
+<listEntry value="0">@Strings.Opt43</listEntry>
+<listEntry value="1">@Strings.Opt44</listEntry>
+<listEntry value="2">@Strings.Opt45</listEntry>
+<listEntry value="3">@Strings.Opt46</listEntry>
+<listEntry value="4">@Strings.Opt47</listEntry>
 </settingConfig></setting>
 <setting propertyKey="@Properties.CustomColor1" title="@Strings.CustomColor1"><settingConfig type="alphaNumeric" maxLength="7"/></setting>
 <setting propertyKey="@Properties.CustomColor2" title="@Strings.CustomColor2"><settingConfig type="alphaNumeric" maxLength="7"/></setting>
+<setting propertyKey="@Properties.CalorieGoal" title="@Strings.CalorieGoal"><settingConfig type="numeric" min="500" max="10000"/></setting>
 <setting propertyKey="@Properties.DistGoal" title="@Strings.DistGoal"><settingConfig type="numeric" min="1" max="100"/></setting>
+<setting propertyKey="@Properties.HrMax" title="@Strings.HrMax"><settingConfig type="numeric" min="120" max="220"/></setting>
 <setting propertyKey="@Properties.Glow" title="@Strings.Glow"><settingConfig type="boolean"/></setting>
 <setting propertyKey="@Properties.SecStyle" title="@Strings.SecStyle"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt42</listEntry>
-<listEntry value="1">@Strings.Opt43</listEntry>
+<listEntry value="0">@Strings.Opt48</listEntry>
+<listEntry value="1">@Strings.Opt49</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.PhoneAlert" title="@Strings.PhoneAlert"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.LowBatteryWarn" title="@Strings.LowBatteryWarn"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.ColorTheme" title="@Strings.ColorTheme"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt44</listEntry>
-<listEntry value="1">@Strings.Opt45</listEntry>
-<listEntry value="2">@Strings.Opt46</listEntry>
-<listEntry value="3">@Strings.Opt47</listEntry>
-<listEntry value="4">@Strings.Opt48</listEntry>
-<listEntry value="5">@Strings.Opt49</listEntry>
-</settingConfig></setting>
-<setting propertyKey="@Properties.TimeFormat" title="@Strings.TimeFormat"><settingConfig type="list">
+<setting propertyKey="@Properties.AodContent" title="@Strings.AodContent"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt50</listEntry>
 <listEntry value="1">@Strings.Opt51</listEntry>
 <listEntry value="2">@Strings.Opt52</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.ShowSeconds" title="@Strings.ShowSeconds"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDate"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormat"><settingConfig type="list">
+<setting propertyKey="@Properties.BurnInShift" title="@Strings.BurnInShift"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.PhoneAlert" title="@Strings.PhoneAlert"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.LowBatteryWarn" title="@Strings.LowBatteryWarn"><settingConfig type="boolean"/></setting>
+<setting propertyKey="@Properties.Theme" title="@Strings.Theme"><settingConfig type="list">
 <listEntry value="0">@Strings.Opt53</listEntry>
 <listEntry value="1">@Strings.Opt54</listEntry>
 <listEntry value="2">@Strings.Opt55</listEntry>
+<listEntry value="3">@Strings.Opt56</listEntry>
+<listEntry value="4">@Strings.Opt57</listEntry>
 </settingConfig></setting>
-<setting propertyKey="@Properties.AmbientGlow" title="@Strings.AmbientGlow"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.TileFrames" title="@Strings.TileFrames"><settingConfig type="boolean"/></setting>
-<setting propertyKey="@Properties.CalGoal" title="@Strings.CalGoal"><settingConfig type="numeric" min="1000" max="8000"/></setting>
-<setting propertyKey="@Properties.CalorieGoal" title="@Strings.CalorieGoal"><settingConfig type="numeric" min="500" max="10000"/></setting>
-<setting propertyKey="@Properties.HrMax" title="@Strings.HrMax"><settingConfig type="numeric" min="120" max="220"/></setting>
-<setting propertyKey="@Properties.AodContent" title="@Strings.AodContent"><settingConfig type="list">
-<listEntry value="0">@Strings.Opt56</listEntry>
-<listEntry value="1">@Strings.Opt57</listEntry>
-</settingConfig></setting>
-<setting propertyKey="@Properties.BurnInShift" title="@Strings.BurnInShift"><settingConfig type="boolean"/></setting>
 </settings>

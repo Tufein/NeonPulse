@@ -1,12 +1,12 @@
 # Vesper Collection (23 Watch Faces: v2 + Mosaic + 4 Premium Flagships + 5 Premium Top) — Garmin Connect IQ Store invulvelden
 
-Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**23 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **flagships Mosaic en Vesper** + **4 Premium Collection flagships: Onyx, Prisma, Terranova en Velocita** + **5 nieuwe Premium Top faces: Focal, Kintsugi, Deck, Trace en Folio** met native fēnix 8 on-watch editor, Full AMOLED Black `#000000` en Hold-to-Launch; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
+Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer/upload> en updates van bestaande apps (**23 faces**: **13 v2-faces met expliciete keuze Analog / Digital via `Dial style`** + **flagship Mosaic** + **4 Premium Collection flagships: Onyx, Prisma, Terranova en Velocita** + **5 nieuwe Premium Top faces: Focal, Kintsugi, Deck, Trace en Folio** met native fēnix 8 on-watch editor, Full AMOLED Black `#000000` en Hold-to-Launch; **Lumen**, **Helio** en **Eclipse** zijn verwijderd).
 
 > **Limieten & regels:** Title max. **50** tekens · Description en What's New max. **4000** tekens · **Geen emoji's, geen HTML, geen `<` of `>`, geen vet/tabellen** · Hero **1440×720** px (≤ 2048 KB) · Cover **500×500** px (< 300 KB, niet-zwart, niet-transparant, min. 10 px padding, geen tekst) · Screenshots **< 150 KB** per stuk (max. 5).
 
 ## Vaste antwoorden voor alle 23 faces
-- **Version:** **`1`** voor alle 23 faces. De bestaande 18 faces hebben verse app-ID's gekregen (nieuwe apps, gesigneerd met de huidige lokale developer key); Vesper is in dezelfde ronde herbouwd als flagship met native on-watch editor; de 5 Premium Top faces behouden hun app-ID's uit de vorige ronde.
-- **Beta App:** niet aangevinkt voor de 18 vernieuwde faces en Vesper flagship (nieuwe apps met verse app-ID's); aangevinkt voor de 5 Premium Top faces
+- **Version:** **`1`** voor alle 23 faces. De bestaande 18 faces hebben verse app-ID's gekregen (nieuwe apps, gesigneerd met de huidige lokale developer key); de 5 Premium Top faces behouden hun app-ID's uit de vorige ronde.
+- **Beta App:** niet aangevinkt voor de 18 vernieuwde faces (nieuwe apps met verse app-ID's); aangevinkt voor de 5 Premium Top faces
 - **App Type:** `Watch Face` (`fenix847mm`, 454×454 AMOLED)
 - **Privacy Policy** (*collect user data?*): **`No`**
 - **ANT+ Profiles:** **`No`**
@@ -19,7 +19,7 @@ Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer
 
 ---
 
-## 1. Vesper — Version 1 (Flagship On-Watch Customizable and Hold to Launch)
+## 1. Vesper — Version 1 (Analog default + Digital kept)
 - **Bestand:** `bin/Vesper.iq` (`upload/Vesper.iq`)
 - **Manifest AppID:** `08139aa5-ebc3-4348-bd5c-cc5e07a249b9`
 - **App Version (portal):** **`1`** (Beta App niet aangevinkt)
@@ -32,34 +32,31 @@ Vesper
 
 **Description** *(EN — geen HTML, geen emoji's)*
 ```text
-Vesper is a customizable flagship watch face for the Garmin fenix 8 AMOLED (454x454), rebuilt as a full native on-watch configurable face with Hold-to-Launch complications, smooth High-Power motion, and a burn-in-safe always-on display.
+Vesper is a customizable ring-style watch face for the Garmin fenix 8 AMOLED (454x454), now with a new analog dial as the default in version 2 while keeping the original digital style.
 
-Five distinct on-watch styles share six large complication tiles: Hybrid Analog pairs sculpted hands and a digital inset pill with corner pills and wing cards, Digital Hero sets a bold two-tone hero clock above a 3x2 tile grid, Analog Dress wraps a full-diameter dress dial with railway minute ticks and an engraved 12-spoke crosshair, Minimal Editorial centers a giant editorial time between slim perimeter tiles, and AMOLED Black Hybrid renders the hybrid layout on an exact #000000 canvas for maximum OLED depth.
-
-Press and hold a tile to open its app on the watch; tap a tile in the watch face editor to configure it.
+Six rounded gauge arcs (top, right, three left, bottom) and three circular progress widgets surround luminous skeletonized analog hands and a smooth sweeping seconds needle (or pulse dot), with dim tracks, bright fills, and optional neon glow. Switch anytime between Analog and Digital under Settings - Dial style.
 
 Key features:
-- Native fenix 8 on-watch editor (API 5.1.0): 5 styles (including Full AMOLED Black #000000), 6 configurable complication tiles, 16 accent palettes (Electric Cyan, Mint Glow, Signal Green, Lagoon Teal, Cobalt Pulse, Royal Violet, Solar Gold, and more), and 10 high-contrast data colors, with companion presets including a Pure AMOLED Black override
-- Official Hold-to-Launch navigation on all 6 tiles across all 5 styles: press and hold any tile to open its Garmin widget or Connect IQ publisher app, plus any native or third-party complication in the top-left crown slot
-- Broad complication support: battery, steps, heart rate, temperature, weather, high/low temperature, body battery, calories, stress, floors, active minutes, notifications, date, weekday, calendar events, sunrise and sunset, weekly run and bike distance, altitude, pressure, recovery time, Pulse Ox, VO2 max, respiration rate, and training status, with micro-icons and eased progress bars on every tile
-- Living 15 fps High-Power motion: smooth sweeping seconds, a breathing horizon pulse in the digital style, a tapered comet seconds arc in the minimal style, cubic-eased tile bars, and automatic pauses in sleep and edit mode
-- Companion settings in Garmin Connect under Settings - Color palette preset (including Pure AMOLED Black override), tile frames, ambient glow, time format, seconds and date toggles, goals, always-on content, and burn-in shift
-- Pure-black dimmed always-on display matching your chosen analog or digital style with optional burn-in shift
+- Version 2 Dial style setting: Analog (default) or original Digital layout
+- 4 color themes (Neon, Sunset, Arctic, Mono) plus Custom mode with per-element colors and two hex slots
+- Configurable metrics: battery, heart rate, steps, calories, active minutes, body battery, floors, distance (km/mi), stress, temperature, and notifications
+- Charging, phone-disconnected, and low-battery (20%) alerts
+- Pure-black dimmed always-on mode (analog hands without seconds or digital time) with optional burn-in shift
 
 Vesper is fully offline, no data is transmitted. All settings stay locally on the watch.
 ```
 
 **What's New**
 ```text
-Flagship edition: Vesper is rebuilt on the native fenix 8 on-watch editor (API 5.1.0) with 5 styles (Hybrid Analog default, Digital Hero, Analog Dress, Minimal Editorial, and AMOLED Black Hybrid #000000), 6 tap-to-configure and hold-to-launch complication tiles, 16 accent palettes, 10 data colors, smooth 15 fps motion, and a burn-in-safe always-on display. This is a new app with a fresh app ID; existing installs are not updated in place.
+Version 2 introduces a custom analog dial as the new default with luminous skeletonized hands and smooth sweeping seconds inside the 6 gauge arcs and 3 ring widgets. The original digital layout remains available under Settings - Dial style.
 ```
 
 **Description (NL, optioneel)**
 ```text
-Vesper is een aanpasbare flagship wijzerplaat voor de Garmin fenix 8 AMOLED (454x454), herbouwd als volledige native on-watch configureerbare face met Hold-to-Launch complicaties, vloeiende High-Power beweging en een burn-in-veilige always-on weergave. Kies direct op het horloge uit 5 stijlen (Hybrid Analog standaard, Digital Hero, Analog Dress, Minimal Editorial en AMOLED Black Hybrid #000000), 6 grote complicatie-tegels, 16 accentkleuren en 10 datakleuren. Ingedrukt houden opent het bijbehorende horloge-appje; tikken in de editor configureert de tegel. Met micro-iconen, vloeiende 15 fps beweging, een zwevende horizonpuls en een puur zwarte burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
+Vesper is een aanpasbare ring-wijzerplaat voor de Garmin fenix 8 AMOLED (454x454). Versie 2 introduceert een nieuwe analoge wijzerplaat als standaard (skeletwijzers met vloeiende secondewijzer binnen de 6 bogen en 3 widgets), terwijl de originele digitale weergave volledig beschikbaar blijft via Instellingen - Dial style. Inclusief 4 kleurthema's, neongloed, statusbadges en burn-in-veilige always-on modus. Volledig offline; geen gegevens verzonden.
 ```
 
-**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (143.9 KB) · `vesper-cover-500x500.png` (65.5 KB) · `vesper-screen-01.png` (36.2 KB — Hybrid Analog, Electric Cyan) · `vesper-screen-02.png` (27.2 KB — Digital Hero) · `vesper-screen-03.png` (28.2 KB — AMOLED Black Hybrid, Full #000000)
+**Afbeeldingen (`docs/assets/`):** `vesper-hero-1440x720.png` (690.2 KB) · `vesper-cover-500x500.png` (99.1 KB) · `vesper-screen-01.png` (76.9 KB — Analog v2) · `vesper-screen-02.png` (62.9 KB — Digital) · `vesper-screen-03.png` (9.1 KB — Always-on Analog)
 
 ---
 
