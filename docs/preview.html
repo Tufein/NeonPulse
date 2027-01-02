@@ -55,7 +55,7 @@ const CX = 227, CY = 227;
 
 const PAL = {
   mint: 0x00E5A0, red: 0xFF3B5C, amber: 0xFFB000, blue: 0x2FA8FF, pink: 0xFF4FA3,
-  white: 0xFFFFFF, orange: 0xFF7A1A, grey: 0x808890
+  white: 0xFFFFFF, orange: 0xFF7A1A, grey: 0x98A2B0
 };
 
 const hex = n => "#" + n.toString(16).padStart(6, "0");
@@ -78,7 +78,7 @@ const lerp = (c1, c2, t) => {
   const b = Math.floor(b1 + ((c2 & 255) - b1) * t);
   return (r << 16) | (g << 8) | b;
 };
-const labelTint = c => hex(lerp(dimNum(c, 0.92), 0xDCE4EE, 0.28));
+const labelTint = c => hex(lerp(dimNum(c, 0.92), 0xDCE4EE, 0.38));
 const dateTint = c => lerp(c, 0xFFFFFF, 0.40);
 
 // Same 11 theme slots as source/Cfg.mc.
@@ -89,7 +89,7 @@ const THEMES = {
   },
   neon: {
     accent: 0x00E5FF, right: 0xFF00AA, l1: 0xB070FF, l2: 0x7C8CFF, l3: 0x2FA8FF,
-    w1: 0x00E5A0, w2: 0x00E5FF, w3: 0xFFB000, time: 0xFFFFFF, tick: 0x5B6472, sec: 0xFFB000
+    w1: 0x00E5A0, w2: 0x00E5FF, w3: 0xFFB000, time: 0xFFFFFF, tick: 0x999EA7, sec: 0xFFB000
   }
 };
 
@@ -120,12 +120,23 @@ function stroke(ctx, pts, width, color, alpha) {
   ctx.restore();
 }
 
-function gauge(ctx, r, start, span, cw, frac, color, o) {
-  const pen = 6;
+function gauge(ctx, r, start, span, cw, frac, color, o, penIn) {
+  const pen = penIn || 6;
   const full = arcPoints(CX, CY, r, start, span, cw);
   if (o.glow) stroke(ctx, full, pen * 2.2, dim(color, 0.12));
   stroke(ctx, full, pen, dim(color, 0.2));
-  if (frac > 0.01) stroke(ctx, arcPoints(CX, CY, r, start, span * frac, cw), pen, hex(lerp(color, 0xFFFFFF, 0.12)));
+  for (const p of [full[0], full[full.length - 1]]) {
+    ctx.save(); ctx.fillStyle = dim(color, 0.2);
+    ctx.beginPath(); ctx.arc(p[0], p[1], pen / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  if (frac > 0.01) {
+    const fillPts = arcPoints(CX, CY, r, start, span * frac, cw);
+    stroke(ctx, fillPts, pen, hex(lerp(color, 0xFFFFFF, 0.12)));
+    for (const p of [fillPts[0], fillPts[fillPts.length - 1]]) {
+      ctx.save(); ctx.fillStyle = hex(lerp(color, 0xFFFFFF, 0.12));
+      ctx.beginPath(); ctx.arc(p[0], p[1], pen / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+  }
 }
 
 function drawTicks(ctx, o) {
@@ -242,7 +253,7 @@ function drawWidget(ctx, x, y, r, o, w) {
   const pen = 5;
   if (o.glow) {
     ctx.save();
-    ctx.globalAlpha = 1; ctx.strokeStyle = dim(color, 0.14); ctx.lineWidth = pen * 2.6;
+    ctx.globalAlpha = 1; ctx.strokeStyle = dim(color, 0.14); ctx.lineWidth = pen * 2.6; // code drawWidget glow unchanged
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
   if (frac < 0) {
@@ -263,8 +274,8 @@ function drawWidget(ctx, x, y, r, o, w) {
   const tiny = r < 43;
   const iconY = tiny ? 21 : 24;
   const iconH = tiny ? 5.5 : 6.8;
-  const valY = tiny ? -1 : -2;
-  const lblY = tiny ? 17 : 19;
+  const valY = tiny ? 0 : -1;
+  const lblY = tiny ? 19 : 21;
   drawIcon(ctx, w.icon, x, y - iconY, iconH, hex(color));
   ctx.save();
   ctx.fillStyle = hex(color); ctx.font = labelFont(25, 700);
@@ -307,13 +318,13 @@ function drawSkeletonHand(ctx, cx, cy, ang, len, tail, hwBase, hwTip, col, inner
 }
 
 function drawAnalogRing(ctx, cx, cy, o) {
-  ctx.strokeStyle = dim(o.tick, 0.40); ctx.lineWidth = 1;
+  ctx.strokeStyle = dim(o.tick, 0.70); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(cx, cy, 148, 0, Math.PI * 2); ctx.stroke();
   for (let h = 0; h < 12; h++) {
     if (h === 0) continue;
     const ha = (h / 12) * Math.PI * 2 - Math.PI / 2;
     const hIn = h % 3 === 0 ? 128 : 137;
-    ctx.strokeStyle = h % 3 === 0 ? dim(o.time, 0.85) : dim(o.tick, 0.62);
+    ctx.strokeStyle = h % 3 === 0 ? dim(o.time, 0.90) : dim(o.tick, 0.85);
     ctx.lineWidth = h % 3 === 0 ? 3 : 2;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(ha) * hIn, cy + Math.sin(ha) * hIn);
@@ -395,12 +406,12 @@ function drawFace(ctx, o) {
   drawTicks(ctx, o);
 
   // Top, right, three left, bottom: the six gauge slots.
-  gauge(ctx, 200, 135, 90, true, 0.86, o.warnTop ? WARN : o.accent, o);
-  gauge(ctx, 200, -30, 60, false, 0.31, o.right, o);
-  gauge(ctx, 200, 210, 60, true, 0.42, o.l1, o);
-  gauge(ctx, 186, 210, 60, true, 0.78, o.l2, o);
-  gauge(ctx, 172, 210, 60, true, 0.24, o.l3, o);
-  gauge(ctx, 200, 220, 100, false, 0.76, o.accent, o);
+  gauge(ctx, 200, 135, 90, true, 0.86, o.warnTop ? WARN : o.accent, o, 10);
+  gauge(ctx, 200, -30, 60, false, 0.31, o.right, o, 10);
+  gauge(ctx, 200, 210, 60, true, 0.42, o.l1, o, 8);
+  gauge(ctx, 186, 210, 60, true, 0.78, o.l2, o, 8);
+  gauge(ctx, 172, 210, 60, true, 0.24, o.l3, o, 8);
+  gauge(ctx, 200, 220, 100, false, 0.76, o.accent, o, 10);
 
   // Right rim: value + unit running down.
   radial(ctx, "58 BPM", 0, 170, true, labelFont(20, 700), hex(o.right));
@@ -433,7 +444,7 @@ function drawFace(ctx, o) {
     ctx.font = labelFont(34, 700);
     ctx.fillText(o.battery + "%", CX, 82);
     ctx.fillStyle = labelTint(o.warnTop ? WARN : o.accent);
-    ctx.font = labelFont(16, 700);
+    ctx.font = labelFont(18, 700);
     ctx.fillText("BATTERY", CX, 106);
     drawAnalogRing(ctx, CX, CY, o);
     drawWidget(ctx, CX - 94, CY + 82, 41, o,
@@ -464,7 +475,7 @@ function drawFace(ctx, o) {
   ctx.font = labelFont(34, 700);
   ctx.fillText(o.battery + "%", CX, 82);
   ctx.fillStyle = labelTint(o.warnTop ? WARN : o.accent);
-  ctx.font = labelFont(16, 700);
+  ctx.font = labelFont(18, 700);
   ctx.fillText("BATTERY", CX, 106);
 
   drawWidget(ctx, CX - 104, CY + 88, 46, o,
