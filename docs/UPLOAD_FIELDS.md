@@ -21,7 +21,7 @@ Kant-en-klare copy-paste-lijst voor <https://apps-developer.garmin.com/developer
 
 ## 1. Vesper — Version 1 (Flagship On-Watch Customizable and Hold to Launch)
 - **Bestand:** `bin/Vesper.iq` (`upload/Vesper.iq`)
-- **Manifest AppID:** `4f5861d4-5c77-42f6-8928-e4de12089b5e`
+- **Manifest AppID:** `08139aa5-ebc3-4348-bd5c-cc5e07a249b9`
 - **App Version (portal):** **`1`** (Beta App niet aangevinkt)
 - **Category:** `Utility` · **Subcategory:** *(leeg)*
 

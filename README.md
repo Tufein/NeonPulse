@@ -64,7 +64,7 @@ See [docs/COLLECTION.md](docs/COLLECTION.md) for the complete 23-face table, des
 
 | Face | Version | Style | App ID | Path | Preview |
 | --- | --- | --- | --- | --- | --- |
-| **Vesper** | v1 | Flagship: 5 on-watch styles (incl. AMOLED Black `#000000`), 16+10 colors, 6 Hold-to-Launch tiles | `4f5861d4-5c77-42f6-8928-e4de12089b5e` | `.` (root) | [docs/preview.html](docs/preview.html) |
+| **Vesper** | v1 | Flagship: 5 on-watch styles (incl. AMOLED Black `#000000`), 16+10 colors, 6 Hold-to-Launch tiles | `08139aa5-ebc3-4348-bd5c-cc5e07a249b9` | `.` (root) | [docs/preview.html](docs/preview.html) |
 | **Solstice** | v2 | Minimalist solar daylight arc: tapered analog default + bold digital mode | `6e0b827d-4714-4380-befa-3f6d5571aee9` | `faces/solstice/` | [faces/solstice/preview.html](faces/solstice/preview.html) |
 | **Meridian** | v2 | Typographic 12/3/6/9 analog + vertical bars (digital kept) | `ad360097-7650-4fff-85fa-e77e3ac58596` | `faces/meridian/` | [faces/meridian/preview.html](faces/meridian/preview.html) |
 | **Atlas** | v2 | Square tactical analog inside 2x2 flat-bar grid (digital kept) | `beffbd18-1e50-44cb-9a08-222e553aa8b8` | `faces/atlas/` | [faces/atlas/preview.html](faces/atlas/preview.html) |
